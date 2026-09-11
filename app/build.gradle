@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+def releaseStoreFile = System.getenv('RELEASE_STORE_FILE')
+def releaseStorePassword = System.getenv('RELEASE_STORE_PASSWORD')
+def releaseKeyAlias = System.getenv('RELEASE_KEY_ALIAS')
+def releaseKeyPassword = System.getenv('RELEASE_KEY_PASSWORD')
+def releaseSigningReady = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
 android {
     namespace 'app.lomehakim.pilot'
     compileSdk 36
@@ -16,9 +22,25 @@ android {
         versionName '1.0.0'
     }
 
+    signingConfigs {
+        release {
+            // Production key material is injected only by the protected release workflow.
+            // Nothing secret is committed to the repository.
+            if (releaseSigningReady) {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (releaseSigningReady) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
