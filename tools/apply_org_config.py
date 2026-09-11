@@ -48,6 +48,11 @@ levels = need(cfg, "levels")
 for key in ("green", "yellow", "red"):
     for field in ("title", "detail", "message"):
         need(cfg, f"levels.{key}.{field}")
+one_tap_message = need(cfg, "levels.red.oneTapMessage")
+if "\n" in one_tap_message or "\r" in one_tap_message:
+    die("levels.red.oneTapMessage must be a single line")
+if len(one_tap_message) > 60:
+    die("levels.red.oneTapMessage must stay <= 60 characters to preserve single-SMS reliability")
 coordination = need(cfg, "coordinationMessage")
 services = need(cfg, "officialServices")
 emergency = need(cfg, "emergencyServices")
@@ -66,11 +71,13 @@ for s in services:
 if not isinstance(emergency, list) or len(emergency) < 2:
     die("emergencyServices must contain at least two entries")
 
-# AppConfig: user-editable message defaults and external support directory.
+# AppConfig: user-editable message defaults, organization-controlled one-tap copy,
+# and external support directory.
 app = APP_CONFIG.read_text(encoding="utf-8")
 app = regex_once(app, r'String greenMessage = ".*?";', f'String greenMessage = {jstr(levels["green"]["message"])};', "green message")
 app = regex_once(app, r'String yellowMessage = ".*?";', f'String yellowMessage = {jstr(levels["yellow"]["message"])};', "yellow message")
 app = regex_once(app, r'String redMessage = ".*?";', f'String redMessage = {jstr(levels["red"]["message"])};', "red message")
+app = regex_once(app, r'String oneTapMessage = ".*?";', f'String oneTapMessage = {jstr(one_tap_message)};', "one-tap message")
 service_lines = []
 for s in services:
     service_lines.append(
@@ -115,3 +122,4 @@ print("Organization content applied successfully")
 print(f"Product: {product_name}")
 print(f"Official services: {len(services)}")
 print(f"Emergency services: {len(emergency)}")
+print(f"One-tap SOS copy length: {len(one_tap_message)}")
