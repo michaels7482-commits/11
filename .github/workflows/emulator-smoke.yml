@@ -1,0 +1,80 @@
+name: Android Emulator Smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell am force-stop app.lomehakim.pilot
+            adb shell am start -W -n app.lomehakim.pilot/.MainActivity
+            sleep 3
+            adb shell dumpsys activity activities | grep -q 'app.lomehakim.pilot/.MainActivity'
+            adb shell uiautomator dump /sdcard/window.xml
+            adb pull /sdcard/window.xml window.xml
+            grep -q 'לא מחכים לקצה' window.xml
+            adb exec-out screencap -p > smoke-main.png
+            adb shell am force-stop app.lomehakim.pilot
+            adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.pilot/.MainActivity
+            sleep 2
+            adb shell uiautomator dump /sdcard/red.xml
+            adb pull /sdcard/red.xml red.xml
+            grep -q 'צריך עזרה עכשיו' red.xml
+            adb exec-out screencap -p > smoke-red.png
+            if adb logcat -d '*:E' | grep -E 'FATAL EXCEPTION|AndroidRuntime.*app.lomehakim.pilot'; then
+              exit 1
+            fi
+
+      - name: Upload smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke-evidence
+          path: |
+            smoke-main.png
+            smoke-red.png
+            window.xml
+            red.xml
+          if-no-files-found: ignore
+          retention-days: 7
