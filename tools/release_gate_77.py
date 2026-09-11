@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import json
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+manifest = read("app/src/main/AndroidManifest.xml")
+main = read("app/src/main/java/app/lomehakim/pilot/MainActivity.java")
+config = read("app/src/main/java/app/lomehakim/pilot/AppConfig.java")
+secure = read("app/src/main/java/app/lomehakim/pilot/SecureStore.java")
+quick = read("app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java")
+shortcuts = read("app/src/main/res/xml/shortcuts.xml")
+org_raw = read("org-config/content-he.json")
+org = json.loads(org_raw)
+web_index = read("web/index.html")
+web_js = read("web/app.js")
+web_css = read("web/styles.css")
+web_manifest_raw = read("web/manifest.webmanifest")
+web_manifest = json.loads(web_manifest_raw)
+web_guard = read("web/security-guard.js")
+web_sw = read("web/sw.js")
+
+results = []
+
+
+def check(name, ok):
+    results.append((name, bool(ok)))
+
+
+def has(text, needle):
+    return needle in text
+
+
+def absent(text, needle):
+    return needle not in text
+
+
+# Android privacy / manifest
+check("01 backup disabled", has(manifest, 'android:allowBackup="false"'))
+check("02 cleartext disabled", has(manifest, 'android:usesCleartextTraffic="false"'))
+check("03 data extraction rules present", has(manifest, 'android:dataExtractionRules="@xml/backup_rules"'))
+check("04 legacy backup rules present", has(manifest, 'android:fullBackupContent="@xml/backup_rules_legacy"'))
+check("05 no INTERNET permission", absent(manifest, "android.permission.INTERNET"))
+check("06 no broad contacts permission", absent(manifest, "android.permission.READ_CONTACTS"))
+check("07 no silent SMS permission", absent(manifest, "android.permission.SEND_SMS"))
+check("08 no direct-call permission", absent(manifest, "android.permission.CALL_PHONE"))
+check("09 no precise location permission", absent(manifest, "android.permission.ACCESS_FINE_LOCATION"))
+check("10 no coarse location permission", absent(manifest, "android.permission.ACCESS_COARSE_LOCATION"))
+check("11 no microphone permission", absent(manifest, "android.permission.RECORD_AUDIO"))
+check("12 main activity exported for launcher", 'android:name="app.lomehakim.pilot.MainActivity"' in manifest and 'android:exported="true"' in manifest)
+check("13 quick-help activity private", 'android:name="app.lomehakim.pilot.QuickHelpActivity"' in manifest and 'android:exported="false"' in manifest)
+check("14 widget receiver private", 'android:name="app.lomehakim.pilot.QuickHelpWidgetProvider"' in manifest and 'android:exported="false"' in manifest)
+check("15 static shortcut metadata wired", 'android.app.shortcuts' in manifest)
+
+# Secure local storage
+check("16 AndroidKeyStore used", "AndroidKeyStore" in secure)
+check("17 AES GCM used", "AES/GCM/NoPadding" in secure)
+check("18 AES key size 256", ".setKeySize(256)" in secure)
+check("19 cryptographic random IV", "new SecureRandom().nextBytes(iv)" in secure)
+check("20 12-byte GCM IV", "new byte[12]" in secure)
+check("21 encrypted payload key", 'VALUE_KEY = "encrypted_contacts"' in secure)
+check("22 commit result checked", "boolean ok = preferences.edit().putString" in secure)
+check("23 failed secure save throws", 'throw new IllegalStateException("Secure preferences commit failed")' in secure)
+check("24 decrypt failure does not expose plaintext fallback", 'return "[]";' in secure and "plaintext" not in secure.lower())
+check("25 clear removes encrypted value", "preferences.edit().remove(VALUE_KEY)" in secure)
+
+# User control / trusted contacts
+check("26 maximum private contacts bounded", "MAX_CONTACTS = 8" in main)
+check("27 scoped system contact picker used", "Intent.ACTION_PICK" in main and "ContactsContract.CommonDataKinds.Phone.CONTENT_URI" in main)
+check("28 temporary URI read grant only", "Intent.FLAG_GRANT_READ_URI_PERMISSION" in main)
+check("29 manual number entry available", "הוסף מספר ידנית" in main)
+check("30 duplicate phone protection", "isDuplicate" in main)
+check("31 user can remove one contact", "removeContact(c.id)" in main)
+check("32 user can clear private circle", "clearPersonalContacts" in main)
+check("33 user can choose primary contact", "makePrimary(c.id)" in main)
+check("34 per-contact green control", "c.green" in main and "🟢 משהו מתחיל לעלות" in main)
+check("35 per-contact yellow control", "c.yellow" in main and "🟡 קשה לי עכשיו" in main)
+check("36 per-contact red control", "c.red" in main and "🔴 צריך עזרה עכשיו" in main)
+check("37 at least one level required", "בחר לפחות צבע אחד" in main)
+check("38 phone masked in chooser", "maskPhone(c.phone)" in main)
+check("39 traffic light explicitly private-only", "אף גוף רשמי לא מקבל את הלחיצה" in main)
+check("40 official support is separate hub", "עזרה מעבר למעגל שלי" in main)
+
+# Verified directory structure and emergency separation
+check("41 NATAL preset present", '"natal"' in config and '"*3362"' in config)
+check("42 Nefesh Achat preset present", '"one_soul"' in config and '"*8944"' in config)
+check("43 ERAN preset present", '"eran"' in config and '"1201"' in config)
+check("44 Halumbulance preset present", '"halumbulance"' in config and '"02-6466466"' in config)
+check("45 MDA emergency number separate", 'openDialer("101")' in main)
+check("46 police emergency number separate", 'openDialer("100")' in main)
+check("47 official services can be shown/hidden", "showOfficialManager" in main and "s.enabled = isChecked" in main)
+check("48 release requires number re-verification", org.get("releaseNotes", {}).get("officialNumbersReverificationRequired") is True)
+
+# Fast, explicit communication flow
+check("49 green prepared message exists", "greenMessage" in config and "אני רוצה קשר" in config)
+check("50 yellow prepared message exists", "yellowMessage" in config and "בהקדם" in config)
+check("51 red prepared message exists", "redMessage" in config and "עזרה עכשיו" in config)
+check("52 message preview shown before external action", "ההודעה מוכנה" in main and "preview" in main)
+check("53 WhatsApp prefill supported", "https://wa.me/" in main and "Uri.encode(message)" in main)
+check("54 SMS uses SENDTO handoff", "Intent.ACTION_SENDTO" in main and "smsto:" in main)
+check("55 calls use dialer handoff", "Intent.ACTION_DIAL" in main)
+check("56 app states nothing is sent automatically", "שום דבר לא נשלח" in main)
+check("57 quick-help RED stays private", "שום גוף רשמי לא מקבל את הלחיצה" in quick)
+check("58 shortcut routes into RED action", "app.lomehakim.pilot.RED" in shortcuts and "MainActivity" in shortcuts)
+
+# Accessibility / design / low cognitive load
+check("59 RTL enabled in manifest", 'android:supportsRtl="true"' in manifest)
+check("60 runtime layout set RTL", "View.LAYOUT_DIRECTION_RTL" in main)
+check("61 main title exposed as heading", "setAccessibilityHeading(true)" in main)
+check("62 traffic controls have content descriptions", "setContentDescription" in main)
+check("63 traffic targets are very large", "dp(136), dp(136)" in main)
+check("64 primary pills exceed 48dp", "setMinHeight(dp(58))" in main)
+check("65 dialogs/buttons meet >=48dp intent", "setMinHeight(dp(56))" in main and "setMinHeight(dp(52))" in main)
+check("66 yellow uses dark text for contrast", "level == Level.YELLOW ? Color.rgb(55, 45, 20) : Color.WHITE" in main)
+check("67 green has explicit text label", "משהו מתחיל לעלות" in main)
+check("68 yellow has explicit text label", "קשה לי עכשיו" in main)
+check("69 red has explicit text label", "צריך עזרה עכשיו" in main)
+check("70 dark appearance supported", "UI_MODE_NIGHT_YES" in main)
+
+# Web/iPhone companion quality and privacy
+check("71 web document is Hebrew RTL", 'lang="he" dir="rtl"' in web_index)
+check("72 web level buttons have large targets", "min-height:96px" in web_css)
+check("73 web secondary/primary controls exceed 48px", "min-height:52px" in web_css)
+check("74 reduced-motion preference respected", "prefers-reduced-motion" in web_css)
+check("75 dark-mode preference respected", "prefers-color-scheme:dark" in web_css)
+check("76 web bundle has no common analytics trackers", all(x not in (web_index + web_js + web_guard).lower() for x in ["google-analytics", "googletagmanager", "facebook.net", "mixpanel", "amplitude"]))
+check("77 PWA is standalone-capable", web_manifest.get("display") == "standalone" and "CACHE" in web_sw)
+
+if len(results) != 77:
+    print(f"INTERNAL ERROR: expected 77 checks, got {len(results)}")
+    sys.exit(2)
+
+failed = [name for name, ok in results if not ok]
+for name, ok in results:
+    print(("PASS " if ok else "FAIL ") + name)
+
+print(f"\n77-GATE RESULT: {77-len(failed)}/77 passed")
+if failed:
+    print("Failed checks:")
+    for name in failed:
+        print(" - " + name)
+    sys.exit(1)
