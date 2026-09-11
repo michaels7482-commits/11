@@ -13,8 +13,8 @@ android {
         applicationId 'app.lomehakim.pilot.release1'
         minSdk 26
         targetSdk 36
-        versionCode 5
-        versionName '0.6.1-clean-install'
+        versionCode 6
+        versionName '0.7.0-traffic-light-personal'
     }
 
     buildTypes {
