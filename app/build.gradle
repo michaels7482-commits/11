@@ -7,14 +7,13 @@ android {
     compileSdk 36
 
     defaultConfig {
-        // Clean-install pilot package. This intentionally differs from earlier debug builds
-        // so devices that already have an APK signed by a different CI debug key can install
-        // this build without the Android "conflicting package/signature" failure.
-        applicationId 'app.lomehakim.pilot.release1'
+        // Stable production application ID. Keep this unchanged after public release so
+        // future signed updates install over the existing app correctly.
+        applicationId 'app.lomehakim.sos'
         minSdk 26
         targetSdk 36
-        versionCode 7
-        versionName '0.8.0-one-tap-sos'
+        versionCode 10000
+        versionName '1.0.0'
     }
 
     buildTypes {
