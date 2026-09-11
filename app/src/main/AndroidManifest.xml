@@ -5,6 +5,7 @@
          one prepared SMS to the private trusted contact selected by the user. The app does
          not request READ_SMS, RECEIVE_SMS, READ_CONTACTS, CALL_PHONE, or location. -->
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <application
         android:allowBackup="false"
