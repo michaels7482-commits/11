@@ -50,10 +50,11 @@ jobs:
           disable-animations: true
           script: |
             set -e
+            PKG='app.lomehakim.sos'
             adb wait-for-device
             adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell pm clear app.lomehakim.pilot.release1 >/dev/null
-            adb shell am start -W -n app.lomehakim.pilot.release1/app.lomehakim.pilot.MainActivity
+            adb shell pm clear "$PKG" >/dev/null
+            adb shell am start -W -n "$PKG"/app.lomehakim.pilot.MainActivity
 
             # GitHub's headless Pixel launcher can occasionally show a Quickstep ANR before
             # the app UI. Dismiss only that system overlay; never hide app crashes.
@@ -74,8 +75,10 @@ jobs:
             adb shell input keyevent 4
             sleep 1
 
-            # Home screen: personal traffic light and official/emergency help are visibly separated.
+            # Home screen: production wording, personal traffic light and official help are separated.
             python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
+            python3 tools/ui_smoke.py wait-text 'לחיצה אחת כשאין מילים'
+            python3 tools/ui_smoke.py not-text 'פיילוט'
             python3 tools/ui_smoke.py wait-text 'הרמזור שלך לאנשים שאתה בוחר וסומך עליהם'
             python3 tools/ui_smoke.py wait-text 'האנשים שלי'
             python3 tools/ui_smoke.py wait-text 'קווי תמיכה וחירום'
@@ -101,8 +104,8 @@ jobs:
             python3 tools/ui_smoke.py wait-text '1/8'
             python3 tools/ui_smoke.py wait-text 'אדם אחד מוגדר כאן'
 
-            adb shell am force-stop app.lomehakim.pilot.release1
-            adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.pilot.release1/app.lomehakim.pilot.MainActivity
+            adb shell am force-stop "$PKG"
+            adb shell am start -W -a app.lomehakim.pilot.RED -n "$PKG"/app.lomehakim.pilot.MainActivity
             python3 tools/ui_smoke.py wait-text 'עבור: SmokeFriend'
             python3 tools/ui_smoke.py wait-text 'WhatsApp — הודעה מוכנה'
             python3 tools/ui_smoke.py not-text 'נט״ל'
@@ -111,18 +114,17 @@ jobs:
             adb shell input keyevent 4
 
             # Calm-time one-tap setup: permission is explicit and bound to the private RED contact.
-            adb shell pm grant app.lomehakim.pilot.release1 android.permission.SEND_SMS
-            adb shell am start -W -n app.lomehakim.pilot.release1/app.lomehakim.pilot.OneTapSetupActivity
+            adb shell pm grant "$PKG" android.permission.SEND_SMS
+            adb shell am start -W -n "$PKG"/app.lomehakim.pilot.OneTapSetupActivity
             python3 tools/ui_smoke.py wait-text 'SOS בלחיצה אחת'
             python3 tools/ui_smoke.py wait-text 'SmokeFriend'
             python3 tools/ui_smoke.py tap-text 'הפעל SOS בלחיצה אחת'
             sleep 2
 
             # One press on the widget target now attempts the prepared SMS immediately.
-            # On the Android emulator the telephony stack should accept the send request;
-            # if not, the app must fall back to manual alternatives without crashing.
-            adb shell am force-stop app.lomehakim.pilot.release1
-            adb shell am start -W -n app.lomehakim.pilot.release1/app.lomehakim.pilot.QuickHelpActivity
+            # Emulator telephony may reject a real send; in that case the product must fall back safely.
+            adb shell am force-stop "$PKG"
+            adb shell am start -W -n "$PKG"/app.lomehakim.pilot.QuickHelpActivity
             sleep 2
             if adb shell dumpsys activity activities | grep -q 'QuickHelpActivity'; then
               python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
@@ -134,14 +136,14 @@ jobs:
 
             # Runtime package inspection: only SEND_SMS may be granted; no broad contacts,
             # SMS-reading, direct-call, or location permission is allowed.
-            adb shell dumpsys package app.lomehakim.pilot.release1 > package.txt
+            adb shell dumpsys package "$PKG" > package.txt
             ! grep -q 'android.permission.READ_CONTACTS: granted=true' package.txt
             ! grep -q 'android.permission.READ_SMS: granted=true' package.txt
             ! grep -q 'android.permission.RECEIVE_SMS: granted=true' package.txt
             ! grep -q 'android.permission.CALL_PHONE: granted=true' package.txt
             ! grep -q 'android.permission.ACCESS_FINE_LOCATION: granted=true' package.txt
             grep -q 'android.permission.SEND_SMS: granted=true' package.txt
-            ! adb logcat -d '*:E' | grep -E 'FATAL EXCEPTION|AndroidRuntime.*app.lomehakim.pilot'
+            ! adb logcat -d '*:E' | grep -E 'FATAL EXCEPTION|AndroidRuntime.*app.lomehakim'
 
       - name: Upload smoke evidence
         if: always()
