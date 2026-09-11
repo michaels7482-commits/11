@@ -18,14 +18,14 @@
 <body>
   <main id="app" class="shell" aria-live="polite">
     <header>
-      <div class="eyebrow">פיילוט קהילתי • נשמר במכשיר הזה</div>
+      <div class="eyebrow">פיילוט קהילתי • הרמזור פונה רק לאנשים שלך</div>
       <h1>לא מחכים לקצה</h1>
       <p>לחצן תמיכה בכיס: בוחרים רמה ומגיעים מהר לאדם שבחרת מראש.</p>
     </header>
 
     <section class="card intro">
       <h2>מה הכי קרוב למה שאתה מרגיש עכשיו?</h2>
-      <p>לא צריך להסביר. בוחרים רמה, ואז אדם או קו סיוע. שום הודעה או שיחה לא יוצאת בלי פעולה שלך.</p>
+      <p>לא צריך להסביר. בוחרים רמה ואז אדם שהוגדר מראש לאותה רמה. קווי תמיכה ושירותי חירום נמצאים בנפרד.</p>
     </section>
 
     <section class="levels" aria-label="רמות בקשת תמיכה">
@@ -37,14 +37,20 @@
     <section class="settings card">
       <h2>הגדרה בזמן רגוע</h2>
       <button id="peopleBtn" class="secondary">👥 האנשים שלי</button>
-      <button id="officialBtn" class="secondary">☎ עזרה רשמית שאני רוצה לראות</button>
-      <button id="redFirstBtn" class="secondary">🔴 מה יופיע ראשון באדום</button>
+      <button id="redFirstBtn" class="secondary">🔴 מי האדם הראשון באדום</button>
       <button id="messagesBtn" class="secondary">✍ ההודעות המוכנות שלי</button>
+    </section>
+
+    <section class="card support-separate">
+      <h2>עזרה מעבר למעגל שלי</h2>
+      <p>נפרד לגמרי מהרמזור. שום לחיצה בצבע לא פונה אוטומטית לגוף רשמי.</p>
+      <button id="officialBtn" class="primary">☎ קווי תמיכה וחירום</button>
     </section>
 
     <section class="card privacy">
       <strong>פרטיות כברירת מחדל</strong>
-      <p>אין חשבון, אין פרסומות, אין Analytics ואין שרת ששומר את מעגל התמיכה. הנתונים נשמרים באחסון הפרטי של אפליקציית הווב במכשיר.</p>
+      <p id="storageNote">בודק אחסון מוצפן במכשיר הזה…</p>
+      <p>אין חשבון, אין פרסומות ואין Analytics. אם אחסון מוצפן אינו זמין, פרטים אישיים לא נשמרים בצורה חלשה.</p>
     </section>
 
     <footer>הכלי מקצר את הדרך לאדם אמיתי ולקווי תמיכה. הוא אינו מחליף שירותי חירום או טיפול מקצועי.</footer>
