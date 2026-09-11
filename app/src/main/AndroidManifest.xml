@@ -20,8 +20,7 @@
         <activity
             android:name="app.lomehakim.pilot.OneTapSetupActivity"
             android:exported="true"
-            android:excludeFromRecents="true"
-            android:noHistory="true">
+            android:excludeFromRecents="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
