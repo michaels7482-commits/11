@@ -46,22 +46,37 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
+            set -euo pipefail
             adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+            # Normal first launch: setup may be visible. Verify process/activity, then dismiss it and verify home UI.
             adb shell am force-stop app.lomehakim.pilot
             adb shell am start -W -n app.lomehakim.pilot/.MainActivity
-            sleep 3
-            adb shell dumpsys activity activities | grep -q 'app.lomehakim.pilot/.MainActivity'
-            adb shell uiautomator dump /sdcard/window.xml
-            adb pull /sdcard/window.xml window.xml
-            grep -q 'לא מחכים לקצה' window.xml
-            adb exec-out screencap -p > smoke-main.png
-            adb shell am force-stop app.lomehakim.pilot
-            adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.pilot/.MainActivity
             sleep 2
+            adb shell dumpsys activity activities | grep -q 'app.lomehakim.pilot/.MainActivity'
+            adb shell uiautomator dump /sdcard/first.xml
+            adb pull /sdcard/first.xml first.xml
+            grep -Eq 'מכינים את הכפתור בזמן רגוע|לא מחכים לקצה' first.xml
+            adb shell input keyevent 4 || true
+            sleep 1
+            adb shell uiautomator dump /sdcard/home.xml
+            adb pull /sdcard/home.xml home.xml
+            grep -q 'לא מחכים לקצה' home.xml
+            grep -q 'משהו מתחיל לעלות' home.xml
+            grep -q 'קשה לי עכשיו' home.xml
+            grep -q 'צריך עזרה עכשיו' home.xml
+            adb exec-out screencap -p > smoke-main.png
+
+            # Quick red path runs inside the app UID so the non-exported activity remains private.
+            adb shell run-as app.lomehakim.pilot am start -W -n app.lomehakim.pilot/.QuickHelpActivity
+            sleep 1
             adb shell uiautomator dump /sdcard/red.xml
             adb pull /sdcard/red.xml red.xml
             grep -q 'צריך עזרה עכשיו' red.xml
+            grep -Eq 'נט״ל|נפש אחת|ער״ן|הלומבולנס|פתח את האפליקציה' red.xml
             adb exec-out screencap -p > smoke-red.png
+
+            # No fatal runtime crash from the app.
             if adb logcat -d '*:E' | grep -E 'FATAL EXCEPTION|AndroidRuntime.*app.lomehakim.pilot'; then
               exit 1
             fi
@@ -74,7 +89,8 @@ jobs:
           path: |
             smoke-main.png
             smoke-red.png
-            window.xml
+            first.xml
+            home.xml
             red.xml
           if-no-files-found: ignore
           retention-days: 7
