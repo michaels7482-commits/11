@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0e416c">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="לא מחכים לקצה — לחצן תמיכה אישי שמקצר את הדרך לאדם שבחרת מראש.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>לא מחכים לקצה</title>
+</head>
+<body>
+  <main id="app" class="shell" aria-live="polite">
+    <header>
+      <div class="eyebrow">פיילוט קהילתי • נשמר במכשיר הזה</div>
+      <h1>לא מחכים לקצה</h1>
+      <p>לחצן תמיכה בכיס: בוחרים רמה ומגיעים מהר לאדם שבחרת מראש.</p>
+    </header>
+
+    <section class="card intro">
+      <h2>מה הכי קרוב למה שאתה מרגיש עכשיו?</h2>
+      <p>לא צריך להסביר. בוחרים רמה, ואז אדם או קו סיוע. שום הודעה או שיחה לא יוצאת בלי פעולה שלך.</p>
+    </section>
+
+    <section class="levels" aria-label="רמות בקשת תמיכה">
+      <button class="level green" data-level="green"><span aria-hidden="true">🟢</span><span><b>משהו מתחיל לעלות</b><small>אני עוד בסדר, אבל לא רוצה להישאר עם זה לבד.</small></span></button>
+      <button class="level yellow" data-level="yellow"><span aria-hidden="true">🟡</span><span><b>קשה לי עכשיו</b><small>אני צריך קשר בהקדם. לא חייבים לפתור — רק להיות איתי.</small></span></button>
+      <button class="level red" data-level="red"><span aria-hidden="true">🔴</span><span><b>צריך עזרה עכשיו</b><small>אני צריך שמישהו יחזור אליי עכשיו.</small></span></button>
+    </section>
+
+    <section class="settings card">
+      <h2>הגדרה בזמן רגוע</h2>
+      <button id="peopleBtn" class="secondary">👥 האנשים שלי</button>
+      <button id="officialBtn" class="secondary">☎ עזרה רשמית שאני רוצה לראות</button>
+      <button id="redFirstBtn" class="secondary">🔴 מה יופיע ראשון באדום</button>
+      <button id="messagesBtn" class="secondary">✍ ההודעות המוכנות שלי</button>
+    </section>
+
+    <section class="card privacy">
+      <strong>פרטיות כברירת מחדל</strong>
+      <p>אין חשבון, אין פרסומות, אין Analytics ואין שרת ששומר את מעגל התמיכה. הנתונים נשמרים באחסון הפרטי של אפליקציית הווב במכשיר.</p>
+    </section>
+
+    <footer>הכלי מקצר את הדרך לאדם אמיתי ולקווי תמיכה. הוא אינו מחליף שירותי חירום או טיפול מקצועי.</footer>
+  </main>
+
+  <dialog id="dialog"><div id="dialogBody" class="dialog-body"></div></dialog>
+  <script src="app.js" defer></script>
+</body>
+</html>
