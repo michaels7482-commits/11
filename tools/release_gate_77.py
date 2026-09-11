@@ -108,8 +108,24 @@ check("53 WhatsApp prefill supported", "https://wa.me/" in main and "Uri.encode(
 check("54 manual SMS uses SENDTO handoff", "Intent.ACTION_SENDTO" in main and "smsto:" in main)
 check("55 calls use dialer handoff", "Intent.ACTION_DIAL" in main)
 check("56 manual traffic-light flow states nothing is sent until choice", "שום דבר לא נשלח" in main)
-check("57 one-tap SOS sends only to private RED contact", "oneTapContact()" in quick and "sendTextMessage" in quick and "serviceById" not in quick)
-check("58 one-tap SOS requires calm-time runtime permission setup", "Manifest.permission.SEND_SMS" in one_tap and "requestPermissions" in one_tap and "OneTapSetupActivity" in widget_info)
+check(
+    "57 one-tap SOS is exact private RED target and fails closed",
+    "contactById(config.oneTapContactId)" in quick
+    and "selected != null && selected.red ? selected : null" in config
+    and "for (SupportContact c : contacts) if (c.red) return c;" not in config
+    and "sendTextMessage" in quick
+    and "serviceById" not in quick
+)
+check(
+    "58 one-tap SOS requires calm-time consent and hardened send callback",
+    "Manifest.permission.SEND_SMS" in one_tap
+    and "requestPermissions" in one_tap
+    and "if (!config.setOneTapContact" in one_tap
+    and "OneTapSetupActivity" in widget_info
+    and "UUID.randomUUID()" in quick
+    and "PendingIntent.FLAG_ONE_SHOT" in quick
+    and "SEND_CONFIRMATION_TIMEOUT_MS" in quick
+)
 
 # Accessibility / design / low cognitive load
 check("59 RTL enabled in manifest", 'android:supportsRtl="true"' in manifest)
