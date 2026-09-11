@@ -41,6 +41,7 @@ if cfg.get("schemaVersion") != 1:
     die("schemaVersion must be 1")
 
 product_name = need(cfg, "product.name")
+eyebrow = need(cfg, "product.eyebrow")
 subtitle = need(cfg, "product.subtitle")
 home_prompt = need(cfg, "product.homePrompt")
 home_hint = need(cfg, "product.homeHint")
@@ -101,6 +102,7 @@ main = regex_once(main, r'private static final String RED_DETAIL = ".*?";', f'pr
 main = regex_once(main, r'GREEN\("🟢", ".*?",', f'GREEN("🟢", {jstr(levels["green"]["title"])},', "green title")
 main = regex_once(main, r'YELLOW\("🟡", ".*?",', f'YELLOW("🟡", {jstr(levels["yellow"]["title"])},', "yellow title")
 main = regex_once(main, r'RED\("🔴", ".*?",', f'RED("🔴", {jstr(levels["red"]["title"])},', "red title")
+main = regex_once(main, r'TextView eyebrow = text\(".*?", 12, subTextColor, Typeface\.BOLD\);', f'TextView eyebrow = text({jstr(eyebrow)}, 12, subTextColor, Typeface.BOLD);', "eyebrow")
 main = regex_once(main, r'    private String coordinationMessage\(\) \{\n\s*return ".*?";\n\s*\}', f'    private String coordinationMessage() {{\n        return {jstr(coordination)};\n    }}', "coordination message", flags=re.S)
 
 first = emergency[0]
