@@ -1,13 +1,17 @@
 package app.lomehakim.pilot;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.telephony.SmsManager;
 import android.widget.Toast;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class QuickHelpActivity extends Activity {
@@ -17,7 +21,34 @@ public class QuickHelpActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         config = AppConfig.load(this);
+
+        AppConfig.SupportContact oneTap = config.oneTapContact();
+        if (config.oneTapSmsEnabled
+                && oneTap != null
+                && checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
+            sendOneTapSms(oneTap);
+            return;
+        }
         showQuickHelp();
+    }
+
+    private void sendOneTapSms(AppConfig.SupportContact contact) {
+        String message = "🔴 צריך עזרה עכשיו\n" + config.redMessage;
+        try {
+            SmsManager sms = getSystemService(SmsManager.class);
+            if (sms == null) throw new IllegalStateException("SMS service unavailable");
+            ArrayList<String> parts = sms.divideMessage(message);
+            if (parts.size() <= 1) {
+                sms.sendTextMessage(contact.phone, null, message, null, null);
+            } else {
+                sms.sendMultipartTextMessage(contact.phone, null, parts, null, null);
+            }
+            Toast.makeText(this, "SOS נשלח ב־SMS ל־" + contact.name, Toast.LENGTH_LONG).show();
+            finish();
+        } catch (Exception e) {
+            Toast.makeText(this, "ה־SMS לא נשלח. נפתחות חלופות עכשיו.", Toast.LENGTH_LONG).show();
+            showQuickHelp();
+        }
     }
 
     private void showQuickHelp() {
@@ -34,9 +65,12 @@ public class QuickHelpActivity extends Activity {
         }
 
         AppConfig.SupportContact first = redContacts.get(0);
+        String extra = config.oneTapSmsEnabled
+                ? " מצב SOS בלחיצה אחת אינו זמין כרגע, לכן מוצגות חלופות."
+                : " אפשר להפעיל SOS בלחיצה אחת מראש בעת הוספת הווידג׳ט.";
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("🔴 צריך עזרה עכשיו")
-                .setMessage("הכפתור הזה פונה רק לאנשים שהגדרת לאדום. שום גוף רשמי לא מקבל את הלחיצה.")
+                .setMessage("הכפתור הזה פונה רק לאנשים שהגדרת לאדום. שום גוף רשמי לא מקבל את הלחיצה." + extra)
                 .setPositiveButton("WhatsApp ל־" + first.name, (d, w) -> {
                     openWhatsApp(first.phone, "🔴 צריך עזרה עכשיו\n" + config.redMessage);
                     finish();
