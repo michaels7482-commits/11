@@ -8,24 +8,37 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.List;
 
 public class OneTapSetupActivity extends Activity {
     private static final int REQUEST_SEND_SMS = 7301;
+    private static final String STATE_PERMISSION_IN_FLIGHT = "permission_in_flight";
     private AppConfig config;
     private int appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+    private boolean permissionRequestInFlight = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setResult(RESULT_CANCELED);
         config = AppConfig.load(this);
+        permissionRequestInFlight = savedInstanceState != null
+                && savedInstanceState.getBoolean(STATE_PERMISSION_IN_FLIGHT, false);
 
         Intent intent = getIntent();
         if (intent != null) {
             appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+        }
+
+        // Runtime permission UI can cause the Activity stack to be recreated. Do not restart
+        // target selection or issue a second permission request while the first result is pending.
+        if (permissionRequestInFlight) {
+            showPermissionWaitingState();
+            return;
         }
 
         if (!hasSmsCapability()) {
@@ -80,6 +93,22 @@ public class OneTapSetupActivity extends Activity {
         showConsent(selected);
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putBoolean(STATE_PERMISSION_IN_FLIGHT, permissionRequestInFlight);
+        super.onSaveInstanceState(outState);
+    }
+
+    private void showPermissionWaitingState() {
+        TextView text = new TextView(this);
+        text.setText("ממתין לאישור הרשאת SMS…");
+        text.setTextSize(20);
+        text.setGravity(Gravity.CENTER);
+        text.setPadding(32, 48, 32, 48);
+        text.setContentDescription("ממתין לתוצאת הרשאת SMS עבור SOS בלחיצה אחת");
+        setContentView(text);
+    }
+
     private void chooseTarget(List<AppConfig.SupportContact> contacts) {
         String[] labels = new String[contacts.size()];
         for (int i = 0; i < contacts.size(); i++) {
@@ -125,6 +154,7 @@ public class OneTapSetupActivity extends Activity {
                         }
                         finishConfigured("SOS בלחיצה אחת מוגדר ל־" + contact.name);
                     } else {
+                        permissionRequestInFlight = true;
                         requestPermissions(new String[]{Manifest.permission.SEND_SMS}, REQUEST_SEND_SMS);
                     }
                 })
@@ -137,6 +167,7 @@ public class OneTapSetupActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode != REQUEST_SEND_SMS) return;
+        permissionRequestInFlight = false;
 
         boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
         config.oneTapSmsEnabled = granted;
@@ -171,6 +202,7 @@ public class OneTapSetupActivity extends Activity {
     }
 
     private void finishConfigured(String message) {
+        permissionRequestInFlight = false;
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         Intent result = new Intent();
         if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
