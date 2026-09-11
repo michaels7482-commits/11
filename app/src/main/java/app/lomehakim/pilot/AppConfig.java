@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 final class AppConfig {
-    static final int VERSION = 6;
+    static final int VERSION = 7;
 
     static final class SupportContact {
         String id;
@@ -86,6 +86,9 @@ final class AppConfig {
     String yellowMessage = "קשה לי עכשיו. אני צריך/ה קשר בהקדם. ייתכן שיהיה לי קשה להסביר או לדבר. בבקשה צור/י איתי קשר כשאת/ה רואה את ההודעה.";
     String redMessage = "צריך עזרה עכשיו. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר או להסביר. בבקשה צור/י איתי קשר עכשיו.";
     String oneTapMessage = "צריך עזרה עכשיו. בבקשה צור/י איתי קשר מיד. קשה לי לדבר.";
+
+    // Kept only so installs upgrading from the earlier prototype can be read safely.
+    // The community pilot never performs privileged background/direct SMS sending.
     boolean oneTapSmsEnabled = false;
     String oneTapContactId = "";
 
@@ -130,15 +133,15 @@ final class AppConfig {
             c.greenMessage = root.optString("greenMessage", c.greenMessage);
             c.yellowMessage = root.optString("yellowMessage", c.yellowMessage);
             c.redMessage = root.optString("redMessage", c.redMessage);
-            c.oneTapSmsEnabled = root.optBoolean("oneTapSmsEnabled", false);
             c.oneTapContactId = root.optString("oneTapContactId", "");
 
+            // Old builds could persist a direct-SMS toggle. Do not reactivate that restricted
+            // permission path when upgrading into the freely shareable community pilot.
+            c.oneTapSmsEnabled = false;
+
             // Never migrate or infer a new SOS target. The exact previously selected private
-            // contact must still exist and still be enabled for RED, otherwise auto-send is off.
-            if (c.oneTapContact() == null) {
-                c.oneTapSmsEnabled = false;
-                c.oneTapContactId = "";
-            }
+            // contact must still exist and still be enabled for RED.
+            if (c.oneTapContact() == null) c.oneTapContactId = "";
 
             JSONObject enabled = root.optJSONObject("officialEnabled");
             if (enabled != null) {
@@ -151,13 +154,9 @@ final class AppConfig {
 
     boolean save() {
         String previousTargetId = oneTapContactId;
-        boolean previousOneTapEnabled = oneTapSmsEnabled;
         try {
-            // Enforce the safety invariant at every save, including when a contact is edited.
-            if (oneTapContact() == null) {
-                oneTapContactId = "";
-                oneTapSmsEnabled = false;
-            }
+            if (oneTapContact() == null) oneTapContactId = "";
+            oneTapSmsEnabled = false;
 
             JSONObject root = new JSONObject();
             root.put("version", VERSION);
@@ -167,7 +166,7 @@ final class AppConfig {
             root.put("greenMessage", greenMessage);
             root.put("yellowMessage", yellowMessage);
             root.put("redMessage", redMessage);
-            root.put("oneTapSmsEnabled", oneTapSmsEnabled);
+            root.put("oneTapSmsEnabled", false);
             root.put("oneTapContactId", oneTapContactId);
             JSONObject enabled = new JSONObject();
             for (OfficialService s : services) enabled.put(s.id, s.enabled);
@@ -176,7 +175,7 @@ final class AppConfig {
             return true;
         } catch (Exception ignored) {
             oneTapContactId = previousTargetId;
-            oneTapSmsEnabled = previousOneTapEnabled;
+            oneTapSmsEnabled = false;
             return false;
         }
     }
@@ -203,6 +202,7 @@ final class AppConfig {
         if (c == null || !c.red) return false;
         String previousTargetId = oneTapContactId;
         oneTapContactId = c.id;
+        oneTapSmsEnabled = false;
         if (save()) return true;
         oneTapContactId = previousTargetId;
         return false;
@@ -223,10 +223,8 @@ final class AppConfig {
         for (int i = contacts.size() - 1; i >= 0; i--) {
             if (contacts.get(i).id.equals(contactId)) contacts.remove(i);
         }
-        if (contactId != null && contactId.equals(oneTapContactId)) {
-            oneTapContactId = "";
-            oneTapSmsEnabled = false;
-        }
+        if (contactId != null && contactId.equals(oneTapContactId)) oneTapContactId = "";
+        oneTapSmsEnabled = false;
         save();
     }
 
