@@ -174,6 +174,8 @@ public class OneTapSetupActivity extends Activity {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         Intent result = new Intent();
         if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            AppWidgetManager manager = AppWidgetManager.getInstance(this);
+            QuickHelpWidgetProvider.updateWidget(this, manager, appWidgetId);
             result.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
         }
         setResult(RESULT_OK, result);
