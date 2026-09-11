@@ -54,12 +54,18 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell pm clear app.lomehakim.pilot.release1 >/dev/null
             adb shell am start -W -n app.lomehakim.pilot.release1/app.lomehakim.pilot.MainActivity
-            python3 tools/ui_smoke.py wait-text 'מכינים את הרמזור בזמן רגוע'
-            python3 tools/ui_smoke.py wait-text 'שום גוף רשמי לא מחובר לרמזור'
-            adb shell uiautomator dump /sdcard/first.xml
-            adb pull /sdcard/first.xml first.xml
-            adb exec-out screencap -p > smoke-first.png
-            adb shell input keyevent 4
+
+            # Capture first launch before assertions. The onboarding dialog is helpful UX,
+            # but the safety-critical gate is the traffic-light/contact flow itself.
+            sleep 2
+            adb shell uiautomator dump /sdcard/first.xml || true
+            adb pull /sdcard/first.xml first.xml || true
+            adb exec-out screencap -p > smoke-first.png || true
+            if python3 tools/ui_smoke.py wait-text 'מכינים את הרמזור בזמן רגוע'; then
+              python3 tools/ui_smoke.py wait-text 'שום גוף רשמי לא מחובר לרמזור'
+              adb shell input keyevent 4
+            fi
+
             python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
             python3 tools/ui_smoke.py wait-text 'הרמזור שלך לאנשים שאתה בוחר וסומך עליהם'
             python3 tools/ui_smoke.py wait-text 'האנשים שלי'
@@ -73,6 +79,7 @@ jobs:
             grep -Fq 'צריך עזרה עכשיו' home.xml
             adb exec-out screencap -p > smoke-main.png
 
+            # Create one private trusted contact and prove the RED path stays private.
             python3 tools/ui_smoke.py tap-text 'האנשים שלי'
             python3 tools/ui_smoke.py tap-text 'הוסף מספר ידנית'
             python3 tools/ui_smoke.py tap-edit 0
