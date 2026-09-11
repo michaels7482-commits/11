@@ -47,9 +47,7 @@ public class QuickHelpActivity extends Activity {
     }
 
     private void sendOneTapSms(AppConfig.SupportContact contact) {
-        // Keep the direct SOS intentionally short so it normally fits a single Hebrew SMS.
-        // The longer editable RED copy remains available in WhatsApp/manual flows.
-        String message = "צריך עזרה עכשיו. בבקשה צור/י איתי קשר מיד. קשה לי לדבר.";
+        String message = config.oneTapMessage;
         showSendingState(contact.name);
         try {
             SmsManager base = getSystemService(SmsManager.class);
