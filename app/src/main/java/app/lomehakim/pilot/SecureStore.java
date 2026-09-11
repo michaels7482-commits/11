@@ -39,14 +39,13 @@ final class SecureStore {
         String value = Base64.encodeToString(iv, Base64.NO_WRAP)
                 + "."
                 + Base64.encodeToString(encrypted, Base64.NO_WRAP);
-        preferences.edit().putString(VALUE_KEY, value).apply();
+        boolean ok = preferences.edit().putString(VALUE_KEY, value).commit();
+        if (!ok) throw new IllegalStateException("Secure preferences commit failed");
     }
 
     String load() {
         String value = preferences.getString(VALUE_KEY, null);
-        if (value == null || value.isEmpty()) {
-            return "[]";
-        }
+        if (value == null || value.isEmpty()) return "[]";
         try {
             String[] parts = value.split("\\.", 2);
             if (parts.length != 2) return "[]";
@@ -64,7 +63,7 @@ final class SecureStore {
     }
 
     void clear() {
-        preferences.edit().remove(VALUE_KEY).apply();
+        preferences.edit().remove(VALUE_KEY).commit();
     }
 
     private SecretKey getOrCreateKey() throws Exception {
