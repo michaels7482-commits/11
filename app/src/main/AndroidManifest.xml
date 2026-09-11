@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Freely shareable community pilot: no SMS-reading/sending, contacts, direct-call,
-         location, microphone or network permission. Quick SOS hands a prepared message to
-         the user's own messaging app, which keeps final Send under explicit user control. -->
+    <!-- One narrowly scoped dangerous permission is used only for the user-enabled
+         one-press SOS to one exact private RED contact. The app never reads SMS,
+         contacts, location or calls, and all manual flows remain permissionless. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
 
     <application
         android:allowBackup="false"
