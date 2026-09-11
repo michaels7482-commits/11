@@ -77,12 +77,15 @@ jobs:
             grep -Fq 'עזרה רשמית שאני רוצה לראות' home.xml
             adb exec-out screencap -p > smoke-main.png
 
-            adb shell run-as app.lomehakim.pilot am start -W -n app.lomehakim.pilot/.QuickHelpActivity
+            # Test the urgent gateway through the exported main activity action.
+            # QuickHelpActivity itself remains non-exported by design.
+            adb shell am force-stop app.lomehakim.pilot
+            adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.pilot/.MainActivity
             sleep 1
             adb shell uiautomator dump /sdcard/red.xml
             adb pull /sdcard/red.xml red.xml
             grep -Fq "$RED" red.xml
-            grep -Fq "$FIRST_SERVICE" red.xml || grep -Fq 'פתח את האפליקציה' red.xml
+            grep -Fq "$FIRST_SERVICE" red.xml || grep -Fq 'קו סיוע רשמי' red.xml
             adb exec-out screencap -p > smoke-red.png
 
             adb shell dumpsys package app.lomehakim.pilot > package.txt
