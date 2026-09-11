@@ -16,6 +16,7 @@ config = read("app/src/main/java/app/lomehakim/pilot/AppConfig.java")
 secure = read("app/src/main/java/app/lomehakim/pilot/SecureStore.java")
 quick = read("app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java")
 one_tap = read("app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java")
+widget_provider = read("app/src/main/java/app/lomehakim/pilot/QuickHelpWidgetProvider.java")
 widget_info = read("app/src/main/res/xml/quick_help_widget_info.xml")
 shortcuts = read("app/src/main/res/xml/shortcuts.xml")
 org_raw = read("org-config/content-he.json")
@@ -43,6 +44,13 @@ def absent(text, needle):
     return needle not in text
 
 
+setup_manifest = ""
+if 'android:name="app.lomehakim.pilot.OneTapSetupActivity"' in manifest:
+    setup_manifest = manifest.split('android:name="app.lomehakim.pilot.OneTapSetupActivity"', 1)[1].split('</activity>', 1)[0]
+quick_manifest = ""
+if 'android:name="app.lomehakim.pilot.QuickHelpActivity"' in manifest:
+    quick_manifest = manifest.split('android:name="app.lomehakim.pilot.QuickHelpActivity"', 1)[1].split('/>', 1)[0]
+
 # Android privacy / manifest
 check("01 backup disabled", has(manifest, 'android:allowBackup="false"'))
 check("02 cleartext disabled", has(manifest, 'android:usesCleartextTraffic="false"'))
@@ -56,7 +64,7 @@ check("09 no precise location permission", absent(manifest, "android.permission.
 check("10 no coarse location permission", absent(manifest, "android.permission.ACCESS_COARSE_LOCATION"))
 check("11 no microphone permission", absent(manifest, "android.permission.RECORD_AUDIO"))
 check("12 main activity exported for launcher", 'android:name="app.lomehakim.pilot.MainActivity"' in manifest and 'android:exported="true"' in manifest)
-check("13 quick-help activity private", 'android:name="app.lomehakim.pilot.QuickHelpActivity"' in manifest and 'android:exported="false"' in manifest)
+check("13 quick-help activity private", 'android:name="app.lomehakim.pilot.QuickHelpActivity"' in manifest and 'android:exported="false"' in quick_manifest)
 check("14 widget receiver private", 'android:name="app.lomehakim.pilot.QuickHelpWidgetProvider"' in manifest and 'android:exported="false"' in manifest)
 check("15 static shortcut metadata wired", 'android.app.shortcuts' in manifest)
 
@@ -117,10 +125,16 @@ check(
     and "serviceById" not in quick
 )
 check(
-    "58 one-tap SOS requires calm-time consent and hardened send callback",
+    "58 one-tap SOS permission lifecycle, widget binding and duplicate-send protections",
     "Manifest.permission.SEND_SMS" in one_tap
     and "requestPermissions" in one_tap
     and "if (!config.setOneTapContact" in one_tap
+    and "STATE_PERMISSION_IN_FLIGHT" in one_tap
+    and "onSaveInstanceState" in one_tap
+    and 'android:noHistory="true"' not in setup_manifest
+    and "QuickHelpWidgetProvider.updateWidget" in one_tap
+    and "updateAppWidget" in widget_provider
+    and 'android:launchMode="singleTask"' in quick_manifest
     and "OneTapSetupActivity" in widget_info
     and "UUID.randomUUID()" in quick
     and "PendingIntent.FLAG_ONE_SHOT" in quick
@@ -148,7 +162,7 @@ check("73 web action controls exceed 48px", "min-height:54px" in web_css)
 check("74 reduced-motion preference respected", "prefers-reduced-motion" in web_css)
 check("75 dark-mode preference respected", "prefers-color-scheme:dark" in web_css)
 check("76 web bundle has no common analytics trackers", all(x not in (web_index + web_js + web_guard).lower() for x in ["google-analytics", "googletagmanager", "facebook.net", "mixpanel", "amplitude"]))
-check("77 PWA is standalone, encrypted-only, and private-light routed", web_manifest.get("display") == "standalone" and "CACHE" in web_sw and "SECURE_STORAGE_UNAVAILABLE" in web_js and "plain:obj" not in web_js and "שום גוף רשמי לא מקבל את הלחיצה" in web_js)
+check("77 PWA is standalone, encrypted-only, and private-light routed", web_manifest.get("display") == "standalone" and "CACHE" in web_sw and "SECURE_STORAGE_UNAVAILABLE" in web_js and "plain:obj" not in web_js and "שום גוף רשמי לא מקבל את הלחיצה" in web_js and "פיילוט" not in web_index)
 
 if len(results) != 77:
     print(f"INTERNAL ERROR: expected 77 checks, got {len(results)}")
