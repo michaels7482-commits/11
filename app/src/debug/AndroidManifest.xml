@@ -5,7 +5,7 @@
         <!-- Debug-only export so emulator smoke tests can launch the urgent entry point directly.
              Production/main manifest keeps QuickHelpActivity non-exported. -->
         <activity
-            android:name=".QuickHelpActivity"
+            android:name="app.lomehakim.pilot.QuickHelpActivity"
             android:exported="true"
             tools:replace="android:exported" />
     </application>
