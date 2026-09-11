@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Core safety function only: after explicit calm-time opt-in, the SOS widget can send
+         one prepared SMS to the private trusted contact selected by the user. The app does
+         not request READ_SMS, RECEIVE_SMS, READ_CONTACTS, CALL_PHONE, or location. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+
     <application
         android:allowBackup="false"
         android:fullBackupContent="@xml/backup_rules_legacy"
@@ -10,6 +15,16 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
+
+        <activity
+            android:name="app.lomehakim.pilot.OneTapSetupActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name="app.lomehakim.pilot.QuickHelpActivity"
