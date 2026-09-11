@@ -42,10 +42,28 @@ jobs:
           manifest='app/src/main/AndroidManifest.xml'
           ! grep -q 'android.permission.INTERNET' "$manifest"
           ! grep -q 'android.permission.READ_CONTACTS' "$manifest"
-          ! grep -q 'android.permission.SEND_SMS' "$manifest"
+          ! grep -q 'android.permission.READ_SMS' "$manifest"
+          ! grep -q 'android.permission.RECEIVE_SMS' "$manifest"
           ! grep -q 'android.permission.CALL_PHONE' "$manifest"
+          ! grep -q 'android.permission.ACCESS_FINE_LOCATION' "$manifest"
+          ! grep -q 'android.permission.ACCESS_COARSE_LOCATION' "$manifest"
+          grep -q 'android.permission.SEND_SMS' "$manifest"
           grep -q 'android:allowBackup="false"' "$manifest"
           grep -q 'android:dataExtractionRules="@xml/backup_rules"' "$manifest"
+
+      - name: One-tap SOS gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java
+          grep -q 'requestPermissions(new String\[]{Manifest.permission.SEND_SMS}' app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java
+          grep -q 'oneTapSmsEnabled' app/src/main/java/app/lomehakim/pilot/AppConfig.java
+          grep -q 'sendTextMessage' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
+          grep -q 'sendMultipartTextMessage' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
+          grep -q 'android:configure="app.lomehakim.pilot.OneTapSetupActivity"' app/src/main/res/xml/quick_help_widget_info.xml
+          grep -A8 'OneTapSetupActivity' app/src/main/AndroidManifest.xml | grep -q 'android:exported="true"'
+          grep -A4 'QuickHelpActivity' app/src/main/AndroidManifest.xml | grep -q 'android:exported="false"'
+          ! grep -q 'serviceById' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
 
       - name: Organization content gate
         shell: bash
