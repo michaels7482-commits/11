@@ -1,0 +1,82 @@
+name: Pilot QA Gates
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+
+      - name: Privacy permission gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest='app/src/main/AndroidManifest.xml'
+          ! grep -q 'android.permission.INTERNET' "$manifest"
+          ! grep -q 'android.permission.READ_CONTACTS' "$manifest"
+          ! grep -q 'android.permission.SEND_SMS' "$manifest"
+          ! grep -q 'android.permission.CALL_PHONE' "$manifest"
+          grep -q 'android:allowBackup="false"' "$manifest"
+          grep -q 'android:dataExtractionRules="@xml/backup_rules"' "$manifest"
+
+      - name: Support directory gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          config='app/src/main/java/app/lomehakim/pilot/AppConfig.java'
+          grep -q '"natal"' "$config"
+          grep -q '"\*3362"' "$config"
+          grep -q '"one_soul"' "$config"
+          grep -q '"\*8944"' "$config"
+          grep -q '"eran"' "$config"
+          grep -q '"1201"' "$config"
+          grep -q '"halumbulance"' "$config"
+          grep -q '"02-6466466"' "$config"
+
+      - name: Quick access gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f app/src/main/java/app/lomehakim/pilot/QuickHelpWidgetProvider.java
+          test -f app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
+          test -f app/src/main/res/xml/shortcuts.xml
+          grep -q 'android.app.shortcuts' app/src/main/AndroidManifest.xml
+
+      - name: Build
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: Android lint
+        run: gradle :app:lintDebug --stacktrace
+
+      - name: Upload QA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-qa-reports
+          path: |
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.xml
+          if-no-files-found: ignore
+          retention-days: 7
