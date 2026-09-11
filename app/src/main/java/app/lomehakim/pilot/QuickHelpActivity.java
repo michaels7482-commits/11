@@ -1,51 +1,30 @@
 package app.lomehakim.pilot;
 
-import android.Manifest;
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
-import android.content.BroadcastReceiver;
-import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
-import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.telephony.SmsManager;
-import android.telephony.SubscriptionManager;
-import android.view.Gravity;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.List;
-import java.util.UUID;
 
 public class QuickHelpActivity extends Activity {
-    private static final String ACTION_SMS_SENT_PREFIX = "app.lomehakim.pilot.SOS_SMS_SENT.";
-    private static final long SEND_CONFIRMATION_TIMEOUT_MS = 20000L;
     private AppConfig config;
-    private BroadcastReceiver sentReceiver;
-    private boolean awaitingSmsResult = false;
-    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         config = AppConfig.load(this);
 
-        // Direct one-tap SOS is intentionally stricter than the normal RED flow:
-        // it sends only to the exact contact explicitly selected during calm-time setup.
-        // It never silently substitutes another RED contact.
+        // The community pilot is deliberately permissionless: the exact private RED contact
+        // chosen during calm-time setup is never contacted in the background. One widget tap
+        // opens the phone's SMS composer already addressed and filled; Android/the messaging
+        // app remains responsible for the final Send action.
         AppConfig.SupportContact oneTap = explicitOneTapContact();
-        if (config.oneTapSmsEnabled
-                && oneTap != null
-                && checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-            sendOneTapSms(oneTap);
+        if (oneTap != null && openPreparedSms(oneTap)) {
+            finish();
             return;
         }
         showQuickHelp();
@@ -57,96 +36,18 @@ public class QuickHelpActivity extends Activity {
         return selected != null && selected.red ? selected : null;
     }
 
-    private void sendOneTapSms(AppConfig.SupportContact contact) {
-        String message = config.oneTapMessage;
-        showSendingState(contact.name);
+    private boolean openPreparedSms(AppConfig.SupportContact contact) {
+        String message = "🔴 צריך עזרה עכשיו\n" + config.oneTapMessage;
+        Intent i = new Intent(Intent.ACTION_SENDTO);
+        i.setData(Uri.parse("smsto:" + Uri.encode(contact.phone)));
+        i.putExtra("sms_body", message);
         try {
-            SmsManager base = getSystemService(SmsManager.class);
-            if (base == null) throw new IllegalStateException("SMS service unavailable");
-
-            int subId = SmsManager.getDefaultSmsSubscriptionId();
-            if (subId == SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
-                throw new IllegalStateException("No default SMS subscription");
-            }
-            SmsManager sms = Build.VERSION.SDK_INT >= 31
-                    ? base.createForSubscriptionId(subId)
-                    : SmsManager.getSmsManagerForSubscriptionId(subId);
-
-            List<String> parts = sms.divideMessage(message);
-            if (parts.size() != 1) throw new IllegalStateException("SOS message unexpectedly requires multipart SMS");
-
-            // A per-send random action makes the result callback difficult for another app to spoof
-            // on older Android releases where dynamic receiver export flags are unavailable.
-            String sentAction = ACTION_SMS_SENT_PREFIX + UUID.randomUUID();
-            registerSmsResultReceiver(contact, sentAction);
-            Intent sent = new Intent(sentAction).setPackage(getPackageName());
-            PendingIntent sentIntent = PendingIntent.getBroadcast(
-                    this,
-                    sentAction.hashCode(),
-                    sent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
-
-            awaitingSmsResult = true;
-            sms.sendTextMessage(contact.phone, null, message, sentIntent, null);
-            handler.postDelayed(() -> {
-                if (!awaitingSmsResult) return;
-                awaitingSmsResult = false;
-                unregisterSmsReceiverSafely();
-                Toast.makeText(this, "לא התקבל אישור שליחה. נפתחות חלופות עכשיו.", Toast.LENGTH_LONG).show();
-                showQuickHelp();
-            }, SEND_CONFIRMATION_TIMEOUT_MS);
-        } catch (Exception e) {
-            awaitingSmsResult = false;
-            unregisterSmsReceiverSafely();
-            Toast.makeText(this, "ה־SMS לא נשלח. נפתחות חלופות עכשיו.", Toast.LENGTH_LONG).show();
-            showQuickHelp();
+            startActivity(i);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "לא נמצאה אפליקציית SMS. נפתחות חלופות עכשיו.", Toast.LENGTH_LONG).show();
+            return false;
         }
-    }
-
-    @SuppressLint("UnspecifiedRegisterReceiverFlag")
-    private void registerSmsResultReceiver(AppConfig.SupportContact contact, String expectedAction) {
-        sentReceiver = new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                if (!expectedAction.equals(intent.getAction()) || !awaitingSmsResult) return;
-                awaitingSmsResult = false;
-                handler.removeCallbacksAndMessages(null);
-                unregisterSmsReceiverSafely();
-                if (getResultCode() == Activity.RESULT_OK) {
-                    Toast.makeText(QuickHelpActivity.this,
-                            "הטלפון אישר שה־SOS יצא לשליחה ל־" + contact.name,
-                            Toast.LENGTH_LONG).show();
-                    finish();
-                } else {
-                    Toast.makeText(QuickHelpActivity.this, "ה־SMS לא נשלח. נפתחות חלופות עכשיו.", Toast.LENGTH_LONG).show();
-                    showQuickHelp();
-                }
-            }
-        };
-        IntentFilter filter = new IntentFilter(expectedAction);
-        if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(sentReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            // Android 12L and older do not expose the receiver-export flag overload used on API 33+.
-            // The callback action is random per send and the PendingIntent is package-scoped + one-shot.
-            registerReceiver(sentReceiver, filter);
-        }
-    }
-
-    private void unregisterSmsReceiverSafely() {
-        if (sentReceiver == null) return;
-        try { unregisterReceiver(sentReceiver); } catch (Exception ignored) { }
-        sentReceiver = null;
-    }
-
-    private void showSendingState(String name) {
-        TextView t = new TextView(this);
-        t.setText("SOS\nשולח הודעה ל־" + name + "…");
-        t.setTextSize(24);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(32, 48, 32, 48);
-        t.setContentDescription("שולח עכשיו הודעת SOS לאדם שבחרת מראש");
-        setContentView(t);
     }
 
     private void showQuickHelp() {
@@ -163,27 +64,25 @@ public class QuickHelpActivity extends Activity {
         }
 
         AppConfig.SupportContact first = redContacts.get(0);
-        String extra;
-        if (config.oneTapSmsEnabled && explicitOneTapContact() == null) {
-            extra = " יעד ה־SOS שנבחר בעבר כבר לא פעיל באדום, לכן לא נשלחה הודעה אוטומטית. בחר יעד מחדש בזמן רגוע.";
-        } else if (config.oneTapSmsEnabled) {
-            extra = " מצב SOS בלחיצה אחת אינו זמין כרגע, לכן מוצגות חלופות.";
-        } else {
-            extra = " אפשר להפעיל SOS בלחיצה אחת מראש בעת הוספת הווידג׳ט.";
-        }
+        String targetNote = explicitOneTapContact() == null
+                ? " אפשר להגדיר מראש יעד SOS מהיר בווידג׳ט."
+                : " יעד ה־SOS המהיר שלך הוא " + explicitOneTapContact().name + ".";
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("🔴 צריך עזרה עכשיו")
-                .setMessage("הכפתור הזה פונה רק לאנשים שהגדרת לאדום. שום גוף רשמי לא מקבל את הלחיצה." + extra)
-                .setPositiveButton("WhatsApp ל־" + first.name, (d, w) -> {
+                .setMessage("המסך הזה פונה רק לאנשים שהגדרת לאדום. שום גוף רשמי לא מקבל את הלחיצה." + targetNote)
+                .setPositiveButton("SMS מוכן ל־" + first.name, (d, w) -> {
+                    if (openPreparedSms(first)) finish();
+                    else showQuickHelp();
+                })
+                .setNeutralButton("WhatsApp ל־" + first.name, (d, w) -> {
                     openWhatsApp(first.phone, "🔴 צריך עזרה עכשיו\n" + config.redMessage);
                     finish();
                 })
-                .setNeutralButton(redContacts.size() > 1 ? "אדם אחר מהאדום" : "פתח רמזור", (d, w) -> {
+                .setNegativeButton(redContacts.size() > 1 ? "אדם אחר / חיוג" : "חיוג / רמזור", (d, w) -> {
                     if (redContacts.size() > 1) showOtherRedContacts(redContacts);
-                    else openMainRed();
+                    else showContactActions(first);
                 })
-                .setNegativeButton("ביטול", (d, w) -> finish())
                 .create();
         dialog.setOnCancelListener(d -> finish());
         dialog.show();
@@ -205,11 +104,19 @@ public class QuickHelpActivity extends Activity {
     private void showContactActions(AppConfig.SupportContact c) {
         new AlertDialog.Builder(this)
                 .setTitle(c.name)
-                .setItems(new String[]{"WhatsApp — הודעה מוכנה", "חיוג"}, (d, which) -> {
-                    if (which == 0) openWhatsApp(c.phone, "🔴 צריך עזרה עכשיו\n" + config.redMessage);
-                    else openDialer(c.phone);
-                    finish();
+                .setItems(new String[]{"SMS — הודעה מוכנה", "WhatsApp — הודעה מוכנה", "חיוג"}, (d, which) -> {
+                    if (which == 0) {
+                        if (!openPreparedSms(c)) showQuickHelp();
+                        else finish();
+                    } else if (which == 1) {
+                        openWhatsApp(c.phone, "🔴 צריך עזרה עכשיו\n" + config.redMessage);
+                        finish();
+                    } else {
+                        openDialer(c.phone);
+                        finish();
+                    }
                 })
+                .setNeutralButton("פתח רמזור", (d, w) -> openMainRed())
                 .setNegativeButton("חזרה", (d, w) -> showQuickHelp())
                 .setOnCancelListener(d -> finish())
                 .show();
@@ -249,12 +156,5 @@ public class QuickHelpActivity extends Activity {
         if (d.startsWith("00")) d = d.substring(2);
         if (d.startsWith("0") && d.length() >= 9) d = "972" + d.substring(1);
         return d;
-    }
-
-    @Override
-    protected void onDestroy() {
-        handler.removeCallbacksAndMessages(null);
-        unregisterSmsReceiverSafely();
-        super.onDestroy();
     }
 }
