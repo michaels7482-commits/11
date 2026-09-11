@@ -3,19 +3,33 @@ package app.lomehakim.pilot;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.telephony.SmsManager;
+import android.telephony.SubscriptionManager;
+import android.view.Gravity;
+import android.widget.TextView;
 import android.widget.Toast;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class QuickHelpActivity extends Activity {
+    private static final String ACTION_SMS_SENT = "app.lomehakim.pilot.SOS_SMS_SENT";
+    private static final long SEND_CONFIRMATION_TIMEOUT_MS = 20000L;
     private AppConfig config;
+    private BroadcastReceiver sentReceiver;
+    private boolean awaitingSmsResult = false;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,22 +47,89 @@ public class QuickHelpActivity extends Activity {
     }
 
     private void sendOneTapSms(AppConfig.SupportContact contact) {
-        String message = "🔴 צריך עזרה עכשיו\n" + config.redMessage;
+        // Keep the direct SOS intentionally short so it normally fits a single Hebrew SMS.
+        // The longer editable RED copy remains available in WhatsApp/manual flows.
+        String message = "צריך עזרה עכשיו. בבקשה צור/י איתי קשר מיד. קשה לי לדבר.";
+        showSendingState(contact.name);
         try {
-            SmsManager sms = getSystemService(SmsManager.class);
-            if (sms == null) throw new IllegalStateException("SMS service unavailable");
-            ArrayList<String> parts = sms.divideMessage(message);
-            if (parts.size() <= 1) {
-                sms.sendTextMessage(contact.phone, null, message, null, null);
-            } else {
-                sms.sendMultipartTextMessage(contact.phone, null, parts, null, null);
+            SmsManager base = getSystemService(SmsManager.class);
+            if (base == null) throw new IllegalStateException("SMS service unavailable");
+
+            int subId = SmsManager.getDefaultSmsSubscriptionId();
+            if (subId == SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+                throw new IllegalStateException("No default SMS subscription");
             }
-            Toast.makeText(this, "SOS נשלח ב־SMS ל־" + contact.name, Toast.LENGTH_LONG).show();
-            finish();
+            SmsManager sms = Build.VERSION.SDK_INT >= 31
+                    ? base.createForSubscriptionId(subId)
+                    : SmsManager.getSmsManagerForSubscriptionId(subId);
+
+            List<String> parts = sms.divideMessage(message);
+            if (parts.size() != 1) throw new IllegalStateException("SOS message unexpectedly requires multipart SMS");
+
+            registerSmsResultReceiver(contact);
+            Intent sent = new Intent(ACTION_SMS_SENT).setPackage(getPackageName());
+            PendingIntent sentIntent = PendingIntent.getBroadcast(
+                    this,
+                    9101,
+                    sent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+            awaitingSmsResult = true;
+            sms.sendTextMessage(contact.phone, null, message, sentIntent, null);
+            handler.postDelayed(() -> {
+                if (!awaitingSmsResult) return;
+                awaitingSmsResult = false;
+                unregisterSmsReceiverSafely();
+                Toast.makeText(this, "לא התקבל אישור שליחה. נפתחות חלופות עכשיו.", Toast.LENGTH_LONG).show();
+                showQuickHelp();
+            }, SEND_CONFIRMATION_TIMEOUT_MS);
         } catch (Exception e) {
+            awaitingSmsResult = false;
+            unregisterSmsReceiverSafely();
             Toast.makeText(this, "ה־SMS לא נשלח. נפתחות חלופות עכשיו.", Toast.LENGTH_LONG).show();
             showQuickHelp();
         }
+    }
+
+    private void registerSmsResultReceiver(AppConfig.SupportContact contact) {
+        sentReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (!ACTION_SMS_SENT.equals(intent.getAction()) || !awaitingSmsResult) return;
+                awaitingSmsResult = false;
+                handler.removeCallbacksAndMessages(null);
+                unregisterSmsReceiverSafely();
+                if (getResultCode() == Activity.RESULT_OK) {
+                    Toast.makeText(QuickHelpActivity.this, "SOS נשלח ב־SMS ל־" + contact.name, Toast.LENGTH_LONG).show();
+                    finish();
+                } else {
+                    Toast.makeText(QuickHelpActivity.this, "ה־SMS לא נשלח. נפתחות חלופות עכשיו.", Toast.LENGTH_LONG).show();
+                    showQuickHelp();
+                }
+            }
+        };
+        IntentFilter filter = new IntentFilter(ACTION_SMS_SENT);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(sentReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(sentReceiver, filter);
+        }
+    }
+
+    private void unregisterSmsReceiverSafely() {
+        if (sentReceiver == null) return;
+        try { unregisterReceiver(sentReceiver); } catch (Exception ignored) { }
+        sentReceiver = null;
+    }
+
+    private void showSendingState(String name) {
+        TextView t = new TextView(this);
+        t.setText("SOS\nשולח הודעה ל־" + name + "…");
+        t.setTextSize(24);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(32, 48, 32, 48);
+        t.setContentDescription("שולח עכשיו הודעת SOS לאדם שבחרת מראש");
+        setContentView(t);
     }
 
     private void showQuickHelp() {
@@ -145,5 +226,12 @@ public class QuickHelpActivity extends Activity {
         if (d.startsWith("00")) d = d.substring(2);
         if (d.startsWith("0") && d.length() >= 9) d = "972" + d.substring(1);
         return d;
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        unregisterSmsReceiverSafely();
+        super.onDestroy();
     }
 }
