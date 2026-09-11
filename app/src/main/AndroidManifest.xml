@@ -31,7 +31,9 @@
             android:name="app.lomehakim.pilot.QuickHelpActivity"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:noHistory="true" />
+            android:noHistory="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|fontScale|density|locale|layoutDirection" />
 
         <activity
             android:name="app.lomehakim.pilot.MainActivity"
