@@ -1,4 +1,4 @@
-name: Pilot QA Gates
+name: Product Release QA Gates
 
 on:
   workflow_dispatch:
@@ -48,6 +48,8 @@ jobs:
           ! grep -q 'android.permission.ACCESS_FINE_LOCATION' "$manifest"
           ! grep -q 'android.permission.ACCESS_COARSE_LOCATION' "$manifest"
           grep -q 'android.permission.SEND_SMS' "$manifest"
+          grep -q 'android.hardware.telephony' "$manifest"
+          grep -q 'android:required="false"' "$manifest"
           grep -q 'android:allowBackup="false"' "$manifest"
           grep -q 'android:dataExtractionRules="@xml/backup_rules"' "$manifest"
 
@@ -55,21 +57,33 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java
-          grep -q 'requestPermissions(new String\[]{Manifest.permission.SEND_SMS}' app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java
-          grep -q 'oneTapSmsEnabled' app/src/main/java/app/lomehakim/pilot/AppConfig.java
-          grep -q 'sendTextMessage' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
-          grep -q 'sendMultipartTextMessage' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
+          setup='app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java'
+          quick='app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java'
+          config='app/src/main/java/app/lomehakim/pilot/AppConfig.java'
+          test -f "$setup"
+          grep -q 'requestPermissions(new String\[]{Manifest.permission.SEND_SMS}' "$setup"
+          grep -q 'FEATURE_TELEPHONY_MESSAGING' "$setup"
+          grep -q 'oneTapSmsEnabled' "$config"
+          grep -q 'oneTapContactId' "$config"
+          grep -q 'String oneTapMessage' "$config"
+          grep -q 'config.oneTapMessage' "$quick"
+          grep -q 'PendingIntent.getBroadcast' "$quick"
+          grep -q 'sendTextMessage' "$quick"
+          grep -q 'getResultCode() == Activity.RESULT_OK' "$quick"
+          grep -q 'SEND_CONFIRMATION_TIMEOUT_MS' "$quick"
+          grep -q 'parts.size() != 1' "$quick"
+          ! grep -q 'sendMultipartTextMessage' "$quick"
           grep -q 'android:configure="app.lomehakim.pilot.OneTapSetupActivity"' app/src/main/res/xml/quick_help_widget_info.xml
           grep -A8 'OneTapSetupActivity' app/src/main/AndroidManifest.xml | grep -q 'android:exported="true"'
           grep -A4 'QuickHelpActivity' app/src/main/AndroidManifest.xml | grep -q 'android:exported="false"'
-          ! grep -q 'serviceById' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
+          ! grep -q 'serviceById' "$quick"
 
       - name: Organization content gate
         shell: bash
         run: |
           set -euo pipefail
           python3 -m json.tool org-config/content-he.json >/dev/null
+          grep -q 'oneTapMessage' org-config/content-he.json
           grep -q 'privateContactsNeverIncludedHere' org-config/content-he.json
           grep -q 'clinicalCopyApprovalRequired' org-config/content-he.json
           grep -q 'officialNumbersReverificationRequired' org-config/content-he.json
@@ -156,7 +170,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pilot-qa-reports
+          name: product-qa-reports
           path: |
             app/build/reports/lint-results-debug.html
             app/build/reports/lint-results-debug.xml
