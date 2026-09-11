@@ -8,7 +8,6 @@ import android.util.Base64;
 
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
-import java.security.SecureRandom;
 
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
@@ -29,11 +28,16 @@ final class SecureStore {
 
     void save(String plaintext) throws Exception {
         SecretKey key = getOrCreateKey();
-        byte[] iv = new byte[12];
-        new SecureRandom().nextBytes(iv);
 
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, iv));
+        // Let Android Keystore generate a fresh randomized IV. Supplying our own IV is
+        // rejected by modern Keystore implementations unless caller-controlled nonces
+        // are explicitly enabled, which we intentionally do not allow.
+        cipher.init(Cipher.ENCRYPT_MODE, key);
+        byte[] iv = cipher.getIV();
+        if (iv == null || iv.length == 0) {
+            throw new IllegalStateException("Android Keystore did not provide an IV");
+        }
         byte[] encrypted = cipher.doFinal(plaintext.getBytes(StandardCharsets.UTF_8));
 
         String value = Base64.encodeToString(iv, Base64.NO_WRAP)
