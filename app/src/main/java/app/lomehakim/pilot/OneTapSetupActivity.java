@@ -115,9 +115,12 @@ public class OneTapSetupActivity extends Activity {
             AppConfig.SupportContact c = contacts.get(i);
             labels[i] = c.name + " · " + c.role;
         }
+
+        // Android's stock AlertDialog does not reliably render both setMessage() and
+        // setItems() together on every API/theme combination. This chooser is a safety-
+        // critical path, so keep the target list directly visible and tappable.
         new AlertDialog.Builder(this)
-                .setTitle("למי SOS בלחיצה אחת יישלח?")
-                .setMessage("בוחרים עכשיו בזמן רגוע. אחר כך לחיצה אחת בלבד על הווידג׳ט האדום תשתמש רק באדם הזה.")
+                .setTitle("למי SOS בלחיצה אחת יישלח? בוחרים עכשיו בזמן רגוע")
                 .setItems(labels, (d, which) -> {
                     AppConfig.SupportContact chosen = contacts.get(which);
                     if (!config.setOneTapContact(chosen.id)) {
