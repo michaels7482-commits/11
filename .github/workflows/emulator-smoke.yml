@@ -46,10 +46,10 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
-            set -euo pipefail
+            set -eu
             adb install -r app/build/outputs/apk/debug/app-debug.apk
 
-            # Normal first launch: setup may be visible. Verify process/activity, then dismiss it and verify home UI.
+            # Clean launch and verify the first-run flow/home screen.
             adb shell am force-stop app.lomehakim.pilot
             adb shell am start -W -n app.lomehakim.pilot/.MainActivity
             sleep 2
@@ -57,6 +57,8 @@ jobs:
             adb shell uiautomator dump /sdcard/first.xml
             adb pull /sdcard/first.xml first.xml
             grep -Eq 'מכינים את הכפתור בזמן רגוע|לא מחכים לקצה' first.xml
+
+            # Dismiss first-run dialog when present and inspect the home UI.
             adb shell input keyevent 4 || true
             sleep 1
             adb shell uiautomator dump /sdcard/home.xml
@@ -65,9 +67,11 @@ jobs:
             grep -q 'משהו מתחיל לעלות' home.xml
             grep -q 'קשה לי עכשיו' home.xml
             grep -q 'צריך עזרה עכשיו' home.xml
+            grep -q 'האנשים שלי' home.xml
+            grep -q 'עזרה רשמית שאני רוצה לראות' home.xml
             adb exec-out screencap -p > smoke-main.png
 
-            # Quick red path runs inside the app UID so the non-exported activity remains private.
+            # Quick red path: a private in-app shortcut/widget target.
             adb shell run-as app.lomehakim.pilot am start -W -n app.lomehakim.pilot/.QuickHelpActivity
             sleep 1
             adb shell uiautomator dump /sdcard/red.xml
@@ -75,6 +79,12 @@ jobs:
             grep -q 'צריך עזרה עכשיו' red.xml
             grep -Eq 'נט״ל|נפש אחת|ער״ן|הלומבולנס|פתח את האפליקציה' red.xml
             adb exec-out screencap -p > smoke-red.png
+
+            # Verify there is no broad sensitive permission after install.
+            adb shell dumpsys package app.lomehakim.pilot > package.txt
+            ! grep -q 'android.permission.READ_CONTACTS: granted=true' package.txt
+            ! grep -q 'android.permission.SEND_SMS: granted=true' package.txt
+            ! grep -q 'android.permission.CALL_PHONE: granted=true' package.txt
 
             # No fatal runtime crash from the app.
             if adb logcat -d '*:E' | grep -E 'FATAL EXCEPTION|AndroidRuntime.*app.lomehakim.pilot'; then
@@ -92,5 +102,6 @@ jobs:
             first.xml
             home.xml
             red.xml
+            package.txt
           if-no-files-found: ignore
           retention-days: 7
