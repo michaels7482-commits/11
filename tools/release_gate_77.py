@@ -44,9 +44,6 @@ def absent(text, needle):
     return needle not in text
 
 
-setup_manifest = ""
-if 'android:name="app.lomehakim.pilot.OneTapSetupActivity"' in manifest:
-    setup_manifest = manifest.split('android:name="app.lomehakim.pilot.OneTapSetupActivity"', 1)[1].split('</activity>', 1)[0]
 quick_manifest = ""
 if 'android:name="app.lomehakim.pilot.QuickHelpActivity"' in manifest:
     quick_manifest = manifest.split('android:name="app.lomehakim.pilot.QuickHelpActivity"', 1)[1].split('/>', 1)[0]
@@ -58,7 +55,7 @@ check("03 data extraction rules present", has(manifest, 'android:dataExtractionR
 check("04 legacy backup rules present", has(manifest, 'android:fullBackupContent="@xml/backup_rules_legacy"'))
 check("05 no INTERNET permission", absent(manifest, "android.permission.INTERNET"))
 check("06 no broad contacts permission", absent(manifest, "android.permission.READ_CONTACTS"))
-check("07 emergency SEND_SMS only; no SMS reading/receiving", has(manifest, "android.permission.SEND_SMS") and absent(manifest, "android.permission.READ_SMS") and absent(manifest, "android.permission.RECEIVE_SMS"))
+check("07 no privileged SMS permissions in shareable pilot", absent(manifest, "android.permission.SEND_SMS") and absent(manifest, "android.permission.READ_SMS") and absent(manifest, "android.permission.RECEIVE_SMS"))
 check("08 no direct-call permission", absent(manifest, "android.permission.CALL_PHONE"))
 check("09 no precise location permission", absent(manifest, "android.permission.ACCESS_FINE_LOCATION"))
 check("10 no coarse location permission", absent(manifest, "android.permission.ACCESS_COARSE_LOCATION"))
@@ -117,28 +114,26 @@ check("54 manual SMS uses SENDTO handoff", "Intent.ACTION_SENDTO" in main and "s
 check("55 calls use dialer handoff", "Intent.ACTION_DIAL" in main)
 check("56 manual traffic-light flow states nothing is sent until choice", "שום דבר לא נשלח" in main)
 check(
-    "57 one-tap SOS is exact private RED target and fails closed",
+    "57 quick SOS is exact private RED target and permissionless",
     "contactById(config.oneTapContactId)" in quick
     and "selected != null && selected.red ? selected : null" in config
     and "for (SupportContact c : contacts) if (c.red) return c;" not in config
-    and "sendTextMessage" in quick
+    and "Intent.ACTION_SENDTO" in quick
+    and "smsto:" in quick
+    and "config.oneTapMessage" in quick
+    and "SmsManager" not in quick
     and "serviceById" not in quick
 )
 check(
-    "58 one-tap SOS permission lifecycle, widget binding and duplicate-send protections",
-    "Manifest.permission.SEND_SMS" in one_tap
-    and "requestPermissions" in one_tap
-    and "if (!config.setOneTapContact" in one_tap
-    and "STATE_PERMISSION_IN_FLIGHT" in one_tap
-    and "onSaveInstanceState" in one_tap
-    and 'android:noHistory="true"' not in setup_manifest
+    "58 quick SOS setup is explicit, widget-bound and needs no restricted permission",
+    "config.setOneTapContact" in one_tap
+    and "requestPermissions" not in one_tap
+    and "Manifest.permission.SEND_SMS" not in one_tap
     and "QuickHelpWidgetProvider.updateWidget" in one_tap
     and "updateAppWidget" in widget_provider
     and 'android:launchMode="singleTask"' in quick_manifest
     and "OneTapSetupActivity" in widget_info
-    and "UUID.randomUUID()" in quick
-    and "PendingIntent.FLAG_ONE_SHOT" in quick
-    and "SEND_CONFIRMATION_TIMEOUT_MS" in quick
+    and "השליחה עצמה מאושרת באפליקציית ההודעות" in one_tap
 )
 
 # Accessibility / design / low cognitive load
