@@ -49,127 +49,63 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
-            set -eu
-            PKG=app.lomehakim.pilot.release1
-            MAIN=app.lomehakim.pilot.MainActivity
-            QUICK=app.lomehakim.pilot.QuickHelpActivity
-
-            cat > /tmp/ui.py <<'PY'
-            import re, subprocess, sys, time, xml.etree.ElementTree as ET
-
-            def dump(path='/sdcard/ui.xml'):
-                subprocess.run(['adb','shell','uiautomator','dump',path], check=False, stdout=subprocess.DEVNULL)
-                data=subprocess.check_output(['adb','exec-out','cat',path])
-                return ET.fromstring(data.decode('utf-8'))
-
-            def center(bounds):
-                nums=list(map(int,re.findall(r'\d+', bounds)))
-                return ((nums[0]+nums[2])//2,(nums[1]+nums[3])//2)
-
-            cmd=sys.argv[1]
-            value=sys.argv[2] if len(sys.argv)>2 else ''
-            root=dump()
-            nodes=list(root.iter('node'))
-
-            if cmd=='tap-text':
-                matches=[n for n in nodes if n.attrib.get('text')==value]
-                if not matches:
-                    matches=[n for n in nodes if value in n.attrib.get('text','')]
-                if not matches:
-                    raise SystemExit('text not found: '+value)
-                x,y=center(matches[0].attrib['bounds'])
-                subprocess.check_call(['adb','shell','input','tap',str(x),str(y)])
-            elif cmd=='tap-edit':
-                idx=int(value)
-                edits=[n for n in nodes if n.attrib.get('class')=='android.widget.EditText']
-                if idx>=len(edits):
-                    raise SystemExit(f'edit index {idx} missing; found {len(edits)}')
-                x,y=center(edits[idx].attrib['bounds'])
-                subprocess.check_call(['adb','shell','input','tap',str(x),str(y)])
-            elif cmd=='has-text':
-                if not any(value in n.attrib.get('text','') for n in nodes):
-                    raise SystemExit('text not found: '+value)
-            elif cmd=='not-text':
-                if any(value in n.attrib.get('text','') for n in nodes):
-                    raise SystemExit('unexpected text found: '+value)
-            PY
-
-            tap_text() { python3 /tmp/ui.py tap-text "$1"; sleep 1; }
-            has_text() { python3 /tmp/ui.py has-text "$1"; }
-            not_text() { python3 /tmp/ui.py not-text "$1"; }
-            tap_edit() { python3 /tmp/ui.py tap-edit "$1"; sleep 0.5; }
-
-            PRODUCT=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["product"]["name"])')
-            GREEN=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["levels"]["green"]["title"])')
-            YELLOW=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["levels"]["yellow"]["title"])')
-            RED=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["levels"]["red"]["title"])')
-
             adb wait-for-device
             adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell am force-stop "$PKG"
-            adb shell am start -W -n "$PKG/$MAIN"
+            adb shell am force-stop app.lomehakim.pilot.release1
+            adb shell am start -W -n app.lomehakim.pilot.release1/app.lomehakim.pilot.MainActivity
             sleep 3
-            adb shell dumpsys activity activities | grep -q "$PKG/$MAIN"
-
-            # First-run dialog must be explicitly about trusted people, not institutions.
-            has_text 'מכינים את הרמזור בזמן רגוע'
-            has_text 'שום גוף רשמי לא מחובר לרמזור'
-            tap_text 'אחר כך'
-
-            # Home must look and read as a personal traffic light with official help separated.
-            has_text "$PRODUCT"
-            has_text 'הרמזור שלך לאנשים שאתה בוחר וסומך עליהם'
-            has_text 'האנשים שלי'
-            has_text 'קווי תמיכה וחירום'
-            has_text 'הצבעים = האנשים שלך בלבד'
-            not_text 'עזרה רשמית שאני רוצה לראות'
-            adb shell uiautomator dump /sdcard/home.xml >/dev/null
-            adb pull /sdcard/home.xml home.xml >/dev/null
-            grep -Fq "$GREEN" home.xml
-            grep -Fq "$YELLOW" home.xml
-            grep -Fq "$RED" home.xml
-            adb exec-out screencap -p > smoke-main.png
-
-            # Real contact-add round trip: manual add -> secure save -> level assignment -> UI reload.
-            tap_text 'האנשים שלי'
-            tap_text 'הוסף מספר ידנית'
-            tap_edit 0
-            adb shell input text SmokeFriend
-            tap_edit 1
-            adb shell input text 0501234567
-            tap_text 'הוסף'
+            adb shell dumpsys activity activities | grep -q 'app.lomehakim.pilot.release1/app.lomehakim.pilot.MainActivity'
+            python3 tools/ui_smoke.py has-text 'מכינים את הרמזור בזמן רגוע'
+            python3 tools/ui_smoke.py has-text 'שום גוף רשמי לא מחובר לרמזור'
+            python3 tools/ui_smoke.py tap-text 'אחר כך'
             sleep 1
-            has_text 'באילו כפתורי רמזור האדם הזה יופיע'
-            tap_text 'שמור'
+            python3 tools/ui_smoke.py has-text 'לא מחכים לקצה'
+            python3 tools/ui_smoke.py has-text 'הרמזור שלך לאנשים שאתה בוחר וסומך עליהם'
+            python3 tools/ui_smoke.py has-text 'האנשים שלי'
+            python3 tools/ui_smoke.py has-text 'קווי תמיכה וחירום'
+            python3 tools/ui_smoke.py has-text 'הצבעים = האנשים שלך בלבד'
+            python3 tools/ui_smoke.py not-text 'עזרה רשמית שאני רוצה לראות'
+            adb shell uiautomator dump /sdcard/home.xml
+            adb pull /sdcard/home.xml home.xml
+            grep -Fq 'משהו מתחיל לעלות' home.xml
+            grep -Fq 'קשה לי עכשיו' home.xml
+            grep -Fq 'צריך עזרה עכשיו' home.xml
+            adb exec-out screencap -p > smoke-main.png
+            python3 tools/ui_smoke.py tap-text 'האנשים שלי'
+            sleep 1
+            python3 tools/ui_smoke.py tap-text 'הוסף מספר ידנית'
+            sleep 1
+            python3 tools/ui_smoke.py tap-edit 0
+            adb shell input text SmokeFriend
+            python3 tools/ui_smoke.py tap-edit 1
+            adb shell input text 0501234567
+            python3 tools/ui_smoke.py tap-text 'הוסף'
+            sleep 1
+            python3 tools/ui_smoke.py has-text 'באילו כפתורי רמזור האדם הזה יופיע'
+            python3 tools/ui_smoke.py tap-text 'שמור'
             sleep 2
-            has_text '1/8'
-            has_text 'אדם אחד מוגדר כאן'
-
-            # Red traffic light must route only to a selected person and never surface an official body.
-            adb shell am force-stop "$PKG"
-            adb shell am start -W -a app.lomehakim.pilot.RED -n "$PKG/$MAIN"
+            python3 tools/ui_smoke.py has-text '1/8'
+            python3 tools/ui_smoke.py has-text 'אדם אחד מוגדר כאן'
+            adb shell am force-stop app.lomehakim.pilot.release1
+            adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.pilot.release1/app.lomehakim.pilot.MainActivity
             sleep 3
-            has_text 'עבור: SmokeFriend'
-            has_text 'WhatsApp — הודעה מוכנה'
-            not_text 'נט״ל'
-            not_text 'נפש אחת'
-            not_text 'ער״ן'
-            adb shell input keyevent 4 || true
-
-            # Quick-help widget route is also personal-only.
-            adb shell am force-stop "$PKG"
-            adb shell am start -W -n "$PKG/$QUICK"
+            python3 tools/ui_smoke.py has-text 'עבור: SmokeFriend'
+            python3 tools/ui_smoke.py has-text 'WhatsApp — הודעה מוכנה'
+            python3 tools/ui_smoke.py not-text 'נט״ל'
+            python3 tools/ui_smoke.py not-text 'נפש אחת'
+            python3 tools/ui_smoke.py not-text 'ער״ן'
+            adb shell input keyevent 4
+            adb shell am force-stop app.lomehakim.pilot.release1
+            adb shell am start -W -n app.lomehakim.pilot.release1/app.lomehakim.pilot.QuickHelpActivity
             sleep 2
-            adb shell dumpsys activity activities | grep -q "$PKG/$QUICK"
-            has_text 'שום גוף רשמי לא מקבל את הלחיצה'
-            has_text 'WhatsApp ל־SmokeFriend'
-            not_text 'נט״ל'
-            adb shell uiautomator dump /sdcard/red.xml >/dev/null
-            adb pull /sdcard/red.xml red.xml >/dev/null
+            adb shell dumpsys activity activities | grep -q 'app.lomehakim.pilot.release1/app.lomehakim.pilot.QuickHelpActivity'
+            python3 tools/ui_smoke.py has-text 'שום גוף רשמי לא מקבל את הלחיצה'
+            python3 tools/ui_smoke.py has-text 'WhatsApp ל־SmokeFriend'
+            python3 tools/ui_smoke.py not-text 'נט״ל'
+            adb shell uiautomator dump /sdcard/red.xml
+            adb pull /sdcard/red.xml red.xml
             adb exec-out screencap -p > smoke-red.png
-
-            # Sensitive permissions remain absent/not granted.
-            adb shell dumpsys package "$PKG" > package.txt
+            adb shell dumpsys package app.lomehakim.pilot.release1 > package.txt
             ! grep -q 'android.permission.READ_CONTACTS: granted=true' package.txt
             ! grep -q 'android.permission.SEND_SMS: granted=true' package.txt
             ! grep -q 'android.permission.CALL_PHONE: granted=true' package.txt
