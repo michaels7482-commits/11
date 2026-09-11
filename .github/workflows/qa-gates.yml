@@ -54,7 +54,7 @@ jobs:
           ! grep -q 'android.permission.READ_CONTACTS' "$manifest"
           ! grep -q 'android.permission.READ_SMS' "$manifest"
           ! grep -q 'android.permission.RECEIVE_SMS' "$manifest"
-          ! grep -q 'android.permission.SEND_SMS' "$manifest"
+          grep -q 'android.permission.SEND_SMS' "$manifest"
           ! grep -q 'android.permission.CALL_PHONE' "$manifest"
           ! grep -q 'android.permission.ACCESS_FINE_LOCATION' "$manifest"
           ! grep -q 'android.permission.ACCESS_COARSE_LOCATION' "$manifest"
@@ -62,7 +62,7 @@ jobs:
           grep -q 'android:allowBackup="false"' "$manifest"
           grep -q 'android:dataExtractionRules="@xml/backup_rules"' "$manifest"
 
-      - name: Quick SOS gate
+      - name: One-press SOS gate
         shell: bash
         run: |
           set -euo pipefail
@@ -70,20 +70,22 @@ jobs:
           quick='app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java'
           config='app/src/main/java/app/lomehakim/pilot/AppConfig.java'
           test -f "$setup"
-          ! grep -q 'requestPermissions' "$setup"
-          ! grep -q 'Manifest.permission.SEND_SMS' "$setup"
+          grep -q 'requestPermissions' "$setup"
+          grep -q 'Manifest.permission.SEND_SMS' "$setup"
           grep -q 'config.setOneTapContact' "$setup"
           grep -q 'oneTapContactId' "$config"
           grep -q 'String oneTapMessage' "$config"
-          grep -q 'oneTapSmsEnabled = false' "$config"
           grep -q 'return selected != null && selected.red ? selected : null;' "$config"
           ! grep -q 'for (SupportContact c : contacts) if (c.red) return c;' "$config"
           grep -q 'contactById(config.oneTapContactId)' "$quick"
           grep -q 'config.oneTapMessage' "$quick"
+          grep -q 'SmsManager' "$quick"
+          grep -q 'sendTextMessage' "$quick"
+          grep -q 'SubscriptionManager.getDefaultSmsSubscriptionId' "$quick"
+          grep -q 'Activity.RESULT_OK' "$quick"
           grep -q 'Intent.ACTION_SENDTO' "$quick"
           grep -q 'smsto:' "$quick"
-          ! grep -q 'SmsManager' "$quick"
-          ! grep -q 'sendTextMessage' "$quick"
+          grep -q 'SEND_CONFIRM_TIMEOUT_MS' "$quick"
           grep -q 'android:configure="app.lomehakim.pilot.OneTapSetupActivity"' app/src/main/res/xml/quick_help_widget_info.xml
           grep -A8 'OneTapSetupActivity' app/src/main/AndroidManifest.xml | grep -q 'android:exported="true"'
           grep -A4 'QuickHelpActivity' app/src/main/AndroidManifest.xml | grep -q 'android:exported="false"'
