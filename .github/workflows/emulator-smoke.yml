@@ -54,20 +54,31 @@ jobs:
             GREEN=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["levels"]["green"]["title"])')
             YELLOW=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["levels"]["yellow"]["title"])')
             RED=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["levels"]["red"]["title"])')
-            FIRST_SERVICE=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["officialServices"][0]["name"])')
 
+            dump_ui() {
+              REMOTE="$1"
+              for i in 1 2 3 4 5; do
+                if adb shell uiautomator dump "$REMOTE"; then
+                  return 0
+                fi
+                sleep 1
+              done
+              return 1
+            }
+
+            adb wait-for-device
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell am force-stop app.lomehakim.pilot
             adb shell am start -W -n app.lomehakim.pilot/.MainActivity
             sleep 2
             adb shell dumpsys activity activities | grep -q 'app.lomehakim.pilot/.MainActivity'
-            adb shell uiautomator dump /sdcard/first.xml
+            dump_ui /sdcard/first.xml
             adb pull /sdcard/first.xml first.xml
             grep -Fq "$PRODUCT" first.xml || grep -Fq 'מכינים את הכפתור בזמן רגוע' first.xml
 
             adb shell input keyevent 4 || true
             sleep 1
-            adb shell uiautomator dump /sdcard/home.xml
+            dump_ui /sdcard/home.xml
             adb pull /sdcard/home.xml home.xml
             grep -Fq "$PRODUCT" home.xml
             grep -Fq "$GREEN" home.xml
@@ -77,13 +88,15 @@ jobs:
             grep -Fq 'עזרה רשמית שאני רוצה לראות' home.xml
             adb exec-out screencap -p > smoke-main.png
 
+            # Test the actual urgent entry point used by the widget/app shortcut.
             adb shell am force-stop app.lomehakim.pilot
-            adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.pilot/.MainActivity
-            sleep 1
-            adb shell uiautomator dump /sdcard/red.xml
+            adb shell am start -W -n app.lomehakim.pilot/.QuickHelpActivity
+            sleep 2
+            adb shell dumpsys activity activities | grep -q 'app.lomehakim.pilot/.QuickHelpActivity'
+            dump_ui /sdcard/red.xml
             adb pull /sdcard/red.xml red.xml
-            grep -Fq "$RED" red.xml
-            grep -Fq "$FIRST_SERVICE" red.xml || grep -Fq 'קו סיוע רשמי' red.xml
+            grep -Fq 'צריך עזרה עכשיו' red.xml
+            grep -Fq 'שום הודעה או שיחה לא נשלחת בלי פעולה שלך' red.xml
             adb exec-out screencap -p > smoke-red.png
 
             adb shell dumpsys package app.lomehakim.pilot > package.txt
