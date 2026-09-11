@@ -1,6 +1,7 @@
 package app.lomehakim.pilot;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.PendingIntent;
@@ -89,6 +90,7 @@ public class QuickHelpActivity extends Activity {
         }
     }
 
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     private void registerSmsResultReceiver(AppConfig.SupportContact contact) {
         sentReceiver = new BroadcastReceiver() {
             @Override
@@ -110,6 +112,8 @@ public class QuickHelpActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(sentReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
+            // Android 12L and older do not expose the receiver-export flag overload.
+            // The PendingIntent is package-scoped; newer releases explicitly use NOT_EXPORTED.
             registerReceiver(sentReceiver, filter);
         }
     }
