@@ -35,8 +35,14 @@ def tap_node(node):
     subprocess.check_call(['adb', 'shell', 'input', 'tap', str(x), str(y)])
 
 
+def matching_nodes(ns, value):
+    exact = [n for n in ns if n.attrib.get('text') == value or n.attrib.get('content-desc') == value]
+    partial = [n for n in ns if value in n.attrib.get('text', '') or value in n.attrib.get('content-desc', '')]
+    return exact or partial
+
+
 def has_text(ns, value):
-    return any(value in n.attrib.get('text', '') or value in n.attrib.get('content-desc', '') for n in ns)
+    return bool(matching_nodes(ns, value))
 
 
 def wait_for_text(value, timeout=12.0):
@@ -52,10 +58,7 @@ def wait_for_text(value, timeout=12.0):
 def wait_for_tappable_text(value, timeout=12.0):
     deadline = time.time() + timeout
     while time.time() < deadline:
-        ns = nodes()
-        exact = [n for n in ns if n.attrib.get('text') == value or n.attrib.get('content-desc') == value]
-        partial = [n for n in ns if value in n.attrib.get('text', '') or value in n.attrib.get('content-desc', '')]
-        matches = exact or partial
+        matches = matching_nodes(nodes(), value)
         if matches:
             return matches[0]
         time.sleep(0.5)
@@ -72,6 +75,14 @@ def wait_for_edit(idx, timeout=12.0):
             return edits[idx]
         time.sleep(0.5)
     raise SystemExit(f'edit index {idx} missing after wait; found {last_count}')
+
+
+def tap_if_text(value):
+    matches = matching_nodes(nodes(), value)
+    if matches:
+        tap_node(matches[0])
+        return True
+    return False
 
 
 def main():
@@ -91,6 +102,10 @@ def main():
 
     if command == 'tap-text':
         tap_node(wait_for_tappable_text(value))
+        return
+
+    if command == 'tap-if-text':
+        tap_if_text(value)
         return
 
     if command == 'tap-edit':
