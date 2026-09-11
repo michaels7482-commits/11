@@ -111,13 +111,19 @@ jobs:
             python3 tools/ui_smoke.py not-text 'ער״ן'
             adb shell input keyevent 4
 
-            # Calm-time one-tap setup: permission is explicit and bound to the private RED contact.
-            adb shell pm grant app.lomehakim.sos android.permission.SEND_SMS
+            # Calm-time one-tap setup: choose the exact private RED target and exercise the
+            # actual Android runtime permission dialog. This catches noHistory/lifecycle bugs.
+            adb shell pm revoke app.lomehakim.sos android.permission.SEND_SMS || true
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.OneTapSetupActivity
             python3 tools/ui_smoke.py wait-text 'SOS בלחיצה אחת'
             python3 tools/ui_smoke.py wait-text 'SmokeFriend'
-            if python3 tools/ui_smoke.py tap-if-text 'הפעל SOS בלחיצה אחת'; then true; else python3 tools/ui_smoke.py tap-text 'אשר יעד SOS'; fi
+            python3 tools/ui_smoke.py tap-text 'SmokeFriend'
+            python3 tools/ui_smoke.py wait-text 'הפעל SOS בלחיצה אחת'
+            python3 tools/ui_smoke.py tap-text 'הפעל SOS בלחיצה אחת'
+            python3 tools/ui_smoke.py tap-text 'Allow'
             sleep 2
+            adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
+            grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
             # One press on the widget target now attempts the prepared SMS immediately.
             # Emulator telephony may reject a real send; in that case the product must fall back safely.
@@ -157,5 +163,6 @@ jobs:
             home.xml
             red.xml
             package.txt
+            permission-after-setup.txt
           if-no-files-found: ignore
           retention-days: 7
