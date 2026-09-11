@@ -49,19 +49,19 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
-            set -e
             adb wait-for-device
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell pm clear app.lomehakim.sos >/dev/null
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
-
-            # GitHub's headless Pixel launcher can occasionally show a Quickstep ANR before
-            # the app UI. Dismiss only that system overlay; never hide app crashes.
             sleep 2
-            for i in 1 2 3 4; do
-              python3 tools/ui_smoke.py tap-if-text 'Wait' || true
-              sleep 1
-            done
+            python3 tools/ui_smoke.py tap-if-text 'Wait' || true
+            sleep 1
+            python3 tools/ui_smoke.py tap-if-text 'Wait' || true
+            sleep 1
+            python3 tools/ui_smoke.py tap-if-text 'Wait' || true
+            sleep 1
+            python3 tools/ui_smoke.py tap-if-text 'Wait' || true
+            sleep 1
 
             # First-launch onboarding must be visible after a clean install.
             python3 tools/ui_smoke.py wait-text 'מכינים את הרמזור בזמן רגוע'
@@ -111,8 +111,7 @@ jobs:
             python3 tools/ui_smoke.py not-text 'ער״ן'
             adb shell input keyevent 4
 
-            # Calm-time one-tap setup: choose the exact private RED target and exercise the
-            # actual Android runtime permission dialog. This catches noHistory/lifecycle bugs.
+            # Calm-time one-tap setup: choose the exact private RED target and exercise the real permission dialog.
             adb shell pm revoke app.lomehakim.sos android.permission.SEND_SMS || true
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.OneTapSetupActivity
             python3 tools/ui_smoke.py wait-text 'SOS בלחיצה אחת'
@@ -125,16 +124,13 @@ jobs:
             adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
             grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
-            # One press on the widget target now attempts the prepared SMS immediately.
-            # Emulator telephony may reject a real send; in that case the product must fall back safely.
+            # One urgent press now attempts the prepared SMS immediately; official lines must never appear in this path.
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
             sleep 2
-            if adb shell dumpsys activity activities | grep -q 'QuickHelpActivity'; then
-              python3 tools/ui_smoke.py not-text 'נט״ל'
-              python3 tools/ui_smoke.py not-text 'נפש אחת'
-              python3 tools/ui_smoke.py not-text 'ער״ן'
-            fi
+            python3 tools/ui_smoke.py not-text 'נט״ל'
+            python3 tools/ui_smoke.py not-text 'נפש אחת'
+            python3 tools/ui_smoke.py not-text 'ער״ן'
             adb shell uiautomator dump /sdcard/red.xml || true
             adb pull /sdcard/red.xml red.xml || true
             adb exec-out screencap -p > smoke-red.png
