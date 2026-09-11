@@ -2,13 +2,21 @@
 import re
 import subprocess
 import sys
+import time
 import xml.etree.ElementTree as ET
 
 
 def dump(path='/sdcard/ui.xml'):
-    subprocess.run(['adb', 'shell', 'uiautomator', 'dump', path], check=False, stdout=subprocess.DEVNULL)
-    data = subprocess.check_output(['adb', 'exec-out', 'cat', path])
-    return ET.fromstring(data.decode('utf-8'))
+    last_error = None
+    for _ in range(5):
+        try:
+            subprocess.run(['adb', 'shell', 'uiautomator', 'dump', path], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            data = subprocess.check_output(['adb', 'exec-out', 'cat', path], stderr=subprocess.DEVNULL)
+            return ET.fromstring(data.decode('utf-8'))
+        except Exception as exc:
+            last_error = exc
+            time.sleep(0.5)
+    raise SystemExit('unable to dump UI: ' + str(last_error))
 
 
 def center(bounds):
@@ -27,37 +35,66 @@ def tap_node(node):
     subprocess.check_call(['adb', 'shell', 'input', 'tap', str(x), str(y)])
 
 
+def has_text(ns, value):
+    return any(value in n.attrib.get('text', '') or value in n.attrib.get('content-desc', '') for n in ns)
+
+
+def wait_for_text(value, timeout=12.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        ns = nodes()
+        if has_text(ns, value):
+            return ns
+        time.sleep(0.5)
+    raise SystemExit('text not found after wait: ' + value)
+
+
+def wait_for_tappable_text(value, timeout=12.0):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        ns = nodes()
+        exact = [n for n in ns if n.attrib.get('text') == value or n.attrib.get('content-desc') == value]
+        partial = [n for n in ns if value in n.attrib.get('text', '') or value in n.attrib.get('content-desc', '')]
+        matches = exact or partial
+        if matches:
+            return matches[0]
+        time.sleep(0.5)
+    raise SystemExit('text not found for tap after wait: ' + value)
+
+
+def wait_for_edit(idx, timeout=12.0):
+    deadline = time.time() + timeout
+    last_count = 0
+    while time.time() < deadline:
+        edits = [n for n in nodes() if n.attrib.get('class') == 'android.widget.EditText']
+        last_count = len(edits)
+        if idx < len(edits):
+            return edits[idx]
+        time.sleep(0.5)
+    raise SystemExit(f'edit index {idx} missing after wait; found {last_count}')
+
+
 def main():
     if len(sys.argv) < 3:
         raise SystemExit('usage: ui_smoke.py <command> <value>')
     command, value = sys.argv[1], sys.argv[2]
-    ns = nodes()
 
-    if command == 'has-text':
-        if not any(value in n.attrib.get('text', '') for n in ns):
-            raise SystemExit('text not found: ' + value)
+    if command in ('has-text', 'wait-text'):
+        wait_for_text(value)
         return
 
     if command == 'not-text':
-        if any(value in n.attrib.get('text', '') for n in ns):
+        ns = nodes()
+        if has_text(ns, value):
             raise SystemExit('unexpected text found: ' + value)
         return
 
     if command == 'tap-text':
-        matches = [n for n in ns if n.attrib.get('text') == value]
-        if not matches:
-            matches = [n for n in ns if value in n.attrib.get('text', '')]
-        if not matches:
-            raise SystemExit('text not found for tap: ' + value)
-        tap_node(matches[0])
+        tap_node(wait_for_tappable_text(value))
         return
 
     if command == 'tap-edit':
-        idx = int(value)
-        edits = [n for n in ns if n.attrib.get('class') == 'android.widget.EditText']
-        if idx >= len(edits):
-            raise SystemExit(f'edit index {idx} missing; found {len(edits)}')
-        tap_node(edits[idx])
+        tap_node(wait_for_edit(int(value)))
         return
 
     raise SystemExit('unknown command: ' + command)
