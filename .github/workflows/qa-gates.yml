@@ -64,11 +64,46 @@ jobs:
           test -f app/src/main/res/xml/shortcuts.xml
           grep -q 'android.app.shortcuts' app/src/main/AndroidManifest.xml
 
-      - name: Build
+      - name: PWA structure and privacy gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f web/index.html
+          test -f web/app.js
+          test -f web/styles.css
+          test -f web/manifest.webmanifest
+          test -f web/sw.js
+          test -f web/icon.svg
+          node --check web/app.js
+          node --check web/sw.js
+          node -e "JSON.parse(require('fs').readFileSync('web/manifest.webmanifest','utf8'))"
+          grep -q 'display.*standalone' web/manifest.webmanifest
+          grep -q 'lo-mehakim-secure' web/app.js
+          grep -q 'AES-GCM' web/app.js
+          ! grep -R -E 'google-analytics|googletagmanager|facebook\.net|segment\.com|mixpanel|amplitude' web/
+          grep -q '\*3362' web/app.js
+          grep -q '\*8944' web/app.js
+          grep -q '1201' web/app.js
+          grep -q '02-6466466' web/app.js
+
+      - name: Build Android
         run: gradle :app:assembleDebug --stacktrace
 
       - name: Android lint
         run: gradle :app:lintDebug --stacktrace
+
+      - name: Local PWA smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd web
+          python3 -m http.server 8765 >/tmp/pwa-http.log 2>&1 &
+          pid=$!
+          trap 'kill $pid || true' EXIT
+          sleep 2
+          curl --fail --silent http://127.0.0.1:8765/ | grep -q 'לא מחכים לקצה'
+          curl --fail --silent http://127.0.0.1:8765/manifest.webmanifest | grep -q 'standalone'
+          curl --fail --silent http://127.0.0.1:8765/sw.js | grep -q 'CACHE'
 
       - name: Upload QA reports
         if: always()
