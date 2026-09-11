@@ -57,8 +57,17 @@ public class OneTapSetupActivity extends Activity {
             return;
         }
 
+        boolean widgetConfiguration = appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID;
         AppConfig.SupportContact selected = config.oneTapContact();
         boolean hasExplicitSelection = config.oneTapContactId != null && !config.oneTapContactId.isEmpty();
+
+        // A widget configuration/reconfiguration must always let the user confirm the target.
+        // This matters when a second RED contact was added after the widget was first created.
+        if (widgetConfiguration && redContacts.size() > 1) {
+            chooseTarget(redContacts);
+            return;
+        }
+
         if (!hasExplicitSelection && redContacts.size() > 1) {
             chooseTarget(redContacts);
             return;
@@ -70,6 +79,13 @@ public class OneTapSetupActivity extends Activity {
 
         if (selected == null) {
             chooseTarget(redContacts);
+            return;
+        }
+
+        // Even when permission already exists, widget setup/reconfiguration asks for an explicit
+        // confirmation rather than silently binding a target.
+        if (widgetConfiguration) {
+            showConsent(selected);
             return;
         }
 
@@ -101,12 +117,24 @@ public class OneTapSetupActivity extends Activity {
     }
 
     private void showConsent(AppConfig.SupportContact contact) {
+        boolean permissionAlreadyGranted = checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+        String positive = permissionAlreadyGranted ? "אשר יעד SOS" : "הפעל SOS בלחיצה אחת";
         new AlertDialog.Builder(this)
                 .setTitle("SOS בלחיצה אחת")
                 .setMessage("לאחר ההפעלה, לחיצה אחת על הווידג׳ט האדום תשלח מיד SMS מוכן ל־" + contact.name + ". האפליקציה לא קוראת הודעות SMS, לא שולחת לגוף רשמי ולא מוסיפה אנשים שלא בחרת. חיוב SMS רגיל של המפעיל עשוי לחול. אם השליחה נכשלת, נפתחות חלופות.")
-                .setPositiveButton("הפעל SOS בלחיצה אחת", (d, w) -> {
+                .setPositiveButton(positive, (d, w) -> {
                     config.setOneTapContact(contact.id);
-                    requestPermissions(new String[]{Manifest.permission.SEND_SMS}, REQUEST_SEND_SMS);
+                    if (permissionAlreadyGranted) {
+                        config.oneTapSmsEnabled = true;
+                        if (!config.save()) {
+                            Toast.makeText(this, "לא הצלחתי לשמור את הגדרת SOS. נסה שוב.", Toast.LENGTH_LONG).show();
+                            finish();
+                            return;
+                        }
+                        finishConfigured("SOS בלחיצה אחת מוגדר ל־" + contact.name);
+                    } else {
+                        requestPermissions(new String[]{Manifest.permission.SEND_SMS}, REQUEST_SEND_SMS);
+                    }
                 })
                 .setNegativeButton("לא עכשיו", (d, w) -> finish())
                 .setOnCancelListener(d -> finish())
@@ -120,7 +148,11 @@ public class OneTapSetupActivity extends Activity {
 
         boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
         config.oneTapSmsEnabled = granted;
-        config.save();
+        if (!config.save()) {
+            Toast.makeText(this, "לא הצלחתי לשמור את הגדרת SOS. נסה שוב.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
         if (granted) {
             AppConfig.SupportContact contact = config.oneTapContact();
             finishConfigured(contact == null ? "SOS בלחיצה אחת הופעל" : "SOS בלחיצה אחת הופעל ל־" + contact.name);
