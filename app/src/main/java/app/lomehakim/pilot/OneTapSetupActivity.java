@@ -1,17 +1,22 @@
 package app.lomehakim.pilot;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.appwidget.AppWidgetManager;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.widget.Toast;
 
 import java.util.List;
 
 public class OneTapSetupActivity extends Activity {
+    private static final int REQUEST_SEND_SMS = 7002;
+
     private AppConfig config;
     private int appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+    private String pendingContactName = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,7 +33,7 @@ public class OneTapSetupActivity extends Activity {
         if (redContacts.isEmpty()) {
             new AlertDialog.Builder(this)
                     .setTitle("קודם מגדירים אדם ל־🔴")
-                    .setMessage("כדי ש־SOS מהיר יידע למי לפנות, צריך קודם להגדיר אדם פרטי אחד לפחות לרמה האדומה. שום גוף רשמי לא נוסף אוטומטית.")
+                    .setMessage("כדי ש־SOS בלחיצה אחת יידע למי לפנות, צריך קודם להגדיר אדם פרטי אחד לפחות לרמה האדומה. שום גוף רשמי לא נוסף אוטומטית.")
                     .setPositiveButton("פתח את האפליקציה", (d, w) -> {
                         startActivity(new Intent(this, MainActivity.class));
                         finish();
@@ -39,8 +44,7 @@ public class OneTapSetupActivity extends Activity {
             return;
         }
 
-        // Always ask the user to confirm the exact private target when configuring/reconfiguring
-        // the widget. No target is inferred merely because only one RED contact exists.
+        // The exact private target is always confirmed while calm. It is never inferred.
         chooseTarget(redContacts);
     }
 
@@ -51,10 +55,8 @@ public class OneTapSetupActivity extends Activity {
             labels[i] = c.name + " · " + c.role;
         }
 
-        // Keep the selectable target list directly visible. Some Android themes do not reliably
-        // render a message and a list together inside the stock AlertDialog.
         new AlertDialog.Builder(this)
-                .setTitle("למי SOS מהיר יפנה? בוחרים עכשיו בזמן רגוע")
+                .setTitle("למי SOS בלחיצה אחת יפנה? בוחרים עכשיו בזמן רגוע")
                 .setItems(labels, (d, which) -> showConsent(contacts.get(which)))
                 .setNegativeButton("ביטול", (d, w) -> finish())
                 .setOnCancelListener(d -> finish())
@@ -63,19 +65,41 @@ public class OneTapSetupActivity extends Activity {
 
     private void showConsent(AppConfig.SupportContact contact) {
         new AlertDialog.Builder(this)
-                .setTitle("SOS מהיר")
-                .setMessage("לחיצה על הווידג׳ט האדום תפתח מיד הודעת SMS מוכנה רק ל־" + contact.name + ". בגלל מגבלות האבטחה של Android, השליחה עצמה מאושרת באפליקציית ההודעות. האפליקציה לא קוראת SMS, לא שולחת לגוף רשמי ולא מוסיפה אנשים שלא בחרת.")
-                .setPositiveButton("הגדר יעד SOS מהיר", (d, w) -> {
-                    if (!config.setOneTapContact(contact.id)) {
-                        Toast.makeText(this, "לא הצלחתי לשמור את יעד ה־SOS. נסה שוב.", Toast.LENGTH_LONG).show();
-                        finish();
-                        return;
-                    }
-                    finishConfigured("SOS מהיר מוגדר ל־" + contact.name);
-                })
+                .setTitle("SOS בלחיצה אחת")
+                .setMessage("אם תאשר/י הרשאת שליחת SMS, לחיצה אחת על כפתור ה־SOS תנסה לשלוח מיד הודעה מוכנה רק ל־" + contact.name + ". ההרשאה היא לשליחה בלבד: האפליקציה לא קוראת SMS, לא קוראת אנשי קשר, לא שולחת לגוף רשמי ולא מוסיפה אף אדם שלא בחרת. אם ההרשאה חסרה או השליחה לא זמינה, האפליקציה עוברת למסלול חלופי ולא בוחרת יעד אחר.")
+                .setPositiveButton("הפעל SOS בלחיצה אחת", (d, w) -> configureTarget(contact))
                 .setNegativeButton("לא עכשיו", (d, w) -> finish())
                 .setOnCancelListener(d -> finish())
                 .show();
+    }
+
+    private void configureTarget(AppConfig.SupportContact contact) {
+        if (!config.setOneTapContact(contact.id)) {
+            Toast.makeText(this, "לא הצלחתי לשמור את יעד ה־SOS. נסה שוב.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
+        pendingContactName = contact.name;
+        if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
+            finishConfigured("SOS בלחיצה אחת פעיל ל־" + contact.name);
+            return;
+        }
+
+        requestPermissions(new String[]{Manifest.permission.SEND_SMS}, REQUEST_SEND_SMS);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_SEND_SMS) return;
+
+        boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        if (granted) {
+            finishConfigured("SOS בלחיצה אחת פעיל ל־" + pendingContactName);
+        } else {
+            finishConfigured("היעד נשמר. בלי הרשאת SMS, לחיצה על SOS תפתח הודעה מוכנה במקום שליחה ישירה.");
+        }
     }
 
     private void finishConfigured(String message) {
