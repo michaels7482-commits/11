@@ -63,9 +63,11 @@ jobs:
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
             sleep 1
 
-            # First launch may show the calm-time setup dialog after a short delay.
-            # The release-critical requirement is that the main screen is usable either way.
-            python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
+            # First launch can cover the app with the calm-time setup dialog. Dismiss it if present,
+            # then explicitly bring MainActivity to the foreground again before UI assertions.
+            python3 tools/ui_smoke.py tap-if-text 'אחר כך' || true
+            adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
+            sleep 1
             python3 tools/ui_smoke.py tap-if-text 'אחר כך' || true
             sleep 1
 
