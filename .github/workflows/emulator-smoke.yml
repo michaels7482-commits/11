@@ -71,20 +71,30 @@ jobs:
             python3 tools/ui_smoke.py tap-if-text 'אחר כך' || true
             sleep 1
 
-            # Home screen: production wording, personal traffic light and official help are separated.
+            # Home screen: verify the visible safety-critical traffic light first.
             python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
             python3 tools/ui_smoke.py wait-text 'לחיצה אחת כשאין מילים'
             python3 tools/ui_smoke.py not-text 'פיילוט'
             python3 tools/ui_smoke.py wait-text 'הרמזור שלך לאנשים שאתה בוחר וסומך עליהם'
             python3 tools/ui_smoke.py wait-text 'האנשים שלי'
-            python3 tools/ui_smoke.py wait-text 'קווי תמיכה וחירום'
-            python3 tools/ui_smoke.py wait-text 'הצבעים = האנשים שלך בלבד'
-            adb shell uiautomator dump /sdcard/home.xml
-            adb pull /sdcard/home.xml home.xml
             python3 tools/ui_smoke.py wait-text 'משהו מתחיל לעלות'
             python3 tools/ui_smoke.py wait-text 'קשה לי עכשיו'
             python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
             adb exec-out screencap -p > smoke-main.png
+
+            # The external-support section is intentionally below the primary distress controls.
+            # Scroll before asserting it so UIAutomator only checks nodes that are actually visible.
+            adb shell input swipe 540 1750 540 650 500
+            sleep 1
+            python3 tools/ui_smoke.py wait-text 'קווי תמיכה וחירום'
+            python3 tools/ui_smoke.py wait-text 'הצבעים = האנשים שלך בלבד'
+            adb shell uiautomator dump /sdcard/home.xml
+            adb pull /sdcard/home.xml home.xml
+
+            # Return to the top before managing the private support circle.
+            adb shell input swipe 540 650 540 1750 500
+            sleep 1
+            python3 tools/ui_smoke.py wait-text 'האנשים שלי'
 
             # Create one private trusted contact and prove RED stays inside the private circle.
             python3 tools/ui_smoke.py tap-text 'האנשים שלי'
