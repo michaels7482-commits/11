@@ -18,6 +18,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Apply organization content
+        run: python3 tools/apply_org_config.py
+
       - name: Setup Java 17
         uses: actions/setup-java@v5
         with:
@@ -41,7 +44,16 @@ jobs:
           grep -q 'android:allowBackup="false"' "$manifest"
           grep -q 'android:dataExtractionRules="@xml/backup_rules"' "$manifest"
 
-      - name: Support directory gate
+      - name: Organization content gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m json.tool org-config/content-he.json >/dev/null
+          grep -q 'privateContactsNeverIncludedHere' org-config/content-he.json
+          grep -q 'clinicalCopyApprovalRequired' org-config/content-he.json
+          grep -q 'officialNumbersReverificationRequired' org-config/content-he.json
+
+      - name: Safety-critical support directory gate
         shell: bash
         run: |
           set -euo pipefail
