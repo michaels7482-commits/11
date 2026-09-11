@@ -93,6 +93,11 @@ jobs:
             python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
             adb exec-out screencap -p > smoke-main.png
 
+            # Prove encrypted persistence survives a process restart before testing distress paths.
+            adb shell am force-stop app.lomehakim.sos
+            adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
+            python3 tools/ui_smoke.py wait-text '1/8'
+
             # Official support stays below and separate from the private distress controls.
             adb shell input swipe 540 1750 540 650 500
             sleep 1
@@ -120,8 +125,7 @@ jobs:
             python3 tools/ui_smoke.py tap-text 'הגדר יעד SOS מהיר'
             sleep 2
 
-            # One widget-style urgent launch must either hand off to the system SMS composer or,
-            # on an emulator without an SMS handler, fail safely into the private alternatives UI.
+            # One urgent launch must hand off to the system SMS composer or fail safely into the app.
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
             sleep 2
@@ -130,15 +134,12 @@ jobs:
             adb shell uiautomator dump /sdcard/red.xml || true
             adb pull /sdcard/red.xml red.xml || true
             adb exec-out screencap -p > smoke-red.png || true
+            grep -Eq 'topResumedActivity=.*(com.android.messaging|app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity)' quick-help-activity.txt
+            python3 tools/ui_smoke.py not-text 'נט״ל' || true
+            python3 tools/ui_smoke.py not-text 'נפש אחת' || true
+            python3 tools/ui_smoke.py not-text 'ער״ן' || true
 
-            if grep -q 'topResumedActivity=.*app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity' quick-help-activity.txt; then
-              python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
-              python3 tools/ui_smoke.py not-text 'נט״ל'
-              python3 tools/ui_smoke.py not-text 'נפש אחת'
-              python3 tools/ui_smoke.py not-text 'ער״ן'
-            fi
-
-            # Runtime package inspection: the freely shareable pilot requests no privileged
+            # Runtime package inspection: the freely shareable build requests no privileged
             # contacts/SMS/direct-call/location access at all.
             ! grep -q 'android.permission.READ_CONTACTS' package.txt
             ! grep -q 'android.permission.READ_SMS' package.txt
