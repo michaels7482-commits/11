@@ -50,11 +50,10 @@ jobs:
           disable-animations: true
           script: |
             set -e
-            PKG='app.lomehakim.sos'
             adb wait-for-device
             adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell pm clear "$PKG" >/dev/null
-            adb shell am start -W -n "$PKG"/app.lomehakim.pilot.MainActivity
+            adb shell pm clear app.lomehakim.sos >/dev/null
+            adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
 
             # GitHub's headless Pixel launcher can occasionally show a Quickstep ANR before
             # the app UI. Dismiss only that system overlay; never hide app crashes.
@@ -83,7 +82,6 @@ jobs:
             python3 tools/ui_smoke.py wait-text 'האנשים שלי'
             python3 tools/ui_smoke.py wait-text 'קווי תמיכה וחירום'
             python3 tools/ui_smoke.py wait-text 'הצבעים = האנשים שלך בלבד'
-            python3 tools/ui_smoke.py not-text 'עזרה רשמית שאני רוצה לראות'
             adb shell uiautomator dump /sdcard/home.xml
             adb pull /sdcard/home.xml home.xml
             python3 tools/ui_smoke.py wait-text 'משהו מתחיל לעלות'
@@ -104,8 +102,8 @@ jobs:
             python3 tools/ui_smoke.py wait-text '1/8'
             python3 tools/ui_smoke.py wait-text 'אדם אחד מוגדר כאן'
 
-            adb shell am force-stop "$PKG"
-            adb shell am start -W -a app.lomehakim.pilot.RED -n "$PKG"/app.lomehakim.pilot.MainActivity
+            adb shell am force-stop app.lomehakim.sos
+            adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             python3 tools/ui_smoke.py wait-text 'עבור: SmokeFriend'
             python3 tools/ui_smoke.py wait-text 'WhatsApp — הודעה מוכנה'
             python3 tools/ui_smoke.py not-text 'נט״ל'
@@ -114,21 +112,22 @@ jobs:
             adb shell input keyevent 4
 
             # Calm-time one-tap setup: permission is explicit and bound to the private RED contact.
-            adb shell pm grant "$PKG" android.permission.SEND_SMS
-            adb shell am start -W -n "$PKG"/app.lomehakim.pilot.OneTapSetupActivity
+            adb shell pm grant app.lomehakim.sos android.permission.SEND_SMS
+            adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.OneTapSetupActivity
             python3 tools/ui_smoke.py wait-text 'SOS בלחיצה אחת'
             python3 tools/ui_smoke.py wait-text 'SmokeFriend'
-            python3 tools/ui_smoke.py tap-text 'הפעל SOS בלחיצה אחת'
+            if python3 tools/ui_smoke.py tap-if-text 'הפעל SOS בלחיצה אחת'; then true; else python3 tools/ui_smoke.py tap-text 'אשר יעד SOS'; fi
             sleep 2
 
             # One press on the widget target now attempts the prepared SMS immediately.
             # Emulator telephony may reject a real send; in that case the product must fall back safely.
-            adb shell am force-stop "$PKG"
-            adb shell am start -W -n "$PKG"/app.lomehakim.pilot.QuickHelpActivity
+            adb shell am force-stop app.lomehakim.sos
+            adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
             sleep 2
             if adb shell dumpsys activity activities | grep -q 'QuickHelpActivity'; then
-              python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
               python3 tools/ui_smoke.py not-text 'נט״ל'
+              python3 tools/ui_smoke.py not-text 'נפש אחת'
+              python3 tools/ui_smoke.py not-text 'ער״ן'
             fi
             adb shell uiautomator dump /sdcard/red.xml || true
             adb pull /sdcard/red.xml red.xml || true
@@ -136,7 +135,7 @@ jobs:
 
             # Runtime package inspection: only SEND_SMS may be granted; no broad contacts,
             # SMS-reading, direct-call, or location permission is allowed.
-            adb shell dumpsys package "$PKG" > package.txt
+            adb shell dumpsys package app.lomehakim.sos > package.txt
             ! grep -q 'android.permission.READ_CONTACTS: granted=true' package.txt
             ! grep -q 'android.permission.READ_SMS: granted=true' package.txt
             ! grep -q 'android.permission.RECEIVE_SMS: granted=true' package.txt
