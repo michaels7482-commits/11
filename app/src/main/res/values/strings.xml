@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">לא מחכים לקצה</string>
-    <string name="shortcut_green">צריך קשר</string>
-    <string name="shortcut_green_long">משהו מתחיל לעלות — בקשת קשר</string>
-    <string name="shortcut_yellow">צריך אותך</string>
-    <string name="shortcut_yellow_long">קשה לי עכשיו — בקשת קשר בהקדם</string>
     <string name="shortcut_red">עזרה עכשיו</string>
     <string name="shortcut_red_long">צריך עזרה עכשיו — פתיחת מסלול מהיר</string>
+    <string name="widget_sos_label">SOS\nלחיצה אחת</string>
+    <string name="widget_sos_description">SOS. לחיצה אחת שולחת הודעת עזרה לאדם הפרטי שבחרת מראש</string>
 </resources>
