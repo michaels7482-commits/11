@@ -63,42 +63,10 @@ jobs:
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
             sleep 1
 
-            # First launch can cover the app with the calm-time setup dialog. Dismiss it if present,
-            # then explicitly bring MainActivity to the foreground again before UI assertions.
-            python3 tools/ui_smoke.py tap-if-text 'אחר כך' || true
-            adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
-            sleep 1
-            python3 tools/ui_smoke.py tap-if-text 'אחר כך' || true
-            sleep 1
-
-            # Home screen: verify the visible safety-critical traffic light first.
-            python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
-            python3 tools/ui_smoke.py wait-text 'לחיצה אחת כשאין מילים'
-            python3 tools/ui_smoke.py not-text 'פיילוט'
-            python3 tools/ui_smoke.py wait-text 'הרמזור שלך לאנשים שאתה בוחר וסומך עליהם'
-            python3 tools/ui_smoke.py wait-text 'האנשים שלי'
-            python3 tools/ui_smoke.py wait-text 'משהו מתחיל לעלות'
-            python3 tools/ui_smoke.py wait-text 'קשה לי עכשיו'
-            python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
-            adb exec-out screencap -p > smoke-main.png
-
-            # The external-support section is intentionally below the primary distress controls.
-            # Scroll before asserting it so UIAutomator only checks nodes that are actually visible.
-            adb shell input swipe 540 1750 540 650 500
-            sleep 1
-            python3 tools/ui_smoke.py wait-text 'קווי תמיכה וחירום'
-            python3 tools/ui_smoke.py wait-text 'הצבעים = האנשים שלך בלבד'
-            adb shell uiautomator dump /sdcard/home.xml
-            adb pull /sdcard/home.xml home.xml
-
-            # Return to the top before managing the private support circle.
-            adb shell input swipe 540 650 540 1750 500
-            sleep 1
-            python3 tools/ui_smoke.py wait-text 'האנשים שלי'
-
-            # Create one private trusted contact and prove RED stays inside the private circle.
-            python3 tools/ui_smoke.py tap-text 'האנשים שלי'
-            python3 tools/ui_smoke.py tap-text 'הוסף מספר ידנית'
+            # First-run flow: create one trusted private contact manually while calm.
+            python3 tools/ui_smoke.py wait-text 'הזנה ידנית'
+            python3 tools/ui_smoke.py tap-text 'הזנה ידנית'
+            python3 tools/ui_smoke.py wait-text 'הוספת אדם'
             python3 tools/ui_smoke.py tap-edit 0
             adb shell input text SmokeFriend
             python3 tools/ui_smoke.py tap-edit 1
@@ -106,9 +74,29 @@ jobs:
             python3 tools/ui_smoke.py tap-text 'הוסף'
             python3 tools/ui_smoke.py wait-text 'באילו כפתורי רמזור האדם הזה יופיע'
             python3 tools/ui_smoke.py tap-text 'שמור'
-            python3 tools/ui_smoke.py wait-text '1/8'
-            python3 tools/ui_smoke.py wait-text 'אדם אחד מוגדר כאן'
+            sleep 1
 
+            # Home screen: production wording, three explicit levels and private-circle ownership.
+            python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
+            python3 tools/ui_smoke.py wait-text 'לחיצה אחת כשאין מילים'
+            python3 tools/ui_smoke.py not-text 'פיילוט'
+            python3 tools/ui_smoke.py wait-text 'הרמזור שלך לאנשים שאתה בוחר וסומך עליהם'
+            python3 tools/ui_smoke.py wait-text 'האנשים שלי'
+            python3 tools/ui_smoke.py wait-text '1/8'
+            python3 tools/ui_smoke.py wait-text 'משהו מתחיל לעלות'
+            python3 tools/ui_smoke.py wait-text 'קשה לי עכשיו'
+            python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
+            adb exec-out screencap -p > smoke-main.png
+
+            # Official support stays below and separate from the private distress controls.
+            adb shell input swipe 540 1750 540 650 500
+            sleep 1
+            python3 tools/ui_smoke.py wait-text 'קווי תמיכה וחירום'
+            python3 tools/ui_smoke.py wait-text 'הצבעים = האנשים שלך בלבד'
+            adb shell uiautomator dump /sdcard/home.xml
+            adb pull /sdcard/home.xml home.xml
+
+            # RED deep-link must stay inside the private circle and prepare the selected person's message.
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             python3 tools/ui_smoke.py wait-text 'עבור: SmokeFriend'
@@ -118,7 +106,7 @@ jobs:
             python3 tools/ui_smoke.py not-text 'ער״ן'
             adb shell input keyevent 4
 
-            # Calm-time one-tap setup: choose the exact private RED target and exercise the real permission dialog.
+            # Calm-time one-tap setup: exact private RED target + real Android SEND_SMS permission dialog.
             adb shell pm revoke app.lomehakim.sos android.permission.SEND_SMS || true
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.OneTapSetupActivity
             python3 tools/ui_smoke.py wait-text 'SOS בלחיצה אחת'
@@ -131,7 +119,7 @@ jobs:
             adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
             grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
-            # One urgent press now attempts the prepared SMS immediately; official lines must never appear in this path.
+            # One urgent press attempts the prepared SMS immediately; official lines must never be targets here.
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
             sleep 2
@@ -142,8 +130,7 @@ jobs:
             adb pull /sdcard/red.xml red.xml || true
             adb exec-out screencap -p > smoke-red.png
 
-            # Runtime package inspection: only SEND_SMS may be granted; no broad contacts,
-            # SMS-reading, direct-call, or location permission is allowed.
+            # Runtime permissions: no broad contacts/SMS-reading/direct-call/location permissions.
             adb shell dumpsys package app.lomehakim.sos > package.txt
             ! grep -q 'android.permission.READ_CONTACTS: granted=true' package.txt
             ! grep -q 'android.permission.READ_SMS: granted=true' package.txt
