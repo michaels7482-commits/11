@@ -111,38 +111,41 @@ jobs:
             python3 tools/ui_smoke.py not-text 'ער״ן'
             adb shell input keyevent 4
 
-            # Calm-time one-tap setup: exact private RED target + real Android SEND_SMS permission dialog.
-            adb shell pm revoke app.lomehakim.sos android.permission.SEND_SMS || true
+            # Calm-time quick-SOS setup: exact private RED target, with no restricted SMS permission.
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.OneTapSetupActivity
-            python3 tools/ui_smoke.py wait-text 'SOS בלחיצה אחת'
+            python3 tools/ui_smoke.py wait-text 'SOS מהיר'
             python3 tools/ui_smoke.py wait-text 'SmokeFriend'
             python3 tools/ui_smoke.py tap-text 'SmokeFriend'
-            python3 tools/ui_smoke.py wait-text 'הפעל SOS בלחיצה אחת'
-            python3 tools/ui_smoke.py tap-text 'הפעל SOS בלחיצה אחת'
-            python3 tools/ui_smoke.py tap-text 'Allow'
+            python3 tools/ui_smoke.py wait-text 'הגדר יעד SOS מהיר'
+            python3 tools/ui_smoke.py tap-text 'הגדר יעד SOS מהיר'
             sleep 2
-            adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
-            grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
-            # One urgent press attempts the prepared SMS immediately; official lines must never be targets here.
+            # One widget-style urgent launch must either hand off to the system SMS composer or,
+            # on an emulator without an SMS handler, fail safely into the private alternatives UI.
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
             sleep 2
-            python3 tools/ui_smoke.py not-text 'נט״ל'
-            python3 tools/ui_smoke.py not-text 'נפש אחת'
-            python3 tools/ui_smoke.py not-text 'ער״ן'
+            adb shell dumpsys activity activities > quick-help-activity.txt
+            adb shell dumpsys package app.lomehakim.sos > package.txt
             adb shell uiautomator dump /sdcard/red.xml || true
             adb pull /sdcard/red.xml red.xml || true
-            adb exec-out screencap -p > smoke-red.png
+            adb exec-out screencap -p > smoke-red.png || true
 
-            # Runtime permissions: no broad contacts/SMS-reading/direct-call/location permissions.
-            adb shell dumpsys package app.lomehakim.sos > package.txt
-            ! grep -q 'android.permission.READ_CONTACTS: granted=true' package.txt
-            ! grep -q 'android.permission.READ_SMS: granted=true' package.txt
-            ! grep -q 'android.permission.RECEIVE_SMS: granted=true' package.txt
-            ! grep -q 'android.permission.CALL_PHONE: granted=true' package.txt
-            ! grep -q 'android.permission.ACCESS_FINE_LOCATION: granted=true' package.txt
-            grep -q 'android.permission.SEND_SMS: granted=true' package.txt
+            if grep -q 'topResumedActivity=.*app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity' quick-help-activity.txt; then
+              python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
+              python3 tools/ui_smoke.py not-text 'נט״ל'
+              python3 tools/ui_smoke.py not-text 'נפש אחת'
+              python3 tools/ui_smoke.py not-text 'ער״ן'
+            fi
+
+            # Runtime package inspection: the freely shareable pilot requests no privileged
+            # contacts/SMS/direct-call/location access at all.
+            ! grep -q 'android.permission.READ_CONTACTS' package.txt
+            ! grep -q 'android.permission.READ_SMS' package.txt
+            ! grep -q 'android.permission.RECEIVE_SMS' package.txt
+            ! grep -q 'android.permission.SEND_SMS' package.txt
+            ! grep -q 'android.permission.CALL_PHONE' package.txt
+            ! grep -q 'android.permission.ACCESS_FINE_LOCATION' package.txt
             ! adb logcat -d '*:E' | grep -E 'FATAL EXCEPTION|AndroidRuntime.*app.lomehakim'
 
       - name: Upload smoke evidence
@@ -159,6 +162,6 @@ jobs:
             home.xml
             red.xml
             package.txt
-            permission-after-setup.txt
+            quick-help-activity.txt
           if-no-files-found: ignore
           retention-days: 7
