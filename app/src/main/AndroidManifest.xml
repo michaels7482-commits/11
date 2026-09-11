@@ -12,13 +12,13 @@
         android:usesCleartextTraffic="false">
 
         <activity
-            android:name=".QuickHelpActivity"
+            android:name="app.lomehakim.pilot.QuickHelpActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true" />
 
         <activity
-            android:name=".MainActivity"
+            android:name="app.lomehakim.pilot.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -36,7 +36,7 @@
         </activity>
 
         <receiver
-            android:name=".QuickHelpWidgetProvider"
+            android:name="app.lomehakim.pilot.QuickHelpWidgetProvider"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
