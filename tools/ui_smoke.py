@@ -105,7 +105,8 @@ def main():
         return
 
     if command == 'tap-if-text':
-        tap_if_text(value)
+        if not tap_if_text(value):
+            raise SystemExit(1)
         return
 
     if command == 'tap-edit':
