@@ -1,0 +1,230 @@
+package app.lomehakim.pilot;
+
+import android.content.Context;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+final class AppConfig {
+    static final int VERSION = 2;
+
+    static final class SupportContact {
+        String id;
+        String name;
+        String phone;
+        String role;
+        boolean green;
+        boolean yellow;
+        boolean red;
+
+        SupportContact(String id, String name, String phone, String role, boolean green, boolean yellow, boolean red) {
+            this.id = (id == null || id.isEmpty()) ? UUID.randomUUID().toString() : id;
+            this.name = clean(name, "איש קשר");
+            this.phone = clean(phone, "");
+            this.role = clean(role, "אדם קרוב");
+            this.green = green;
+            this.yellow = yellow;
+            this.red = red;
+        }
+
+        boolean allowed(MainActivity.Level level) {
+            if (level == MainActivity.Level.GREEN) return green;
+            if (level == MainActivity.Level.YELLOW) return yellow;
+            return red;
+        }
+
+        JSONObject toJson() throws Exception {
+            JSONObject o = new JSONObject();
+            o.put("id", id);
+            o.put("name", name);
+            o.put("phone", phone);
+            o.put("role", role);
+            o.put("green", green);
+            o.put("yellow", yellow);
+            o.put("red", red);
+            return o;
+        }
+
+        static SupportContact fromJson(JSONObject o) {
+            return new SupportContact(
+                    o.optString("id", ""),
+                    o.optString("name", "איש קשר"),
+                    o.optString("phone", ""),
+                    o.optString("role", "אדם קרוב"),
+                    o.optBoolean("green", true),
+                    o.optBoolean("yellow", true),
+                    o.optBoolean("red", true));
+        }
+    }
+
+    static final class OfficialService {
+        final String id;
+        final String name;
+        final String phone;
+        final String whatsapp;
+        final String note;
+        boolean enabled;
+
+        OfficialService(String id, String name, String phone, String whatsapp, String note, boolean enabled) {
+            this.id = id;
+            this.name = name;
+            this.phone = phone;
+            this.whatsapp = whatsapp == null ? "" : whatsapp;
+            this.note = note == null ? "" : note;
+            this.enabled = enabled;
+        }
+    }
+
+    final List<SupportContact> contacts = new ArrayList<>();
+    final List<OfficialService> services = new ArrayList<>();
+    String redFirst = "";
+    String greenMessage = "משהו מתחיל לעלות. אני רוצה קשר. לא צריך לפתור או לתחקר — רק להיות איתי. אם אפשר, צור/י איתי קשר.";
+    String yellowMessage = "קשה לי עכשיו. אני צריך/ה קשר בהקדם. ייתכן שיהיה לי קשה להסביר או לדבר. בבקשה צור/י איתי קשר כשאת/ה רואה את ההודעה.";
+    String redMessage = "צריך עזרה עכשיו. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר או להסביר. בבקשה צור/י איתי קשר עכשיו.";
+
+    private final SecureStore store;
+
+    private AppConfig(Context context) {
+        store = new SecureStore(context);
+        addOfficialDefaults();
+    }
+
+    static AppConfig load(Context context) {
+        AppConfig c = new AppConfig(context);
+        String raw = c.store.load();
+        if (raw == null || raw.trim().isEmpty() || raw.trim().equals("[]")) return c;
+        try {
+            String t = raw.trim();
+            if (t.startsWith("[")) {
+                JSONArray old = new JSONArray(t);
+                for (int i = 0; i < old.length() && c.contacts.size() < 8; i++) {
+                    JSONObject o = old.optJSONObject(i);
+                    if (o == null) continue;
+                    String phone = o.optString("phone", "").trim();
+                    if (!phone.isEmpty()) {
+                        c.contacts.add(new SupportContact("", o.optString("name", "איש קשר"), phone,
+                                "אדם קרוב", true, true, true));
+                    }
+                }
+                if (!c.contacts.isEmpty()) c.redFirst = "contact:" + c.contacts.get(0).id;
+                c.save();
+                return c;
+            }
+
+            JSONObject root = new JSONObject(t);
+            JSONArray arr = root.optJSONArray("contacts");
+            if (arr != null) {
+                for (int i = 0; i < arr.length() && c.contacts.size() < 8; i++) {
+                    JSONObject o = arr.optJSONObject(i);
+                    if (o == null) continue;
+                    SupportContact sc = SupportContact.fromJson(o);
+                    if (!sc.phone.isEmpty()) c.contacts.add(sc);
+                }
+            }
+            c.redFirst = root.optString("redFirst", "");
+            c.greenMessage = root.optString("greenMessage", c.greenMessage);
+            c.yellowMessage = root.optString("yellowMessage", c.yellowMessage);
+            c.redMessage = root.optString("redMessage", c.redMessage);
+
+            JSONObject enabled = root.optJSONObject("officialEnabled");
+            if (enabled != null) {
+                for (OfficialService s : c.services) s.enabled = enabled.optBoolean(s.id, s.enabled);
+            }
+        } catch (Exception ignored) {
+        }
+        return c;
+    }
+
+    void save() {
+        try {
+            JSONObject root = new JSONObject();
+            root.put("version", VERSION);
+            JSONArray arr = new JSONArray();
+            for (SupportContact c : contacts) arr.put(c.toJson());
+            root.put("contacts", arr);
+            root.put("redFirst", redFirst);
+            root.put("greenMessage", greenMessage);
+            root.put("yellowMessage", yellowMessage);
+            root.put("redMessage", redMessage);
+            JSONObject enabled = new JSONObject();
+            for (OfficialService s : services) enabled.put(s.id, s.enabled);
+            root.put("officialEnabled", enabled);
+            store.save(root.toString());
+        } catch (Exception ignored) { }
+    }
+
+    void clearPersonalContacts() {
+        contacts.clear();
+        if (redFirst.startsWith("contact:")) redFirst = "";
+        save();
+    }
+
+    SupportContact primaryContact() {
+        return contacts.isEmpty() ? null : contacts.get(0);
+    }
+
+    void makePrimary(String contactId) {
+        for (int i = 0; i < contacts.size(); i++) {
+            if (contacts.get(i).id.equals(contactId)) {
+                SupportContact c = contacts.remove(i);
+                contacts.add(0, c);
+                if (redFirst.startsWith("contact:")) redFirst = "contact:" + c.id;
+                save();
+                return;
+            }
+        }
+    }
+
+    void removeContact(String contactId) {
+        for (int i = contacts.size() - 1; i >= 0; i--) {
+            if (contacts.get(i).id.equals(contactId)) contacts.remove(i);
+        }
+        if (redFirst.equals("contact:" + contactId)) redFirst = "";
+        save();
+    }
+
+    SupportContact contactById(String id) {
+        for (SupportContact c : contacts) if (c.id.equals(id)) return c;
+        return null;
+    }
+
+    OfficialService serviceById(String id) {
+        for (OfficialService s : services) if (s.id.equals(id)) return s;
+        return null;
+    }
+
+    List<SupportContact> contactsFor(MainActivity.Level level) {
+        List<SupportContact> out = new ArrayList<>();
+        for (SupportContact c : contacts) if (c.allowed(level)) out.add(c);
+        return out;
+    }
+
+    List<OfficialService> enabledServices() {
+        List<OfficialService> out = new ArrayList<>();
+        for (OfficialService s : services) if (s.enabled) out.add(s);
+        return out;
+    }
+
+    String messageFor(MainActivity.Level level) {
+        if (level == MainActivity.Level.GREEN) return greenMessage;
+        if (level == MainActivity.Level.YELLOW) return yellowMessage;
+        return redMessage;
+    }
+
+    private void addOfficialDefaults() {
+        services.add(new OfficialService("natal", "נט״ל", "*3362", "", "קו סיוע לטראומה על רקע מלחמה וטרור — 24/7", true));
+        services.add(new OfficialService("one_soul", "נפש אחת — אגף השיקום", "*8944", "", "קו תמיכה 24/7 של אגף השיקום", true));
+        services.add(new OfficialService("eran", "ער״ן", "1201", "", "עזרה ראשונה נפשית — 24/7", true));
+        services.add(new OfficialService("halumbulance", "הלומבולנס", "02-6466466", "97226466466", "קו עמיתים ותמיכה קהילתי — יש לאמת מול הארגון לפני הפצה רחבה", true));
+    }
+
+    private static String clean(String s, String fallback) {
+        if (s == null) return fallback;
+        String t = s.trim();
+        return t.isEmpty() ? fallback : t;
+    }
+}
