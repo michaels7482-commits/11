@@ -23,9 +23,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.List;
+import java.util.UUID;
 
 public class QuickHelpActivity extends Activity {
-    private static final String ACTION_SMS_SENT = "app.lomehakim.pilot.SOS_SMS_SENT";
+    private static final String ACTION_SMS_SENT_PREFIX = "app.lomehakim.pilot.SOS_SMS_SENT.";
     private static final long SEND_CONFIRMATION_TIMEOUT_MS = 20000L;
     private AppConfig config;
     private BroadcastReceiver sentReceiver;
@@ -37,7 +38,10 @@ public class QuickHelpActivity extends Activity {
         super.onCreate(savedInstanceState);
         config = AppConfig.load(this);
 
-        AppConfig.SupportContact oneTap = config.oneTapContact();
+        // Direct one-tap SOS is intentionally stricter than the normal RED flow:
+        // it sends only to the exact contact explicitly selected during calm-time setup.
+        // It never silently substitutes another RED contact.
+        AppConfig.SupportContact oneTap = explicitOneTapContact();
         if (config.oneTapSmsEnabled
                 && oneTap != null
                 && checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
@@ -45,6 +49,12 @@ public class QuickHelpActivity extends Activity {
             return;
         }
         showQuickHelp();
+    }
+
+    private AppConfig.SupportContact explicitOneTapContact() {
+        if (config.oneTapContactId == null || config.oneTapContactId.trim().isEmpty()) return null;
+        AppConfig.SupportContact selected = config.contactById(config.oneTapContactId);
+        return selected != null && selected.red ? selected : null;
     }
 
     private void sendOneTapSms(AppConfig.SupportContact contact) {
@@ -65,13 +75,16 @@ public class QuickHelpActivity extends Activity {
             List<String> parts = sms.divideMessage(message);
             if (parts.size() != 1) throw new IllegalStateException("SOS message unexpectedly requires multipart SMS");
 
-            registerSmsResultReceiver(contact);
-            Intent sent = new Intent(ACTION_SMS_SENT).setPackage(getPackageName());
+            // A per-send random action makes the result callback difficult for another app to spoof
+            // on older Android releases where dynamic receiver export flags are unavailable.
+            String sentAction = ACTION_SMS_SENT_PREFIX + UUID.randomUUID();
+            registerSmsResultReceiver(contact, sentAction);
+            Intent sent = new Intent(sentAction).setPackage(getPackageName());
             PendingIntent sentIntent = PendingIntent.getBroadcast(
                     this,
-                    9101,
+                    sentAction.hashCode(),
                     sent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
 
             awaitingSmsResult = true;
             sms.sendTextMessage(contact.phone, null, message, sentIntent, null);
@@ -91,16 +104,18 @@ public class QuickHelpActivity extends Activity {
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
-    private void registerSmsResultReceiver(AppConfig.SupportContact contact) {
+    private void registerSmsResultReceiver(AppConfig.SupportContact contact, String expectedAction) {
         sentReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                if (!ACTION_SMS_SENT.equals(intent.getAction()) || !awaitingSmsResult) return;
+                if (!expectedAction.equals(intent.getAction()) || !awaitingSmsResult) return;
                 awaitingSmsResult = false;
                 handler.removeCallbacksAndMessages(null);
                 unregisterSmsReceiverSafely();
                 if (getResultCode() == Activity.RESULT_OK) {
-                    Toast.makeText(QuickHelpActivity.this, "SOS נשלח ב־SMS ל־" + contact.name, Toast.LENGTH_LONG).show();
+                    Toast.makeText(QuickHelpActivity.this,
+                            "הטלפון אישר שה־SOS יצא לשליחה ל־" + contact.name,
+                            Toast.LENGTH_LONG).show();
                     finish();
                 } else {
                     Toast.makeText(QuickHelpActivity.this, "ה־SMS לא נשלח. נפתחות חלופות עכשיו.", Toast.LENGTH_LONG).show();
@@ -108,12 +123,12 @@ public class QuickHelpActivity extends Activity {
                 }
             }
         };
-        IntentFilter filter = new IntentFilter(ACTION_SMS_SENT);
+        IntentFilter filter = new IntentFilter(expectedAction);
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(sentReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
-            // Android 12L and older do not expose the receiver-export flag overload.
-            // The PendingIntent is package-scoped; newer releases explicitly use NOT_EXPORTED.
+            // Android 12L and older do not expose the receiver-export flag overload used on API 33+.
+            // The callback action is random per send and the PendingIntent is package-scoped + one-shot.
             registerReceiver(sentReceiver, filter);
         }
     }
@@ -148,9 +163,15 @@ public class QuickHelpActivity extends Activity {
         }
 
         AppConfig.SupportContact first = redContacts.get(0);
-        String extra = config.oneTapSmsEnabled
-                ? " מצב SOS בלחיצה אחת אינו זמין כרגע, לכן מוצגות חלופות."
-                : " אפשר להפעיל SOS בלחיצה אחת מראש בעת הוספת הווידג׳ט.";
+        String extra;
+        if (config.oneTapSmsEnabled && explicitOneTapContact() == null) {
+            extra = " יעד ה־SOS שנבחר בעבר כבר לא פעיל באדום, לכן לא נשלחה הודעה אוטומטית. בחר יעד מחדש בזמן רגוע.";
+        } else if (config.oneTapSmsEnabled) {
+            extra = " מצב SOS בלחיצה אחת אינו זמין כרגע, לכן מוצגות חלופות.";
+        } else {
+            extra = " אפשר להפעיל SOS בלחיצה אחת מראש בעת הוספת הווידג׳ט.";
+        }
+
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("🔴 צריך עזרה עכשיו")
                 .setMessage("הכפתור הזה פונה רק לאנשים שהגדרת לאדום. שום גוף רשמי לא מקבל את הלחיצה." + extra)
