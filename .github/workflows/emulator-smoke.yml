@@ -116,19 +116,24 @@ jobs:
             python3 tools/ui_smoke.py not-text 'ער״ן'
             adb shell input keyevent 4
 
-            # Calm-time quick-SOS setup: exact private RED target, with no restricted SMS permission.
+            # Calm-time one-press setup: exact private RED target + Android SEND_SMS consent.
+            adb shell pm revoke app.lomehakim.sos android.permission.SEND_SMS || true
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.OneTapSetupActivity
-            python3 tools/ui_smoke.py wait-text 'SOS מהיר'
             python3 tools/ui_smoke.py wait-text 'SmokeFriend'
             python3 tools/ui_smoke.py tap-text 'SmokeFriend'
-            python3 tools/ui_smoke.py wait-text 'הגדר יעד SOS מהיר'
-            python3 tools/ui_smoke.py tap-text 'הגדר יעד SOS מהיר'
+            python3 tools/ui_smoke.py wait-text 'SOS בלחיצה אחת'
+            python3 tools/ui_smoke.py wait-text 'הפעל SOS בלחיצה אחת'
+            python3 tools/ui_smoke.py tap-text 'הפעל SOS בלחיצה אחת'
+            python3 tools/ui_smoke.py tap-text 'Allow'
             sleep 2
+            adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
+            grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
-            # One urgent launch must hand off to the system SMS composer or fail safely into the app.
+            # One urgent launch now enters the direct-send path. Emulator telephony may either
+            # fail fast into the private fallback or hand off to the SMS app; both are safe.
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
-            sleep 2
+            sleep 3
             adb shell dumpsys activity activities > quick-help-activity.txt
             adb shell dumpsys package app.lomehakim.sos > package.txt
             adb shell uiautomator dump /sdcard/red.xml || true
@@ -139,12 +144,11 @@ jobs:
             python3 tools/ui_smoke.py not-text 'נפש אחת' || true
             python3 tools/ui_smoke.py not-text 'ער״ן' || true
 
-            # Runtime package inspection: the freely shareable build requests no privileged
-            # contacts/SMS/direct-call/location access at all.
+            # Runtime package inspection: only the send-only SMS permission is allowed.
             ! grep -q 'android.permission.READ_CONTACTS' package.txt
             ! grep -q 'android.permission.READ_SMS' package.txt
             ! grep -q 'android.permission.RECEIVE_SMS' package.txt
-            ! grep -q 'android.permission.SEND_SMS' package.txt
+            grep -q 'android.permission.SEND_SMS: granted=true' package.txt
             ! grep -q 'android.permission.CALL_PHONE' package.txt
             ! grep -q 'android.permission.ACCESS_FINE_LOCATION' package.txt
             ! adb logcat -d '*:E' | grep -E 'FATAL EXCEPTION|AndroidRuntime.*app.lomehakim'
@@ -163,6 +167,7 @@ jobs:
             home.xml
             red.xml
             package.txt
+            permission-after-setup.txt
             quick-help-activity.txt
           if-no-files-found: ignore
           retention-days: 7
