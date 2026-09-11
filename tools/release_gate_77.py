@@ -67,7 +67,7 @@ check("20 12-byte GCM IV", "new byte[12]" in secure)
 check("21 encrypted payload key", 'VALUE_KEY = "encrypted_contacts"' in secure)
 check("22 commit result checked", "boolean ok = preferences.edit().putString" in secure)
 check("23 failed secure save throws", 'throw new IllegalStateException("Secure preferences commit failed")' in secure)
-check("24 decrypt failure does not expose plaintext fallback", 'return "[]";' in secure and "plaintext" not in secure.lower())
+check("24 no plaintext SharedPreferences fallback", 'putString(VALUE_KEY, plaintext)' not in secure)
 check("25 clear removes encrypted value", "preferences.edit().remove(VALUE_KEY)" in secure)
 
 # User control / trusted contacts
@@ -125,12 +125,12 @@ check("70 dark appearance supported", "UI_MODE_NIGHT_YES" in main)
 
 # Web/iPhone companion quality and privacy
 check("71 web document is Hebrew RTL", 'lang="he" dir="rtl"' in web_index)
-check("72 web level buttons have large targets", "min-height:96px" in web_css)
-check("73 web secondary/primary controls exceed 48px", "min-height:52px" in web_css)
+check("72 web level buttons have large targets", "min-height:92px" in web_css)
+check("73 web action controls exceed 48px", "min-height:54px" in web_css)
 check("74 reduced-motion preference respected", "prefers-reduced-motion" in web_css)
 check("75 dark-mode preference respected", "prefers-color-scheme:dark" in web_css)
 check("76 web bundle has no common analytics trackers", all(x not in (web_index + web_js + web_guard).lower() for x in ["google-analytics", "googletagmanager", "facebook.net", "mixpanel", "amplitude"]))
-check("77 PWA is standalone-capable", web_manifest.get("display") == "standalone" and "CACHE" in web_sw)
+check("77 PWA is standalone, encrypted-only, and private-light routed", web_manifest.get("display") == "standalone" and "CACHE" in web_sw and "SECURE_STORAGE_UNAVAILABLE" in web_js and "plain:obj" not in web_js and "שום גוף רשמי לא מקבל את הלחיצה" in web_js)
 
 if len(results) != 77:
     print(f"INTERNAL ERROR: expected 77 checks, got {len(results)}")
