@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 final class AppConfig {
-    static final int VERSION = 2;
+    static final int VERSION = 3;
 
     static final class SupportContact {
         String id;
@@ -81,7 +81,7 @@ final class AppConfig {
 
     final List<SupportContact> contacts = new ArrayList<>();
     final List<OfficialService> services = new ArrayList<>();
-    String redFirst = "";
+
     String greenMessage = "משהו מתחיל לעלות. אני רוצה קשר. לא צריך לפתור או לתחקר — רק להיות איתי. אם אפשר, צור/י איתי קשר.";
     String yellowMessage = "קשה לי עכשיו. אני צריך/ה קשר בהקדם. ייתכן שיהיה לי קשה להסביר או לדבר. בבקשה צור/י איתי קשר כשאת/ה רואה את ההודעה.";
     String redMessage = "צריך עזרה עכשיו. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר או להסביר. בבקשה צור/י איתי קשר עכשיו.";
@@ -110,7 +110,6 @@ final class AppConfig {
                                 "אדם קרוב", true, true, true));
                     }
                 }
-                if (!c.contacts.isEmpty()) c.redFirst = "contact:" + c.contacts.get(0).id;
                 c.save();
                 return c;
             }
@@ -125,7 +124,6 @@ final class AppConfig {
                     if (!sc.phone.isEmpty()) c.contacts.add(sc);
                 }
             }
-            c.redFirst = root.optString("redFirst", "");
             c.greenMessage = root.optString("greenMessage", c.greenMessage);
             c.yellowMessage = root.optString("yellowMessage", c.yellowMessage);
             c.redMessage = root.optString("redMessage", c.redMessage);
@@ -139,14 +137,13 @@ final class AppConfig {
         return c;
     }
 
-    void save() {
+    boolean save() {
         try {
             JSONObject root = new JSONObject();
             root.put("version", VERSION);
             JSONArray arr = new JSONArray();
             for (SupportContact c : contacts) arr.put(c.toJson());
             root.put("contacts", arr);
-            root.put("redFirst", redFirst);
             root.put("greenMessage", greenMessage);
             root.put("yellowMessage", yellowMessage);
             root.put("redMessage", redMessage);
@@ -154,13 +151,15 @@ final class AppConfig {
             for (OfficialService s : services) enabled.put(s.id, s.enabled);
             root.put("officialEnabled", enabled);
             store.save(root.toString());
-        } catch (Exception ignored) { }
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
-    void clearPersonalContacts() {
+    boolean clearPersonalContacts() {
         contacts.clear();
-        if (redFirst.startsWith("contact:")) redFirst = "";
-        save();
+        return save();
     }
 
     SupportContact primaryContact() {
@@ -172,7 +171,6 @@ final class AppConfig {
             if (contacts.get(i).id.equals(contactId)) {
                 SupportContact c = contacts.remove(i);
                 contacts.add(0, c);
-                if (redFirst.startsWith("contact:")) redFirst = "contact:" + c.id;
                 save();
                 return;
             }
@@ -183,7 +181,6 @@ final class AppConfig {
         for (int i = contacts.size() - 1; i >= 0; i--) {
             if (contacts.get(i).id.equals(contactId)) contacts.remove(i);
         }
-        if (redFirst.equals("contact:" + contactId)) redFirst = "";
         save();
     }
 
