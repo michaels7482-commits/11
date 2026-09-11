@@ -4,17 +4,18 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="8dp"
-    android:background="#D64B4B">
+    android:padding="6dp"
+    android:background="#B3261E">
 
     <TextView
         android:id="@+id/widget_help_button"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"
-        android:text="עזרה עכשיו"
+        android:text="SOS\nלחיצה אחת"
         android:textColor="#FFFFFF"
         android:textStyle="bold"
-        android:textSize="18sp"
-        android:contentDescription="פתיחת בקשת עזרה עכשיו" />
+        android:textSize="20sp"
+        android:lineSpacingExtra="2dp"
+        android:contentDescription="SOS. לחיצה אחת שולחת הודעת עזרה לאדם הפרטי שבחרת מראש" />
 </LinearLayout>
