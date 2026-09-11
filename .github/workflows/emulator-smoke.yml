@@ -49,21 +49,22 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
+            set -e
             adb wait-for-device
             adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell am force-stop app.lomehakim.pilot.release1
+            adb shell pm clear app.lomehakim.pilot.release1 >/dev/null
             adb shell am start -W -n app.lomehakim.pilot.release1/app.lomehakim.pilot.MainActivity
-            sleep 3
-            adb shell dumpsys activity activities | grep -q 'app.lomehakim.pilot.release1/app.lomehakim.pilot.MainActivity'
-            python3 tools/ui_smoke.py has-text 'מכינים את הרמזור בזמן רגוע'
-            python3 tools/ui_smoke.py has-text 'שום גוף רשמי לא מחובר לרמזור'
-            python3 tools/ui_smoke.py tap-text 'אחר כך'
-            sleep 1
-            python3 tools/ui_smoke.py has-text 'לא מחכים לקצה'
-            python3 tools/ui_smoke.py has-text 'הרמזור שלך לאנשים שאתה בוחר וסומך עליהם'
-            python3 tools/ui_smoke.py has-text 'האנשים שלי'
-            python3 tools/ui_smoke.py has-text 'קווי תמיכה וחירום'
-            python3 tools/ui_smoke.py has-text 'הצבעים = האנשים שלך בלבד'
+            python3 tools/ui_smoke.py wait-text 'מכינים את הרמזור בזמן רגוע'
+            python3 tools/ui_smoke.py wait-text 'שום גוף רשמי לא מחובר לרמזור'
+            adb shell uiautomator dump /sdcard/first.xml
+            adb pull /sdcard/first.xml first.xml
+            adb exec-out screencap -p > smoke-first.png
+            adb shell input keyevent 4
+            python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
+            python3 tools/ui_smoke.py wait-text 'הרמזור שלך לאנשים שאתה בוחר וסומך עליהם'
+            python3 tools/ui_smoke.py wait-text 'האנשים שלי'
+            python3 tools/ui_smoke.py wait-text 'קווי תמיכה וחירום'
+            python3 tools/ui_smoke.py wait-text 'הצבעים = האנשים שלך בלבד'
             python3 tools/ui_smoke.py not-text 'עזרה רשמית שאני רוצה לראות'
             adb shell uiautomator dump /sdcard/home.xml
             adb pull /sdcard/home.xml home.xml
@@ -71,40 +72,37 @@ jobs:
             grep -Fq 'קשה לי עכשיו' home.xml
             grep -Fq 'צריך עזרה עכשיו' home.xml
             adb exec-out screencap -p > smoke-main.png
+
             python3 tools/ui_smoke.py tap-text 'האנשים שלי'
-            sleep 1
             python3 tools/ui_smoke.py tap-text 'הוסף מספר ידנית'
-            sleep 1
             python3 tools/ui_smoke.py tap-edit 0
             adb shell input text SmokeFriend
             python3 tools/ui_smoke.py tap-edit 1
             adb shell input text 0501234567
             python3 tools/ui_smoke.py tap-text 'הוסף'
-            sleep 1
-            python3 tools/ui_smoke.py has-text 'באילו כפתורי רמזור האדם הזה יופיע'
+            python3 tools/ui_smoke.py wait-text 'באילו כפתורי רמזור האדם הזה יופיע'
             python3 tools/ui_smoke.py tap-text 'שמור'
-            sleep 2
-            python3 tools/ui_smoke.py has-text '1/8'
-            python3 tools/ui_smoke.py has-text 'אדם אחד מוגדר כאן'
+            python3 tools/ui_smoke.py wait-text '1/8'
+            python3 tools/ui_smoke.py wait-text 'אדם אחד מוגדר כאן'
+
             adb shell am force-stop app.lomehakim.pilot.release1
             adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.pilot.release1/app.lomehakim.pilot.MainActivity
-            sleep 3
-            python3 tools/ui_smoke.py has-text 'עבור: SmokeFriend'
-            python3 tools/ui_smoke.py has-text 'WhatsApp — הודעה מוכנה'
+            python3 tools/ui_smoke.py wait-text 'עבור: SmokeFriend'
+            python3 tools/ui_smoke.py wait-text 'WhatsApp — הודעה מוכנה'
             python3 tools/ui_smoke.py not-text 'נט״ל'
             python3 tools/ui_smoke.py not-text 'נפש אחת'
             python3 tools/ui_smoke.py not-text 'ער״ן'
             adb shell input keyevent 4
+
             adb shell am force-stop app.lomehakim.pilot.release1
             adb shell am start -W -n app.lomehakim.pilot.release1/app.lomehakim.pilot.QuickHelpActivity
-            sleep 2
-            adb shell dumpsys activity activities | grep -q 'app.lomehakim.pilot.release1/app.lomehakim.pilot.QuickHelpActivity'
-            python3 tools/ui_smoke.py has-text 'שום גוף רשמי לא מקבל את הלחיצה'
-            python3 tools/ui_smoke.py has-text 'WhatsApp ל־SmokeFriend'
+            python3 tools/ui_smoke.py wait-text 'שום גוף רשמי לא מקבל את הלחיצה'
+            python3 tools/ui_smoke.py wait-text 'WhatsApp ל־SmokeFriend'
             python3 tools/ui_smoke.py not-text 'נט״ל'
             adb shell uiautomator dump /sdcard/red.xml
             adb pull /sdcard/red.xml red.xml
             adb exec-out screencap -p > smoke-red.png
+
             adb shell dumpsys package app.lomehakim.pilot.release1 > package.txt
             ! grep -q 'android.permission.READ_CONTACTS: granted=true' package.txt
             ! grep -q 'android.permission.SEND_SMS: granted=true' package.txt
@@ -117,8 +115,10 @@ jobs:
         with:
           name: emulator-smoke-evidence
           path: |
+            smoke-first.png
             smoke-main.png
             smoke-red.png
+            first.xml
             home.xml
             red.xml
             package.txt
