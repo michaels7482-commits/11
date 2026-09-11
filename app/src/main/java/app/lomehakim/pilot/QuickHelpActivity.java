@@ -1,6 +1,7 @@
 package app.lomehakim.pilot;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.PendingIntent;
@@ -100,6 +101,7 @@ public class QuickHelpActivity extends Activity {
         }
     }
 
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     private void registerSentReceiver() {
         if (sentReceiver != null) return;
         sentReceiver = new BroadcastReceiver() {
@@ -122,6 +124,9 @@ public class QuickHelpActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(sentReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
+            // API 26–32 do not provide the export-flag overload. The PendingIntent broadcast
+            // itself is package-scoped with setPackage(getPackageName()), and on API 33+
+            // the receiver is explicitly RECEIVER_NOT_EXPORTED.
             registerReceiver(sentReceiver, filter);
         }
     }
