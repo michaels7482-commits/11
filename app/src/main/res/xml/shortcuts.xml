@@ -8,7 +8,7 @@
         android:shortcutLongLabel="@string/shortcut_red_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="app.lomehakim.pilot"
+            android:targetPackage="app.lomehakim.pilot.release1"
             android:targetClass="app.lomehakim.pilot.QuickHelpActivity" />
     </shortcut>
 </shortcuts>
