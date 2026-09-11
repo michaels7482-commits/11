@@ -50,16 +50,19 @@ jobs:
           disable-animations: true
           script: |
             set -eu
+            PKG=app.lomehakim.pilot.release1
+            MAIN=app.lomehakim.pilot.MainActivity
+            QUICK=app.lomehakim.pilot.QuickHelpActivity
             PRODUCT=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["product"]["name"])')
             GREEN=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["levels"]["green"]["title"])')
             YELLOW=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["levels"]["yellow"]["title"])')
             RED=$(python3 -c 'import json;print(json.load(open("org-config/content-he.json",encoding="utf-8"))["levels"]["red"]["title"])')
             adb wait-for-device
             adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell am force-stop app.lomehakim.pilot
-            adb shell am start -W -n app.lomehakim.pilot/.MainActivity
+            adb shell am force-stop "$PKG"
+            adb shell am start -W -n "$PKG/$MAIN"
             sleep 3
-            adb shell dumpsys activity activities | grep -q 'app.lomehakim.pilot/.MainActivity'
+            adb shell dumpsys activity activities | grep -q "$PKG/$MAIN"
             adb shell uiautomator dump /sdcard/first.xml
             adb pull /sdcard/first.xml first.xml
             grep -Fq "$PRODUCT" first.xml || grep -Fq 'מכינים את הכפתור בזמן רגוע' first.xml
@@ -74,16 +77,16 @@ jobs:
             grep -Fq 'האנשים שלי' home.xml
             grep -Fq 'עזרה רשמית שאני רוצה לראות' home.xml
             adb exec-out screencap -p > smoke-main.png
-            adb shell am force-stop app.lomehakim.pilot
-            adb shell am start -W -n app.lomehakim.pilot/.QuickHelpActivity
+            adb shell am force-stop "$PKG"
+            adb shell am start -W -n "$PKG/$QUICK"
             sleep 3
-            adb shell dumpsys activity activities | grep -q 'app.lomehakim.pilot/.QuickHelpActivity'
+            adb shell dumpsys activity activities | grep -q "$PKG/$QUICK"
             for i in 1 2 3 4 5; do adb shell uiautomator dump /sdcard/red.xml && break; sleep 1; done
             adb pull /sdcard/red.xml red.xml
             grep -Fq 'צריך עזרה עכשיו' red.xml
             grep -Fq 'שום הודעה או שיחה לא נשלחת בלי פעולה שלך' red.xml
             adb exec-out screencap -p > smoke-red.png
-            adb shell dumpsys package app.lomehakim.pilot > package.txt
+            adb shell dumpsys package "$PKG" > package.txt
             ! grep -q 'android.permission.READ_CONTACTS: granted=true' package.txt
             ! grep -q 'android.permission.SEND_SMS: granted=true' package.txt
             ! grep -q 'android.permission.CALL_PHONE: granted=true' package.txt
