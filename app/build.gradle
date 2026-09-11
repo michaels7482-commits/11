@@ -7,11 +7,14 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId 'app.lomehakim.pilot'
+        // Clean-install pilot package. This intentionally differs from earlier debug builds
+        // so devices that already have an APK signed by a different CI debug key can install
+        // this build without the Android "conflicting package/signature" failure.
+        applicationId 'app.lomehakim.pilot.release1'
         minSdk 26
         targetSdk 36
-        versionCode 4
-        versionName '0.6.0-widget-candidate'
+        versionCode 5
+        versionName '0.6.1-clean-install'
     }
 
     buildTypes {
