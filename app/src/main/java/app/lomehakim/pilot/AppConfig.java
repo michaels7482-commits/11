@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 final class AppConfig {
-    static final int VERSION = 3;
+    static final int VERSION = 4;
 
     static final class SupportContact {
         String id;
@@ -85,6 +85,7 @@ final class AppConfig {
     String greenMessage = "משהו מתחיל לעלות. אני רוצה קשר. לא צריך לפתור או לתחקר — רק להיות איתי. אם אפשר, צור/י איתי קשר.";
     String yellowMessage = "קשה לי עכשיו. אני צריך/ה קשר בהקדם. ייתכן שיהיה לי קשה להסביר או לדבר. בבקשה צור/י איתי קשר כשאת/ה רואה את ההודעה.";
     String redMessage = "צריך עזרה עכשיו. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר או להסביר. בבקשה צור/י איתי קשר עכשיו.";
+    boolean oneTapSmsEnabled = false;
 
     private final SecureStore store;
 
@@ -127,6 +128,7 @@ final class AppConfig {
             c.greenMessage = root.optString("greenMessage", c.greenMessage);
             c.yellowMessage = root.optString("yellowMessage", c.yellowMessage);
             c.redMessage = root.optString("redMessage", c.redMessage);
+            c.oneTapSmsEnabled = root.optBoolean("oneTapSmsEnabled", false);
 
             JSONObject enabled = root.optJSONObject("officialEnabled");
             if (enabled != null) {
@@ -147,6 +149,7 @@ final class AppConfig {
             root.put("greenMessage", greenMessage);
             root.put("yellowMessage", yellowMessage);
             root.put("redMessage", redMessage);
+            root.put("oneTapSmsEnabled", oneTapSmsEnabled);
             JSONObject enabled = new JSONObject();
             for (OfficialService s : services) enabled.put(s.id, s.enabled);
             root.put("officialEnabled", enabled);
@@ -159,11 +162,17 @@ final class AppConfig {
 
     boolean clearPersonalContacts() {
         contacts.clear();
+        oneTapSmsEnabled = false;
         return save();
     }
 
     SupportContact primaryContact() {
         return contacts.isEmpty() ? null : contacts.get(0);
+    }
+
+    SupportContact oneTapContact() {
+        for (SupportContact c : contacts) if (c.red) return c;
+        return null;
     }
 
     void makePrimary(String contactId) {
@@ -181,6 +190,7 @@ final class AppConfig {
         for (int i = contacts.size() - 1; i >= 0; i--) {
             if (contacts.get(i).id.equals(contactId)) contacts.remove(i);
         }
+        if (oneTapContact() == null) oneTapSmsEnabled = false;
         save();
     }
 
