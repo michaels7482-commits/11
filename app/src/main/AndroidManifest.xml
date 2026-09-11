@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Core safety function only: after explicit calm-time opt-in, the SOS widget can send
-         one prepared SMS to the private trusted contact selected by the user. The app does
-         not request READ_SMS, RECEIVE_SMS, READ_CONTACTS, CALL_PHONE, or location. -->
-    <uses-permission android:name="android.permission.SEND_SMS" />
-    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- Freely shareable community pilot: no SMS-reading/sending, contacts, direct-call,
+         location, microphone or network permission. Quick SOS hands a prepared message to
+         the user's own messaging app, which keeps final Send under explicit user control. -->
 
     <application
         android:allowBackup="false"
