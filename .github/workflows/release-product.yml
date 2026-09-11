@@ -59,7 +59,7 @@ jobs:
           python3 tools/release_gate_77.py
           grep -q "applicationId 'app.lomehakim.sos'" app/build.gradle
           grep -q "versionName '1.0.0'" app/build.gradle
-          grep -q 'android.permission.SEND_SMS' app/src/main/AndroidManifest.xml
+          ! grep -q 'android.permission.SEND_SMS' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.READ_SMS' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.RECEIVE_SMS' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.READ_CONTACTS' app/src/main/AndroidManifest.xml
