@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": {
     "name": "לא מחכים לקצה",
-    "subtitle": "לחצן תמיכה בכיס: בוחרים רמה ומגיעים מהר לאדם שבחרת מראש.",
+    "subtitle": "הרמזור שלך לאנשים שאתה בוחר וסומך עליהם.",
     "homePrompt": "מה הכי קרוב למה שאתה מרגיש עכשיו?",
-    "homeHint": "לא צריך להסביר או למלא שאלון. בוחרים רמה, ואז אדם או קו סיוע."
+    "homeHint": "לוחצים על צבע ובוחרים אדם שהגדרת מראש לאותה רמה. אף גוף רשמי לא מקבל את הלחיצה."
   },
   "levels": {
     "green": {
@@ -61,6 +61,7 @@
   "releaseNotes": {
     "clinicalCopyApprovalRequired": true,
     "officialNumbersReverificationRequired": true,
-    "privateContactsNeverIncludedHere": true
+    "privateContactsNeverIncludedHere": true,
+    "trafficLightRoutesToPrivateContactsOnly": true
   }
 }
