@@ -77,8 +77,6 @@ jobs:
             grep -Fq 'עזרה רשמית שאני רוצה לראות' home.xml
             adb exec-out screencap -p > smoke-main.png
 
-            # Test the urgent gateway through the exported main activity action.
-            # QuickHelpActivity itself remains non-exported by design.
             adb shell am force-stop app.lomehakim.pilot
             adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.pilot/.MainActivity
             sleep 1
@@ -92,10 +90,7 @@ jobs:
             ! grep -q 'android.permission.READ_CONTACTS: granted=true' package.txt
             ! grep -q 'android.permission.SEND_SMS: granted=true' package.txt
             ! grep -q 'android.permission.CALL_PHONE: granted=true' package.txt
-
-            if adb logcat -d '*:E' | grep -E 'FATAL EXCEPTION|AndroidRuntime.*app.lomehakim.pilot'; then
-              exit 1
-            fi
+            ! adb logcat -d '*:E' | grep -E 'FATAL EXCEPTION|AndroidRuntime.*app.lomehakim.pilot'
 
       - name: Upload smoke evidence
         if: always()
