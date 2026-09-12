@@ -1,4 +1,4 @@
-name: Zero-cost self-hosted SOS Build + QA
+name: Zero-cost self-hosted SOS verification
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Local verification slice
+        description: Verification slice
         required: true
         default: all
         type: choice
@@ -52,14 +52,14 @@ jobs:
           Write-Host "OS: $env:RUNNER_OS"
           Write-Host "Mode: ${{ steps.mode.outputs.mode }}"
           Write-Host 'GitHub-hosted minutes expected: 0'
-          Write-Host 'This lane proves Build + QA only. Emulator smoke and real-device/SIM remain separate gates.'
+          Write-Host 'Build + QA is engineering evidence only. Physical-device/SIM remains separate.'
 
       - name: Run canonical local SOS CI
         shell: powershell
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local-ci.ps1 -Mode "${{ steps.mode.outputs.mode }}"
 
-      - name: Print latest evidence
+      - name: Print latest Build + QA evidence
         if: always()
         shell: powershell
         run: |
@@ -73,11 +73,11 @@ jobs:
               }
           }
 
-      - name: Preserve evidence on runner only
+      - name: Preserve Build + QA evidence on runner only
         if: always()
         shell: powershell
         run: |
-          $archive = Join-Path $env:USERPROFILE 'sos-zero-cost-ci-evidence'
+          $archive = Join-Path $env:USERPROFILE 'sos-zero-cost-ci-evidence\build-qa'
           New-Item -ItemType Directory -Force -Path $archive | Out-Null
           if (Test-Path artifacts/local-ci) {
             Copy-Item artifacts/local-ci\sos-local-ci-*.json $archive -Force -ErrorAction SilentlyContinue
@@ -85,9 +85,57 @@ jobs:
           if (Test-Path app/build/outputs/apk/debug/app-debug.apk) {
             Copy-Item app/build/outputs/apk/debug/app-debug.apk $archive -Force
           }
-          Write-Host "Evidence preserved locally at $archive"
+          Write-Host "Build/QA evidence preserved locally at $archive"
+
+  emulator-smoke:
+    name: Zero-cost Android Emulator Smoke
+    needs: build-qa
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'all' }}
+    runs-on: [self-hosted, Windows, X64, sos-zero-cost]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          clean: true
+          persist-credentials: false
+
+      - name: Emulator truth boundary
+        shell: powershell
+        run: |
+          Write-Host "Runner: $env:RUNNER_NAME"
+          Write-Host 'Running the full API 35 local emulator smoke gate.'
+          Write-Host 'GitHub-hosted minutes expected: 0'
+          Write-Host 'A PASS here still does NOT claim real-device/SIM direct-send PASS.'
+
+      - name: Run full Windows emulator smoke
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/emulator-smoke-windows.ps1
+
+      - name: Print emulator evidence manifest
+        if: always()
+        shell: powershell
+        run: |
+          $manifest = 'artifacts/emulator-smoke/emulator-smoke-evidence.json'
+          if (Test-Path $manifest) {
+            Get-Content $manifest -Raw | Write-Host
+          } else {
+            Write-Host 'No PASS evidence manifest was produced.'
+          }
+
+      - name: Preserve emulator evidence on runner only
+        if: always()
+        shell: powershell
+        run: |
+          $archive = Join-Path $env:USERPROFILE 'sos-zero-cost-ci-evidence\emulator'
+          New-Item -ItemType Directory -Force -Path $archive | Out-Null
+          if (Test-Path artifacts/emulator-smoke) {
+            Copy-Item artifacts/emulator-smoke\* $archive -Recurse -Force -ErrorAction SilentlyContinue
+          }
+          Write-Host "Emulator evidence preserved locally at $archive"
 
 # No pull_request trigger: a private self-hosted machine must not execute untrusted
-# PR code automatically. This branch is a trusted maintenance lane and can prove
-# itself before its verified changes are forwarded to the active release candidate.
+# PR code automatically. Trusted ci/** maintenance branches can prove themselves
+# before verified changes are forwarded to the active release candidate.
 # No upload-artifact: quota recovery avoids hosted compute and unnecessary storage.
+# Real-device/SIM direct-send remains a distinct release gate and is never inferred.
