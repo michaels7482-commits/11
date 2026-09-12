@@ -2,11 +2,13 @@ package app.lomehakim.pilot;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -15,9 +17,12 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 /** Focused entry point for distress use. */
 public class HomeActivity extends Activity {
+    private static final String PEER_SERVICE_URL = "https://halombulance.com/halom-bulance";
+
     private int bg;
     private int text;
     private int sub;
@@ -196,8 +201,9 @@ public class HomeActivity extends Activity {
     private void showPeerSupportInfo() {
         new AlertDialog.Builder(this)
                 .setTitle("אנשים שמבינים / עזרת עמיתים")
-                .setMessage("יש רגעים שבהם מה שהכי חשוב הוא להגיע למישהו שמבין את החוויה מבפנים — לאו דווקא למערכת. לכן עזרת עמיתים מקבלת מקום נפרד ובולט באפליקציה.\n\nהלומבולנס מסומן כעת כשירות עמיתים חשוב. פרטי הקשר שלו נמצאו בפרסומים ציבוריים אמינים, אבל עדיין לא אומתו ישירות מול הגוף המפעיל. עד האימות הישיר האפליקציה לא מחייגת ולא שולחת אליו אוטומטית, כדי לא לסכן משתמש במספר שגוי או מיושן.\n\nברגע שהאימות הישיר יושלם, ניתן יהיה להציג אותו כאן לפני קווי המערכת — בלי לחבר אותו אוטומטית לרמזור הפרטי.")
-                .setPositiveButton("הבנתי", null)
+                .setMessage("יש מצבים שבהם האדם במצוקה מחפש קודם אדם שמבין את החוויה מבפנים ולא מערכת. קטגוריה זו מיועדת לשירותי עמיתים וקהילה, ונשארת נפרדת מהרמזור הפרטי ומקווי החירום הרשמיים.\n\nהלומבולנס הוא שירות עמיתים/חירום רגשי שמופעל בידי מתנדבים. דף השירות והמפעיל אומתו. מספר הטלפון שנמצא בפרסומים ציבוריים עדיין לא אומת ישירות מול המפעיל ולכן אינו מוצג כאן ואינו מחובר לחיוג.\n\nפתיחת הלינק היא מעבר לשירות חיצוני עם תנאי פרטיות משלו; SOS אינו מעביר אליו אוטומטית אנשי קשר, מיקום או מידע אישי.")
+                .setPositiveButton("פתח הלום בולנס", (d, w) -> openExternal(PEER_SERVICE_URL))
+                .setNegativeButton("חזרה", null)
                 .show();
     }
 
@@ -207,6 +213,14 @@ public class HomeActivity extends Activity {
                 .setMessage("האפליקציה מיועדת לטובת כולם — לכל מי שצריך דרך פשוטה לבקש קשר כשקשה לדבר. אם לא הצלחת להשיג, להתקין או להפעיל את האפליקציה, אפשר לבקש סיוע מהאדם או מהגוף שהעביר לך אותה. בכל הפצה ניתן להגדיר גורם קשר מקומי בלי לשנות את מנגנון ה־SOS.\n\nהמטרה היא נגישות: כפתורים גדולים, עברית פשוטה, תמיכה בקורא מסך, ללא הבהוב, ללא פרסומות וללא מעקב.\n\nהאפליקציה אינה מחליפה שירות חירום או טיפול מקצועי.")
                 .setPositiveButton("הבנתי", null)
                 .show();
+    }
+
+    private void openExternal(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "לא נמצאה אפליקציה שיכולה לפתוח את הקישור.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private Button secondaryButton(String value) {
