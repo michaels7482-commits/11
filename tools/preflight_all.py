@@ -12,6 +12,7 @@ GATES = [
     [sys.executable, "tools/check_operator_editability.py"],
     [sys.executable, "tools/check_store_listing.py"],
     [sys.executable, "tools/check_policy_consistency.py"],
+    [sys.executable, "tools/check_play_sms_exception.py"],
     [sys.executable, "tools/check_contact_scaling.py"],
     [sys.executable, "tools/check_secure_store_fail_closed.py"],
     [sys.executable, "tools/check_one_press_contract.py"],
