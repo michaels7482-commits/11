@@ -41,7 +41,10 @@ Write-Host '========================'
 Write-Host 'Private repository. No paid CI. Self-hosted GitHub minutes: 0.'
 Write-Host 'Default mode runs under your Windows user so Android SDK/emulator stay visible.'
 Write-Host ''
-$license = Read-Host 'Have you read and accepted the Android SDK License at https://developer.android.com/studio/terms ? Type YES to continue'
+$license = $env:SHMIDT_ANDROID_SDK_LICENSE_ACCEPTED
+if ($license -ne 'YES') {
+  $license = Read-Host 'Have you read and accepted the Android SDK License at https://developer.android.com/studio/terms ? Type YES to continue'
+}
 if ($license -ne 'YES') { throw 'Setup stopped because Android SDK license acceptance is required.' }
 
 Write-Host 'Step 1/4 — prerequisites' -ForegroundColor Cyan
