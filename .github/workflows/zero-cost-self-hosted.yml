@@ -1,0 +1,93 @@
+name: Zero-cost self-hosted SOS Build + QA
+
+on:
+  push:
+    branches:
+      - main
+      - 'ci/**'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Local verification slice
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - build
+          - qa
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sos-zero-cost-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-qa:
+    name: Zero-cost local Build + QA
+    runs-on: [self-hosted, Windows, X64, sos-zero-cost]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          clean: true
+          persist-credentials: false
+
+      - name: Resolve mode
+        id: mode
+        shell: powershell
+        run: |
+          $mode = 'all'
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch' -and '${{ inputs.mode }}') {
+            $mode = '${{ inputs.mode }}'
+          }
+          "mode=$mode" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Zero-cost boundary
+        shell: powershell
+        run: |
+          Write-Host "Runner: $env:RUNNER_NAME"
+          Write-Host "OS: $env:RUNNER_OS"
+          Write-Host "Mode: ${{ steps.mode.outputs.mode }}"
+          Write-Host 'GitHub-hosted minutes expected: 0'
+          Write-Host 'This lane proves Build + QA only. Emulator smoke and real-device/SIM remain separate gates.'
+
+      - name: Run canonical local SOS CI
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local-ci.ps1 -Mode "${{ steps.mode.outputs.mode }}"
+
+      - name: Print latest evidence
+        if: always()
+        shell: powershell
+        run: |
+          if (Test-Path artifacts/local-ci) {
+            Get-ChildItem artifacts/local-ci -Filter 'sos-local-ci-*.json' |
+              Sort-Object LastWriteTime -Descending |
+              Select-Object -First 1 |
+              ForEach-Object {
+                Write-Host "Evidence: $($_.FullName)"
+                Get-Content $_.FullName -Raw | Write-Host
+              }
+          }
+
+      - name: Preserve evidence on runner only
+        if: always()
+        shell: powershell
+        run: |
+          $archive = Join-Path $env:USERPROFILE 'sos-zero-cost-ci-evidence'
+          New-Item -ItemType Directory -Force -Path $archive | Out-Null
+          if (Test-Path artifacts/local-ci) {
+            Copy-Item artifacts/local-ci\sos-local-ci-*.json $archive -Force -ErrorAction SilentlyContinue
+          }
+          if (Test-Path app/build/outputs/apk/debug/app-debug.apk) {
+            Copy-Item app/build/outputs/apk/debug/app-debug.apk $archive -Force
+          }
+          Write-Host "Evidence preserved locally at $archive"
+
+# No pull_request trigger: a private self-hosted machine must not execute untrusted
+# PR code automatically. This branch is a trusted maintenance lane and can prove
+# itself before its verified changes are forwarded to the active release candidate.
+# No upload-artifact: quota recovery avoids hosted compute and unnecessary storage.
