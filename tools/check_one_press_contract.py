@@ -43,6 +43,13 @@ def main() -> None:
     require(quick, "openPreparedSms(contact, exactMessage)", "composer fallback keeps exact message")
     require(quick, "ONE_PRESS_CHANNELS=SMS_REQUESTED+WHATSAPP_PREFILLED", "dual-channel evidence marker")
 
+    # Every emergency RED combined send uses the short canonical oneTap copy. User-editable
+    # redMessage remains available elsewhere, but not in the direct emergency transport path.
+    require(quick, "launchCombinedHelp(first, config.oneTapMessage)", "single-contact RED uses short SOS copy")
+    require(quick, "launchCombinedHelp(c, config.oneTapMessage)", "chosen RED contact uses short SOS copy")
+    forbid(quick, "launchCombinedHelp(first, config.redMessage)", "long RED copy in emergency transport")
+    forbid(quick, "launchCombinedHelp(c, config.redMessage)", "long RED copy in chosen emergency transport")
+
     # Do not regress the red emergency surface back to channel-selection buttons.
     forbid(quick, 'new String[]{"SMS — הודעה מוכנה", "WhatsApp — הודעה מוכנה", "חיוג"}', "three-choice emergency menu")
     require(quick, '"שלח עזרה — SMS + WhatsApp"', "single combined manual fallback action")
@@ -70,7 +77,7 @@ def main() -> None:
     require(quick_window, 'android:exported="false"', "non-exported QuickHelp")
     require(manifest, 'android:name="app.lomehakim.pilot.HomeActivity"', "Home manifest entry")
 
-    print("ONE_PRESS PASS: exact-target SMS + same-message WhatsApp handoff; Home/widget/shortcut converge")
+    print("ONE_PRESS PASS: exact-target short SOS copy -> direct SMS + same-message WhatsApp; all red fast paths converge")
 
 
 if __name__ == "__main__":
