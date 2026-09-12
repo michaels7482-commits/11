@@ -3,8 +3,9 @@ set -euo pipefail
 
 # Local mirror of the non-setup/non-upload checks in .github/workflows/qa-gates.yml.
 # Keep this script synchronized with that workflow whenever a gate changes.
+PYTHON_BIN="${PYTHON_BIN:-python3}"
 
-python3 tools/apply_org_config.py
+"$PYTHON_BIN" tools/apply_org_config.py
 
 # Production identity and copy gate
 grep -q "applicationId 'app.lomehakim.sos'" app/build.gradle
@@ -16,7 +17,7 @@ grep -q 'לחיצה אחת כשאין מילים' app/src/main/java/app/lomehaki
 ! grep -q 'פיילוט קהילתי' app/src/main/java/app/lomehakim/pilot/MainActivity.java
 
 # 77-point release gate
-python3 tools/release_gate_77.py
+"$PYTHON_BIN" tools/release_gate_77.py
 
 # Privacy permission gate
 manifest='app/src/main/AndroidManifest.xml'
@@ -66,14 +67,14 @@ grep -q 'Permissions Declaration Form' docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md
 grep -q 'ACTION_SENDTO' docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md
 
 # Organization content gate
-python3 -m json.tool org-config/content-he.json >/dev/null
+"$PYTHON_BIN" -m json.tool org-config/content-he.json >/dev/null
 grep -q 'eyebrow' org-config/content-he.json
 grep -q 'oneTapMessage' org-config/content-he.json
 grep -q 'privateContactsNeverIncludedHere' org-config/content-he.json
 grep -q 'clinicalCopyApprovalRequired' org-config/content-he.json
 grep -q 'officialNumbersReverificationRequired' org-config/content-he.json
 grep -q 'trafficLightRoutesToPrivateContactsOnly' org-config/content-he.json
-python3 tools/check_org_sync.py
+"$PYTHON_BIN" tools/check_org_sync.py
 
 # Safety-critical support directory gate
 grep -q '"natal"' "$config"
@@ -124,7 +125,7 @@ grep -q 'compat.js' web/sw.js
 
 # Local PWA smoke
 pushd web >/dev/null
-python3 -m http.server 8765 >"${TMPDIR:-/tmp}/sos-pwa-http.log" 2>&1 &
+"$PYTHON_BIN" -m http.server 8765 >"${TMPDIR:-/tmp}/sos-pwa-http.log" 2>&1 &
 pid=$!
 trap 'kill $pid 2>/dev/null || true' EXIT
 sleep 2
