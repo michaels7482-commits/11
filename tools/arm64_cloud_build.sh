@@ -56,6 +56,10 @@ esac
 
 test -f "$ROOT/app/build.gradle"
 test -f "$ROOT/app/src/main/AndroidManifest.xml"
+grep -q "buildToolsVersion '36.0.0'" "$ROOT/app/build.gradle" || {
+  echo "ARM64 cloud build requires the candidate to pin Build Tools 36.0.0." >&2
+  exit 2
+}
 if command -v git >/dev/null 2>&1 && git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   SOURCE_SHA="$(git -C "$ROOT" rev-parse HEAD)"
 fi
@@ -108,7 +112,7 @@ if [ ! -x "$JDK/bin/java" ]; then
   rm -rf "$JDK" "$CACHE/jdk-extract"
   mkdir -p "$CACHE/jdk-extract"
   python3 - "$CACHE/jdk.tar.gz" "$CACHE/jdk-meta.txt" <<'PY'
-import hashlib, json, pathlib, sys, tarfile, urllib.request, shutil
+import hashlib, json, pathlib, sys, urllib.request
 archive=pathlib.Path(sys.argv[1]); meta=pathlib.Path(sys.argv[2])
 api=('https://api.adoptium.net/v3/assets/latest/17/hotspot'
      '?architecture=aarch64&heap_size=normal&image_type=jdk&jvm_impl=hotspot&os=linux&vendor=eclipse')
@@ -135,7 +139,7 @@ if [ ! -x "$GRADLE_HOME/bin/gradle" ]; then
     "$GRADLE_ZIP" sha256 \
     "20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78"
   python3 - "$GRADLE_ZIP" "$CACHE" <<'PY'
-import pathlib, sys, zipfile
+import sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as z: z.extractall(sys.argv[2])
 PY
   chmod +x "$GRADLE_HOME/bin/gradle"
@@ -160,13 +164,17 @@ fi
 if [ ! -f "$SDK/platforms/android-$PLATFORM_VERSION/android.jar" ]; then
   extract_zip_single_root "$PLATFORM_ZIP" "$SDK/platforms/android-$PLATFORM_VERSION"
 fi
+# Python's zipfile extraction does not preserve executable mode bits.
+for tool in apksigner d8 r8; do
+  [ ! -f "$SDK/build-tools/$BUILD_TOOLS_VERSION/$tool" ] || chmod +x "$SDK/build-tools/$BUILD_TOOLS_VERSION/$tool"
+done
 
 step "Replace only native Build Tools with AOSP-built ARM64 binaries"
 ARM_BASE="https://github.com/Commit451/android-arm-build-tools/releases/download/platform-tools-$BUILD_TOOLS_VERSION"
 ARM_SUMS="$CACHE/arm64-$BUILD_TOOLS_VERSION-SHA256SUMS"
 if [ ! -f "$ARM_SUMS" ]; then
   python3 - "$ARM_BASE/SHA256SUMS" "$ARM_SUMS" <<'PY'
-import pathlib,sys,urllib.request
+import sys,urllib.request
 urllib.request.urlretrieve(sys.argv[1],sys.argv[2])
 PY
 fi
@@ -181,21 +189,11 @@ done
 export ANDROID_HOME="$SDK"
 export ANDROID_SDK_ROOT="$SDK"
 "$SDK/build-tools/$BUILD_TOOLS_VERSION/aapt2" version
-
 test -s "$SDK/platforms/android-$PLATFORM_VERSION/android.jar"
 
-# AGP 8.x normally uses the SDK binary; explicitly pin the override in the
-# user-level Gradle properties so an x86_64 Maven aapt2 can never be selected
-# by a future toolchain change. This does not modify repository source.
-mkdir -p "$HOME/.gradle"
-python3 - "$HOME/.gradle/gradle.properties" "$SDK/build-tools/$BUILD_TOOLS_VERSION/aapt2" <<'PY'
-import pathlib,sys
-p=pathlib.Path(sys.argv[1]); value=sys.argv[2]
-lines=p.read_text(encoding='utf-8').splitlines() if p.exists() else []
-lines=[x for x in lines if not x.startswith('android.aapt2FromMavenOverride=')]
-lines.append('android.aapt2FromMavenOverride='+value)
-p.write_text('\n'.join(lines)+'\n',encoding='utf-8')
-PY
+# AGP 8.11 uses the SDK Build Tools selected by buildToolsVersion. Do not set
+# the AGP-9-only aapt2 Maven override here; the SDK aapt2 above is already the
+# verified ARM64 replacement.
 
 step "Canonical static product/release gates"
 test -f "$ROOT/tools/preflight_all.py"
