@@ -98,11 +98,12 @@ check("40 official support is separate hub", "עזרה מעבר למעגל של�
 check("41 NATAL preset present", '"natal"' in config and '"*3362"' in config)
 check("42 Nefesh Achat preset present", '"one_soul"' in config and '"*8944"' in config)
 check("43 ERAN preset present", '"eran"' in config and '"1201"' in config)
-check("44 Halumbulance preset present", '"halumbulance"' in config and '"02-6466466"' in config)
+pending_ids = {str(s.get("id", "")) for s in org.get("pendingOfficialServices", [])}
+check("44 unverified support line quarantined", 'halumbulance' in pending_ids and '"halumbulance"' not in config and '"02-6466466"' not in config)
 check("45 MDA emergency number separate", 'openDialer("101")' in main)
 check("46 police emergency number separate", 'openDialer("100")' in main)
 check("47 official services can be shown/hidden", "showOfficialManager" in main and "s.enabled = isChecked" in main)
-check("48 release requires number re-verification", org.get("releaseNotes", {}).get("officialNumbersReverificationRequired") is True)
+check("48 release requires verified directory policy", org.get("releaseNotes", {}).get("officialNumbersReverificationRequired") is True and org.get("releaseNotes", {}).get("pendingServicesMustNotReachRuntime") is True)
 
 # Fast, explicit communication flow
 check("49 green prepared message exists", "greenMessage" in config and "אני רוצה קשר" in config)
