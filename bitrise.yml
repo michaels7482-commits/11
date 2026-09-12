@@ -1,0 +1,54 @@
+format_version: '23'
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: android
+
+workflows:
+  sos_verify:
+    description: Private fallback verification for SOS while GitHub-hosted Actions quota is exhausted.
+    steps:
+    - git-clone@8: {}
+    - script@1:
+        title: Static SOS preflight
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            python3 tools/apply_org_config.py
+            python3 tools/release_gate_77.py
+            python3 tools/check_org_sync.py
+            grep -q "compileSdk 36" app/build.gradle
+            grep -q "targetSdk 36" app/build.gradle
+            grep -q "minSdk 26" app/build.gradle
+            grep -q "applicationId 'app.lomehakim.sos'" app/build.gradle
+            grep -q 'android.permission.SEND_SMS' app/src/main/AndroidManifest.xml
+            ! grep -q 'android.permission.READ_SMS' app/src/main/AndroidManifest.xml
+            ! grep -q 'android.permission.RECEIVE_SMS' app/src/main/AndroidManifest.xml
+            ! grep -q 'android.permission.INTERNET' app/src/main/AndroidManifest.xml
+            grep -Eq '<uses-feature android:name="android.hardware.telephony" android:required="false" */>' app/src/main/AndroidManifest.xml
+            ! grep -q 'windowLightNavigationBar' app/src/main/res/values/styles.xml
+            ! grep -q 'windowLightNavigationBar' app/src/main/res/values-night/styles.xml
+            grep -q 'windowLightNavigationBar' app/src/main/res/values-v27/styles.xml
+            grep -q 'windowLightNavigationBar' app/src/main/res/values-night-v27/styles.xml
+    - script@1:
+        title: Android build and lint
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            if [ -x ./gradlew ]; then
+              ./gradlew --no-daemon clean assembleDebug lintDebug
+            elif command -v gradle >/dev/null 2>&1; then
+              gradle --no-daemon clean assembleDebug lintDebug
+            else
+              echo 'No Gradle executable available on this Bitrise stack.' >&2
+              exit 70
+            fi
+            test -f app/build/outputs/apk/debug/app-debug.apk
+    - deploy-to-bitrise-io@2:
+        inputs:
+        - deploy_path: $BITRISE_SOURCE_DIR/app/build/outputs/apk/debug/app-debug.apk
+        - is_compress: 'false'
+
+meta:
+  bitrise.io:
+    machine_type_id: standard
