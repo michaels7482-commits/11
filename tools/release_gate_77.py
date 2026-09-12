@@ -70,7 +70,7 @@ check("16 AndroidKeyStore used", "AndroidKeyStore" in secure)
 check("17 AES GCM used", "AES/GCM/NoPadding" in secure)
 check("18 AES key size 256", ".setKeySize(256)" in secure)
 check("19 Keystore generates randomized GCM IV", "cipher.init(Cipher.ENCRYPT_MODE, key);" in secure and "byte[] iv = cipher.getIV();" in secure and "new SecureRandom().nextBytes(iv)" not in secure)
-check("20 generated GCM IV is required before persistence", "if (iv == null || iv.length == 0)" in secure and "new GCMParameterSpec(128, iv)" in secure)
+check("20 generated GCM IV is required before persistence", "if (iv == null || iv.length < 12)" in secure and "new GCMParameterSpec(128, iv)" in secure and 'VALUE_VERSION = "3"' in secure and "getOrCreateKey(KEY_ALIAS, true)" in secure)
 check("21 encrypted payload key", 'VALUE_KEY = "encrypted_contacts"' in secure)
 check("22 commit result checked", "boolean ok = preferences.edit().putString" in secure)
 check("23 failed secure save throws", 'throw new IllegalStateException("Secure preferences commit failed")' in secure)
@@ -137,7 +137,7 @@ check(
     and "updateAppWidget" in widget_provider
     and 'android:launchMode="singleTask"' in quick_manifest
     and "OneTapSetupActivity" in widget_info
-    and "האפליקציה לא קוראת SMS" in one_tap
+    and "הפעל SOS בלחיצה אחת" in one_tap
 )
 
 # Accessibility / design / low cognitive load
