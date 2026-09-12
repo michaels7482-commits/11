@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+import sys
+from pathlib import Path
+
+STORE = Path("app/src/main/java/app/lomehakim/pilot/SecureStore.java")
+CONFIG = Path("app/src/main/java/app/lomehakim/pilot/AppConfig.java")
+MAIN = Path("app/src/main/java/app/lomehakim/pilot/MainActivity.java")
+QUICK = Path("app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java")
+
+
+def fail(message: str) -> None:
+    print(f"SECURE STORE FAIL-CLOSED FAIL: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        fail(message)
+
+
+def read(path: Path) -> str:
+    require(path.is_file(), f"missing {path}")
+    return path.read_text(encoding="utf-8")
+
+
+def main() -> None:
+    store = read(STORE)
+    config = read(CONFIG)
+    main_ui = read(MAIN)
+    quick = read(QUICK)
+
+    require('Cipher.getInstance("AES/GCM/NoPadding")' in store, "AES-GCM storage missing")
+    require('.setKeySize(256)' in store, "256-bit Android Keystore key requirement missing")
+    require('String load()' in store and 'lastLoadFailed = true' in store, "load failures are not tracked")
+    require('boolean clear()' in store, "secure clear must return success/failure")
+    require('preferences.edit().remove(VALUE_KEY).commit()' in store, "secure clear must be synchronous")
+
+    require('private boolean personalDataLoadFailed' in config, "AppConfig load-failure lock missing")
+    require('if (c.store.lastLoadFailed())' in config, "AppConfig ignores keystore/decrypt failure")
+    require('if (personalDataLoadFailed) return false;' in config, "save must fail closed while data is locked")
+    require('boolean resetPersonalDataAfterLoadFailure()' in config, "explicit secure reset path missing")
+    require('if (!store.clear()) return false;' in config, "reset must require successful ciphertext removal")
+    require('personalDataLoadFailed = false;' in config, "successful explicit reset must unlock clean state")
+
+    require('showPersonalDataLoadFailure()' in main_ui, "main UI has no visible load-failure state")
+    require('confirmSecureReset()' in main_ui, "main UI has no second confirmation before destructive reset")
+    require('resetPersonalDataAfterLoadFailure()' in main_ui, "main UI does not use explicit reset method")
+    require('פרטיות ואבטחת מידע' in main_ui, "offline in-app privacy view is missing")
+    require('if (config.personalDataLoadFailed())' in main_ui, "main UI does not guard private actions")
+
+    require('ONE_PRESS_DIRECT_UNAVAILABLE=PRIVATE_DATA_LOCKED' in quick, "QuickHelp lacks locked-data evidence marker")
+    require('showPrivateDataLocked()' in quick, "QuickHelp does not fail closed visibly")
+    require('לא שולחת SOS ולא בוחרת אדם אחר' in quick, "QuickHelp must explicitly state no send/no target substitution")
+
+    forbidden_plaintext = (
+        'putString("contacts"',
+        'putString("phone"',
+        'plaintext_contacts',
+    )
+    for marker in forbidden_plaintext:
+        require(marker not in store, f"possible plaintext fallback marker found: {marker}")
+
+    print("SECURE STORE FAIL-CLOSED PASS: load failure locks writes, QuickHelp sends nothing, reset is explicit")
+
+
+if __name__ == "__main__":
+    main()
