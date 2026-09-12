@@ -107,7 +107,7 @@ final class AppConfig {
             String t = raw.trim();
             if (t.startsWith("[")) {
                 JSONArray old = new JSONArray(t);
-                for (int i = 0; i < old.length() && c.contacts.size() < 8; i++) {
+                for (int i = 0; i < old.length(); i++) {
                     JSONObject o = old.optJSONObject(i);
                     if (o == null) continue;
                     String phone = o.optString("phone", "").trim();
@@ -123,7 +123,7 @@ final class AppConfig {
             JSONObject root = new JSONObject(t);
             JSONArray arr = root.optJSONArray("contacts");
             if (arr != null) {
-                for (int i = 0; i < arr.length() && c.contacts.size() < 8; i++) {
+                for (int i = 0; i < arr.length(); i++) {
                     JSONObject o = arr.optJSONObject(i);
                     if (o == null) continue;
                     SupportContact sc = SupportContact.fromJson(o);
