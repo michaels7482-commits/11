@@ -156,7 +156,7 @@ jobs:
             adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
             grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
-            # One urgent launch now enters direct-send logic.
+            # One urgent launch must enter direct-send logic and complete the device send callback.
             adb logcat -c
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
@@ -167,18 +167,51 @@ jobs:
             adb shell uiautomator dump /sdcard/red.xml || true
             adb pull /sdcard/red.xml red.xml || true
             adb exec-out screencap -p > smoke-red.png || true
-            grep -q 'ONE_PRESS_SMS_RESULT=OK' quick-help-logcat.txt || grep -Eq 'topResumedActivity=.*(com.android.messaging|app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity)' quick-help-activity.txt
+            grep -q 'ONE_PRESS_SMS_DISPATCH_REQUESTED' quick-help-logcat.txt
+            grep -q 'ONE_PRESS_SMS_RESULT=OK' quick-help-logcat.txt
             python3 tools/ui_smoke.py not-text 'נט״ל' || true
             python3 tools/ui_smoke.py not-text 'נפש אחת' || true
             python3 tools/ui_smoke.py not-text 'ער״ן' || true
 
+            # Denied/revoked permission must degrade safely to the prepared SMS composer for the
+            # same exact target, never to an official service and never to another private target.
+            adb shell pm revoke app.lomehakim.sos android.permission.SEND_SMS
+            adb logcat -c
+            adb shell am force-stop app.lomehakim.sos
+            adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
+            sleep 2
+            adb logcat -d -s LoMehakimSOS:I '*:S' > fallback-logcat.txt || true
+            adb shell dumpsys activity activities > fallback-activity.txt
+            grep -q 'ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED' fallback-logcat.txt
+            grep -q 'ONE_PRESS_FALLBACK=SMS_COMPOSER' fallback-logcat.txt
+            grep -Eq 'topResumedActivity=.*com.android.messaging' fallback-activity.txt
+            python3 tools/ui_smoke.py not-text 'נט״ל' || true
+            python3 tools/ui_smoke.py not-text 'נפש אחת' || true
+            python3 tools/ui_smoke.py not-text 'ער״ן' || true
+
+            # Basic accessibility/responsiveness smoke: large text + dark appearance still opens
+            # the product and keeps the three explicit distress levels available.
+            adb shell cmd uimode night yes || true
+            adb shell settings put system font_scale 1.30
+            adb shell am force-stop app.lomehakim.sos
+            adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
+            sleep 2
+            python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
+            python3 tools/ui_smoke.py wait-text 'משהו מתחיל לעלות'
+            python3 tools/ui_smoke.py wait-text 'קשה לי עכשיו'
+            python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
+            adb exec-out screencap -p > accessibility-large-dark.png || true
+            adb shell settings put system font_scale 1.0
+            adb shell cmd uimode night no || true
+
             # Runtime package inspection: send-only SMS permission; no unrelated sensitive access.
-            ! grep -q 'android.permission.READ_CONTACTS' package.txt
-            ! grep -q 'android.permission.READ_SMS' package.txt
-            ! grep -q 'android.permission.RECEIVE_SMS' package.txt
-            grep -q 'android.permission.SEND_SMS: granted=true' package.txt
-            ! grep -q 'android.permission.CALL_PHONE' package.txt
-            ! grep -q 'android.permission.ACCESS_FINE_LOCATION' package.txt
+            adb shell dumpsys package app.lomehakim.sos > package-final.txt
+            ! grep -q 'android.permission.READ_CONTACTS' package-final.txt
+            ! grep -q 'android.permission.READ_SMS' package-final.txt
+            ! grep -q 'android.permission.RECEIVE_SMS' package-final.txt
+            grep -q 'android.permission.SEND_SMS' package-final.txt
+            ! grep -q 'android.permission.CALL_PHONE' package-final.txt
+            ! grep -q 'android.permission.ACCESS_FINE_LOCATION' package-final.txt
             ! adb logcat -d '*:E' | grep -E 'FATAL EXCEPTION|AndroidRuntime.*app.lomehakim'
 
       - name: Upload smoke evidence
@@ -200,6 +233,7 @@ jobs:
             home.xml
             red.xml
             package.txt
+            package-final.txt
             permission-before-setup.txt
             permission-dialog.png
             permission-dialog.xml
@@ -207,5 +241,8 @@ jobs:
             permission-after-setup.txt
             quick-help-activity.txt
             quick-help-logcat.txt
+            fallback-logcat.txt
+            fallback-activity.txt
+            accessibility-large-dark.png
           if-no-files-found: ignore
           retention-days: 7
