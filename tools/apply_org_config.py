@@ -117,8 +117,10 @@ first = emergency[0]
 second = emergency[1]
 main = regex_once(main, r'Button mda = primaryButton\(".*?", Level\.RED\.color\);', f'Button mda = primaryButton({jstr(first["name"] + " — " + first["phone"])}, Level.RED.color);', "emergency primary label")
 main = regex_once(main, r'Button police = secondaryButton\(".*?"\);', f'Button police = secondaryButton({jstr(second["name"] + " — " + second["phone"]) });', "emergency secondary label")
-main = regex_once(main, r'openDialer\("101"\)', f'openDialer({jstr(first["phone"])})', "emergency primary number")
-main = regex_once(main, r'openDialer\("100"\)', f'openDialer({jstr(second["phone"])})', "emergency secondary number")
+main = regex_once(main, r'mda\.setOnClickListener\(v -> \{ d\.dismiss\(\); openDialer\(".*?"\); \}\);', f'mda.setOnClickListener(v -> {{ d.dismiss(); openDialer({jstr(first["phone"])}); }});', "emergency primary number")
+main = regex_once(main, r'police\.setOnClickListener\(v -> \{ d\.dismiss\(\); openDialer\(".*?"\); \}\);', f'police.setOnClickListener(v -> {{ d.dismiss(); openDialer({jstr(second["phone"])}); }});', "emergency secondary number")
+# RTL correctness. START/END are supported throughout this app's minSdk range.
+main = main.replace("Gravity.TOP | Gravity.RIGHT", "Gravity.TOP | Gravity.END")
 MAIN.write_text(main, encoding="utf-8")
 
 # Quick red widget: wording only. Routing remains personal-only by design.
@@ -147,12 +149,16 @@ web = regex_once(
     "web official services",
     flags=re.S,
 )
-web = regex_once(web, r"green:'[^']*'", "green:" + jstr(levels["green"]["message"]), "web green message")
-web = regex_once(web, r"yellow:'[^']*'", "yellow:" + jstr(levels["yellow"]["message"]), "web yellow message")
-web = regex_once(web, r"red:'[^']*'", "red:" + jstr(levels["red"]["message"]), "web red message")
+for key in ("green", "yellow", "red"):
+    web = regex_once(
+        web,
+        rf'{key}:(?:\'[^\n]*\'|"[^\n]*")',
+        key + ":" + jstr(levels[key]["message"]),
+        f"web {key} message",
+    )
 web = regex_once(
     web,
-    r"function coordinationMessage\(\)\{return '.*?';\}",
+    r'function coordinationMessage\(\)\{return (?:\'[^\n]*\'|"[^\n]*");\}',
     "function coordinationMessage(){return " + jstr(coordination) + ";}",
     "web coordination message",
 )
