@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#0E416C</color>
+    <color name="sos_traffic_housing">#22282D</color>
+    <color name="sos_green">#2E7D5B</color>
+    <color name="sos_yellow">#F2C94C</color>
+    <color name="sos_red">#C84C4C</color>
+    <color name="sos_beacon_red">#C53F3F</color>
+    <color name="sos_beacon_blue">#3477B6</color>
 </resources>
