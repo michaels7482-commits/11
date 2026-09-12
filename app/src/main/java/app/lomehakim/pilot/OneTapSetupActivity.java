@@ -96,7 +96,7 @@ public class OneTapSetupActivity extends Activity {
     private void showConsent(AppConfig.SupportContact contact) {
         new AlertDialog.Builder(this)
                 .setTitle("SOS בלחיצה אחת")
-                .setMessage("לחיצה אחת על SOS תפנה רק ל־" + contact.name + ". האפליקציה תנסה לשלוח מיד SMS ישיר לאותו אדם, ובאותה פעולה תפתח WhatsApp לאותו אדם עם אותה הודעה מוכנה. WhatsApp עצמו שומר את פעולת השליחה הסופית בידי המשתמש ולכן ייתכן שתידרש שם לחיצה אחת על ‘שלח’.\n\nכדי לאפשר SMS ישיר Android יבקש הרשאת SEND_SMS. האפליקציה אינה מבקשת READ_SMS או RECEIVE_SMS, אינה קוראת את כל אנשי הקשר ואינה מוסיפה גוף רשמי או אדם שלא בחרת. אם ערוץ אחד אינו זמין, הערוץ האחר נשאר זמין והיעד לעולם אינו מוחלף אוטומטית.")
+                .setMessage("לחיצה אחת על SOS תפנה רק ל־" + contact.name + ". האפליקציה תנסה לשלוח מיד SMS ישיר לאותו אדם, ובאותה פעולה תפתח WhatsApp לאותו אדם עם אותה הודעה מוכנה. WhatsApp עצמו שומר את פעולת השליחה הסופית בידי המשתמש ולכן ייתכן שתידרש שם לחיצה אחת על ‘שלח’.\n\nהאפליקציה עצמה מבקשת רק SEND_SMS כדי לאפשר SMS ישיר. היא אינה מבקשת READ_SMS או RECEIVE_SMS, אינה קוראת את כל אנשי הקשר ואינה מוסיפה גוף רשמי או אדם שלא בחרת. אם ערוץ אחד אינו זמין, הערוץ האחר נשאר זמין והיעד לעולם אינו מוחלף אוטומטית.")
                 .setPositiveButton("הפעל SOS בלחיצה אחת", (d, w) -> configureTarget(contact))
                 .setNegativeButton("לא עכשיו", (d, w) -> finish())
                 .setOnCancelListener(d -> finish())
