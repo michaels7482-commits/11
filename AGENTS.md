@@ -15,7 +15,7 @@ As of 2026-09-12 the GitHub account has reached 100% of the included 2,000 GitHu
 3. Keep PR #4 and its current HEAD as the active SOS work candidate unless a real engineering reason requires a new head.
 4. Continue all work that does not depend on GitHub-hosted runners: code review, local/static checks, Gradle/build-toolchain diagnosis, release-readiness review, documentation and any executable local verification.
 5. Prefer free local/self-hosted build/test/emulator verification when the available environment permits it. Keep the repository private. Do not make it public to obtain Actions minutes.
-6. Do not purchase Actions minutes, runners, credits or paid CI without Michael's explicit approval.
+6. Do not purchase Actions minutes, runners, credits, paid CI, or any metered CI capacity for the active engineering path. Quota/paywall is a failover signal to a free/local route, not a purchase request.
 7. Do not change code merely to make an infrastructure/quota failure disappear.
 8. If Michael must perform an unavoidable manual step, give exactly one clear action at a time, with the exact place to click and expected result.
 9. When GitHub-hosted Actions becomes available again, run fresh verification on the same relevant HEAD before restoring hosted CI as the primary path: Android APK build, Product Release QA Gates and Android Emulator Smoke.
