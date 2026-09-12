@@ -57,6 +57,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/release_gate_77.py
+          python3 tools/check_secure_store_fail_closed.py
           python3 tools/check_org_sync.py
           grep -q "applicationId 'app.lomehakim.sos'" app/build.gradle
           grep -q "versionName '1.0.0'" app/build.gradle
