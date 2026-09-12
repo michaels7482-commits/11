@@ -39,6 +39,9 @@ must("Android public-benefit label", home, access["publicBenefitLabel"])
 must("Android peer-support title", home, community["title"])
 must("Android peer-support description", home, community["description"])
 must("Android distribution help", home, access["helpText"])
+must("Android distribution contact type", home, "DISTRIBUTION_CONTACT_TYPE = " + json.dumps(str(access.get("contactType", "none")), ensure_ascii=False))
+must("Android distribution contact label", home, "DISTRIBUTION_CONTACT_LABEL = " + json.dumps(str(access.get("contactLabel", "")), ensure_ascii=False))
+must("Android distribution contact value", home, "DISTRIBUTION_CONTACT_VALUE = " + json.dumps(str(access.get("contactValue", "")), ensure_ascii=False))
 
 must("Web product name", web_index, html.escape(product["name"], quote=True))
 must("Web eyebrow", web_index, html.escape(product["eyebrow"], quote=True))
@@ -87,4 +90,4 @@ for service in pending_by_id.values():
         if whatsapp and whatsapp in home:
             raise SystemExit(f"ORG SYNC FAIL: unverified WhatsApp leaked into Home runtime for {service['id']}")
 
-print("ORG SYNC PASS: focused Home + Android management + Web/PWA share approved content; pending peer contacts quarantined")
+print("ORG SYNC PASS: focused Home + distribution contact + Android management + Web/PWA share approved content; pending peer contacts quarantined")
