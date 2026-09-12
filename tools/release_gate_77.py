@@ -12,6 +12,7 @@ def read(path):
 
 manifest = read("app/src/main/AndroidManifest.xml")
 main = read("app/src/main/java/app/lomehakim/pilot/MainActivity.java")
+home = read("app/src/main/java/app/lomehakim/pilot/HomeActivity.java")
 config = read("app/src/main/java/app/lomehakim/pilot/AppConfig.java")
 secure = read("app/src/main/java/app/lomehakim/pilot/SecureStore.java")
 quick = read("app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java")
@@ -21,6 +22,8 @@ widget_info = read("app/src/main/res/xml/quick_help_widget_info.xml")
 shortcuts = read("app/src/main/res/xml/shortcuts.xml")
 org_raw = read("org-config/content-he.json")
 org = json.loads(org_raw)
+theme_raw = read("org-config/theme-he.json")
+theme = json.loads(theme_raw)
 web_index = read("web/index.html")
 web_js = read("web/app.js")
 web_css = read("web/styles.css")
@@ -48,6 +51,10 @@ quick_manifest = ""
 if 'android:name="app.lomehakim.pilot.QuickHelpActivity"' in manifest:
     quick_manifest = manifest.split('android:name="app.lomehakim.pilot.QuickHelpActivity"', 1)[1].split('/>', 1)[0]
 
+home_manifest = ""
+if 'android:name="app.lomehakim.pilot.HomeActivity"' in manifest:
+    home_manifest = manifest.split('android:name="app.lomehakim.pilot.HomeActivity"', 1)[1].split('</activity>', 1)[0]
+
 # Android privacy / manifest
 check("01 backup disabled", has(manifest, 'android:allowBackup="false"'))
 check("02 cleartext disabled", has(manifest, 'android:usesCleartextTraffic="false"'))
@@ -60,7 +67,7 @@ check("08 no direct-call permission", absent(manifest, "android.permission.CALL_
 check("09 no precise location permission", absent(manifest, "android.permission.ACCESS_FINE_LOCATION"))
 check("10 no coarse location permission", absent(manifest, "android.permission.ACCESS_COARSE_LOCATION"))
 check("11 no microphone permission", absent(manifest, "android.permission.RECORD_AUDIO"))
-check("12 main activity exported for launcher", 'android:name="app.lomehakim.pilot.MainActivity"' in manifest and 'android:exported="true"' in manifest)
+check("12 focused Home is the exported launcher", 'android:name="app.lomehakim.pilot.HomeActivity"' in manifest and 'android:exported="true"' in home_manifest and 'android.intent.action.MAIN' in home_manifest and 'android.intent.category.LAUNCHER' in home_manifest)
 check("13 quick-help activity private", 'android:name="app.lomehakim.pilot.QuickHelpActivity"' in manifest and 'android:exported="false"' in quick_manifest)
 check("14 widget receiver private", 'android:name="app.lomehakim.pilot.QuickHelpWidgetProvider"' in manifest and 'android:exported="false"' in manifest)
 check("15 static shortcut metadata wired", 'android.app.shortcuts' in manifest)
@@ -110,7 +117,7 @@ check("49 green prepared message exists", "greenMessage" in config and "אני �
 check("50 yellow prepared message exists", "yellowMessage" in config and "בהקדם" in config)
 check("51 red prepared message exists", "redMessage" in config and "עזרה עכשיו" in config)
 check("52 message preview shown before manual external action", "ההודעה מוכנה" in main and "preview" in main)
-check("53 WhatsApp prefill supported", "https://wa.me/" in main and "Uri.encode(message)" in main)
+check("53 WhatsApp prefill supported", "https://wa.me/" in (main + quick) and "Uri.encode(message)" in (main + quick))
 check("54 manual SMS uses SENDTO handoff", "Intent.ACTION_SENDTO" in main and "smsto:" in main)
 check("55 calls use dialer handoff", "Intent.ACTION_DIAL" in main)
 check("56 manual traffic-light flow states nothing is sent until choice", "שום דבר לא נשלח" in main)
@@ -141,21 +148,25 @@ check(
     and "הפעל SOS בלחיצה אחת" in one_tap
 )
 
-# Accessibility / design / low cognitive load
+# Focused Android Home: accessibility, physical traffic-light design and low cognitive load
+traffic = theme.get("trafficLight", {})
+beacon = theme.get("sosBeacon", {})
+lamp_dp = int(traffic.get("lampDiameterDp", 0))
+button_dp = int(traffic.get("buttonMinHeightDp", 0))
 check("59 RTL enabled in manifest", 'android:supportsRtl="true"' in manifest)
-check("60 runtime layout set RTL", "View.LAYOUT_DIRECTION_RTL" in main)
-check("61 main title exposed as heading", "setAccessibilityHeading(true)" in main)
-check("62 traffic controls have content descriptions", "setContentDescription" in main)
-check("63 traffic targets are very large", "dp(136), dp(136)" in main)
-check("64 primary pills exceed 48dp", "setMinHeight(dp(58))" in main)
-check("65 dialogs/buttons meet >=48dp intent", "setMinHeight(dp(56))" in main and "setMinHeight(dp(52))" in main)
-check("66 yellow uses dark text for contrast", "level == Level.YELLOW ? Color.rgb(55, 45, 20) : Color.WHITE" in main)
-check("67 green has explicit text label", "משהו מתחיל לעלות" in main)
-check("68 yellow has explicit text label", "קשה לי עכשיו" in main)
-check("69 red has explicit text label", "צריך עזרה עכשיו" in main)
-check("70 dark appearance supported", "UI_MODE_NIGHT_YES" in main)
+check("60 focused Home layout is RTL", "View.LAYOUT_DIRECTION_RTL" in home)
+check("61 focused Home title exposed as heading", "setAccessibilityHeading(true)" in home)
+check("62 focused Home traffic controls have content descriptions", 'row.setContentDescription(title + ". " + detail)' in home)
+check("63 physical round lamps are large", lamp_dp >= 80 and f"new LinearLayout.LayoutParams(dp({lamp_dp}), dp({lamp_dp}))" in home and "light.setBackground(oval(level.color))" in home)
+check("64 primary traffic rows are very large", button_dp >= 96 and f"row.setMinimumHeight(dp({button_dp}))" in home)
+check("65 only one secondary Home action remains large", 'Button more = secondaryButton("🤝 עוד עזרה והגדרות")' in home and "b.setMinHeight(dp(56))" in home)
+check("66 yellow lamp mark uses non-color contrast cue", 'level == MainActivity.Level.YELLOW ? Color.rgb(29, 37, 42) : Color.WHITE' in home and 'level == MainActivity.Level.YELLOW ? "!"' in home)
+check("67 green has explicit text label", "משהו מתחיל לעלות" in home)
+check("68 yellow has explicit text label", "קשה לי עכשיו" in home)
+check("69 red has explicit text label and direct QuickHelp route", "צריך עזרה עכשיו" in home and "startActivity(new Intent(this, QuickHelpActivity.class))" in home)
+check("70 dark appearance and static non-flashing beacon are supported", "UI_MODE_NIGHT_YES" in home and "buildStaticBeacon" in home and beacon.get("flashing") is False and beacon.get("animated") is False and "ללא הבהוב וללא אנימציה" in home)
 
-# Web/iPhone companion quality and privacy
+# Web/PWA companion quality and privacy (Android is the active native release target)
 check("71 web document is Hebrew RTL", 'lang="he" dir="rtl"' in web_index)
 check("72 web level buttons have large targets", "min-height:92px" in web_css)
 check("73 web action controls exceed 48px", "min-height:54px" in web_css)
