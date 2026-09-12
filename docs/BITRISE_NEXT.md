@@ -1,0 +1,1 @@
+Next step after repository authorization: import the private repository into Bitrise and use the `bitrise-fallback-2026-09-12` branch. The build should run workflow `sos_verify`. If the Bitrise project scanner refuses the project because the Gradle wrapper JAR is absent, add the official Gradle wrapper JAR before running; do not fake a successful build.
