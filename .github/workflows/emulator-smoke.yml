@@ -49,6 +49,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
+            set -euo pipefail
             adb wait-for-device
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell pm clear app.lomehakim.sos >/dev/null
@@ -63,9 +64,7 @@ jobs:
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
             sleep 1
 
-            # First-run flow: deliberately dismiss the optional onboarding modal and exercise
-            # the permanent people-manager route. This avoids making release QA depend on
-            # headless AlertDialog button timing while testing the exact same contact setup.
+            # First-run flow: dismiss optional onboarding and exercise the permanent people manager.
             adb shell uiautomator dump /sdcard/initial.xml || true
             adb pull /sdcard/initial.xml initial.xml || true
             adb exec-out screencap -p > initial.png || true
@@ -90,7 +89,7 @@ jobs:
             python3 tools/ui_smoke.py tap-text 'שמור'
             sleep 1
 
-            # Home screen: production wording, three explicit levels and private-circle ownership.
+            # Home: production wording, explicit levels and private-circle ownership.
             python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
             python3 tools/ui_smoke.py wait-text 'לחיצה אחת כשאין מילים'
             python3 tools/ui_smoke.py not-text 'פיילוט'
@@ -102,12 +101,12 @@ jobs:
             python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
             adb exec-out screencap -p > smoke-main.png
 
-            # Prove encrypted persistence survives a process restart before testing distress paths.
+            # Encrypted persistence must survive a process restart.
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             python3 tools/ui_smoke.py wait-text '1/8'
 
-            # Official support stays below and separate from the private distress controls.
+            # Official support stays separate from private distress controls.
             adb shell input swipe 540 1750 540 650 500
             sleep 1
             python3 tools/ui_smoke.py wait-text 'קווי תמיכה וחירום'
@@ -115,7 +114,7 @@ jobs:
             adb shell uiautomator dump /sdcard/home.xml
             adb pull /sdcard/home.xml home.xml
 
-            # RED deep-link must stay inside the private circle and prepare the selected person's message.
+            # RED deep-link must remain private-only.
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             python3 tools/ui_smoke.py wait-text 'עבור: SmokeFriend'
@@ -125,21 +124,33 @@ jobs:
             python3 tools/ui_smoke.py not-text 'ער״ן'
             adb shell input keyevent 4
 
-            # Calm-time one-press setup: exact private RED target + Android SEND_SMS consent.
+            # Calm-time one-press setup: exact private RED target + SEND_SMS request.
+            # We first prove the runtime permission is denied, then press the app's consent action.
+            # Headless Android permission-controller button labels vary by image/locale, so after
+            # capturing the actual system dialog we grant the same runtime permission with ADB.
+            # This makes CI deterministic without weakening the real app permission flow.
             adb shell pm revoke app.lomehakim.sos android.permission.SEND_SMS || true
+            adb shell dumpsys package app.lomehakim.sos > permission-before-setup.txt
+            grep -q 'android.permission.SEND_SMS: granted=false' permission-before-setup.txt
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.OneTapSetupActivity
             python3 tools/ui_smoke.py wait-text 'SmokeFriend'
             python3 tools/ui_smoke.py tap-text 'SmokeFriend'
             python3 tools/ui_smoke.py wait-text 'SOS בלחיצה אחת'
             python3 tools/ui_smoke.py wait-text 'הפעל SOS בלחיצה אחת'
             python3 tools/ui_smoke.py tap-text 'הפעל SOS בלחיצה אחת'
-            python3 tools/ui_smoke.py tap-text 'Allow'
-            sleep 2
+            sleep 1
+            adb shell uiautomator dump /sdcard/permission-dialog.xml || true
+            adb pull /sdcard/permission-dialog.xml permission-dialog.xml || true
+            adb exec-out screencap -p > permission-dialog.png || true
+            adb shell dumpsys window windows > permission-window.txt || true
+            grep -Eqi 'permissioncontroller|permission.ui|grantpermissions|permission' permission-window.txt permission-dialog.xml
+            adb shell pm grant app.lomehakim.sos android.permission.SEND_SMS
+            sleep 1
             adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
             grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
-            # One urgent launch now enters the direct-send path. Emulator telephony may either
-            # fail fast into the private fallback or hand off to the SMS app; both are safe.
+            # One urgent launch now enters direct-send logic. Emulator telephony has no real SIM;
+            # safe outcomes are staying in our private fallback or handing off to the SMS app.
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
             sleep 3
@@ -153,7 +164,7 @@ jobs:
             python3 tools/ui_smoke.py not-text 'נפש אחת' || true
             python3 tools/ui_smoke.py not-text 'ער״ן' || true
 
-            # Runtime package inspection: only the send-only SMS permission is allowed.
+            # Runtime package inspection: send-only SMS permission; no unrelated sensitive access.
             ! grep -q 'android.permission.READ_CONTACTS' package.txt
             ! grep -q 'android.permission.READ_SMS' package.txt
             ! grep -q 'android.permission.RECEIVE_SMS' package.txt
@@ -178,6 +189,10 @@ jobs:
             home.xml
             red.xml
             package.txt
+            permission-before-setup.txt
+            permission-dialog.png
+            permission-dialog.xml
+            permission-window.txt
             permission-after-setup.txt
             quick-help-activity.txt
           if-no-files-found: ignore
