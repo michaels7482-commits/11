@@ -43,6 +43,11 @@ def main() -> None:
     require(quick, "openPreparedSms(contact, exactMessage)", "composer fallback keeps exact message")
     require(quick, "ONE_PRESS_CHANNELS=SMS_REQUESTED+WHATSAPP_PREFILLED", "dual-channel evidence marker")
 
+    # The SMS result callback is a single-use capability. Keep it immutable and one-shot so a
+    # stale callback cannot be replayed after the current dispatch lifecycle has completed.
+    require(quick, "PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE", "one-shot immutable SMS callback")
+    forbid(quick, "PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE", "reusable SMS result callback")
+
     # Every emergency RED combined send uses the short canonical oneTap copy. User-editable
     # redMessage remains available elsewhere, but not in the direct emergency transport path.
     require(quick, "launchCombinedHelp(first, config.oneTapMessage)", "single-contact RED uses short SOS copy")
@@ -77,7 +82,7 @@ def main() -> None:
     require(quick_window, 'android:exported="false"', "non-exported QuickHelp")
     require(manifest, 'android:name="app.lomehakim.pilot.HomeActivity"', "Home manifest entry")
 
-    print("ONE_PRESS PASS: exact-target short SOS copy -> direct SMS + same-message WhatsApp; all red fast paths converge")
+    print("ONE_PRESS PASS: exact-target short SOS copy -> direct SMS + same-message WhatsApp; one-shot callback; all red fast paths converge")
 
 
 if __name__ == "__main__":
