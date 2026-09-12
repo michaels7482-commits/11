@@ -65,9 +65,6 @@ public class OneTapSetupActivity extends Activity {
             return;
         }
 
-        // The exact private target is always confirmed while calm. It is never inferred.
-        // If Android recreates this Activity while its runtime-permission dialog is visible,
-        // do not open a second target chooser on top of the permission flow.
         if (savedInstanceState == null || pendingContactName.isEmpty()) {
             chooseTarget(redContacts);
         }
@@ -98,7 +95,7 @@ public class OneTapSetupActivity extends Activity {
     private void showConsent(AppConfig.SupportContact contact) {
         new AlertDialog.Builder(this)
                 .setTitle("SOS בלחיצה אחת")
-                .setMessage("לחיצה אחת על כפתור ה־SOS תנסה לשלוח מיד הודעה מוכנה רק ל־" + contact.name + ". לשם כך Android יבקש הרשאת SMS. בחלק מגרסאות Android חלון המערכת עשוי לנסח את ההרשאה בצורה רחבה, אבל האפליקציה עצמה מבקשת רק SEND_SMS ואין לה הרשאת READ_SMS או RECEIVE_SMS. היא גם לא קוראת אנשי קשר, לא שולחת לגוף רשמי ולא מוסיפה אף אדם שלא בחרת. אם ההרשאה חסרה או השליחה לא זמינה, האפליקציה עוברת למסלול חלופי ולא בוחרת יעד אחר.")
+                .setMessage("לחיצה אחת על SOS תפנה רק ל־" + contact.name + ". האפליקציה תנסה לשלוח מיד SMS ישיר לאותו אדם, ובאותה פעולה תפתח WhatsApp לאותו אדם עם אותה הודעה מוכנה. WhatsApp עצמו שומר את פעולת השליחה הסופית בידי המשתמש ולכן ייתכן שתידרש שם לחיצה אחת על ‘שלח’.\n\nכדי לאפשר SMS ישיר Android יבקש הרשאת SEND_SMS. האפליקציה אינה מבקשת READ_SMS או RECEIVE_SMS, אינה קוראת את כל אנשי הקשר ואינה מוסיפה גוף רשמי או אדם שלא בחרת. אם ערוץ אחד אינו זמין, הערוץ האחר נשאר זמין והיעד לעולם אינו מוחלף אוטומטית.")
                 .setPositiveButton("הפעל SOS בלחיצה אחת", (d, w) -> configureTarget(contact))
                 .setNegativeButton("לא עכשיו", (d, w) -> finish())
                 .setOnCancelListener(d -> finish())
@@ -119,7 +116,7 @@ public class OneTapSetupActivity extends Activity {
 
         pendingContactName = contact.name;
         if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-            finishConfigured("SOS בלחיצה אחת פעיל ל־" + contact.name);
+            finishConfigured("SOS בלחיצה אחת פעיל ל־" + contact.name + " — SMS ישיר + WhatsApp מוכן");
             return;
         }
 
@@ -134,9 +131,9 @@ public class OneTapSetupActivity extends Activity {
         boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
         String targetName = pendingContactName.isEmpty() ? "האדם שבחרת" : pendingContactName;
         if (granted) {
-            finishConfigured("SOS בלחיצה אחת פעיל ל־" + targetName);
+            finishConfigured("SOS בלחיצה אחת פעיל ל־" + targetName + " — SMS ישיר + WhatsApp מוכן");
         } else {
-            finishConfigured("היעד נשמר. בלי הרשאת SMS, לחיצה על SOS תפתח הודעה מוכנה במקום שליחה ישירה.");
+            finishConfigured("היעד נשמר. בלי הרשאת SMS, לחיצה על SOS תפתח WhatsApp עם ההודעה מוכנה ותשמור את אותו יעד.");
         }
     }
 
