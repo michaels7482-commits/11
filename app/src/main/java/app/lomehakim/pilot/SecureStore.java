@@ -1,5 +1,6 @@
 package app.lomehakim.pilot;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.security.keystore.KeyGenParameterSpec;
@@ -111,8 +112,12 @@ final class SecureStore {
         return lastLoadFailed;
     }
 
+    @SuppressLint("ApplySharedPref")
     void clear() {
-        preferences.edit().remove(VALUE_KEY).commit();
+        // Deliberately synchronous: after the user clears the private circle, this method must
+        // not return while a stale encrypted payload is still waiting to be removed from disk.
+        boolean ok = preferences.edit().remove(VALUE_KEY).commit();
+        if (!ok) Log.w(TAG, "Secure store clear commit failed");
         lastLoadFailed = false;
     }
 
