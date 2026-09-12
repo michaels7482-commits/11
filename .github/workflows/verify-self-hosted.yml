@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: sos-self-hosted-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   verify:
