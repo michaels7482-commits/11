@@ -13,6 +13,8 @@ import java.util.List;
 
 public class OneTapSetupActivity extends Activity {
     private static final int REQUEST_SEND_SMS = 7002;
+    private static final String STATE_WIDGET_ID = "state_widget_id";
+    private static final String STATE_PENDING_NAME = "state_pending_name";
 
     private AppConfig config;
     private int appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
@@ -24,9 +26,14 @@ public class OneTapSetupActivity extends Activity {
         setResult(RESULT_CANCELED);
         config = AppConfig.load(this);
 
-        Intent intent = getIntent();
-        if (intent != null) {
-            appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+        if (savedInstanceState != null) {
+            appWidgetId = savedInstanceState.getInt(STATE_WIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+            pendingContactName = savedInstanceState.getString(STATE_PENDING_NAME, "");
+        } else {
+            Intent intent = getIntent();
+            if (intent != null) {
+                appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+            }
         }
 
         List<AppConfig.SupportContact> redContacts = config.contactsFor(MainActivity.Level.RED);
@@ -45,7 +52,18 @@ public class OneTapSetupActivity extends Activity {
         }
 
         // The exact private target is always confirmed while calm. It is never inferred.
-        chooseTarget(redContacts);
+        // If Android recreates this Activity while its runtime-permission dialog is visible,
+        // do not open a second target chooser on top of the permission flow.
+        if (savedInstanceState == null || pendingContactName.isEmpty()) {
+            chooseTarget(redContacts);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putInt(STATE_WIDGET_ID, appWidgetId);
+        outState.putString(STATE_PENDING_NAME, pendingContactName);
+        super.onSaveInstanceState(outState);
     }
 
     private void chooseTarget(List<AppConfig.SupportContact> contacts) {
@@ -95,8 +113,9 @@ public class OneTapSetupActivity extends Activity {
         if (requestCode != REQUEST_SEND_SMS) return;
 
         boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        String targetName = pendingContactName.isEmpty() ? "האדם שבחרת" : pendingContactName;
         if (granted) {
-            finishConfigured("SOS בלחיצה אחת פעיל ל־" + pendingContactName);
+            finishConfigured("SOS בלחיצה אחת פעיל ל־" + targetName);
         } else {
             finishConfigured("היעד נשמר. בלי הרשאת SMS, לחיצה על SOS תפתח הודעה מוכנה במקום שליחה ישירה.");
         }
