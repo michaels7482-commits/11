@@ -16,12 +16,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/**
- * Focused entry point for distress use.
- *
- * The emergency surface intentionally contains almost no management UI. Setup, support directory,
- * privacy and message editing remain in MainActivity behind a single secondary entry point.
- */
+/** Focused entry point for distress use. */
 public class HomeActivity extends Activity {
     private int bg;
     private int text;
@@ -106,6 +101,11 @@ public class HomeActivity extends Activity {
         root.addView(trust);
 
         root.addView(space(16));
+        Button peers = peerButton("🤝 אנשים שמבינים — עזרת עמיתים");
+        peers.setOnClickListener(v -> showPeerSupportInfo());
+        root.addView(peers, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        root.addView(space(10));
         Button manage = secondaryButton("⚙ הגדרות, אנשים, קווי סיוע ופרטיות");
         manage.setOnClickListener(v -> startActivity(new Intent(this, MainActivity.class)));
         root.addView(manage, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -163,12 +163,33 @@ public class HomeActivity extends Activity {
         return row;
     }
 
+    private void showPeerSupportInfo() {
+        new AlertDialog.Builder(this)
+                .setTitle("אנשים שמבינים / עזרת עמיתים")
+                .setMessage("יש רגעים שבהם מה שהכי חשוב הוא להגיע למישהו שמבין את החוויה מבפנים — לאו דווקא למערכת. לכן עזרת עמיתים מקבלת מקום נפרד ובולט באפליקציה.\n\nהלומבולנס מסומן כעת כשירות עמיתים חשוב. פרטי הקשר שלו נמצאו בפרסומים ציבוריים אמינים, אבל עדיין לא אומתו ישירות מול הגוף המפעיל. עד האימות הישיר האפליקציה לא מחייגת ולא שולחת אליו אוטומטית, כדי לא לסכן משתמש במספר שגוי או מיושן.\n\nברגע שהאימות הישיר יושלם, ניתן יהיה להציג אותו כאן לפני קווי המערכת — בלי לחבר אותו אוטומטית לרמזור הפרטי.")
+                .setPositiveButton("הבנתי", null)
+                .show();
+    }
+
     private void showAccessInfo() {
         new AlertDialog.Builder(this)
                 .setTitle("מידע ונגישות")
                 .setMessage("האפליקציה מיועדת לטובת כולם — לכל מי שצריך דרך פשוטה לבקש קשר כשקשה לדבר. אם לא הצלחת להשיג, להתקין או להפעיל את האפליקציה, אפשר לבקש סיוע מהאדם או מהגוף שהעביר לך אותה. בכל הפצה ניתן להגדיר גורם קשר מקומי בלי לשנות את מנגנון ה־SOS.\n\nהמטרה היא נגישות: כפתורים גדולים, עברית פשוטה, תמיכה בקורא מסך, ללא הבהוב, ללא פרסומות וללא מעקב.\n\nהאפליקציה אינה מחליפה שירות חירום או טיפול מקצועי.")
                 .setPositiveButton("הבנתי", null)
                 .show();
+    }
+
+    private Button peerButton(String value) {
+        Button b = new Button(this);
+        b.setAllCaps(false);
+        b.setText(value);
+        b.setTextSize(16);
+        b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        b.setTextColor(text);
+        b.setMinHeight(dp(58));
+        b.setPadding(dp(14), dp(10), dp(14), dp(10));
+        b.setBackground(roundRect(card, Color.rgb(46, 125, 91), 2, 29));
+        return b;
     }
 
     private Button secondaryButton(String value) {
@@ -207,9 +228,9 @@ public class HomeActivity extends Activity {
         return t;
     }
 
-    private View space(int dp) {
+    private View space(int amount) {
         View v = new View(this);
-        v.setLayoutParams(new LinearLayout.LayoutParams(1, dp(dp)));
+        v.setLayoutParams(new LinearLayout.LayoutParams(1, dp(amount)));
         return v;
     }
 
