@@ -47,29 +47,33 @@ Ensure-Package 'java' 'EclipseAdoptium.Temurin.17.JDK' 'Java 17 JDK'
 Refresh-Path
 
 Write-Host 'Step 2/5 — pinned Gradle 8.13' -ForegroundColor Cyan
-& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'setup_gradle_8_13.ps1')
+& (Join-Path $PSScriptRoot 'setup_gradle_8_13.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'Gradle setup failed.' }
 Refresh-Path
 
 Write-Host 'Step 3/5 — Android SDK + API 35 emulator image' -ForegroundColor Cyan
-& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'setup_android_ci.ps1') -WithEmulator -AcceptAndroidSdkLicense
+& (Join-Path $PSScriptRoot 'setup_android_ci.ps1') -WithEmulator -AcceptAndroidSdkLicense
 if ($LASTEXITCODE -ne 0) { throw 'Android SDK/emulator setup failed.' }
 Refresh-Path
 
 Write-Host 'Step 4/5 — local build + QA before runner registration' -ForegroundColor Cyan
-& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'local_ci.ps1') -Mode qa
+& (Join-Path $PSScriptRoot 'local_ci.ps1') -Mode qa
 if ($LASTEXITCODE -ne 0) { throw 'Local SOS build/QA failed. Runner registration is intentionally blocked until QA passes.' }
 
 Write-Host 'Step 5/5 — repository self-hosted runner' -ForegroundColor Cyan
 Write-Host 'Copy the short-lived token from GitHub: Settings → Actions → Runners → New self-hosted runner.'
+Write-Host 'The token is used only for the registration call and is not written to project files.'
 $secure=Read-Host 'Paste the one-time runner token' -AsSecureString
 $ptr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
 try {
   $token=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
   if ([string]::IsNullOrWhiteSpace($token)) { throw 'Runner token was empty.' }
-  $args=@('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'setup_self_hosted_runner.ps1'),'-RunnerToken',$token)
-  if ($InstallAsService) { $args += '-InstallAsService' }
-  & powershell @args
+  $runnerScript=Join-Path $PSScriptRoot 'setup_self_hosted_runner.ps1'
+  if ($InstallAsService) {
+    & $runnerScript -RunnerToken $token -InstallAsService
+  } else {
+    & $runnerScript -RunnerToken $token
+  }
   if ($LASTEXITCODE -ne 0) { throw 'SOS self-hosted runner setup failed.' }
 } finally {
   if ($ptr -ne [IntPtr]::Zero) { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
