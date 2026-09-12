@@ -4,6 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 QUICK = ROOT / "app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java"
 HOME = ROOT / "app/src/main/java/app/lomehakim/pilot/HomeActivity.java"
+SETUP = ROOT / "app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java"
 WIDGET = ROOT / "app/src/main/java/app/lomehakim/pilot/QuickHelpWidgetProvider.java"
 SHORTCUTS = ROOT / "app/src/main/res/xml/shortcuts.xml"
 MANIFEST = ROOT / "app/src/main/AndroidManifest.xml"
@@ -22,6 +23,7 @@ def forbid(text: str, needle: str, label: str) -> None:
 def main() -> None:
     quick = QUICK.read_text(encoding="utf-8")
     home = HOME.read_text(encoding="utf-8")
+    setup = SETUP.read_text(encoding="utf-8")
     widget = WIDGET.read_text(encoding="utf-8")
     shortcuts = SHORTCUTS.read_text(encoding="utf-8")
     manifest = MANIFEST.read_text(encoding="utf-8")
@@ -29,11 +31,16 @@ def main() -> None:
     # Exact target and fail-closed invariant.
     require(quick, "explicitOneTapContact()", "exact preconfigured RED target")
     require(quick, "personalDataLoadFailed()", "encrypted-store fail-closed check")
+    require(setup, "config.setOneTapContact(contact.id)", "calm exact-target setup")
+    require(setup, "Manifest.permission.SEND_SMS", "narrow SEND_SMS permission request")
 
     # One user action must attempt SMS and WhatsApp-prepared handoff together.
     require(quick, "launchCombinedHelp(oneTap, config.oneTapMessage)", "combined one-press entry")
-    require(quick, "smsRequested = attemptDirectSms(contact)", "direct SMS attempt")
-    require(quick, "openWhatsApp(contact.phone, message)", "WhatsApp prepared handoff")
+    require(quick, "smsRequested = attemptDirectSms(contact, exactMessage)", "direct SMS with exact message")
+    require(quick, "openWhatsApp(contact.phone, exactMessage)", "WhatsApp with exact same message")
+    require(quick, "manager.sendTextMessage(contact.phone, null, message", "SMS dispatch uses caller-provided message")
+    require(quick, "directMessage = message", "message retained for failure/timeout fallback")
+    require(quick, "openPreparedSms(contact, exactMessage)", "composer fallback keeps exact message")
     require(quick, "ONE_PRESS_CHANNELS=SMS_REQUESTED+WHATSAPP_PREFILLED", "dual-channel evidence marker")
 
     # Do not regress the red emergency surface back to channel-selection buttons.
@@ -46,6 +53,16 @@ def main() -> None:
     require(widget, "new Intent(context, QuickHelpActivity.class)", "widget direct route")
     require(shortcuts, 'android:targetClass="app.lomehakim.pilot.HomeActivity"', "static shortcut route")
 
+    # One-press target setup must be available inside the app, not only through widget setup.
+    require(home, "new Intent(this, OneTapSetupActivity.class)", "in-app calm one-press setup")
+    require(home, '"⚡ הגדרת SOS בלחיצה אחת"', "visible calm setup menu entry")
+
+    # The distress Home stays focused: one secondary action after the traffic light.
+    require(home, 'Button more = secondaryButton("🤝 עוד עזרה והגדרות")', "single secondary Home action")
+    forbid(home, 'Button peers =', "extra peer-support Home button")
+    forbid(home, 'Button manage =', "extra management Home button")
+    forbid(home, 'Button about =', "extra access-info Home button")
+
     # QuickHelp remains non-exported; launcher-safe Home is the exported boundary.
     require(manifest, 'android:name="app.lomehakim.pilot.QuickHelpActivity"', "QuickHelp manifest entry")
     quick_idx = manifest.index('android:name="app.lomehakim.pilot.QuickHelpActivity"')
@@ -53,7 +70,7 @@ def main() -> None:
     require(quick_window, 'android:exported="false"', "non-exported QuickHelp")
     require(manifest, 'android:name="app.lomehakim.pilot.HomeActivity"', "Home manifest entry")
 
-    print("ONE_PRESS PASS: red Home/widget/shortcut converge on exact-target combined SOS")
+    print("ONE_PRESS PASS: exact-target SMS + same-message WhatsApp handoff; Home/widget/shortcut converge")
 
 
 if __name__ == "__main__":
