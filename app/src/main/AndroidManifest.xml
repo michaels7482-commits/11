@@ -48,16 +48,11 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- Management/setup surface is internal-only. HomeActivity is the sole exported
+             launcher boundary; all GREEN/YELLOW/RED routing is explicit inside this app. -->
         <activity
             android:name="app.lomehakim.pilot.MainActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="app.lomehakim.pilot.GREEN" />
-                <action android:name="app.lomehakim.pilot.YELLOW" />
-                <action android:name="app.lomehakim.pilot.RED" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+            android:exported="false" />
 
         <receiver
             android:name="app.lomehakim.pilot.QuickHelpWidgetProvider"
