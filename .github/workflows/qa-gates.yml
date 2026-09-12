@@ -38,6 +38,8 @@ jobs:
           set -euo pipefail
           grep -q "applicationId 'app.lomehakim.sos'" app/build.gradle
           grep -q "versionName '1.0.0'" app/build.gradle
+          grep -q 'compileSdk 36' app/build.gradle
+          grep -q 'targetSdk 36' app/build.gradle
           grep -q 'android:targetPackage="app.lomehakim.sos"' app/src/main/res/xml/shortcuts.xml
           grep -q 'לחיצה אחת כשאין מילים' app/src/main/java/app/lomehakim/pilot/MainActivity.java
           ! grep -q 'פיילוט קהילתי' app/src/main/java/app/lomehakim/pilot/MainActivity.java
@@ -61,6 +63,7 @@ jobs:
           ! grep -q 'android.permission.RECORD_AUDIO' "$manifest"
           grep -q 'android:allowBackup="false"' "$manifest"
           grep -q 'android:dataExtractionRules="@xml/backup_rules"' "$manifest"
+          grep -Eq '<uses-feature android:name="android.hardware.telephony" android:required="false" */>' "$manifest"
 
       - name: One-press SOS gate
         shell: bash
@@ -90,6 +93,15 @@ jobs:
           grep -A8 'OneTapSetupActivity' app/src/main/AndroidManifest.xml | grep -q 'android:exported="true"'
           grep -A4 'QuickHelpActivity' app/src/main/AndroidManifest.xml | grep -q 'android:exported="false"'
           ! grep -q 'serviceById' "$quick"
+
+      - name: Google Play restricted-permission readiness gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md
+          grep -q 'Physical safety / emergency alerts to send SMS' docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md
+          grep -q 'Permissions Declaration Form' docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md
+          grep -q 'ACTION_SENDTO' docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md
 
       - name: Organization content gate
         shell: bash
@@ -165,6 +177,22 @@ jobs:
 
       - name: Build Android
         run: gradle :app:assembleDebug --stacktrace
+
+      - name: Android 16 and 16 KB compatibility gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK='app/build/outputs/apk/debug/app-debug.apk'
+          test -s "$APK"
+          grep -q 'compileSdk 36' app/build.gradle
+          grep -q 'targetSdk 36' app/build.gradle
+          # This product currently ships Java-only Android code with no native .so payload.
+          # Android's 16 KB guidance states Java/Kotlin-only apps already support 16 KB pages.
+          # If native code is ever introduced, fail closed so ELF alignment gets reviewed explicitly.
+          if unzip -Z1 "$APK" | grep -Eq '(^|/)lib/.+\.so$'; then
+            echo 'Native .so library detected: explicit 16 KB ELF alignment review is required.' >&2
+            exit 1
+          fi
 
       - name: Android lint
         run: gradle :app:lintDebug --stacktrace
