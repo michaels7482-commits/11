@@ -95,7 +95,8 @@ public class HomeActivity extends Activity {
         shell.setPadding(dp(18), dp(16), dp(18), dp(22));
         shell.setBackground(roundRect(housing, Color.argb(55, 255, 255, 255), 1, 38));
         shell.setElevation(dp(8));
-        shell.setContentDescription("רמזור תמיכה עם שלוש רמות. ללא הבהוב.");
+        // Decorative container only. Keep TalkBack focused on the three actionable levels.
+        shell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
         shell.addView(buildStaticBeacon());
         shell.addView(space(14));
@@ -137,13 +138,15 @@ public class HomeActivity extends Activity {
         beacon.setGravity(Gravity.CENTER);
         beacon.setPadding(dp(12), dp(7), dp(12), dp(7));
         beacon.setBackground(roundRect(Color.rgb(57, 65, 71), Color.argb(70, 255, 255, 255), 1, 20));
-        beacon.setContentDescription("צ'קלקת SOS סטטית אדום כחול. ללא הבהוב וללא אנימציה.");
+        // Visual SOS beacon only: static, no flashing, and no extra TalkBack stop.
+        beacon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
         TextView red = beaconDot(Color.rgb(197, 63, 63));
         TextView blue = beaconDot(Color.rgb(52, 119, 182));
         TextView sos = label("SOS", 12, Color.rgb(239, 244, 246), Typeface.BOLD);
         sos.setGravity(Gravity.CENTER);
         sos.setPadding(dp(8), 0, dp(8), 0);
+        sos.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
         beacon.addView(red, new LinearLayout.LayoutParams(dp(22), dp(22)));
         beacon.addView(sos, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(24)));
@@ -194,6 +197,9 @@ public class HomeActivity extends Activity {
         copy.setPadding(dp(16), 0, dp(4), 0);
         TextView h = label(title, 20, Color.WHITE, Typeface.BOLD);
         TextView d = label(detail, 13, Color.rgb(218, 225, 229), Typeface.NORMAL);
+        // The clickable row already exposes title + detail as one concise accessibility node.
+        h.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        d.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         copy.addView(h);
         copy.addView(d);
         row.addView(copy, new LinearLayout.LayoutParams(
