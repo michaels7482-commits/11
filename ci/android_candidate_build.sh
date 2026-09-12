@@ -16,6 +16,11 @@ AAB_SRC="$ROOT/app/build/outputs/bundle/release/app-release.aab"
 APK_OUT="$DIST/LO_MEHAKIM_SOS_TEST_${SHORT_SHA}.apk"
 AAB_OUT="$DIST/LO_MEHAKIM_SOS_PLAY_TEST_${SHORT_SHA}.aab"
 VERIFY_REPRO="${SOS_VERIFY_REPRODUCIBLE:-0}"
+EXPECTED_APP_ID="app.lomehakim.sos"
+EXPECTED_VERSION_CODE="10000"
+EXPECTED_VERSION_NAME="1.0.0"
+EXPECTED_MIN_SDK="26"
+EXPECTED_TARGET_SDK="36"
 
 exec > >(tee "$LOG") 2>&1
 
@@ -43,6 +48,11 @@ finalize() {
 trap finalize EXIT
 
 step() { printf '\n===== %s =====\n' "$1"; }
+
+latest_build_tool() {
+  local name="$1"
+  find "$ANDROID_HOME/build-tools" -type f -name "$name" 2>/dev/null | sort -V | tail -n 1 || true
+}
 
 step "Environment"
 command -v bash >/dev/null
@@ -93,6 +103,8 @@ step "Android lint"
 "$GRADLE_BIN" :app:lintDebug :app:lintRelease --stacktrace
 
 step "Artifact integrity"
+unzip -tq "$APK_SRC" >/dev/null
+unzip -tq "$AAB_SRC" >/dev/null
 if unzip -Z1 "$APK_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then
   echo "BUILD_TOOLCHAIN_FAIL: native .so detected in APK; explicit 16 KB ELF review required." >&2
   exit 34
@@ -102,13 +114,54 @@ if unzip -Z1 "$AAB_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then
   exit 37
 fi
 printf 'APK_NATIVE_SO=0\nAAB_NATIVE_SO=0\n' | tee "$DIST/NATIVE_LIBS_16KB_GATE.txt"
-unzip -tq "$APK_SRC" >/dev/null
-unzip -tq "$AAB_SRC" >/dev/null
+unzip -Z1 "$AAB_SRC" | grep -Fxq 'base/manifest/AndroidManifest.xml' || {
+  echo "ARTIFACT_VERIFY_FAIL: AAB missing base/manifest/AndroidManifest.xml" >&2
+  exit 38
+}
 
-ZIPALIGN=""
-if [ -d "$ANDROID_HOME/build-tools" ]; then
-  ZIPALIGN="$(find "$ANDROID_HOME/build-tools" -type f -name zipalign 2>/dev/null | sort -V | tail -n 1 || true)"
+AAPT2="$(latest_build_tool aapt2)"
+APKSIGNER="$(latest_build_tool apksigner)"
+ZIPALIGN="$(latest_build_tool zipalign)"
+if [ -z "$AAPT2" ] || [ ! -x "$AAPT2" ]; then
+  echo "BUILD_TOOLCHAIN_FAIL: aapt2 required for APK identity/permission verification." >&2
+  exit 39
 fi
+if [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+  echo "BUILD_TOOLCHAIN_FAIL: apksigner required for APK signature verification." >&2
+  exit 40
+fi
+
+step "APK identity + SDK + permission verification"
+BADGING="$DIST/APK_BADGING.txt"
+"$AAPT2" dump badging "$APK_SRC" | tee "$BADGING"
+grep -Eq "^package: name='${EXPECTED_APP_ID}' .*versionCode='${EXPECTED_VERSION_CODE}' .*versionName='${EXPECTED_VERSION_NAME}'" "$BADGING" || {
+  echo "ARTIFACT_VERIFY_FAIL: APK package/version identity mismatch." >&2
+  exit 41
+}
+grep -Fq "sdkVersion:'${EXPECTED_MIN_SDK}'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: APK minSdk mismatch." >&2; exit 42; }
+grep -Fq "targetSdkVersion:'${EXPECTED_TARGET_SDK}'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: APK targetSdk mismatch." >&2; exit 43; }
+grep -Fq "uses-permission: name='android.permission.SEND_SMS'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: required SEND_SMS missing from merged APK." >&2; exit 44; }
+for forbidden in android.permission.READ_SMS android.permission.RECEIVE_SMS android.permission.READ_CONTACTS android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.RECORD_AUDIO android.permission.CALL_PHONE android.permission.INTERNET; do
+  if grep -Fq "uses-permission: name='${forbidden}'" "$BADGING"; then
+    echo "ARTIFACT_VERIFY_FAIL: forbidden permission present in merged APK: ${forbidden}" >&2
+    exit 45
+  fi
+done
+{
+  echo "application_id=$EXPECTED_APP_ID"
+  echo "version_code=$EXPECTED_VERSION_CODE"
+  echo "version_name=$EXPECTED_VERSION_NAME"
+  echo "min_sdk=$EXPECTED_MIN_SDK"
+  echo "target_sdk=$EXPECTED_TARGET_SDK"
+  echo "required_permission=android.permission.SEND_SMS"
+  echo "forbidden_sensitive_permissions=ABSENT"
+  echo "apk_native_so=0"
+  echo "aab_native_so=0"
+} | tee "$DIST/ARTIFACT_METADATA.txt"
+
+step "APK signature verification"
+"$APKSIGNER" verify --verbose --print-certs "$APK_SRC" | tee "$DIST/APK_SIGNATURE.txt"
+
 if [ -n "$ZIPALIGN" ] && [ -x "$ZIPALIGN" ]; then
   step "16 KB APK zip alignment"
   "$ZIPALIGN" -c -P 16 -v 4 "$APK_SRC" | tee "$DIST/ZIPALIGN_16KB.txt"
@@ -139,14 +192,8 @@ if [ "$VERIFY_REPRO" = "1" ]; then
     echo "first_aab_sha256=$FIRST_AAB_SHA"
     echo "second_aab_sha256=$SECOND_AAB_SHA"
   } | tee "$DIST/REPRODUCIBILITY.txt"
-  if [ "$FIRST_APK_SHA" != "$SECOND_APK_SHA" ]; then
-    echo "REPRODUCIBILITY_FAIL: APK bytes differ across clean builds." >&2
-    exit 35
-  fi
-  if [ "$FIRST_AAB_SHA" != "$SECOND_AAB_SHA" ]; then
-    echo "REPRODUCIBILITY_FAIL: AAB bytes differ across clean builds." >&2
-    exit 36
-  fi
+  if [ "$FIRST_APK_SHA" != "$SECOND_APK_SHA" ]; then echo "REPRODUCIBILITY_FAIL: APK bytes differ across clean builds." >&2; exit 35; fi
+  if [ "$FIRST_AAB_SHA" != "$SECOND_AAB_SHA" ]; then echo "REPRODUCIBILITY_FAIL: AAB bytes differ across clean builds." >&2; exit 36; fi
   echo "REPRODUCIBILITY_PASS=1" >> "$DIST/REPRODUCIBILITY.txt"
   cp "$APK_SRC" "$APK_OUT"
   cp "$AAB_SRC" "$AAB_OUT"
@@ -161,6 +208,9 @@ source_sha=$SOURCE_SHA
 apk=$(basename "$APK_OUT")
 aab=$(basename "$AAB_OUT")
 reproducibility_requested=$VERIFY_REPRO
+artifact_identity_verified=1
+apk_signature_verified=1
+merged_sensitive_permissions_verified=1
 NOTE: AAB is a build-verification artifact unless release signing credentials were injected by an approved release path. Do not upload an unsigned/unverified AAB to Google Play.
 EOF
 
