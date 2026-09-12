@@ -11,6 +11,10 @@ def releaseSigningReady = releaseStoreFile && releaseStorePassword && releaseKey
 android {
     namespace 'app.lomehakim.pilot'
     compileSdk 36
+    // AGP 8.11 defaults to Build Tools 35.0.0 even though it supports API 36.
+    // Pin the stable API-36 toolchain so hosted x86_64 and ARM64 failover builds
+    // use the same resource/signing tool revision.
+    buildToolsVersion '36.0.0'
 
     defaultConfig {
         // Stable production application ID. Keep this unchanged after public release so
