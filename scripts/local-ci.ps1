@@ -15,6 +15,7 @@ $EvidencePath = Join-Path $EvidenceDir "sos-local-ci-$Stamp.json"
 $script:Steps = @()
 $script:Overall = 'PASS'
 $script:Failure = $null
+$script:Gradle = $null
 
 function Add-StepResult {
   param([string]$Name,[string]$Status,[double]$Seconds,[string]$Detail='')
@@ -26,6 +27,7 @@ function Invoke-CIStep {
   Write-Host "`n==> $Name" -ForegroundColor Cyan
   $sw = [Diagnostics.Stopwatch]::StartNew()
   try {
+    $global:LASTEXITCODE = 0
     & $Action
     if ($LASTEXITCODE -ne $null -and $LASTEXITCODE -ne 0) { throw "$Name exited with code $LASTEXITCODE" }
     $sw.Stop()
@@ -66,6 +68,16 @@ function Resolve-AndroidHome {
   $default = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
   if (Test-Path $default) { return $default }
   return $null
+}
+
+function Get-JavaVersionLine {
+  try { return ((& java -version 2>&1) | Select-Object -First 1).ToString() } catch { return $null }
+}
+function Get-PythonVersionLine {
+  try { return ((& python --version 2>&1) | Select-Object -First 1).ToString() } catch { return $null }
+}
+function Get-NodeVersionLine {
+  try { return (& node --version).Trim() } catch { return $null }
 }
 
 function Get-Gradle813 {
@@ -112,9 +124,9 @@ function Write-Evidence {
     machine = [ordered]@{
       os = [Environment]::OSVersion.VersionString
       architecture = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
-      java = (try { ((& java -version 2>&1) | Select-Object -First 1).ToString() } catch { $null })
-      python = (try { (& python --version 2>&1 | Select-Object -First 1).ToString() } catch { $null })
-      node = (try { (& node --version).Trim() } catch { $null })
+      java = Get-JavaVersionLine
+      python = Get-PythonVersionLine
+      node = Get-NodeVersionLine
       androidHomePresent = [bool](Resolve-AndroidHome)
     }
     steps = $script:Steps
@@ -136,7 +148,7 @@ try {
     Require-Command java 'Install Temurin Java 17.'
     Require-Command python 'Install Python 3.'
     Require-Command node 'Install Node.js.'
-    $j = ((& java -version 2>&1) | Select-Object -First 1).ToString()
+    $j = Get-JavaVersionLine
     if ($j -notmatch 'version "17(\.|\")') { throw "Java 17 required; found $j" }
     if (-not (Resolve-AndroidHome)) { throw 'Android SDK not found. Set ANDROID_HOME or install the shared SDK.' }
     $script:Gradle = Get-Gradle813
