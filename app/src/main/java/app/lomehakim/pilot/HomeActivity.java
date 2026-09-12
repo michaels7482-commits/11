@@ -1,0 +1,227 @@
+package app.lomehakim.pilot;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+/**
+ * Focused entry point for distress use.
+ *
+ * The emergency surface intentionally contains almost no management UI. Setup, support directory,
+ * privacy and message editing remain in MainActivity behind a single secondary entry point.
+ */
+public class HomeActivity extends Activity {
+    private int bg;
+    private int text;
+    private int sub;
+    private int housing;
+    private int card;
+    private int accent;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        configureColors();
+        setContentView(buildHome());
+    }
+
+    private void configureColors() {
+        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        bg = dark ? Color.rgb(9, 26, 38) : Color.rgb(245, 249, 250);
+        text = dark ? Color.rgb(243, 247, 248) : Color.rgb(16, 42, 58);
+        sub = dark ? Color.rgb(181, 197, 205) : Color.rgb(70, 96, 111);
+        housing = dark ? Color.rgb(18, 31, 41) : Color.rgb(38, 45, 50);
+        card = dark ? Color.rgb(18, 31, 41) : Color.WHITE;
+        accent = dark ? Color.rgb(116, 183, 227) : Color.rgb(14, 65, 108);
+        getWindow().setStatusBarColor(dark ? Color.rgb(9, 26, 38) : Color.rgb(14, 65, 108));
+    }
+
+    private View buildHome() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(bg);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.setPadding(dp(20), dp(22), dp(20), dp(26));
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        scroll.addView(root, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView eyebrow = label("לחיצה אחת כשאין מילים", 13, sub, Typeface.BOLD);
+        eyebrow.setGravity(Gravity.CENTER);
+        root.addView(eyebrow);
+
+        TextView title = label("לא מחכים לקצה", 34, accent, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(0, dp(4), 0, dp(4));
+        if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
+        root.addView(title);
+
+        TextView subtitle = label("הרמזור שלך לאנשים שאתה בוחר וסומך עליהם", 16, sub, Typeface.NORMAL);
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.setPadding(dp(12), 0, dp(12), dp(16));
+        root.addView(subtitle);
+
+        LinearLayout shell = new LinearLayout(this);
+        shell.setOrientation(LinearLayout.VERTICAL);
+        shell.setGravity(Gravity.CENTER);
+        shell.setPadding(dp(22), dp(18), dp(22), dp(22));
+        shell.setBackground(roundRect(housing, Color.argb(40, 255, 255, 255), 1, 34));
+        shell.setElevation(dp(6));
+
+        TextView beacon = label("SOS", 12, Color.rgb(225, 232, 236), Typeface.BOLD);
+        beacon.setGravity(Gravity.CENTER);
+        beacon.setContentDescription("רמזור תמיכה. ללא הבהוב.");
+        LinearLayout.LayoutParams beaconLp = new LinearLayout.LayoutParams(dp(72), dp(30));
+        beaconLp.gravity = Gravity.CENTER;
+        beacon.setBackground(roundRect(Color.rgb(72, 82, 90), Color.TRANSPARENT, 0, 15));
+        shell.addView(beacon, beaconLp);
+        shell.addView(space(12));
+
+        shell.addView(levelButton(MainActivity.Level.GREEN, "משהו מתחיל לעלות", "אני רוצה קשר מוקדם"));
+        shell.addView(space(14));
+        shell.addView(levelButton(MainActivity.Level.YELLOW, "קשה לי עכשיו", "אני צריך קשר בהקדם"));
+        shell.addView(space(14));
+        shell.addView(levelButton(MainActivity.Level.RED, "צריך עזרה עכשיו", "שלח עזרה לאדם שהוגדר מראש"));
+        root.addView(shell, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        root.addView(space(16));
+        TextView trust = label("הצבעים פונים רק לאנשים שלך. שום גוף רשמי לא מקבל לחיצה אוטומטית.", 13, sub, Typeface.BOLD);
+        trust.setGravity(Gravity.CENTER);
+        trust.setPadding(dp(10), 0, dp(10), 0);
+        root.addView(trust);
+
+        root.addView(space(16));
+        Button manage = secondaryButton("⚙ הגדרות, אנשים, קווי סיוע ופרטיות");
+        manage.setOnClickListener(v -> startActivity(new Intent(this, MainActivity.class)));
+        root.addView(manage, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        root.addView(space(10));
+        Button about = quietButton("♿ מידע, נגישות וקבלת האפליקציה");
+        about.setOnClickListener(v -> showAccessInfo());
+        root.addView(about, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        root.addView(space(12));
+        TextView publicBenefit = label("מיועד לטובת כולם • ללא פרסומות וללא מעקב", 12, sub, Typeface.NORMAL);
+        publicBenefit.setGravity(Gravity.CENTER);
+        root.addView(publicBenefit);
+        return scroll;
+    }
+
+    private View levelButton(MainActivity.Level level, String title, String detail) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(12), dp(16), dp(12));
+        row.setMinimumHeight(dp(96));
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setBackground(roundRect(level.color, Color.argb(55, 255, 255, 255), 1, 28));
+        row.setElevation(dp(3));
+        row.setContentDescription(title + ". " + detail);
+
+        TextView light = new TextView(this);
+        light.setGravity(Gravity.CENTER);
+        light.setText(level.symbol);
+        light.setTextSize(30);
+        light.setContentDescription("");
+        row.addView(light, new LinearLayout.LayoutParams(dp(58), dp(58)));
+
+        LinearLayout copy = new LinearLayout(this);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        copy.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        copy.setPadding(dp(12), 0, dp(4), 0);
+        int labelColor = level == MainActivity.Level.YELLOW ? Color.rgb(29, 37, 42) : Color.WHITE;
+        TextView h = label(title, 20, labelColor, Typeface.BOLD);
+        TextView d = label(detail, 13, labelColor, Typeface.NORMAL);
+        copy.addView(h);
+        copy.addView(d);
+        row.addView(copy, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        row.setOnClickListener(v -> {
+            if (level == MainActivity.Level.RED) {
+                startActivity(new Intent(this, QuickHelpActivity.class));
+            } else {
+                String action = level == MainActivity.Level.GREEN ? MainActivity.ACTION_GREEN : MainActivity.ACTION_YELLOW;
+                startActivity(new Intent(this, MainActivity.class).setAction(action));
+            }
+        });
+        return row;
+    }
+
+    private void showAccessInfo() {
+        new AlertDialog.Builder(this)
+                .setTitle("מידע ונגישות")
+                .setMessage("האפליקציה מיועדת לטובת כולם — לכל מי שצריך דרך פשוטה לבקש קשר כשקשה לדבר. אם לא הצלחת להשיג, להתקין או להפעיל את האפליקציה, אפשר לבקש סיוע מהאדם או מהגוף שהעביר לך אותה. בכל הפצה ניתן להגדיר גורם קשר מקומי בלי לשנות את מנגנון ה־SOS.\n\nהמטרה היא נגישות: כפתורים גדולים, עברית פשוטה, תמיכה בקורא מסך, ללא הבהוב, ללא פרסומות וללא מעקב.\n\nהאפליקציה אינה מחליפה שירות חירום או טיפול מקצועי.")
+                .setPositiveButton("הבנתי", null)
+                .show();
+    }
+
+    private Button secondaryButton(String value) {
+        Button b = new Button(this);
+        b.setAllCaps(false);
+        b.setText(value);
+        b.setTextSize(15);
+        b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        b.setTextColor(Color.WHITE);
+        b.setMinHeight(dp(56));
+        b.setPadding(dp(14), dp(10), dp(14), dp(10));
+        b.setBackground(roundRect(accent, Color.TRANSPARENT, 0, 28));
+        return b;
+    }
+
+    private Button quietButton(String value) {
+        Button b = new Button(this);
+        b.setAllCaps(false);
+        b.setText(value);
+        b.setTextSize(14);
+        b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        b.setTextColor(text);
+        b.setMinHeight(dp(52));
+        b.setPadding(dp(14), dp(9), dp(14), dp(9));
+        b.setBackground(roundRect(card, Color.argb(70, 90, 120, 135), 1, 26));
+        return b;
+    }
+
+    private TextView label(String value, int sp, int color, int style) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        t.setTypeface(Typeface.DEFAULT, style);
+        t.setLineSpacing(0, 1.12f);
+        return t;
+    }
+
+    private View space(int dp) {
+        View v = new View(this);
+        v.setLayoutParams(new LinearLayout.LayoutParams(1, dp(dp)));
+        return v;
+    }
+
+    private GradientDrawable roundRect(int fill, int stroke, int strokeWidthDp, int radiusDp) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(fill);
+        g.setCornerRadius(dp(radiusDp));
+        if (strokeWidthDp > 0 && stroke != Color.TRANSPARENT) g.setStroke(dp(strokeWidthDp), stroke);
+        return g;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+}
