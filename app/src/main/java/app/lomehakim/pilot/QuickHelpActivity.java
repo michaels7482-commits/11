@@ -36,6 +36,7 @@ public class QuickHelpActivity extends Activity {
     private boolean waitingForSms;
     private boolean whatsappOpenedForDirect;
     private AppConfig.SupportContact directTarget;
+    private String directMessage;
     private String currentSentAction;
 
     @Override
@@ -44,21 +45,12 @@ public class QuickHelpActivity extends Activity {
         config = AppConfig.load(this);
         handler = new Handler(Looper.getMainLooper());
 
-        // Never interpret an encrypted-store failure as "no contact configured". If the exact
-        // private target cannot be read, fail closed: do not send and do not infer another person.
         if (config.personalDataLoadFailed()) {
             Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PRIVATE_DATA_LOCKED");
             showPrivateDataLocked();
             return;
         }
 
-        // One-press SOS is allowed only for the exact private RED contact selected while calm.
-        // A single user action now does the maximum reliable work available on-device:
-        // 1) request direct SMS dispatch when permission + telephony are available;
-        // 2) open the exact same private target in WhatsApp with the same message pre-filled.
-        // WhatsApp deliberately keeps the final send action under the user's control, so we never
-        // fake a second send by Accessibility/UI automation. If one channel is unavailable, the
-        // other remains usable and no official/emergency destination is inferred automatically.
         AppConfig.SupportContact oneTap = explicitOneTapContact();
         if (oneTap != null) {
             launchCombinedHelp(oneTap, config.oneTapMessage);
@@ -75,14 +67,15 @@ public class QuickHelpActivity extends Activity {
     }
 
     private void launchCombinedHelp(AppConfig.SupportContact contact, String message) {
+        String exactMessage = message == null ? "" : message;
         boolean smsRequested = false;
         if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-            smsRequested = attemptDirectSms(contact);
+            smsRequested = attemptDirectSms(contact, exactMessage);
         } else {
             Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED");
         }
 
-        boolean whatsappOpened = openWhatsApp(contact.phone, message);
+        boolean whatsappOpened = openWhatsApp(contact.phone, exactMessage);
         whatsappOpenedForDirect = whatsappOpened;
 
         if (smsRequested) {
@@ -98,16 +91,14 @@ public class QuickHelpActivity extends Activity {
             return;
         }
 
-        // Last free/local fallback: open the system SMS composer with the same exact target.
-        // This is only reached when neither automatic SMS dispatch nor WhatsApp could start.
-        if (openPreparedSms(contact)) {
+        if (openPreparedSms(contact, exactMessage)) {
             finish();
             return;
         }
         showQuickHelp();
     }
 
-    private boolean attemptDirectSms(AppConfig.SupportContact contact) {
+    private boolean attemptDirectSms(AppConfig.SupportContact contact, String message) {
         if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY_MESSAGING)) {
             Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=NO_TELEPHONY_MESSAGING");
             return false;
@@ -128,6 +119,7 @@ public class QuickHelpActivity extends Activity {
         currentSentAction = ACTION_SMS_SENT_BASE + "." + UUID.randomUUID();
         registerSentReceiver(currentSentAction);
         directTarget = contact;
+        directMessage = message;
         waitingForSms = true;
 
         Intent sent = new Intent(currentSentAction).setPackage(getPackageName());
@@ -139,7 +131,7 @@ public class QuickHelpActivity extends Activity {
 
         try {
             SmsManager manager = SmsManager.getSmsManagerForSubscriptionId(subscriptionId);
-            manager.sendTextMessage(contact.phone, null, config.oneTapMessage, sentIntent, null);
+            manager.sendTextMessage(contact.phone, null, message, sentIntent, null);
             Log.i(TAG, "ONE_PRESS_SMS_DISPATCH_REQUESTED");
             Toast.makeText(this, "שולח SOS ל־" + contact.name + "…", Toast.LENGTH_SHORT).show();
             startSendTimeout();
@@ -166,6 +158,7 @@ public class QuickHelpActivity extends Activity {
 
                 int result = getResultCode();
                 AppConfig.SupportContact target = directTarget;
+                String message = directMessage;
                 boolean whatsappAlreadyOpen = whatsappOpenedForDirect;
                 stopWaitingForSms();
                 if (result == Activity.RESULT_OK) {
@@ -179,7 +172,7 @@ public class QuickHelpActivity extends Activity {
                     finish();
                 } else {
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + result);
-                    showDirectSendFailed(target);
+                    showDirectSendFailed(target, message);
                 }
             }
         };
@@ -195,6 +188,7 @@ public class QuickHelpActivity extends Activity {
         timeoutRunnable = () -> {
             if (!waitingForSms) return;
             AppConfig.SupportContact target = directTarget;
+            String message = directMessage;
             boolean whatsappAlreadyOpen = whatsappOpenedForDirect;
             Log.i(TAG, "ONE_PRESS_SMS_RESULT=UNCERTAIN_TIMEOUT");
             stopWaitingForSms();
@@ -202,7 +196,7 @@ public class QuickHelpActivity extends Activity {
                 Toast.makeText(this, "אין עדיין אישור SMS. WhatsApp כבר פתוח עם ההודעה המוכנה.", Toast.LENGTH_LONG).show();
                 finish();
             } else {
-                showSendUncertain(target);
+                showSendUncertain(target, message);
             }
         };
         handler.postDelayed(timeoutRunnable, SEND_CONFIRM_TIMEOUT_MS);
@@ -214,6 +208,7 @@ public class QuickHelpActivity extends Activity {
         if (timeoutRunnable != null && handler != null) handler.removeCallbacks(timeoutRunnable);
         timeoutRunnable = null;
         directTarget = null;
+        directMessage = null;
         currentSentAction = null;
         if (sentReceiver != null) {
             try { unregisterReceiver(sentReceiver); } catch (IllegalArgumentException ignored) { }
@@ -221,20 +216,21 @@ public class QuickHelpActivity extends Activity {
         }
     }
 
-    private void showDirectSendFailed(AppConfig.SupportContact contact) {
+    private void showDirectSendFailed(AppConfig.SupportContact contact, String message) {
         if (contact == null) {
             showQuickHelp();
             return;
         }
+        String exactMessage = message == null ? config.oneTapMessage : message;
         new AlertDialog.Builder(this)
                 .setTitle("ה־SMS לא נשלח")
                 .setMessage("הטלפון החזיר כשל בשליחה ל־" + contact.name + ". שום יעד אחר לא נבחר אוטומטית.")
                 .setPositiveButton("פתח WhatsApp מוכן", (d, w) -> {
-                    if (openWhatsApp(contact.phone, config.oneTapMessage)) finish();
+                    if (openWhatsApp(contact.phone, exactMessage)) finish();
                     else showQuickHelp();
                 })
                 .setNeutralButton("פתח SMS מוכן", (d, w) -> {
-                    if (openPreparedSms(contact)) finish();
+                    if (openPreparedSms(contact, exactMessage)) finish();
                     else showQuickHelp();
                 })
                 .setNegativeButton("חיוג", (d, w) -> {
@@ -245,16 +241,17 @@ public class QuickHelpActivity extends Activity {
                 .show();
     }
 
-    private void showSendUncertain(AppConfig.SupportContact contact) {
+    private void showSendUncertain(AppConfig.SupportContact contact, String message) {
         if (contact == null) {
             showQuickHelp();
             return;
         }
+        String exactMessage = message == null ? config.oneTapMessage : message;
         new AlertDialog.Builder(this)
                 .setTitle("אין עדיין אישור שליחה")
                 .setMessage("כדי לא ליצור SMS כפול, האפליקציה לא שולחת אותו שוב אוטומטית. אפשר לפתוח עכשיו WhatsApp מוכן לאותו אדם.")
                 .setPositiveButton("פתח WhatsApp מוכן", (d, w) -> {
-                    if (openWhatsApp(contact.phone, config.oneTapMessage)) finish();
+                    if (openWhatsApp(contact.phone, exactMessage)) finish();
                     else showQuickHelp();
                 })
                 .setNeutralButton("חיוג", (d, w) -> {
@@ -266,10 +263,10 @@ public class QuickHelpActivity extends Activity {
                 .show();
     }
 
-    private boolean openPreparedSms(AppConfig.SupportContact contact) {
+    private boolean openPreparedSms(AppConfig.SupportContact contact, String message) {
         Intent i = new Intent(Intent.ACTION_SENDTO);
         i.setData(Uri.parse("smsto:" + Uri.encode(contact.phone)));
-        i.putExtra("sms_body", config.oneTapMessage);
+        i.putExtra("sms_body", message);
         try {
             startActivity(i);
             Log.i(TAG, "ONE_PRESS_FALLBACK=SMS_COMPOSER");
@@ -301,15 +298,13 @@ public class QuickHelpActivity extends Activity {
 
         AppConfig.SupportContact selectedOneTap = explicitOneTapContact();
         if (selectedOneTap == null && redContacts.size() > 1) {
-            // With several RED people and no exact one-press target, require an explicit choice
-            // instead of biasing the first contact in storage order.
             showOtherRedContacts(redContacts);
             return;
         }
 
         AppConfig.SupportContact first = selectedOneTap != null ? selectedOneTap : redContacts.get(0);
         String targetNote = selectedOneTap == null
-                ? " אפשר להגדיר מראש יעד SOS בלחיצה אחת בווידג׳ט."
+                ? " כדי להפוך זאת ללחיצה אחת מלאה, אפשר לבחור מראש יעד מדויק ב‘הגדרת SOS בלחיצה אחת’."
                 : " יעד ה־SOS שלך הוא " + selectedOneTap.name + ".";
 
         AlertDialog dialog = new AlertDialog.Builder(this)
