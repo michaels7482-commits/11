@@ -103,25 +103,15 @@ public class HomeActivity extends Activity {
         root.addView(shell, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         root.addView(space(16));
-        TextView trust = label("הצבעים פונים רק לאנשים שלך. שום גוף רשמי לא מקבל לחיצה אוטומטית.", 13, sub, Typeface.BOLD);
+        TextView trust = label("הצבעים פונים רק לאנשים שלך. שום גוף רשמי או שירות עמיתים לא מקבל לחיצה אוטומטית.", 13, sub, Typeface.BOLD);
         trust.setGravity(Gravity.CENTER);
         trust.setPadding(dp(10), 0, dp(10), 0);
         root.addView(trust);
 
         root.addView(space(16));
-        Button peers = peerButton("🤝 אנשים שמבינים — עזרת עמיתים");
-        peers.setOnClickListener(v -> showPeerSupportInfo());
-        root.addView(peers, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        root.addView(space(10));
-        Button manage = secondaryButton("⚙ הגדרות, אנשים, קווי סיוע ופרטיות");
-        manage.setOnClickListener(v -> startActivity(new Intent(this, MainActivity.class)));
-        root.addView(manage, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        root.addView(space(10));
-        Button about = quietButton("♿ מידע, נגישות וקבלת האפליקציה");
-        about.setOnClickListener(v -> showAccessInfo());
-        root.addView(about, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        Button more = secondaryButton("🤝 עוד עזרה והגדרות");
+        more.setOnClickListener(v -> showMoreHelpMenu());
+        root.addView(more, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         root.addView(space(12));
         TextView publicBenefit = label("מיועד לטובת כולם • ללא פרסומות וללא מעקב", 12, sub, Typeface.NORMAL);
@@ -171,6 +161,23 @@ public class HomeActivity extends Activity {
         return row;
     }
 
+    private void showMoreHelpMenu() {
+        String[] options = new String[]{
+                "🤝 אנשים שמבינים / עזרת עמיתים",
+                "⚙ האנשים שלי, הודעות, קווי סיוע ופרטיות",
+                "♿ מידע, נגישות וקבלת האפליקציה"
+        };
+        new AlertDialog.Builder(this)
+                .setTitle("עוד עזרה והגדרות")
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) showPeerSupportInfo();
+                    else if (which == 1) startActivity(new Intent(this, MainActivity.class));
+                    else showAccessInfo();
+                })
+                .setNegativeButton("חזרה", null)
+                .show();
+    }
+
     private void showPeerSupportInfo() {
         new AlertDialog.Builder(this)
                 .setTitle("אנשים שמבינים / עזרת עמיתים")
@@ -187,19 +194,6 @@ public class HomeActivity extends Activity {
                 .show();
     }
 
-    private Button peerButton(String value) {
-        Button b = new Button(this);
-        b.setAllCaps(false);
-        b.setText(value);
-        b.setTextSize(16);
-        b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        b.setTextColor(text);
-        b.setMinHeight(dp(58));
-        b.setPadding(dp(14), dp(10), dp(14), dp(10));
-        b.setBackground(roundRect(card, Color.rgb(46, 125, 91), 2, 29));
-        return b;
-    }
-
     private Button secondaryButton(String value) {
         Button b = new Button(this);
         b.setAllCaps(false);
@@ -210,19 +204,6 @@ public class HomeActivity extends Activity {
         b.setMinHeight(dp(56));
         b.setPadding(dp(14), dp(10), dp(14), dp(10));
         b.setBackground(roundRect(accent, Color.TRANSPARENT, 0, 28));
-        return b;
-    }
-
-    private Button quietButton(String value) {
-        Button b = new Button(this);
-        b.setAllCaps(false);
-        b.setText(value);
-        b.setTextSize(14);
-        b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        b.setTextColor(text);
-        b.setMinHeight(dp(52));
-        b.setPadding(dp(14), dp(9), dp(14), dp(9));
-        b.setBackground(roundRect(card, Color.argb(70, 90, 120, 135), 1, 26));
         return b;
     }
 
