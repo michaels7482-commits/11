@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import json
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / "app/src/main/java/app/lomehakim/pilot/HomeActivity.java"
@@ -17,10 +19,26 @@ def forbid(text: str, needle: str, label: str) -> None:
         raise SystemExit(f"FOCUSED HOME FAIL: forbidden {label}: {needle}")
 
 
+def java_rgb(hex_value: str) -> str:
+    value = str(hex_value)
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", value):
+        raise SystemExit(f"FOCUSED HOME FAIL: invalid theme color {value!r}")
+    return f"Color.rgb({int(value[1:3], 16)}, {int(value[3:5], 16)}, {int(value[5:7], 16)})"
+
+
 def main() -> None:
     home = HOME.read_text(encoding="utf-8")
-    theme = THEME.read_text(encoding="utf-8")
+    theme_raw = THEME.read_text(encoding="utf-8")
+    theme = json.loads(theme_raw)
     content = CONTENT.read_text(encoding="utf-8")
+    traffic = theme["trafficLight"]
+    palette = theme["palette"]
+    beacon = theme["sosBeacon"]
+
+    lamp_dp = int(traffic["lampDiameterDp"])
+    button_dp = int(traffic["buttonMinHeightDp"])
+    gap_dp = int(traffic["gapDp"])
+    corner_dp = int(traffic["cornerRadiusDp"])
 
     # Distress surface: one central traffic light, one secondary action, no blocking setup popup.
     require(home, 'TextView title = label("לא מחכים לקצה"', "product identity")
@@ -28,10 +46,14 @@ def main() -> None:
     forbid(home, "postDelayed(this::maybeOfferCalmSetup", "automatic setup dialog over distress Home")
     forbid(home, "private void maybeOfferCalmSetup", "blocking calm-setup method on distress Home")
 
-    # Physical traffic-light contract: round 84dp lamps inside one dark housing.
+    # Physical traffic-light contract, derived from the managed theme rather than hard-coded values.
     require(home, "shell.setBackground(roundRect(housing", "single traffic-light housing")
-    require(home, "row.setMinimumHeight(dp(104))", "104dp traffic-light touch target")
-    require(home, "new LinearLayout.LayoutParams(dp(84), dp(84))", "84dp round lamps")
+    require(home, f"shell.setBackground(roundRect(housing, Color.argb(55, 255, 255, 255), 1, {corner_dp}))", "managed housing radius")
+    require(home, f"row.setMinimumHeight(dp({button_dp}))", "managed traffic-light touch target")
+    require(home, f"new LinearLayout.LayoutParams(dp({lamp_dp}), dp({lamp_dp}))", "managed round lamp size")
+    require(home, f"shell.addView(space({gap_dp}))", "managed traffic-light gap")
+    if home.count(f"shell.addView(space({gap_dp}))") != 3:
+        raise SystemExit("FOCUSED HOME FAIL: traffic-light must have exactly three managed gaps")
     require(home, "light.setBackground(oval(level.color))", "real colored traffic-light lamp")
     require(home, 'level == MainActivity.Level.GREEN ? "✓"', "green non-color status mark")
     require(home, 'level == MainActivity.Level.YELLOW ? "!"', "yellow non-color status mark")
@@ -39,30 +61,28 @@ def main() -> None:
     require(home, "row.setContentDescription(title + \". \" + detail)", "TalkBack label")
     require(home, "View.LAYOUT_DIRECTION_RTL", "RTL layout")
     require(home, "Configuration.UI_MODE_NIGHT_MASK", "dark mode support")
-    require(theme, '"visualStyle": "physical-housing-round-lamps"', "physical traffic-light theme contract")
-    require(theme, '"lampDiameterDp": 84', "84dp theme lamp size")
+    require(theme_raw, '"visualStyle": "physical-housing-round-lamps"', "physical traffic-light theme contract")
 
-    # Static red/blue SOS beacon (the requested 'checkalka'): visible, never flashing or animated.
+    # Static red/blue SOS beacon, with colors controlled by theme and no flashing/animation.
     require(home, "private View buildStaticBeacon()", "static SOS beacon builder")
-    require(home, "beaconDot(Color.rgb(197, 63, 63))", "beacon red lamp")
-    require(home, "beaconDot(Color.rgb(52, 119, 182))", "beacon blue lamp")
+    require(home, f"TextView red = beaconDot({java_rgb(palette['beaconRed'])})", "managed beacon red lamp")
+    require(home, f"TextView blue = beaconDot({java_rgb(palette['beaconBlue'])})", "managed beacon blue lamp")
     require(home, "ללא הבהוב וללא אנימציה", "beacon trauma-informed accessibility label")
-    require(theme, '"style": "static-red-blue"', "static beacon theme style")
-    require(theme, '"flashing": false', "beacon flashing disabled")
-    require(theme, '"animated": false', "beacon animation disabled")
+    if beacon.get("style") != "static-red-blue" or beacon.get("flashing") is not False or beacon.get("animated") is not False:
+        raise SystemExit("FOCUSED HOME FAIL: managed SOS beacon must remain static red/blue")
 
     # Trauma-informed motion contract: no auto pulse/flash/animation on emergency surface.
     for forbidden in ("ObjectAnimator", "ValueAnimator", "AnimationUtils", "setAlpha(", "postDelayed(() ->"):
         forbid(home, forbidden, "automatic emergency-surface animation")
-    require(theme, '"noPulseOnRed": true', "theme no-pulse rule")
-    require(theme, '"noAutoAnimation": true', "theme no-auto-animation rule")
+    require(theme_raw, '"noPulseOnRed": true', "theme no-pulse rule")
+    require(theme_raw, '"noAutoAnimation": true', "theme no-auto-animation rule")
 
     # Public-benefit / peer-support framing is visible without leaking unverified contacts.
     require(home, "מיועד לטובת כולם", "public-benefit label")
     require(home, "אנשים שמבינים / עזרת עמיתים", "peer-support lane")
     require(content, '"contactMode": "deployment-configurable"', "deployment-configurable access contact")
 
-    print("FOCUSED HOME PASS: physical traffic-light, 84dp lamps, static beacon, RTL/dark/TalkBack, one secondary action")
+    print(f"FOCUSED HOME PASS: physical traffic-light, lamp={lamp_dp}dp, touch={button_dp}dp, gap={gap_dp}dp, static managed beacon")
 
 
 if __name__ == "__main__":
