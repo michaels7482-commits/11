@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+import subprocess
+import sys
+
+GATES = [
+    [sys.executable, "tools/apply_org_config.py"],
+    [sys.executable, "tools/check_org_sync.py"],
+    [sys.executable, "tools/check_theme_config.py"],
+    [sys.executable, "tools/check_store_listing.py"],
+    [sys.executable, "tools/check_policy_consistency.py"],
+    [sys.executable, "tools/release_gate_77.py"],
+    [sys.executable, "tools/check_play_future_readiness.py"],
+]
+
+
+def main() -> None:
+    for gate in GATES:
+        print(f"\n==> {' '.join(gate)}", flush=True)
+        result = subprocess.run(gate, check=False)
+        if result.returncode != 0:
+            print(f"\nPREFLIGHT FAIL: {' '.join(gate)}", file=sys.stderr)
+            raise SystemExit(result.returncode)
+    print("\nPREFLIGHT PASS: all static product/release gates passed")
+
+
+if __name__ == "__main__":
+    main()
