@@ -84,8 +84,8 @@ public class HomeActivity extends Activity {
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
         shell.setGravity(Gravity.CENTER);
-        shell.setPadding(dp(22), dp(18), dp(22), dp(22));
-        shell.setBackground(roundRect(housing, Color.argb(40, 255, 255, 255), 1, 34));
+        shell.setPadding(dp(18), dp(18), dp(18), dp(20));
+        shell.setBackground(roundRect(housing, Color.argb(45, 255, 255, 255), 1, 36));
         shell.setElevation(dp(6));
 
         TextView beacon = label("SOS", 12, Color.rgb(225, 232, 236), Typeface.BOLD);
@@ -98,9 +98,9 @@ public class HomeActivity extends Activity {
         shell.addView(space(12));
 
         shell.addView(levelButton(MainActivity.Level.GREEN, "משהו מתחיל לעלות", "אני רוצה קשר מוקדם"));
-        shell.addView(space(14));
+        shell.addView(space(12));
         shell.addView(levelButton(MainActivity.Level.YELLOW, "קשה לי עכשיו", "אני צריך קשר בהקדם"));
-        shell.addView(space(14));
+        shell.addView(space(12));
         shell.addView(levelButton(MainActivity.Level.RED, "צריך עזרה עכשיו", "שלח עזרה לאדם שהוגדר מראש"));
         root.addView(shell, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -142,28 +142,32 @@ public class HomeActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(16), dp(12), dp(16), dp(12));
+        row.setPadding(dp(14), dp(10), dp(14), dp(10));
         row.setMinimumHeight(dp(96));
         row.setClickable(true);
         row.setFocusable(true);
-        row.setBackground(roundRect(level.color, Color.argb(55, 255, 255, 255), 1, 28));
-        row.setElevation(dp(3));
+        row.setBackground(roundRect(Color.argb(24, 255, 255, 255), Color.argb(35, 255, 255, 255), 1, 26));
         row.setContentDescription(title + ". " + detail);
 
         TextView light = new TextView(this);
         light.setGravity(Gravity.CENTER);
-        light.setText(level.symbol);
-        light.setTextSize(30);
+        light.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        light.setText(level == MainActivity.Level.GREEN ? "✓" : level == MainActivity.Level.YELLOW ? "!" : "SOS");
+        light.setTextSize(level == MainActivity.Level.RED ? 15 : 28);
+        light.setTextColor(level == MainActivity.Level.YELLOW ? Color.rgb(29, 37, 42) : Color.WHITE);
+        light.setBackground(oval(level.color));
+        light.setElevation(dp(5));
         light.setContentDescription("");
-        row.addView(light, new LinearLayout.LayoutParams(dp(58), dp(58)));
+        LinearLayout.LayoutParams lightLp = new LinearLayout.LayoutParams(dp(72), dp(72));
+        lightLp.gravity = Gravity.CENTER_VERTICAL;
+        row.addView(light, lightLp);
 
         LinearLayout copy = new LinearLayout(this);
         copy.setOrientation(LinearLayout.VERTICAL);
         copy.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        copy.setPadding(dp(12), 0, dp(4), 0);
-        int labelColor = level == MainActivity.Level.YELLOW ? Color.rgb(29, 37, 42) : Color.WHITE;
-        TextView h = label(title, 20, labelColor, Typeface.BOLD);
-        TextView d = label(detail, 13, labelColor, Typeface.NORMAL);
+        copy.setPadding(dp(14), 0, dp(4), 0);
+        TextView h = label(title, 19, Color.WHITE, Typeface.BOLD);
+        TextView d = label(detail, 13, Color.rgb(218, 225, 229), Typeface.NORMAL);
         copy.addView(h);
         copy.addView(d);
         row.addView(copy, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -257,6 +261,14 @@ public class HomeActivity extends Activity {
         g.setColor(fill);
         g.setCornerRadius(dp(radiusDp));
         if (strokeWidthDp > 0 && stroke != Color.TRANSPARENT) g.setStroke(dp(strokeWidthDp), stroke);
+        return g;
+    }
+
+    private GradientDrawable oval(int fill) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(fill);
+        g.setStroke(dp(3), Color.argb(75, 255, 255, 255));
         return g;
     }
 
