@@ -38,5 +38,15 @@
     "verificationPattern": "Require a recursive parser gate after checkout and before the canonical local build or test entry point.",
     "decision": "ADOPT",
     "evidenceLevel": "static"
+  },
+  {
+    "schemaVersion": 1,
+    "originProject": "studio-shmidt",
+    "category": "ci",
+    "finding": "A fail-fast boundary gate should not be the only authority proving that it remains wired into the canonical execution path.",
+    "reusablePattern": "Use a second independent structural contract to verify the boundary gate exists and runs in the required order before heavy verification.",
+    "verificationPattern": "Fail if the boundary script is missing, its invocation is removed, or execution order drifts from syntax to boundary to policy checks to heavy work.",
+    "decision": "ADOPT",
+    "evidenceLevel": "static"
   }
 ]
