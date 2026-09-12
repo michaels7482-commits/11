@@ -1,6 +1,8 @@
 param(
   [string]$Path,
-  [switch]$SelfTest
+  [switch]$SelfTest,
+  [ValidateSet('studio-shmidt','sos')]
+  [string]$ReceiverProject
 )
 
 $ErrorActionPreference = 'Stop'
@@ -41,6 +43,16 @@ function Get-ExpectedOriginForPath {
     'from-sos.generic.json' { return 'sos' }
     'from-studio.generic.json' { return 'studio-shmidt' }
     default { throw "Forbidden build-intelligence channel filename: $leaf" }
+  }
+}
+
+function Assert-ReceiverDirection {
+  param(
+    [Parameter(Mandatory=$true)][string]$ExpectedOrigin,
+    [Parameter(Mandatory=$true)][string]$Receiver
+  )
+  if ($ExpectedOrigin -eq $Receiver) {
+    throw "Self-origin build intelligence is forbidden for receiver $Receiver."
   }
 }
 
@@ -103,6 +115,7 @@ function Invoke-SelfTest {
     evidenceLevel = 'static'
   }
   Assert-BuildPacket $good -ExpectedOrigin 'sos' | Out-Null
+  Assert-ReceiverDirection -ExpectedOrigin 'sos' -Receiver 'studio-shmidt'
   if ((Get-ExpectedOriginForPath 'from-sos.generic.json') -ne 'sos') { throw 'SOS channel origin mapping failed.' }
   if ((Get-ExpectedOriginForPath 'from-studio.generic.json') -ne 'studio-shmidt') { throw 'Studio channel origin mapping failed.' }
   Write-Host 'PASS firewall accept: sanitized directional engineering packet' -ForegroundColor Green
@@ -121,22 +134,25 @@ function Invoke-SelfTest {
 
   Expect-Failure { Assert-BuildPacket $good -ExpectedOrigin 'studio-shmidt' } 'direction/origin mismatch'
   Expect-Failure { Get-ExpectedOriginForPath 'unexpected.json' } 'non-generic channel filename'
+  Expect-Failure { Assert-ReceiverDirection -ExpectedOrigin 'sos' -Receiver 'sos' } 'self-origin receiver direction'
 
   Write-Host 'CROSS-PROJECT BUILD SYNC FIREWALL SELF-TEST: PASS' -ForegroundColor Green
 }
 
 if ($SelfTest) { Invoke-SelfTest }
 if ($Path) {
+  if (-not $ReceiverProject) { throw 'ReceiverProject is required when validating a directional packet file.' }
   if (-not (Test-Path $Path)) { throw "Build-intelligence packet file not found: $Path" }
   $fileInfo = Get-Item $Path
   if ($fileInfo.Length -gt $MaxPacketFileBytes) { throw "Build-intelligence packet file exceeds $MaxPacketFileBytes bytes." }
   $expectedOrigin = Get-ExpectedOriginForPath $Path
+  Assert-ReceiverDirection -ExpectedOrigin $expectedOrigin -Receiver $ReceiverProject
   $data = Get-Content $Path -Raw | ConvertFrom-Json
   $packets = @($data)
   if ($packets.Count -eq 0) { throw 'No build-intelligence packets found.' }
   if ($packets.Count -gt $MaxPacketsPerFile) { throw "Too many build-intelligence packets; max is $MaxPacketsPerFile." }
   foreach ($packet in $packets) { Assert-BuildPacket $packet -ExpectedOrigin $expectedOrigin | Out-Null }
-  Write-Host "CROSS-PROJECT BUILD SYNC FIREWALL: PASS ($($packets.Count) packet(s), origin=$expectedOrigin)" -ForegroundColor Green
+  Write-Host "CROSS-PROJECT BUILD SYNC FIREWALL: PASS ($($packets.Count) packet(s), origin=$expectedOrigin, receiver=$ReceiverProject)" -ForegroundColor Green
 }
 
-if (-not $SelfTest -and -not $Path) { throw 'Use -SelfTest and/or -Path <directional .generic.json>.' }
+if (-not $SelfTest -and -not $Path) { throw 'Use -SelfTest and/or -Path <directional .generic.json> -ReceiverProject <receiver>.' }
