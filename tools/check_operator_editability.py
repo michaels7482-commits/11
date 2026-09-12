@@ -9,6 +9,7 @@ REQUIRED = [
     "org-config/theme-he.json",
     "org-config/store-listing-he.json",
     "tools/apply_operator_config.py",
+    "tools/apply_theme_config.py",
     "APPLY_BASIC_CHANGES.cmd",
     "docs/ORG_HANDOFF.md",
 ]
@@ -26,6 +27,7 @@ def main() -> None:
     guide = (ROOT / "org-config/EDIT_ME_FIRST_HE.md").read_text(encoding="utf-8")
     operator = (ROOT / "tools/apply_operator_config.py").read_text(encoding="utf-8")
     theme = (ROOT / "org-config/theme-he.json").read_text(encoding="utf-8")
+    theme_apply = (ROOT / "tools/apply_theme_config.py").read_text(encoding="utf-8")
     handoff = (ROOT / "docs/ORG_HANDOFF.md").read_text(encoding="utf-8")
 
     for needle in (
@@ -40,6 +42,7 @@ def main() -> None:
     for step in (
         "tools/apply_org_config.py",
         "tools/apply_home_config.py",
+        "tools/apply_theme_config.py",
         "tools/check_org_sync.py",
         "tools/check_theme_config.py",
         "tools/check_focused_home.py",
@@ -47,6 +50,16 @@ def main() -> None:
         "tools/check_support_directory_verification.py",
     ):
         require(step in operator, f"one-command operator flow missing {step}")
+
+    for token in (
+        'palette["green"]',
+        'palette["yellow"]',
+        'palette["red"]',
+        'palette["beaconRed"]',
+        'palette["beaconBlue"]',
+        'traffic["lampDiameterDp"]',
+    ):
+        require(token in theme_apply, f"managed Android theme path missing {token}")
 
     for blocked in (
         "oneTapContactId",
@@ -62,7 +75,7 @@ def main() -> None:
     require("המאגר נשאר פרטי" in handoff, "handoff must keep repository private")
     require("אותו SHA" in handoff, "handoff must require same-SHA release evidence")
 
-    print("OPERATOR EDITABILITY PASS: basic text/theme/store edits are configuration-first and safety-bounded")
+    print("OPERATOR EDITABILITY PASS: text/theme/store edits are config-first, Android-applied, and safety-bounded")
 
 
 if __name__ == "__main__":
