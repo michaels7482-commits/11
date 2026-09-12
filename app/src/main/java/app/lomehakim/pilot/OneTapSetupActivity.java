@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.telephony.SubscriptionManager;
 import android.widget.Toast;
 
 import java.util.List;
@@ -116,7 +117,7 @@ public class OneTapSetupActivity extends Activity {
 
         pendingContactName = contact.name;
         if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-            finishConfigured("SOS בלחיצה אחת פעיל ל־" + contact.name + " — SMS ישיר + WhatsApp מוכן");
+            finishConfiguredWithReadiness(contact.name);
             return;
         }
 
@@ -124,17 +125,39 @@ public class OneTapSetupActivity extends Activity {
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+    protected void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode != REQUEST_SEND_SMS) return;
 
         boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
         String targetName = pendingContactName.isEmpty() ? "האדם שבחרת" : pendingContactName;
         if (granted) {
-            finishConfigured("SOS בלחיצה אחת פעיל ל־" + targetName + " — SMS ישיר + WhatsApp מוכן");
+            finishConfiguredWithReadiness(targetName);
         } else {
             finishConfigured("היעד נשמר. בלי הרשאת SMS, לחיצה על SOS תפתח WhatsApp עם ההודעה מוכנה ותשמור את אותו יעד.");
         }
+    }
+
+    private void finishConfiguredWithReadiness(String targetName) {
+        if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY_MESSAGING)) {
+            finishConfigured("היעד נשמר ל־" + targetName + ". במכשיר הזה אין יכולת SMS ישירה; לחיצה על SOS תפתח WhatsApp עם ההודעה מוכנה לאותו אדם.");
+            return;
+        }
+
+        int subscriptionId;
+        try {
+            subscriptionId = SubscriptionManager.getDefaultSmsSubscriptionId();
+        } catch (RuntimeException e) {
+            finishConfigured("היעד נשמר ל־" + targetName + ". Android לא הצליח לאמת כרגע SIM ברירת מחדל ל־SMS; WhatsApp נשאר מוכן לאותו אדם.");
+            return;
+        }
+
+        if (subscriptionId == SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+            finishConfigured("היעד נשמר ל־" + targetName + ". כדי ש־SMS ייצא אוטומטית בלחיצה אחת, בחר/י בהגדרות Android SIM ברירת מחדל לשליחת SMS. עד אז WhatsApp ייפתח מוכן לאותו אדם.");
+            return;
+        }
+
+        finishConfigured("SOS בלחיצה אחת פעיל ל־" + targetName + " — SMS ישיר + WhatsApp מוכן");
     }
 
     private void finishConfigured(String message) {
