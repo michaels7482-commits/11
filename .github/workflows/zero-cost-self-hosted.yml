@@ -1,6 +1,9 @@
 name: Zero-cost self-hosted SOS verification
 
 on:
+  push:
+    branches:
+      - release-readiness-2026-09-12
   workflow_dispatch:
     inputs:
       mode:
@@ -24,7 +27,7 @@ jobs:
   build-qa:
     name: Zero-cost local Build + QA
     runs-on: [self-hosted, Windows, X64, sos-zero-cost]
-    timeout-minutes: 150
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -89,7 +92,7 @@ jobs:
     needs: build-qa
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'all' }}
     runs-on: [self-hosted, Windows, X64, sos-zero-cost]
-    timeout-minutes: 150
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -132,9 +135,8 @@ jobs:
           }
           Write-Host "Emulator evidence preserved locally at $archive"
 
-# Manual dispatch only: while no matching private runner is ONLINE, do not create
-# a fresh queued run on every infrastructure commit. The bootstrap dispatches one
-# exact-current-head verification only after GitHub reports the trusted runner ONLINE.
-# No pull_request trigger: a private self-hosted machine must not execute untrusted PR code.
-# No upload-artifact: quota recovery avoids hosted compute and unnecessary storage.
+# The ci/recovery branch is verified by explicit workflow_dispatch after the private
+# runner is ONLINE. A merge/push to release-readiness-2026-09-12 auto-verifies the
+# resulting product-candidate SHA. No pull_request execution on the private machine.
+# No upload-artifact: evidence stays on the private runner and quota/storage are avoided.
 # Real-device/SIM direct-send remains a distinct release gate and is never inferred.
