@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "themeId": "calm-trauma-informed-v1",
+  "direction": "rtl",
+  "principles": {
+    "calmBeforeDecoration": true,
+    "statusNeverByColorAlone": true,
+    "reducedMotionSupported": true,
+    "largeTouchTargets": true,
+    "themeCannotChangeRoutingLogic": true,
+    "themeCannotChangeEmergencyDestinations": true
+  },
+  "palette": {
+    "surface": "#F5F9FA",
+    "surfaceElevated": "#FFFFFF",
+    "textPrimary": "#102A3A",
+    "textSecondary": "#46606F",
+    "outline": "#C8D7DE",
+    "focus": "#0E416C",
+    "green": "#2E7D5B",
+    "greenText": "#FFFFFF",
+    "yellow": "#F2C94C",
+    "yellowText": "#1D252A",
+    "red": "#C84C4C",
+    "redText": "#FFFFFF",
+    "darkSurface": "#091A26",
+    "darkSurfaceElevated": "#121F29",
+    "darkTextPrimary": "#F3F7F8",
+    "darkTextSecondary": "#B5C5CD",
+    "darkOutline": "#38505E",
+    "darkFocus": "#74B7E3"
+  },
+  "trafficLight": {
+    "layout": "vertical-centered",
+    "depth": "subtle",
+    "shadowStrength": 0.16,
+    "cornerRadiusDp": 28,
+    "buttonMinHeightDp": 96,
+    "gapDp": 14,
+    "showTextLabel": true,
+    "showStatusIcon": true,
+    "showSmallCheckIndicator": true,
+    "allowMultiplePeoplePerLevel": true,
+    "levels": {
+      "green": {
+        "semanticId": "green",
+        "icon": "steady-breath",
+        "visualMeaning": "דריכות קלה / צורך בקשר מוקדם"
+      },
+      "yellow": {
+        "semanticId": "yellow",
+        "icon": "rising-overload",
+        "visualMeaning": "עומס עולה / קושי לדבר"
+      },
+      "red": {
+        "semanticId": "red",
+        "icon": "immediate-support",
+        "visualMeaning": "צורך בעזרה אנושית עכשיו"
+      }
+    }
+  },
+  "traumaInformedIcons": {
+    "style": "simple-respectful-human",
+    "facesDetailed": false,
+    "medicalized": false,
+    "violentImagery": false,
+    "flashing": false,
+    "animation": "none-by-default",
+    "notes": "האייקונים ממחישים עלייה הדרגתית בדריכות ובעומס בלי להציג אלימות, נשק, פגיעה עצמית או דימוי מאיים."
+  },
+  "motion": {
+    "default": "minimal",
+    "pressFeedbackMs": 90,
+    "screenTransitionMs": 140,
+    "reducedMotionMode": "instant-or-fade",
+    "noPulseOnRed": true,
+    "noAutoAnimation": true
+  },
+  "accessibility": {
+    "minimumTouchTargetDp": 48,
+    "preferredPrimaryTouchTargetDp": 64,
+    "supportsFontScale130": true,
+    "supportsDarkMode": true,
+    "requiresVisibleFocus": true,
+    "requiresTextPlusIconForStatus": true,
+    "requiresContentDescriptions": true
+  },
+  "branding": {
+    "productNameEditable": true,
+    "logoAssetEditable": true,
+    "organizationNameEditable": true,
+    "supportFooterEditable": true
+  },
+  "hardSafetyBoundaries": {
+    "editable": [
+      "palette",
+      "typography",
+      "spacing",
+      "logo",
+      "illustrationStyle",
+      "nonSafetyCopy"
+    ],
+    "notEditableByTheme": [
+      "privateContactIds",
+      "oneTapContactId",
+      "smsPermissionBehavior",
+      "trafficLightRoutingRules",
+      "officialEmergencyNumbers",
+      "fallbackBehavior",
+      "encryption",
+      "storage"
+    ]
+  }
+}
