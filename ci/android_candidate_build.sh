@@ -68,8 +68,24 @@ fi
 if [ -z "${ANDROID_SDK_ROOT:-}" ] && [ -n "${ANDROID_HOME:-}" ]; then
   export ANDROID_SDK_ROOT="$ANDROID_HOME"
 fi
+
+NEED_ANDROID_BOOTSTRAP=0
+if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "${ANDROID_HOME:-/nonexistent}" ]; then
+  NEED_ANDROID_BOOTSTRAP=1
+elif [ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ]; then
+  NEED_ANDROID_BOOTSTRAP=1
+elif ! find "$ANDROID_HOME/build-tools" -type f -name aapt2 -print -quit 2>/dev/null | grep -q .; then
+  NEED_ANDROID_BOOTSTRAP=1
+fi
+
+if [ "$NEED_ANDROID_BOOTSTRAP" = "1" ]; then
+  step "Portable Android SDK 36 bootstrap"
+  # shellcheck disable=SC1091
+  source "$ROOT/ci/bootstrap_android_sdk.sh"
+fi
+
 if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then
-  echo "BUILD_TOOLCHAIN_FAIL: ANDROID_HOME/ANDROID_SDK_ROOT is missing." >&2
+  echo "BUILD_TOOLCHAIN_FAIL: ANDROID_HOME/ANDROID_SDK_ROOT is missing after bootstrap." >&2
   exit 31
 fi
 
