@@ -16,6 +16,8 @@ $RequiredFields = @(
   'schemaVersion','originProject','category','finding','reusablePattern',
   'verificationPattern','decision','evidenceLevel'
 )
+$MaxPacketFileBytes = 131072
+$MaxPacketsPerFile = 50
 
 $ForbiddenText = @(
   'https?://',
@@ -32,8 +34,21 @@ $ForbiddenText = @(
   'סטודיו\s+שמידט|אווטאר|שיר|וידאו|מוזיקה'
 )
 
+function Get-ExpectedOriginForPath {
+  param([Parameter(Mandatory=$true)][string]$PacketPath)
+  $leaf = [IO.Path]::GetFileName($PacketPath).ToLowerInvariant()
+  switch ($leaf) {
+    'from-sos.generic.json' { return 'sos' }
+    'from-studio.generic.json' { return 'studio-shmidt' }
+    default { throw "Forbidden build-intelligence channel filename: $leaf" }
+  }
+}
+
 function Assert-BuildPacket {
-  param([Parameter(Mandatory=$true)]$Packet)
+  param(
+    [Parameter(Mandatory=$true)]$Packet,
+    [string]$ExpectedOrigin
+  )
 
   $names = @($Packet.PSObject.Properties.Name)
   foreach ($required in $RequiredFields) {
@@ -45,6 +60,9 @@ function Assert-BuildPacket {
 
   if ([int]$Packet.schemaVersion -ne 1) { throw 'schemaVersion must equal 1.' }
   if ([string]$Packet.originProject -notin $AllowedOrigins) { throw 'originProject is not allowed.' }
+  if ($ExpectedOrigin -and [string]$Packet.originProject -ne $ExpectedOrigin) {
+    throw "originProject does not match the directional channel; expected $ExpectedOrigin."
+  }
   if ([string]$Packet.category -notin $AllowedCategories) { throw 'category is not allowed.' }
   if ([string]$Packet.decision -notin $AllowedDecisions) { throw 'decision is not allowed.' }
   if ([string]$Packet.evidenceLevel -notin $AllowedEvidence) { throw 'evidenceLevel is not allowed.' }
@@ -76,28 +94,33 @@ function Expect-Failure {
 function Invoke-SelfTest {
   $good = [pscustomobject]@{
     schemaVersion = 1
-    originProject = 'studio-shmidt'
-    category = 'evidence_integrity'
-    finding = 'A PASS manifest must not be independently generatable without proof that its preceding verification step succeeded.'
-    reusablePattern = 'Bind evidence generation to an explicit success handoff from the canonical test step and clear the handoff afterward.'
-    verificationPattern = 'Self-test rejection without proof context and assert test-before-evidence ordering in every verification path.'
+    originProject = 'sos'
+    category = 'storage_recovery'
+    finding = 'Unreadable existing persistence must not be treated as an empty writable model.'
+    reusablePattern = 'Fail closed on read or migration failure and preserve existing bytes until an explicit recovery path succeeds.'
+    verificationPattern = 'Use a structural regression gate plus a failure-injection test and require both in release verification.'
     decision = 'ADOPT'
     evidenceLevel = 'static'
   }
-  Assert-BuildPacket $good | Out-Null
-  Write-Host 'PASS firewall accept: sanitized generic engineering packet' -ForegroundColor Green
+  Assert-BuildPacket $good -ExpectedOrigin 'sos' | Out-Null
+  if ((Get-ExpectedOriginForPath 'from-sos.generic.json') -ne 'sos') { throw 'SOS channel origin mapping failed.' }
+  if ((Get-ExpectedOriginForPath 'from-studio.generic.json') -ne 'studio-shmidt') { throw 'Studio channel origin mapping failed.' }
+  Write-Host 'PASS firewall accept: sanitized directional engineering packet' -ForegroundColor Green
 
   $extra = $good.PSObject.Copy(); $extra | Add-Member -NotePropertyName phoneNumber -NotePropertyValue '0500000000'
-  Expect-Failure { Assert-BuildPacket $extra } 'extra field'
+  Expect-Failure { Assert-BuildPacket $extra -ExpectedOrigin 'sos' } 'extra field'
 
   $payload = $good.PSObject.Copy(); $payload.finding = 'Send an SMS message to a contact.'
-  Expect-Failure { Assert-BuildPacket $payload } 'project-specific product payload'
+  Expect-Failure { Assert-BuildPacket $payload -ExpectedOrigin 'sos' } 'project-specific product payload'
 
   $secret = $good.PSObject.Copy(); $secret.finding = 'Use token ghp_1234567890abcdef for setup.'
-  Expect-Failure { Assert-BuildPacket $secret } 'credential-like content'
+  Expect-Failure { Assert-BuildPacket $secret -ExpectedOrigin 'sos' } 'credential-like content'
 
   $url = $good.PSObject.Copy(); $url.finding = 'See https://example.com/private/path for details.'
-  Expect-Failure { Assert-BuildPacket $url } 'external/raw source link'
+  Expect-Failure { Assert-BuildPacket $url -ExpectedOrigin 'sos' } 'external/raw source link'
+
+  Expect-Failure { Assert-BuildPacket $good -ExpectedOrigin 'studio-shmidt' } 'direction/origin mismatch'
+  Expect-Failure { Get-ExpectedOriginForPath 'unexpected.json' } 'non-generic channel filename'
 
   Write-Host 'CROSS-PROJECT BUILD SYNC FIREWALL SELF-TEST: PASS' -ForegroundColor Green
 }
@@ -105,11 +128,15 @@ function Invoke-SelfTest {
 if ($SelfTest) { Invoke-SelfTest }
 if ($Path) {
   if (-not (Test-Path $Path)) { throw "Build-intelligence packet file not found: $Path" }
+  $fileInfo = Get-Item $Path
+  if ($fileInfo.Length -gt $MaxPacketFileBytes) { throw "Build-intelligence packet file exceeds $MaxPacketFileBytes bytes." }
+  $expectedOrigin = Get-ExpectedOriginForPath $Path
   $data = Get-Content $Path -Raw | ConvertFrom-Json
   $packets = @($data)
   if ($packets.Count -eq 0) { throw 'No build-intelligence packets found.' }
-  foreach ($packet in $packets) { Assert-BuildPacket $packet | Out-Null }
-  Write-Host "CROSS-PROJECT BUILD SYNC FIREWALL: PASS ($($packets.Count) packet(s))" -ForegroundColor Green
+  if ($packets.Count -gt $MaxPacketsPerFile) { throw "Too many build-intelligence packets; max is $MaxPacketsPerFile." }
+  foreach ($packet in $packets) { Assert-BuildPacket $packet -ExpectedOrigin $expectedOrigin | Out-Null }
+  Write-Host "CROSS-PROJECT BUILD SYNC FIREWALL: PASS ($($packets.Count) packet(s), origin=$expectedOrigin)" -ForegroundColor Green
 }
 
-if (-not $SelfTest -and -not $Path) { throw 'Use -SelfTest and/or -Path <json>.' }
+if (-not $SelfTest -and -not $Path) { throw 'Use -SelfTest and/or -Path <directional .generic.json>.' }
