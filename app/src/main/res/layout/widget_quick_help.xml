@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
     android:padding="6dp"
-    android:background="#B3261E">
+    android:background="#B3261E"
+    tools:ignore="Overdraw">
 
+    <!-- This is a RemoteViews home-screen widget, not an Activity content root. The solid
+         background is the actual SOS surface; the Activity-theme overdraw heuristic is a false
+         positive here. -->
     <TextView
         android:id="@+id/widget_help_button"
         android:layout_width="match_parent"
