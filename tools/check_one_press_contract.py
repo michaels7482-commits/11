@@ -43,13 +43,28 @@ def main() -> None:
     require(quick, "openPreparedSms(contact, exactMessage)", "composer fallback keeps exact message")
     require(quick, "ONE_PRESS_CHANNELS=SMS_REQUESTED+WHATSAPP_PREFILLED", "dual-channel evidence marker")
 
-    # The SMS result callback is a single-use capability. Keep it immutable and one-shot so a
-    # stale callback cannot be replayed after the current dispatch lifecycle has completed.
+    # The SMS result callback is a single-use capability. A stale callback must not be reusable.
     require(quick, "PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE", "one-shot immutable SMS callback")
     forbid(quick, "PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE", "reusable SMS result callback")
 
-    # Every emergency RED combined send uses the short canonical oneTap copy. User-editable
-    # redMessage remains available elsewhere, but not in the direct emergency transport path.
+    # Dual-SIM / missing permission / missing transport branches must fail safely and never guess.
+    require(quick, "SubscriptionManager.getDefaultSmsSubscriptionId()", "default SMS subscription lookup")
+    require(quick, "SubscriptionManager.INVALID_SUBSCRIPTION_ID", "no-default-SIM detection")
+    require(quick, "ONE_PRESS_DIRECT_UNAVAILABLE=NO_DEFAULT_SMS_SUBSCRIPTION", "no-default-SIM evidence marker")
+    require(quick, "ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED", "permission-denied evidence marker")
+    require(quick, "FEATURE_TELEPHONY_MESSAGING", "telephony capability detection")
+    require(quick, "ONE_PRESS_DIRECT_UNAVAILABLE=NO_TELEPHONY_MESSAGING", "no-SMS-hardware evidence marker")
+    require(quick, "ONE_PRESS_WHATSAPP_PREFILLED=UNAVAILABLE", "WhatsApp-unavailable evidence marker")
+    require(quick, "ONE_PRESS_FALLBACK=SMS_COMPOSER", "prepared-SMS fallback evidence marker")
+
+    # Timeout/failure must not send a duplicate SMS automatically. The same target remains in control.
+    require(quick, "SEND_CONFIRM_TIMEOUT_MS", "bounded SMS confirmation timeout")
+    require(quick, "ONE_PRESS_SMS_RESULT=UNCERTAIN_TIMEOUT", "uncertain-timeout evidence marker")
+    require(quick, "כדי לא ליצור SMS כפול", "explicit no-duplicate-SMS timeout behavior")
+    forbid(quick, "startSendTimeout();\n            manager.sendTextMessage", "second automatic SMS after timeout")
+    require(quick, "שום יעד אחר לא נבחר אוטומטית", "failed-send exact-target disclosure")
+
+    # Every emergency RED combined send uses the short canonical oneTap copy.
     require(quick, "launchCombinedHelp(first, config.oneTapMessage)", "single-contact RED uses short SOS copy")
     require(quick, "launchCombinedHelp(c, config.oneTapMessage)", "chosen RED contact uses short SOS copy")
     forbid(quick, "launchCombinedHelp(first, config.redMessage)", "long RED copy in emergency transport")
@@ -82,7 +97,7 @@ def main() -> None:
     require(quick_window, 'android:exported="false"', "non-exported QuickHelp")
     require(manifest, 'android:name="app.lomehakim.pilot.HomeActivity"', "Home manifest entry")
 
-    print("ONE_PRESS PASS: exact-target short SOS copy -> direct SMS + same-message WhatsApp; one-shot callback; all red fast paths converge")
+    print("ONE_PRESS PASS: exact target; SMS+WhatsApp-prepared; safe permission/dual-SIM/transport failure; no duplicate SMS")
 
 
 if __name__ == "__main__":
