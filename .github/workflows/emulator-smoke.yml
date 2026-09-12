@@ -156,10 +156,26 @@ jobs:
             adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
             grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
-            # One urgent launch must enter direct-send logic and complete the device send callback.
+            # Record the emulator's telephony state. Hosted emulator images do not always expose
+            # a default SMS subscription even when SEND_SMS can be granted. The product must fail
+            # safe in that environment; an actual direct-send callback remains mandatory on the
+            # real-device/SIM acceptance gate before public release.
+            {
+              echo '--- gsm.sim.state ---'
+              adb shell getprop gsm.sim.state || true
+              echo '--- gsm.operator.numeric ---'
+              adb shell getprop gsm.operator.numeric || true
+              echo '--- telephony services ---'
+              adb shell service list | grep -Ei 'isub|isms|phone|telephony' || true
+            } > telephony-env.txt
+
+            # One urgent launch exercises the exact selected target. If this emulator has a valid
+            # default SMS subscription, direct send + callback must complete. If the hosted image
+            # has no usable SMS subscription/telephony messaging feature, the only acceptable path
+            # is the explicit safe fallback to a prepared SMS for the SAME selected target.
             adb logcat -c
             adb shell am force-stop app.lomehakim.sos
-            adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
+            adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity || true
             sleep 3
             adb shell dumpsys activity activities > quick-help-activity.txt
             adb shell dumpsys package app.lomehakim.sos > package.txt
@@ -167,8 +183,16 @@ jobs:
             adb shell uiautomator dump /sdcard/red.xml || true
             adb pull /sdcard/red.xml red.xml || true
             adb exec-out screencap -p > smoke-red.png || true
-            grep -q 'ONE_PRESS_SMS_DISPATCH_REQUESTED' quick-help-logcat.txt
-            grep -q 'ONE_PRESS_SMS_RESULT=OK' quick-help-logcat.txt
+
+            if grep -q 'ONE_PRESS_SMS_DISPATCH_REQUESTED' quick-help-logcat.txt; then
+              grep -q 'ONE_PRESS_SMS_RESULT=OK' quick-help-logcat.txt
+              echo 'DIRECT_SMS_EMULATOR_PATH=PASS' >> telephony-env.txt
+            else
+              grep -Eq 'ONE_PRESS_DIRECT_UNAVAILABLE=(NO_DEFAULT_SMS_SUBSCRIPTION|NO_TELEPHONY_MESSAGING|SUBSCRIPTION_LOOKUP_ERROR)' quick-help-logcat.txt
+              grep -q 'ONE_PRESS_FALLBACK=SMS_COMPOSER' quick-help-logcat.txt
+              grep -Eq 'topResumedActivity=.*com.android.messaging' quick-help-activity.txt
+              echo 'DIRECT_SMS_EMULATOR_PATH=UNAVAILABLE_SAFE_FALLBACK_PASS' >> telephony-env.txt
+            fi
             python3 tools/ui_smoke.py not-text 'נט״ל' || true
             python3 tools/ui_smoke.py not-text 'נפש אחת' || true
             python3 tools/ui_smoke.py not-text 'ער״ן' || true
@@ -249,6 +273,7 @@ jobs:
             permission-dialog.xml
             permission-window.txt
             permission-after-setup.txt
+            telephony-env.txt
             quick-help-activity.txt
             quick-help-logcat.txt
             fallback-logcat.txt
