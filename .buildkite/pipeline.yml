@@ -1,0 +1,12 @@
+steps:
+  - label: ":android: SOS Android candidate"
+    command: |
+      set -euo pipefail
+      docker run --rm \
+        -v "$PWD:/workspace" \
+        -w /workspace \
+        saschpe/android-sdk:36-jdk17.0.19_10 \
+        bash ci/android_candidate_build.sh
+    artifact_paths:
+      - "dist/ci/*"
+    branches: "candidate/sos-integrated-2026-09-12"
