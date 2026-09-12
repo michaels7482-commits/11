@@ -92,6 +92,30 @@ function Assert-BuildPacket {
   return $true
 }
 
+function Get-PacketFingerprint {
+  param([Parameter(Mandatory=$true)]$Packet)
+  $parts = @(
+    [string]$Packet.originProject,
+    [string]$Packet.category,
+    [string]$Packet.finding,
+    [string]$Packet.reusablePattern,
+    [string]$Packet.verificationPattern
+  ) | ForEach-Object { $_.Trim().ToLowerInvariant() }
+  return ($parts -join "`n")
+}
+
+function Assert-NoDuplicatePackets {
+  param([Parameter(Mandatory=$true)][object[]]$Packets)
+  $seen = @{}
+  foreach ($packet in $Packets) {
+    $fingerprint = Get-PacketFingerprint $packet
+    if ($seen.ContainsKey($fingerprint)) {
+      throw 'Duplicate build-intelligence packet detected; deduplicate before cross-project transfer.'
+    }
+    $seen[$fingerprint] = $true
+  }
+}
+
 function Expect-Failure {
   param([scriptblock]$Action,[string]$Label)
   try {
@@ -115,6 +139,7 @@ function Invoke-SelfTest {
     evidenceLevel = 'static'
   }
   Assert-BuildPacket $good -ExpectedOrigin 'sos' | Out-Null
+  Assert-NoDuplicatePackets -Packets @($good)
   Assert-ReceiverDirection -ExpectedOrigin 'sos' -Receiver 'studio-shmidt'
   if ((Get-ExpectedOriginForPath 'from-sos.generic.json') -ne 'sos') { throw 'SOS channel origin mapping failed.' }
   if ((Get-ExpectedOriginForPath 'from-studio.generic.json') -ne 'studio-shmidt') { throw 'Studio channel origin mapping failed.' }
@@ -135,6 +160,7 @@ function Invoke-SelfTest {
   Expect-Failure { Assert-BuildPacket $good -ExpectedOrigin 'studio-shmidt' } 'direction/origin mismatch'
   Expect-Failure { Get-ExpectedOriginForPath 'unexpected.json' } 'non-generic channel filename'
   Expect-Failure { Assert-ReceiverDirection -ExpectedOrigin 'sos' -Receiver 'sos' } 'self-origin receiver direction'
+  Expect-Failure { Assert-NoDuplicatePackets -Packets @($good, $good.PSObject.Copy()) } 'duplicate generic packet'
 
   Write-Host 'CROSS-PROJECT BUILD SYNC FIREWALL SELF-TEST: PASS' -ForegroundColor Green
 }
@@ -152,6 +178,7 @@ if ($Path) {
   if ($packets.Count -eq 0) { throw 'No build-intelligence packets found.' }
   if ($packets.Count -gt $MaxPacketsPerFile) { throw "Too many build-intelligence packets; max is $MaxPacketsPerFile." }
   foreach ($packet in $packets) { Assert-BuildPacket $packet -ExpectedOrigin $expectedOrigin | Out-Null }
+  Assert-NoDuplicatePackets -Packets $packets
   Write-Host "CROSS-PROJECT BUILD SYNC FIREWALL: PASS ($($packets.Count) packet(s), origin=$expectedOrigin, receiver=$ReceiverProject)" -ForegroundColor Green
 }
 
