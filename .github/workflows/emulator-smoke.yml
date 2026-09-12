@@ -190,17 +190,27 @@ jobs:
             python3 tools/ui_smoke.py not-text 'ער״ן' || true
 
             # Basic accessibility/responsiveness smoke: large text + dark appearance still opens
-            # the product and keeps the three explicit distress levels available.
+            # the product and keeps the three explicit distress levels available. Close the
+            # external SMS composer first and force the ScrollView back to its top so this tests
+            # rendering/accessibility rather than restored scroll position from an earlier step.
+            adb shell am force-stop com.android.messaging || true
             adb shell cmd uimode night yes || true
             adb shell settings put system font_scale 1.30
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
-            sleep 2
+            sleep 4
+            adb shell input swipe 540 500 540 2050 500 || true
+            adb shell input swipe 540 500 540 2050 500 || true
+            sleep 1
+            adb shell dumpsys activity activities > accessibility-activity.txt
+            grep -q 'topResumedActivity=.*app.lomehakim.sos/app.lomehakim.pilot.MainActivity' accessibility-activity.txt
+            adb shell uiautomator dump /sdcard/accessibility.xml || true
+            adb pull /sdcard/accessibility.xml accessibility.xml || true
+            adb exec-out screencap -p > accessibility-large-dark.png || true
             python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
             python3 tools/ui_smoke.py wait-text 'משהו מתחיל לעלות'
             python3 tools/ui_smoke.py wait-text 'קשה לי עכשיו'
             python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
-            adb exec-out screencap -p > accessibility-large-dark.png || true
             adb shell settings put system font_scale 1.0
             adb shell cmd uimode night no || true
 
@@ -244,5 +254,7 @@ jobs:
             fallback-logcat.txt
             fallback-activity.txt
             accessibility-large-dark.png
+            accessibility.xml
+            accessibility-activity.txt
           if-no-files-found: ignore
           retention-days: 7
