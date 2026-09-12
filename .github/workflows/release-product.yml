@@ -60,6 +60,8 @@ jobs:
           python3 tools/check_org_sync.py
           grep -q "applicationId 'app.lomehakim.sos'" app/build.gradle
           grep -q "versionName '1.0.0'" app/build.gradle
+          grep -q 'compileSdk 36' app/build.gradle
+          grep -q 'targetSdk 36' app/build.gradle
           grep -q 'android.permission.SEND_SMS' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.READ_SMS' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.RECEIVE_SMS' app/src/main/AndroidManifest.xml
@@ -69,9 +71,12 @@ jobs:
           ! grep -q 'android.permission.ACCESS_COARSE_LOCATION' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.RECORD_AUDIO' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.INTERNET' app/src/main/AndroidManifest.xml
+          grep -Eq '<uses-feature android:name="android.hardware.telephony" android:required="false" */>' app/src/main/AndroidManifest.xml
           grep -q 'contactById(config.oneTapContactId)' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
           grep -q 'sendTextMessage' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
           grep -q 'ONE_PRESS_SMS_RESULT=OK' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
+          test -f docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md
+          grep -q 'Physical safety / emergency alerts to send SMS' docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md
 
       - name: Android lint
         run: gradle :app:lintRelease --stacktrace
@@ -84,7 +89,7 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle :app:assembleRelease :app:bundleRelease --stacktrace
 
-      - name: Verify APK signature and identity
+      - name: Verify APK signature, identity and 16 KB readiness
         shell: bash
         run: |
           set -euo pipefail
@@ -96,9 +101,16 @@ jobs:
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs "$APK" > release-signature.txt
           grep -q 'Verified' release-signature.txt
+          # The current product is Java-only. Fail closed if a future dependency introduces
+          # native .so files so explicit 16 KB ELF-alignment review happens before release.
+          if unzip -Z1 "$APK" | grep -Eq '(^|/)lib/.+\.so$'; then
+            echo 'Native .so library detected: explicit 16 KB ELF alignment review is required before release.' >&2
+            exit 1
+          fi
           sha256sum "$APK" "$AAB" > SHA256SUMS.txt
           git rev-parse HEAD > SOURCE_COMMIT.txt
           cp org-config/content-he.json RELEASE_CONTENT_HE.json
+          cp docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md GOOGLE_PLAY_SMS_DECLARATION_HE.md
 
       - name: Upload signed product artifacts
         uses: actions/upload-artifact@v4
@@ -110,6 +122,7 @@ jobs:
             SHA256SUMS.txt
             SOURCE_COMMIT.txt
             RELEASE_CONTENT_HE.json
+            GOOGLE_PLAY_SMS_DECLARATION_HE.md
             release-signature.txt
           if-no-files-found: error
           retention-days: 30
