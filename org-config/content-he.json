@@ -32,38 +32,66 @@
       "name": "נט״ל",
       "phone": "*3362",
       "whatsapp": "",
-      "note": "קו סיוע לטראומה על רקע מלחמה וטרור — יש לאמת מול המקור הרשמי לפני כל שחרור"
+      "note": "קו סיוע לטראומה על רקע מלחמה וטרור — 24/7",
+      "enabledByDefault": true,
+      "verificationStatus": "official-source",
+      "verifiedAt": "2026-09-12",
+      "officialSource": "https://www.natal.org.il/"
     },
     {
       "id": "one_soul",
       "name": "נפש אחת — אגף השיקום",
       "phone": "*8944",
       "whatsapp": "",
-      "note": "קו תמיכה של אגף השיקום — יש לאמת מול המקור הרשמי לפני כל שחרור"
+      "note": "קו תמיכה 24/7 של אגף השיקום",
+      "enabledByDefault": true,
+      "verificationStatus": "official-source",
+      "verifiedAt": "2026-09-12",
+      "officialSource": "https://mod.gov.il/"
     },
     {
       "id": "eran",
       "name": "ער״ן",
       "phone": "1201",
       "whatsapp": "",
-      "note": "עזרה ראשונה נפשית — יש לאמת מול המקור הרשמי לפני כל שחרור"
-    },
+      "note": "עזרה ראשונה נפשית",
+      "enabledByDefault": true,
+      "verificationStatus": "official-source",
+      "verifiedAt": "2026-09-12",
+      "officialSource": "https://www.eran.org.il/"
+    }
+  ],
+  "pendingOfficialServices": [
     {
       "id": "halumbulance",
       "name": "הלומבולנס",
       "phone": "02-6466466",
       "whatsapp": "97226466466",
-      "note": "קו עמיתים ותמיכה קהילתי — יש לאמת מול הארגון לפני הפצה רחבה"
+      "note": "נמצא במקורות משניים בלבד; לא להציג באפליקציה עד אימות ישיר מול הארגון",
+      "verificationStatus": "pending-direct-verification"
     }
   ],
   "emergencyServices": [
-    {"name": "מד״א", "phone": "101"},
-    {"name": "משטרה", "phone": "100"}
+    {
+      "name": "מד״א",
+      "phone": "101",
+      "verificationStatus": "official-source",
+      "verifiedAt": "2026-09-12",
+      "officialSource": "https://www.mdais.org/101/emergency"
+    },
+    {
+      "name": "משטרה",
+      "phone": "100",
+      "verificationStatus": "official-source",
+      "verifiedAt": "2026-09-12",
+      "officialSource": "https://www.gov.il/he/departments/israel_police/govil-landing-page"
+    }
   ],
   "releaseNotes": {
     "clinicalCopyApprovalRequired": true,
     "officialNumbersReverificationRequired": true,
     "privateContactsNeverIncludedHere": true,
-    "trafficLightRoutesToPrivateContactsOnly": true
+    "trafficLightRoutesToPrivateContactsOnly": true,
+    "pendingServicesMustNotReachRuntime": true
   }
 }
