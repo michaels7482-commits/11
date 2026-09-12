@@ -103,6 +103,9 @@ jobs:
           grep -q 'officialNumbersReverificationRequired' org-config/content-he.json
           grep -q 'trafficLightRoutesToPrivateContactsOnly' org-config/content-he.json
 
+      - name: Organization Android/Web sync gate
+        run: python3 tools/check_org_sync.py
+
       - name: Safety-critical support directory gate
         shell: bash
         run: |
