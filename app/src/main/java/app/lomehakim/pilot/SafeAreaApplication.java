@@ -9,14 +9,13 @@ import android.view.View;
 import android.view.WindowInsets;
 
 /**
- * Keeps the main SOS screen clear of enforced edge-to-edge system UI.
+ * Keeps SOS user-facing screens clear of enforced edge-to-edge system UI.
  *
  * Android 15+ enforces edge-to-edge for this target SDK, and Android 16 removes
  * the target-36 opt-out. Apply insets to android.R.id.content (the persistent
- * Activity content container), not to the current ScrollView child. MainActivity
- * rebuilds its content after settings/contact changes, so a child listener would
- * silently disappear after the first rebuild and could leave urgent controls
- * underneath system bars.
+ * Activity content container), not to the current ScrollView child. Both the
+ * focused Home and the management screen can rebuild or replace child content,
+ * so the listener belongs on the persistent Activity container.
  */
 public class SafeAreaApplication extends Application {
     @Override
@@ -25,9 +24,9 @@ public class SafeAreaApplication extends Application {
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
-                if (!(activity instanceof MainActivity)) return;
+                if (!(activity instanceof HomeActivity) && !(activity instanceof MainActivity)) return;
                 if (Build.VERSION.SDK_INT < 35) return;
-                activity.getWindow().getDecorView().post(() -> applyMainSafeArea(activity));
+                activity.getWindow().getDecorView().post(() -> applySafeArea(activity));
             }
 
             @Override public void onActivityStarted(Activity activity) { }
@@ -39,7 +38,7 @@ public class SafeAreaApplication extends Application {
         });
     }
 
-    private void applyMainSafeArea(Activity activity) {
+    private void applySafeArea(Activity activity) {
         // Keep the API check in the same method as the API-30+ WindowInsets calls so
         // Android Lint can prove the calls are safe with minSdk 26.
         if (Build.VERSION.SDK_INT < 35) return;
