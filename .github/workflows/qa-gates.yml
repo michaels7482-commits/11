@@ -47,6 +47,9 @@ jobs:
       - name: 77-point release gate
         run: python3 tools/release_gate_77.py
 
+      - name: SecureStore fail-closed recovery gate
+        run: python3 tools/check_secure_store_fail_closed.py
+
       - name: Privacy permission gate
         shell: bash
         run: |
