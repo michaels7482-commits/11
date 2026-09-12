@@ -18,12 +18,15 @@ import android.os.Handler;
 import android.os.Looper;
 import android.telephony.SmsManager;
 import android.telephony.SubscriptionManager;
+import android.util.Log;
 import android.widget.Toast;
 
 import java.util.List;
+import java.util.UUID;
 
 public class QuickHelpActivity extends Activity {
-    private static final String ACTION_SMS_SENT = "app.lomehakim.sos.SMS_SENT";
+    private static final String TAG = "LoMehakimSOS";
+    private static final String ACTION_SMS_SENT_BASE = "app.lomehakim.sos.SMS_SENT";
     private static final long SEND_CONFIRM_TIMEOUT_MS = 15000L;
 
     private AppConfig config;
@@ -32,6 +35,7 @@ public class QuickHelpActivity extends Activity {
     private Runnable timeoutRunnable;
     private boolean waitingForSms;
     private AppConfig.SupportContact directTarget;
+    private String currentSentAction;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +51,8 @@ public class QuickHelpActivity extends Activity {
         if (oneTap != null) {
             if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
                 if (attemptDirectSms(oneTap)) return;
+            } else {
+                Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED");
             }
             if (openPreparedSms(oneTap)) {
                 finish();
@@ -63,21 +69,32 @@ public class QuickHelpActivity extends Activity {
     }
 
     private boolean attemptDirectSms(AppConfig.SupportContact contact) {
-        if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY_MESSAGING)) return false;
+        if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY_MESSAGING)) {
+            Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=NO_TELEPHONY_MESSAGING");
+            return false;
+        }
 
         int subscriptionId;
         try {
             subscriptionId = SubscriptionManager.getDefaultSmsSubscriptionId();
         } catch (RuntimeException e) {
+            Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=SUBSCRIPTION_LOOKUP_ERROR");
             return false;
         }
-        if (subscriptionId == SubscriptionManager.INVALID_SUBSCRIPTION_ID) return false;
+        if (subscriptionId == SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+            Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=NO_DEFAULT_SMS_SUBSCRIPTION");
+            return false;
+        }
 
-        registerSentReceiver();
+        // The per-attempt action is deliberately unguessable. On Android 13+ the dynamic
+        // receiver is also explicitly NOT_EXPORTED. On API 26-32, the random action plus the
+        // package-scoped immutable PendingIntent prevents a stable public broadcast target.
+        currentSentAction = ACTION_SMS_SENT_BASE + "." + UUID.randomUUID();
+        registerSentReceiver(currentSentAction);
         directTarget = contact;
         waitingForSms = true;
 
-        Intent sent = new Intent(ACTION_SMS_SENT).setPackage(getPackageName());
+        Intent sent = new Intent(currentSentAction).setPackage(getPackageName());
         PendingIntent sentIntent = PendingIntent.getBroadcast(
                 this,
                 (int) (System.currentTimeMillis() & 0x7fffffff),
@@ -89,44 +106,52 @@ public class QuickHelpActivity extends Activity {
             // Keep the direct alert to the single short organization-approved oneTapMessage.
             // This avoids needlessly turning the distress alert into a multipart SMS.
             manager.sendTextMessage(contact.phone, null, config.oneTapMessage, sentIntent, null);
+            Log.i(TAG, "ONE_PRESS_SMS_DISPATCH_REQUESTED");
             Toast.makeText(this, "שולח SOS ל־" + contact.name + "…", Toast.LENGTH_SHORT).show();
             startSendTimeout();
             return true;
         } catch (SecurityException | IllegalArgumentException | UnsupportedOperationException e) {
+            Log.i(TAG, "ONE_PRESS_SMS_DISPATCH_ERROR=" + e.getClass().getSimpleName());
             stopWaitingForSms();
             return false;
         } catch (RuntimeException e) {
+            Log.i(TAG, "ONE_PRESS_SMS_DISPATCH_ERROR=RuntimeException");
             stopWaitingForSms();
             return false;
         }
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
-    private void registerSentReceiver() {
+    private void registerSentReceiver(String action) {
         if (sentReceiver != null) return;
         sentReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
                 if (!waitingForSms) return;
+                if (intent == null || currentSentAction == null || !currentSentAction.equals(intent.getAction())) return;
+
                 int result = getResultCode();
                 AppConfig.SupportContact target = directTarget;
                 stopWaitingForSms();
                 if (result == Activity.RESULT_OK) {
+                    // No personal data is written to logs; this marker exists so automated QA can
+                    // distinguish a completed direct-send callback from a crash or silent exit.
+                    Log.i(TAG, "ONE_PRESS_SMS_RESULT=OK");
                     String name = target == null ? "האדם שבחרת" : target.name;
                     Toast.makeText(QuickHelpActivity.this, "הודעת ה־SOS יצאה מהמכשיר ל־" + name + ".", Toast.LENGTH_LONG).show();
                     finish();
                 } else {
+                    Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + result);
                     showDirectSendFailed(target);
                 }
             }
         };
-        IntentFilter filter = new IntentFilter(ACTION_SMS_SENT);
+        IntentFilter filter = new IntentFilter(action);
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(sentReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
-            // API 26–32 do not provide the export-flag overload. The PendingIntent broadcast
-            // itself is package-scoped with setPackage(getPackageName()), and on API 33+
-            // the receiver is explicitly RECEIVER_NOT_EXPORTED.
+            // API 26–32 do not provide the export-flag overload. The action is randomized for
+            // every send attempt and the immutable PendingIntent is package-scoped.
             registerReceiver(sentReceiver, filter);
         }
     }
@@ -135,6 +160,7 @@ public class QuickHelpActivity extends Activity {
         timeoutRunnable = () -> {
             if (!waitingForSms) return;
             AppConfig.SupportContact target = directTarget;
+            Log.i(TAG, "ONE_PRESS_SMS_RESULT=UNCERTAIN_TIMEOUT");
             stopWaitingForSms();
             showSendUncertain(target);
         };
@@ -146,6 +172,7 @@ public class QuickHelpActivity extends Activity {
         if (timeoutRunnable != null && handler != null) handler.removeCallbacks(timeoutRunnable);
         timeoutRunnable = null;
         directTarget = null;
+        currentSentAction = null;
         if (sentReceiver != null) {
             try { unregisterReceiver(sentReceiver); } catch (IllegalArgumentException ignored) { }
             sentReceiver = null;
@@ -200,8 +227,10 @@ public class QuickHelpActivity extends Activity {
         i.putExtra("sms_body", config.oneTapMessage);
         try {
             startActivity(i);
+            Log.i(TAG, "ONE_PRESS_FALLBACK=SMS_COMPOSER");
             return true;
         } catch (ActivityNotFoundException e) {
+            Log.i(TAG, "ONE_PRESS_FALLBACK=NO_SMS_COMPOSER");
             Toast.makeText(this, "לא נמצאה אפליקציית SMS. נפתחות חלופות עכשיו.", Toast.LENGTH_LONG).show();
             return false;
         }
