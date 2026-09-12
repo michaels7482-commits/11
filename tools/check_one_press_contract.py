@@ -34,6 +34,13 @@ def main() -> None:
     require(setup, "config.setOneTapContact(contact.id)", "calm exact-target setup")
     require(setup, "Manifest.permission.SEND_SMS", "narrow SEND_SMS permission request")
 
+    # Calm-time readiness must expose SMS limitations before a crisis.
+    require(setup, "finishConfiguredWithReadiness", "calm-time readiness check")
+    require(setup, "PackageManager.FEATURE_TELEPHONY_MESSAGING", "calm-time SMS hardware check")
+    require(setup, "SubscriptionManager.getDefaultSmsSubscriptionId()", "calm-time default SMS subscription check")
+    require(setup, "SubscriptionManager.INVALID_SUBSCRIPTION_ID", "calm-time no-default-SIM detection")
+    require(setup, "SIM ברירת מחדל לשליחת SMS", "clear calm-time dual-SIM guidance")
+
     # One user action must attempt SMS and WhatsApp-prepared handoff together.
     require(quick, "launchCombinedHelp(oneTap, config.oneTapMessage)", "combined one-press entry")
     require(quick, "smsRequested = attemptDirectSms(contact, exactMessage)", "direct SMS with exact message")
@@ -110,7 +117,7 @@ def main() -> None:
     require(main_window, 'android:exported="false"', "internal-only MainActivity")
     forbid(main_window, '<intent-filter>', "legacy external management intent filter")
 
-    print("ONE_PRESS PASS: exact target; SMS+WhatsApp-prepared; recreation-idempotent; internal management; safe permission/dual-SIM/transport failure; no duplicate SMS")
+    print("ONE_PRESS PASS: exact target; calm-time SMS readiness; SMS+WhatsApp-prepared; recreation-idempotent; internal management; safe permission/dual-SIM/transport failure; no duplicate SMS")
 
 
 if __name__ == "__main__":
