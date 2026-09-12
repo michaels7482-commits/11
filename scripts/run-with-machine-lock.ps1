@@ -7,7 +7,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $MutexName = 'SHMIDT_ZERO_COST_CI_MACHINE_LOCK_V1'
-$mutex = New-Object System.Threading.Mutex($false, $MutexName)
+$mutex = New-Object System.Threading.Mutex -ArgumentList $false, $MutexName
 $acquired = $false
 
 try {
