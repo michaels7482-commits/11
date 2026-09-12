@@ -94,9 +94,14 @@ step "Android lint"
 
 step "Artifact integrity"
 if unzip -Z1 "$APK_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then
-  echo "BUILD_TOOLCHAIN_FAIL: native .so detected; explicit 16 KB ELF review required." >&2
+  echo "BUILD_TOOLCHAIN_FAIL: native .so detected in APK; explicit 16 KB ELF review required." >&2
   exit 34
 fi
+if unzip -Z1 "$AAB_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then
+  echo "BUILD_TOOLCHAIN_FAIL: native .so detected in AAB; explicit 16 KB ELF/page-alignment review required before Play evidence." >&2
+  exit 37
+fi
+printf 'APK_NATIVE_SO=0\nAAB_NATIVE_SO=0\n' | tee "$DIST/NATIVE_LIBS_16KB_GATE.txt"
 unzip -tq "$APK_SRC" >/dev/null
 unzip -tq "$AAB_SRC" >/dev/null
 
