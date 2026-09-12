@@ -1,0 +1,34 @@
+name: Zero-cost self-hosted SOS verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Verification slice
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - build
+          - qa
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch-anchor:
+    name: Default-branch dispatch anchor
+    if: ${{ github.ref != 'refs/heads/main' }}
+    runs-on: [self-hosted, Windows, X64, sos-zero-cost]
+    timeout-minutes: 5
+    steps:
+      - name: Fail closed if a target branch did not supply its executable workflow
+        shell: powershell
+        run: |
+          throw 'The trusted target branch must provide the executable zero-cost workflow. This default-branch file exists only to enable workflow_dispatch against that branch.'
+
+# GitHub requires workflow_dispatch workflows to exist on the default branch.
+# The executable Build/QA/Emulator workflow remains on the trusted recovery/release
+# branch until it has fresh evidence. Dispatching main performs no product verification.
+# No push/pull_request trigger, no hosted runner, no paid/card path.
