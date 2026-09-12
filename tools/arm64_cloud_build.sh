@@ -207,6 +207,30 @@ test -s "$APK_SRC"
 step "Android lint"
 "$GRADLE_HOME/bin/gradle" --no-daemon :app:lintDebug --stacktrace
 
+step "Built APK identity and merged-manifest evidence"
+AAPT2="$SDK/build-tools/$BUILD_TOOLS_VERSION/aapt2"
+APK_PACKAGE="$($AAPT2 dump packagename "$APK_SRC" | tr -d '\r\n')"
+test "$APK_PACKAGE" = "app.lomehakim.sos" || {
+  echo "Unexpected built package: $APK_PACKAGE" >&2
+  exit 4
+}
+$AAPT2 dump badging "$APK_SRC" | tee "$OUT/aapt2-badging.txt"
+grep -Fq "package: name='app.lomehakim.sos'" "$OUT/aapt2-badging.txt"
+grep -Fq "versionCode='10000'" "$OUT/aapt2-badging.txt"
+grep -Fq "versionName='1.0.0'" "$OUT/aapt2-badging.txt"
+grep -Fq "sdkVersion:'26'" "$OUT/aapt2-badging.txt"
+grep -Fq "targetSdkVersion:'36'" "$OUT/aapt2-badging.txt"
+grep -Fq "uses-permission:'android.permission.SEND_SMS'" "$OUT/aapt2-badging.txt"
+for forbidden in READ_SMS RECEIVE_SMS READ_CONTACTS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO INTERNET CALL_PHONE; do
+  if grep -Fq "uses-permission:'android.permission.$forbidden'" "$OUT/aapt2-badging.txt"; then
+    echo "Unexpected merged permission in APK: android.permission.$forbidden" >&2
+    exit 4
+  fi
+done
+
+step "APK signature verification"
+"$SDK/build-tools/$BUILD_TOOLS_VERSION/apksigner" verify --verbose --print-certs "$APK_SRC" | tee "$OUT/apksigner.txt"
+
 step "Artifact fail-closed checks"
 python3 - "$APK_SRC" <<'PY'
 import zipfile,sys
@@ -221,4 +245,4 @@ print('APK check: native_so=0 dex_files='+str(len(dex)))
 PY
 
 step "PASS"
-echo "ARM64 cloud build passed canonical preflight + assembleDebug + lint."
+echo "ARM64 cloud build passed canonical preflight + assembleDebug + lint + APK identity/signature verification."
