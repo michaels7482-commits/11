@@ -3,12 +3,33 @@ param(
   [string]$RunnerToken,
   [string]$RunnerName = "sos-$env:COMPUTERNAME",
   [string]$RunnerDir = "$env:USERPROFILE\sos-zero-cost-runner",
-  [switch]$InstallAsService
+  [switch]$InstallAsService,
+  [switch]$StartForCurrentUser
 )
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $RepoUrl = 'https://github.com/michaels7482-commits/11'
+
+function Start-RunnerAsCurrentUser {
+  param([string]$Directory)
+  $run = Join-Path $Directory 'run.cmd'
+  if (-not (Test-Path $run)) { throw "Runner launch script missing: $run" }
+
+  $startup = [Environment]::GetFolderPath('Startup')
+  $launcher = Join-Path $startup 'SOS-Zero-Cost-Runner.cmd'
+  @(
+    '@echo off',
+    'if not "%SOS_JAVA_HOME%"=="" set "JAVA_HOME=%SOS_JAVA_HOME%"',
+    'if not "%JAVA_HOME%"=="" set "PATH=%JAVA_HOME%\bin;%PATH%"',
+    "cd /d `"$Directory`"",
+    'call run.cmd'
+  ) | Set-Content -Encoding ASCII $launcher
+
+  Start-Process -FilePath $run -WorkingDirectory $Directory -WindowStyle Hidden
+  Start-Sleep -Seconds 2
+  Write-Host "Current-user SOS runner launch is installed at: $launcher" -ForegroundColor Green
+}
 
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw 'This bootstrap is Windows-only.' }
 if (-not [Environment]::Is64BitOperatingSystem) { throw '64-bit Windows is required.' }
@@ -50,7 +71,7 @@ if (-not (Test-Path '.runner')) {
   if ($LASTEXITCODE -ne 0) { throw 'GitHub runner registration failed.' }
   Write-Host 'SOS runner registered.' -ForegroundColor Green
 } else {
-  Write-Host "Existing SOS runner configuration found at $RunnerDir; registration is not overwritten." -ForegroundColor Yellow
+  Write-Host "Existing SOS runner configuration found at $RunnerDir; keeping it." -ForegroundColor Yellow
 }
 
 $RunnerToken = $null
@@ -68,8 +89,13 @@ if ($InstallAsService) {
     if ($LASTEXITCODE -ne 0) { throw 'Runner service could not be started.' }
   }
   Write-Host 'SOS self-hosted runner service is active or already running.' -ForegroundColor Green
+} elseif ($StartForCurrentUser) {
+  Start-RunnerAsCurrentUser -Directory $RunnerDir
 } else {
   Write-Host "Runner registered. Start manually with: cd `"$RunnerDir`" ; .\run.cmd" -ForegroundColor Yellow
 }
 
-Write-Host 'Security boundary: private repository, trusted branches only, zero GitHub-hosted minutes.' -ForegroundColor Yellow
+Write-Host 'Security/runtime boundary:' -ForegroundColor Yellow
+Write-Host '- private repository and trusted branches only'
+Write-Host '- zero GitHub-hosted minutes'
+Write-Host '- current-user mode intentionally preserves access to Android SDK, Java and emulator acceleration'
