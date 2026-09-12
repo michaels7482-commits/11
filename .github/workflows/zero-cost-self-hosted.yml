@@ -59,6 +59,12 @@ jobs:
         run: |
           & .\scripts\run-with-machine-lock.ps1 -Script '.\scripts\local-ci.ps1' -Arguments @('-Mode','${{ steps.mode.outputs.mode }}')
 
+      - name: Secure-store fail-closed recovery gate
+        if: ${{ steps.mode.outputs.mode != 'build' }}
+        shell: powershell
+        run: |
+          python tools/check_secure_store_fail_closed.py
+
       - name: Print latest Build + QA evidence
         if: always()
         shell: powershell
