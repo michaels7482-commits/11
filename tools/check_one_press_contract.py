@@ -99,14 +99,18 @@ def main() -> None:
     forbid(home, 'Button manage =', "extra management Home button")
     forbid(home, 'Button about =', "extra access-info Home button")
 
-    # QuickHelp remains non-exported; launcher-safe Home is the exported boundary.
+    # Only the launcher-safe Home is an exported product boundary. QuickHelp and management remain internal.
     require(manifest, 'android:name="app.lomehakim.pilot.QuickHelpActivity"', "QuickHelp manifest entry")
     quick_idx = manifest.index('android:name="app.lomehakim.pilot.QuickHelpActivity"')
     quick_window = manifest[quick_idx:quick_idx + 300]
     require(quick_window, 'android:exported="false"', "non-exported QuickHelp")
     require(manifest, 'android:name="app.lomehakim.pilot.HomeActivity"', "Home manifest entry")
+    main_idx = manifest.index('android:name="app.lomehakim.pilot.MainActivity"')
+    main_window = manifest[main_idx:main_idx + 220]
+    require(main_window, 'android:exported="false"', "internal-only MainActivity")
+    forbid(main_window, '<intent-filter>', "legacy external management intent filter")
 
-    print("ONE_PRESS PASS: exact target; SMS+WhatsApp-prepared; recreation-idempotent; safe permission/dual-SIM/transport failure; no duplicate SMS")
+    print("ONE_PRESS PASS: exact target; SMS+WhatsApp-prepared; recreation-idempotent; internal management; safe permission/dual-SIM/transport failure; no duplicate SMS")
 
 
 if __name__ == "__main__":
