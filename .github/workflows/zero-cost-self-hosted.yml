@@ -28,7 +28,7 @@ jobs:
   build-qa:
     name: Zero-cost local Build + QA
     runs-on: [self-hosted, Windows, X64, sos-zero-cost]
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -53,11 +53,12 @@ jobs:
           Write-Host "Mode: ${{ steps.mode.outputs.mode }}"
           Write-Host 'GitHub-hosted minutes expected: 0'
           Write-Host 'Build + QA is engineering evidence only. Physical-device/SIM remains separate.'
+          Write-Host 'Heavy verification is serialized with Studio Shmidt on this Windows machine.'
 
-      - name: Run canonical local SOS CI
+      - name: Run canonical local SOS CI under shared machine lock
         shell: powershell
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local-ci.ps1 -Mode "${{ steps.mode.outputs.mode }}"
+          & .\scripts\run-with-machine-lock.ps1 -Script '.\scripts\local-ci.ps1' -Arguments @('-Mode','${{ steps.mode.outputs.mode }}')
 
       - name: Print latest Build + QA evidence
         if: always()
@@ -92,7 +93,7 @@ jobs:
     needs: build-qa
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'all' }}
     runs-on: [self-hosted, Windows, X64, sos-zero-cost]
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -106,11 +107,12 @@ jobs:
           Write-Host 'Running the full API 35 local emulator smoke gate.'
           Write-Host 'GitHub-hosted minutes expected: 0'
           Write-Host 'A PASS here still does NOT claim real-device/SIM direct-send PASS.'
+          Write-Host 'Emulator execution is serialized with Studio Shmidt heavy verification.'
 
-      - name: Run full Windows emulator smoke
+      - name: Run full Windows emulator smoke under shared machine lock
         shell: powershell
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/emulator-smoke-windows.ps1
+          & .\scripts\run-with-machine-lock.ps1 -Script '.\scripts\emulator-smoke-windows.ps1'
 
       - name: Print emulator evidence manifest
         if: always()
