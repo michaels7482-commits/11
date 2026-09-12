@@ -22,10 +22,11 @@ def main() -> None:
     gradle = BUILD_GRADLE.read_text(encoding="utf-8")
     require("compileSdk 36" in gradle, "compileSdk must remain 36+")
     require("targetSdk 36" in gradle, "targetSdk must remain 36+")
+    require("buildToolsVersion '36.0.0'" in gradle, "Build Tools must stay pinned to 36.0.0 for reproducible API-36 x86_64/ARM64 builds")
 
     apk = Path(os.environ.get("APK_PATH", APK_DEFAULT))
     if not apk.is_file():
-        print("PLAY FUTURE READINESS STATIC PASS: API 36 verified; APK-specific checks deferred until build artifact exists")
+        print("PLAY FUTURE READINESS STATIC PASS: API 36 + Build Tools 36.0.0 verified; APK-specific checks deferred until build artifact exists")
         return
 
     with zipfile.ZipFile(apk) as zf:
@@ -44,7 +45,7 @@ def main() -> None:
     if total_dex > ten_mb and "minifyEnabled true" not in gradle:
         fail(f"DEX is {total_dex} bytes (>10 MB) while release minification is not enabled")
 
-    print(f"PLAY FUTURE READINESS PASS: native_so=0, dex_bytes={total_dex}, targetSdk=36")
+    print(f"PLAY FUTURE READINESS PASS: native_so=0, dex_bytes={total_dex}, targetSdk=36, buildTools=36.0.0")
 
 
 if __name__ == "__main__":
