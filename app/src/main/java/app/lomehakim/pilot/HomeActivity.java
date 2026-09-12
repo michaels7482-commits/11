@@ -22,8 +22,8 @@ public class HomeActivity extends Activity {
     private int text;
     private int sub;
     private int housing;
-    private int card;
     private int accent;
+    private AppConfig config;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,8 +36,11 @@ public class HomeActivity extends Activity {
             return;
         }
 
+        config = AppConfig.load(this);
         configureColors();
-        setContentView(buildHome());
+        View home = buildHome();
+        setContentView(home);
+        home.postDelayed(this::maybeOfferCalmSetup, 500);
     }
 
     private void configureColors() {
@@ -47,7 +50,6 @@ public class HomeActivity extends Activity {
         text = dark ? Color.rgb(243, 247, 248) : Color.rgb(16, 42, 58);
         sub = dark ? Color.rgb(181, 197, 205) : Color.rgb(70, 96, 111);
         housing = dark ? Color.rgb(18, 31, 41) : Color.rgb(38, 45, 50);
-        card = dark ? Color.rgb(18, 31, 41) : Color.WHITE;
         accent = dark ? Color.rgb(116, 183, 227) : Color.rgb(14, 65, 108);
         getWindow().setStatusBarColor(dark ? Color.rgb(9, 26, 38) : Color.rgb(14, 65, 108));
     }
@@ -120,6 +122,22 @@ public class HomeActivity extends Activity {
         return scroll;
     }
 
+    private void maybeOfferCalmSetup() {
+        if (config == null || config.personalDataLoadFailed() || config.oneTapContact() != null) return;
+        boolean hasRed = !config.contactsFor(MainActivity.Level.RED).isEmpty();
+        new AlertDialog.Builder(this)
+                .setTitle("מכינים פעם אחת בזמן רגוע")
+                .setMessage(hasRed
+                        ? "כדי שהכפתור האדום באמת יהיה לחיצה אחת, בוחרים עכשיו אדם אחד מדויק מתוך האנשים שכבר הגדרת ל־🔴."
+                        : "כדי שהכפתור האדום באמת יהיה לחיצה אחת, מגדירים קודם אדם פרטי שסומכים עליו ואז בוחרים אותו כיעד SOS. שום גוף רשמי לא נוסף אוטומטית.")
+                .setPositiveButton("הגדר עכשיו", (d, w) -> {
+                    if (hasRed) startActivity(new Intent(this, OneTapSetupActivity.class));
+                    else startActivity(new Intent(this, MainActivity.class));
+                })
+                .setNegativeButton("אחר כך", null)
+                .show();
+    }
+
     private View levelButton(MainActivity.Level level, String title, String detail) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -163,6 +181,7 @@ public class HomeActivity extends Activity {
 
     private void showMoreHelpMenu() {
         String[] options = new String[]{
+                "⚡ הגדרת SOS בלחיצה אחת",
                 "🤝 אנשים שמבינים / עזרת עמיתים",
                 "⚙ האנשים שלי, הודעות, קווי סיוע ופרטיות",
                 "♿ מידע, נגישות וקבלת האפליקציה"
@@ -170,9 +189,19 @@ public class HomeActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle("עוד עזרה והגדרות")
                 .setItems(options, (dialog, which) -> {
-                    if (which == 0) showPeerSupportInfo();
-                    else if (which == 1) startActivity(new Intent(this, MainActivity.class));
-                    else showAccessInfo();
+                    if (which == 0) {
+                        if (config != null && !config.contactsFor(MainActivity.Level.RED).isEmpty()) {
+                            startActivity(new Intent(this, OneTapSetupActivity.class));
+                        } else {
+                            startActivity(new Intent(this, MainActivity.class));
+                        }
+                    } else if (which == 1) {
+                        showPeerSupportInfo();
+                    } else if (which == 2) {
+                        startActivity(new Intent(this, MainActivity.class));
+                    } else {
+                        showAccessInfo();
+                    }
                 })
                 .setNegativeButton("חזרה", null)
                 .show();
