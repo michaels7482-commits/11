@@ -149,17 +149,21 @@ jobs:
             adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
             grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
-            # One urgent launch now enters direct-send logic. Emulator telephony has no real SIM;
-            # safe outcomes are staying in our private fallback or handing off to the SMS app.
+            # One urgent launch now enters direct-send logic. The emulator may report a synthetic
+            # successful modem callback and return to Home; that is a valid result only when our
+            # privacy-safe QA marker proves RESULT_OK. Other safe outcomes are our private fallback
+            # screen or the system SMS composer.
+            adb logcat -c
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
             sleep 3
             adb shell dumpsys activity activities > quick-help-activity.txt
             adb shell dumpsys package app.lomehakim.sos > package.txt
+            adb logcat -d -s LoMehakimSOS:I '*:S' > quick-help-logcat.txt || true
             adb shell uiautomator dump /sdcard/red.xml || true
             adb pull /sdcard/red.xml red.xml || true
             adb exec-out screencap -p > smoke-red.png || true
-            grep -Eq 'topResumedActivity=.*(com.android.messaging|app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity)' quick-help-activity.txt
+            grep -q 'ONE_PRESS_SMS_RESULT=OK' quick-help-logcat.txt || grep -Eq 'topResumedActivity=.*(com.android.messaging|app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity)' quick-help-activity.txt
             python3 tools/ui_smoke.py not-text 'נט״ל' || true
             python3 tools/ui_smoke.py not-text 'נפש אחת' || true
             python3 tools/ui_smoke.py not-text 'ער״ן' || true
@@ -195,5 +199,6 @@ jobs:
             permission-window.txt
             permission-after-setup.txt
             quick-help-activity.txt
+            quick-help-logcat.txt
           if-no-files-found: ignore
           retention-days: 7
