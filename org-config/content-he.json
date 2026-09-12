@@ -10,8 +10,10 @@
   "accessAndDistribution": {
     "publicBenefitLabel": "מיועד לטובת כולם",
     "helpLabel": "קבלת האפליקציה ועזרה בהתקנה",
-    "helpText": "אם לא הצלחת להשיג, להתקין או להפעיל את האפליקציה, אפשר לפנות לאדם או לגוף שהעביר לך אותה. בכל הפצה ניתן להגדיר גורם קשר מקומי בלי לשנות את מנגנון ה-SOS.",
+    "helpText": "אם לא הצלחת להשיג, להתקין או להפעיל את האפליקציה, אפשר לפנות לגורם ההפצה שמופיע כאן. בכל הפצה ניתן להחליף את גורם הקשר בלי לשנות את מנגנון ה-SOS.",
     "contactMode": "deployment-configurable",
+    "contactType": "none",
+    "contactLabel": "יצירת קשר לקבלת האפליקציה",
     "contactValue": "",
     "noAds": true,
     "noTracking": true
