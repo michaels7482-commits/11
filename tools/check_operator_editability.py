@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -9,6 +10,7 @@ REQUIRED = [
     "org-config/theme-he.json",
     "org-config/store-listing-he.json",
     "tools/apply_operator_config.py",
+    "tools/apply_org_config.py",
     "tools/apply_theme_config.py",
     "APPLY_BASIC_CHANGES.cmd",
     "docs/ORG_HANDOFF.md",
@@ -26,8 +28,11 @@ def main() -> None:
 
     guide = (ROOT / "org-config/EDIT_ME_FIRST_HE.md").read_text(encoding="utf-8")
     operator = (ROOT / "tools/apply_operator_config.py").read_text(encoding="utf-8")
+    org_apply = (ROOT / "tools/apply_org_config.py").read_text(encoding="utf-8")
+    content = json.loads((ROOT / "org-config/content-he.json").read_text(encoding="utf-8"))
     theme = (ROOT / "org-config/theme-he.json").read_text(encoding="utf-8")
     theme_apply = (ROOT / "tools/apply_theme_config.py").read_text(encoding="utf-8")
+    app_config = (ROOT / "app/src/main/java/app/lomehakim/pilot/AppConfig.java").read_text(encoding="utf-8")
     handoff = (ROOT / "docs/ORG_HANDOFF.md").read_text(encoding="utf-8")
 
     for needle in (
@@ -72,10 +77,19 @@ def main() -> None:
     ):
         require(blocked in theme, f"theme safety boundary missing {blocked}")
 
+    # The emergency one-press copy is operator-controlled release content. It must come from
+    # content-he.json on every build and must not be persisted as stale personal state.
+    one_tap = str(content.get("levels", {}).get("red", {}).get("oneTapMessage", "")).strip()
+    require(bool(one_tap), "levels.red.oneTapMessage missing from managed content")
+    require("len(one_tap_message) > 60" in org_apply, "one-press single-SMS length guard missing")
+    require('String oneTapMessage = ' in app_config, "AppConfig one-press default missing")
+    require('root.put("oneTapMessage"' not in app_config, "one-press copy must not persist as user state")
+    require('root.optString("oneTapMessage"' not in app_config, "one-press copy must not load stale user state")
+
     require("המאגר נשאר פרטי" in handoff, "handoff must keep repository private")
     require("אותו SHA" in handoff, "handoff must require same-SHA release evidence")
 
-    print("OPERATOR EDITABILITY PASS: text/theme/store edits are config-first, Android-applied, and safety-bounded")
+    print("OPERATOR EDITABILITY PASS: text/theme/store edits are config-first, one-press copy is release-managed, and safety is bounded")
 
 
 if __name__ == "__main__":
