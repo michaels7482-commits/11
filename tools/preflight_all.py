@@ -6,6 +6,7 @@ GATES = [
     [sys.executable, "tools/apply_org_config.py"],
     [sys.executable, "tools/apply_home_config.py"],
     [sys.executable, "tools/apply_theme_config.py"],
+    [sys.executable, "tools/check_generated_sources_clean.py"],
     [sys.executable, "tools/check_org_sync.py"],
     [sys.executable, "tools/check_distribution_contact.py"],
     [sys.executable, "tools/check_support_directory_verification.py"],
