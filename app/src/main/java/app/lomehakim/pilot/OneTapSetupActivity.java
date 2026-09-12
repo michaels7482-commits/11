@@ -36,6 +36,20 @@ public class OneTapSetupActivity extends Activity {
             }
         }
 
+        if (config.personalDataLoadFailed()) {
+            new AlertDialog.Builder(this)
+                    .setTitle("לא ניתן להגדיר SOS כרגע")
+                    .setMessage("המעגל הפרטי המוצפן לא נקרא, ולכן האפליקציה לא משנה יעד SOS ולא מבקשת הרשאת SMS. פתח את האפליקציה כדי לנסות לקרוא מחדש או לבצע איפוס מאובטח במפורש.")
+                    .setPositiveButton("פתח את האפליקציה", (d, w) -> {
+                        startActivity(new Intent(this, MainActivity.class));
+                        finish();
+                    })
+                    .setNegativeButton("ביטול", (d, w) -> finish())
+                    .setOnCancelListener(d -> finish())
+                    .show();
+            return;
+        }
+
         List<AppConfig.SupportContact> redContacts = config.contactsFor(MainActivity.Level.RED);
         if (redContacts.isEmpty()) {
             new AlertDialog.Builder(this)
@@ -92,6 +106,11 @@ public class OneTapSetupActivity extends Activity {
     }
 
     private void configureTarget(AppConfig.SupportContact contact) {
+        if (config.personalDataLoadFailed()) {
+            Toast.makeText(this, "המעגל הפרטי נעול להגנה. יעד SOS לא שונה.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
         if (!config.setOneTapContact(contact.id)) {
             Toast.makeText(this, "לא הצלחתי לשמור את יעד ה־SOS. נסה שוב.", Toast.LENGTH_LONG).show();
             finish();
