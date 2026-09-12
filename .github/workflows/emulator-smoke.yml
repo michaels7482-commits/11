@@ -63,16 +63,18 @@ jobs:
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
             sleep 1
 
-            # First-run flow: create one trusted private contact manually while calm.
-            # The onboarding dialog can appear late on a headless emulator. If its manual-entry
-            # action is not visible, dismiss any modal and use the always-available people manager.
+            # First-run flow: deliberately dismiss the optional onboarding modal and exercise
+            # the permanent people-manager route. This avoids making release QA depend on
+            # headless AlertDialog button timing while testing the exact same contact setup.
+            adb shell uiautomator dump /sdcard/initial.xml || true
+            adb pull /sdcard/initial.xml initial.xml || true
+            adb exec-out screencap -p > initial.png || true
+            adb shell input keyevent 4 || true
+            sleep 1
             python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
-            if ! python3 tools/ui_smoke.py tap-if-text 'הזנה ידנית'; then
-              adb shell input keyevent 4 || true
-              sleep 1
-              python3 tools/ui_smoke.py tap-text 'האנשים שלי'
-              python3 tools/ui_smoke.py tap-text 'הוסף מספר ידנית'
-            fi
+            python3 tools/ui_smoke.py tap-text 'האנשים שלי'
+            python3 tools/ui_smoke.py wait-text 'האנשים שלי'
+            python3 tools/ui_smoke.py tap-text 'הוסף מספר ידנית'
             python3 tools/ui_smoke.py wait-text 'הוספת אדם'
             python3 tools/ui_smoke.py tap-edit 0
             adb shell input text SmokeFriend
@@ -166,6 +168,8 @@ jobs:
         with:
           name: emulator-smoke-evidence
           path: |
+            initial.png
+            initial.xml
             after-add.png
             after-add.xml
             after-add-logcat.txt
