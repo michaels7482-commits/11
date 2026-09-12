@@ -47,6 +47,15 @@ def main() -> None:
     require(quick, "PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE", "one-shot immutable SMS callback")
     forbid(quick, "PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE", "reusable SMS result callback")
 
+    # Activity/process recreation must never re-dispatch SOS automatically.
+    require(quick, 'STATE_DISPATCH_STARTED = "state_dispatch_started"', "saved duplicate-prevention state")
+    require(quick, "savedInstanceState.getBoolean(STATE_DISPATCH_STARTED, false)", "restore duplicate-prevention state")
+    require(quick, "outState.putBoolean(STATE_DISPATCH_STARTED, dispatchStarted)", "persist duplicate-prevention state")
+    require(quick, "ONE_PRESS_DUPLICATE_PREVENTED=ACTIVITY_RECREATED", "recreation duplicate-prevention evidence")
+    require(quick, "ONE_PRESS_DUPLICATE_PREVENTED=REENTRY", "same-instance duplicate-prevention evidence")
+    require(quick, "dispatchStarted = true", "dispatch latch before channel launch")
+    require(quick, "dispatchStarted = false;\n        showQuickHelp();", "retry only after every channel failed to launch")
+
     # Dual-SIM / missing permission / missing transport branches must fail safely and never guess.
     require(quick, "SubscriptionManager.getDefaultSmsSubscriptionId()", "default SMS subscription lookup")
     require(quick, "SubscriptionManager.INVALID_SUBSCRIPTION_ID", "no-default-SIM detection")
@@ -97,7 +106,7 @@ def main() -> None:
     require(quick_window, 'android:exported="false"', "non-exported QuickHelp")
     require(manifest, 'android:name="app.lomehakim.pilot.HomeActivity"', "Home manifest entry")
 
-    print("ONE_PRESS PASS: exact target; SMS+WhatsApp-prepared; safe permission/dual-SIM/transport failure; no duplicate SMS")
+    print("ONE_PRESS PASS: exact target; SMS+WhatsApp-prepared; recreation-idempotent; safe permission/dual-SIM/transport failure; no duplicate SMS")
 
 
 if __name__ == "__main__":
