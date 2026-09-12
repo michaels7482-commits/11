@@ -75,7 +75,14 @@ function Invoke-FreshExactHeadVerification {
   $headSha = (& git rev-parse HEAD).Trim()
   if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($headSha)) { throw 'Could not resolve the local Git HEAD for exact-head SOS verification.' }
   if ([string]::IsNullOrWhiteSpace($branch)) { throw 'Detached HEAD is not allowed for the zero-cost SOS bootstrap.' }
-  if ($branch -ne 'main' -and $branch -notlike 'ci/*') { throw "Refusing to dispatch SOS self-hosted verification from untrusted branch '$branch'. Expected main or ci/**." }
+  $trusted = ($branch -eq 'main' -or $branch -eq 'release-readiness-2026-09-12' -or $branch -like 'ci/*')
+  if (-not $trusted) { throw "Refusing to dispatch SOS self-hosted verification from untrusted branch '$branch'." }
+
+  $beforeJson = (& gh run list --repo $RepositoryName --workflow $Workflow --branch $branch --event workflow_dispatch --limit 100 --json databaseId,headSha 2>&1 | Out-String)
+  if ($LASTEXITCODE -ne 0) { throw 'Could not snapshot existing SOS workflow_dispatch runs before fresh verification.' }
+  $beforeRuns = @()
+  if (-not [string]::IsNullOrWhiteSpace($beforeJson)) { $beforeRuns = @($beforeJson | ConvertFrom-Json) }
+  $existingIds = @($beforeRuns | ForEach-Object { [string]$_.databaseId })
 
   Write-Host "Dispatching fresh SOS self-hosted verification for $branch @ $headSha" -ForegroundColor Cyan
   & gh workflow run $Workflow --repo $RepositoryName --ref $branch -f mode=all
@@ -83,15 +90,18 @@ function Invoke-FreshExactHeadVerification {
 
   $run = $null
   for ($i=0; $i -lt 60; $i++) {
-    $json = (& gh run list --repo $RepositoryName --workflow $Workflow --branch $branch --event workflow_dispatch --limit 10 --json databaseId,headSha,status,conclusion,url 2>&1 | Out-String)
+    $json = (& gh run list --repo $RepositoryName --workflow $Workflow --branch $branch --event workflow_dispatch --limit 100 --json databaseId,headSha,status,conclusion,url,createdAt 2>&1 | Out-String)
     if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($json)) {
       $runs = @($json | ConvertFrom-Json)
-      $run = $runs | Where-Object { $_.headSha -eq $headSha } | Select-Object -First 1
+      $run = $runs |
+        Where-Object { $_.headSha -eq $headSha -and $existingIds -notcontains [string]$_.databaseId } |
+        Sort-Object createdAt -Descending |
+        Select-Object -First 1
       if ($run) { break }
     }
     Start-Sleep -Seconds 1
   }
-  if (-not $run) { throw "GitHub accepted SOS workflow dispatch, but no workflow_dispatch run for exact head $headSha became visible." }
+  if (-not $run) { throw "GitHub accepted SOS workflow dispatch, but no NEW workflow_dispatch run for exact head $headSha became visible." }
 
   Write-Host "Fresh SOS exact-head run found: $($run.databaseId)" -ForegroundColor Green
   & gh run watch $run.databaseId --repo $RepositoryName --exit-status
@@ -126,16 +136,14 @@ Ensure-Package -Command 'git' -WingetId 'Git.Git' -Label 'Git for Windows'
 Ensure-Package -Command 'python' -WingetId 'Python.Python.3.13' -Label 'Python 3'
 Ensure-Package -Command 'node' -WingetId 'OpenJS.NodeJS' -Label 'Node.js'
 Ensure-Package -Command 'gh' -WingetId 'GitHub.cli' -Label 'GitHub CLI'
-# Do not treat "some java.exe exists" as proof that SOS Java 17 exists.
-# Studio installs Java 21 first, so unified setup must verify the exact JDK package.
 Ensure-WingetId -WingetId 'EclipseAdoptium.Temurin.17.JDK' -Label 'Java 17 JDK'
 Refresh-Path
 Select-Java17
 
-Write-Host 'Step 2/5 — Android SDK + real local Build/QA' -ForegroundColor Cyan
+Write-Host 'Step 2/5 — Android SDK + real local Build/QA under shared machine lock' -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot 'setup-android-sdk.ps1') -AcceptAndroidSdkLicense
 if ($LASTEXITCODE -ne 0) { throw 'Android SDK setup failed.' }
-& (Join-Path $PSScriptRoot 'local-ci.ps1') -Mode all
+& (Join-Path $PSScriptRoot 'run-with-machine-lock.ps1') -Script (Join-Path $PSScriptRoot 'local-ci.ps1') -Arguments @('-Mode','all')
 if ($LASTEXITCODE -ne 0) { throw 'Local SOS Build/QA failed. Runner registration is blocked until this passes.' }
 
 Write-Host 'Step 3/5 — GitHub browser authorization' -ForegroundColor Cyan
@@ -169,10 +177,10 @@ $verification = Invoke-FreshExactHeadVerification -RepositoryName $Repository -W
 
 Write-Host ''
 Write-Host 'SOS ZERO-COST SETUP + VERIFICATION PASS boundary:' -ForegroundColor Green
-Write-Host '- local Build + QA executed before runner registration'
+Write-Host '- local Build + QA executed before runner registration under the shared Studio/SOS machine lock'
 Write-Host "- private self-hosted runner ONLINE verified by GitHub: $onlineRunner"
 if (-not $InstallAsService) { Write-Host '- current-user startup launcher installed so Android SDK/emulator remain visible after logon' }
-Write-Host "- exact-head self-hosted verification SUCCESS: run $($verification.RunId) @ $($verification.HeadSha)"
+Write-Host "- NEW exact-head self-hosted verification SUCCESS: run $($verification.RunId) @ $($verification.HeadSha)"
 Write-Host '- self-hosted workflow executed Build + QA + full API 35 emulator smoke'
 Write-Host '- GitHub-hosted minutes used by this lane: 0'
 Write-Host '- real-device/SIM direct-send remains separate and is NOT claimed by this setup'
