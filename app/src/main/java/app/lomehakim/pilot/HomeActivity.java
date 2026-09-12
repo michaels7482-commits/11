@@ -38,9 +38,7 @@ public class HomeActivity extends Activity {
 
         config = AppConfig.load(this);
         configureColors();
-        View home = buildHome();
-        setContentView(home);
-        home.postDelayed(this::maybeOfferCalmSetup, 500);
+        setContentView(buildHome());
     }
 
     private void configureColors() {
@@ -120,22 +118,6 @@ public class HomeActivity extends Activity {
         publicBenefit.setGravity(Gravity.CENTER);
         root.addView(publicBenefit);
         return scroll;
-    }
-
-    private void maybeOfferCalmSetup() {
-        if (config == null || config.personalDataLoadFailed() || config.oneTapContact() != null) return;
-        boolean hasRed = !config.contactsFor(MainActivity.Level.RED).isEmpty();
-        new AlertDialog.Builder(this)
-                .setTitle("מכינים פעם אחת בזמן רגוע")
-                .setMessage(hasRed
-                        ? "כדי שהכפתור האדום באמת יהיה לחיצה אחת, בוחרים עכשיו אדם אחד מדויק מתוך האנשים שכבר הגדרת ל־🔴."
-                        : "כדי שהכפתור האדום באמת יהיה לחיצה אחת, מגדירים קודם אדם פרטי שסומכים עליו ואז בוחרים אותו כיעד SOS. שום גוף רשמי לא נוסף אוטומטית.")
-                .setPositiveButton("הגדר עכשיו", (d, w) -> {
-                    if (hasRed) startActivity(new Intent(this, OneTapSetupActivity.class));
-                    else startActivity(new Intent(this, MainActivity.class));
-                })
-                .setNegativeButton("אחר כך", null)
-                .show();
     }
 
     private View levelButton(MainActivity.Level level, String title, String detail) {
