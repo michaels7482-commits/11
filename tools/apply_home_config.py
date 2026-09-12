@@ -28,13 +28,33 @@ product = cfg["product"]
 levels = cfg["levels"]
 access = cfg["accessAndDistribution"]
 community = cfg["communitySupport"]
+pending_by_id = {s["id"]: s for s in cfg.get("pendingOfficialServices", [])}
 
 for key in ("green", "yellow", "red"):
     if not str(levels[key].get("homeAction", "")).strip():
         die(f"levels.{key}.homeAction is required for low-cognitive-load Home")
 
+featured_ids = community.get("featuredPendingIds", [])
+if not featured_ids:
+    die("communitySupport.featuredPendingIds must include at least one peer-support service")
+peer = pending_by_id.get(featured_ids[0])
+if not peer:
+    die(f"featured peer service {featured_ids[0]} missing from pendingOfficialServices")
+peer_url = str(peer.get("verifiedLandingPage", "")).strip()
+operator_source = str(peer.get("operatorSource", "")).strip()
+if not peer_url.startswith("https://") or not operator_source.startswith("https://"):
+    die("featured peer service requires verified HTTPS landing page and operator source")
+if peer.get("verificationStatus") == "official-source":
+    die("featured pending peer service must not masquerade as a fully verified phone service")
+
 home = HOME.read_text(encoding="utf-8")
 
+home = replace_once(
+    home,
+    r'private static final String PEER_SERVICE_URL = ".*?";',
+    f'private static final String PEER_SERVICE_URL = {jstr(peer_url)};',
+    "verified peer landing page",
+)
 home = replace_once(
     home,
     r'TextView eyebrow = label\(".*?", 13, sub, Typeface\.BOLD\);',
@@ -77,8 +97,9 @@ home = replace_once(
 
 peer_message = (
     community["description"]
-    + "\n\nהלומבולנס מסומן כעת כשירות עמיתים חשוב. פרטי הקשר שלו נמצאו בפרסומים ציבוריים אמינים, "
-      "אבל עדיין לא אומתו ישירות מול הגוף המפעיל. עד האימות הישיר האפליקציה לא מחייגת ולא שולחת אליו אוטומטית."
+    + f"\n\n{peer['name']} הוא שירות עמיתים/חירום רגשי שמופעל בידי מתנדבים. דף השירות והמפעיל אומתו. "
+      "מספר הטלפון שנמצא בפרסומים ציבוריים עדיין לא אומת ישירות מול המפעיל ולכן אינו מוצג כאן ואינו מחובר לחיוג."
+      "\n\nפתיחת הלינק היא מעבר לשירות חיצוני עם תנאי פרטיות משלו; SOS אינו מעביר אליו אוטומטית אנשי קשר, מיקום או מידע אישי."
 )
 home = replace_once(
     home,
@@ -86,6 +107,12 @@ home = replace_once(
     f'.setTitle({jstr(community["title"])})\n                .setMessage({jstr(peer_message)})',
     "peer-support dialog",
     flags=re.S,
+)
+home = replace_once(
+    home,
+    r'\.setPositiveButton\("פתח הלום בולנס", \(d, w\) -> openExternal\(PEER_SERVICE_URL\)\)',
+    f'.setPositiveButton({jstr("פתח " + peer["name"])}, (d, w) -> openExternal(PEER_SERVICE_URL))',
+    "peer-support open button",
 )
 
 access_message = (
@@ -104,4 +131,4 @@ home = replace_once(
 )
 
 HOME.write_text(home, encoding="utf-8")
-print("HOME CONFIG PASS: focused Home synced from org-config/content-he.json")
+print("HOME CONFIG PASS: focused Home + verified peer landing page synced from org-config/content-he.json")
