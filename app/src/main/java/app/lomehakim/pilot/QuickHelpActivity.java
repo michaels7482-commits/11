@@ -27,6 +27,7 @@ import java.util.UUID;
 public class QuickHelpActivity extends Activity {
     private static final String TAG = "LoMehakimSOS";
     private static final String ACTION_SMS_SENT_BASE = "app.lomehakim.sos.SMS_SENT";
+    private static final String STATE_DISPATCH_STARTED = "state_dispatch_started";
     private static final long SEND_CONFIRM_TIMEOUT_MS = 15000L;
 
     private AppConfig config;
@@ -35,6 +36,7 @@ public class QuickHelpActivity extends Activity {
     private Runnable timeoutRunnable;
     private boolean waitingForSms;
     private boolean whatsappOpenedForDirect;
+    private boolean dispatchStarted;
     private AppConfig.SupportContact directTarget;
     private String directMessage;
     private String currentSentAction;
@@ -44,6 +46,15 @@ public class QuickHelpActivity extends Activity {
         super.onCreate(savedInstanceState);
         config = AppConfig.load(this);
         handler = new Handler(Looper.getMainLooper());
+        dispatchStarted = savedInstanceState != null
+                && savedInstanceState.getBoolean(STATE_DISPATCH_STARTED, false);
+
+        if (dispatchStarted) {
+            Log.i(TAG, "ONE_PRESS_DUPLICATE_PREVENTED=ACTIVITY_RECREATED");
+            Toast.makeText(this, "פעולת SOS כבר הופעלה. לא שולחים SMS נוסף אוטומטית.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
 
         if (config.personalDataLoadFailed()) {
             Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PRIVATE_DATA_LOCKED");
@@ -59,6 +70,12 @@ public class QuickHelpActivity extends Activity {
         showQuickHelp();
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putBoolean(STATE_DISPATCH_STARTED, dispatchStarted);
+        super.onSaveInstanceState(outState);
+    }
+
     private AppConfig.SupportContact explicitOneTapContact() {
         if (config.personalDataLoadFailed()) return null;
         if (config.oneTapContactId == null || config.oneTapContactId.trim().isEmpty()) return null;
@@ -67,6 +84,14 @@ public class QuickHelpActivity extends Activity {
     }
 
     private void launchCombinedHelp(AppConfig.SupportContact contact, String message) {
+        if (dispatchStarted) {
+            Log.i(TAG, "ONE_PRESS_DUPLICATE_PREVENTED=REENTRY");
+            Toast.makeText(this, "פעולת SOS כבר הופעלה. לא שולחים SMS נוסף אוטומטית.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        dispatchStarted = true;
+
         String exactMessage = message == null ? "" : message;
         boolean smsRequested = false;
         if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
@@ -95,6 +120,9 @@ public class QuickHelpActivity extends Activity {
             finish();
             return;
         }
+
+        // No channel was successfully launched. Allow a deliberate manual retry from the fallback UI.
+        dispatchStarted = false;
         showQuickHelp();
     }
 
