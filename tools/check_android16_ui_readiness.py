@@ -70,9 +70,9 @@ def main() -> None:
     require("KEYCODE_BACK" not in combined,
             "legacy KEYCODE_BACK interception added; predictive-back review required")
 
-    require("android:windowLightStatusBar">true" in light_style,
+    require('name="android:windowLightStatusBar">true' in light_style,
             "light theme must keep status-bar icons readable")
-    require("android:windowLightStatusBar">false" in dark_style,
+    require('name="android:windowLightStatusBar">false' in dark_style,
             "dark theme must keep status-bar icons readable")
 
     print("ANDROID 16 UI READINESS PASS: API35+ persistent system-bar/cutout insets + predictive-back guard verified")
