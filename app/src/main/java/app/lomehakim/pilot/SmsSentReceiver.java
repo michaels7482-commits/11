@@ -13,7 +13,6 @@ import android.util.Log;
  */
 public final class SmsSentReceiver extends BroadcastReceiver {
     static final String ACTION_SMS_SENT = "app.lomehakim.sos.SMS_SENT_INTERNAL";
-    static final String ACTION_SMS_RESULT_INTERNAL = "app.lomehakim.sos.SMS_RESULT_INTERNAL";
     static final String EXTRA_DISPATCH_ID = "dispatch_id";
     static final String EXTRA_RESULT_CODE = "result_code";
 
@@ -27,8 +26,9 @@ public final class SmsSentReceiver extends BroadcastReceiver {
         }
 
         String dispatchId = intent.getStringExtra(EXTRA_DISPATCH_ID);
-        if (dispatchId == null || dispatchId.trim().isEmpty()) {
-            Log.w(TAG, "ONE_PRESS_SMS_CALLBACK_IGNORED=MISSING_DISPATCH_ID");
+        if (dispatchId == null || dispatchId.trim().isEmpty()
+                || !dispatchId.startsWith("app.lomehakim.sos.SMS_SENT.")) {
+            Log.w(TAG, "ONE_PRESS_SMS_CALLBACK_IGNORED=BAD_DISPATCH_ID");
             return;
         }
 
@@ -39,11 +39,10 @@ public final class SmsSentReceiver extends BroadcastReceiver {
             Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + resultCode + ";PROCESS_RESILIENT=1");
         }
 
-        // Relay only the opaque dispatch token + platform result inside this package.
+        // Relay only the opaque random dispatch action + platform result inside this package.
         // No phone number, contact name or message text is included or persisted.
-        Intent relay = new Intent(ACTION_SMS_RESULT_INTERNAL)
+        Intent relay = new Intent(dispatchId)
                 .setPackage(context.getPackageName())
-                .putExtra(EXTRA_DISPATCH_ID, dispatchId)
                 .putExtra(EXTRA_RESULT_CODE, resultCode);
         context.sendBroadcast(relay);
     }
