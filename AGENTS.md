@@ -23,5 +23,16 @@ As of 2026-09-12 the GitHub account has reached 100% of the included 2,000 GitHu
 
 **Permanent failover rule:** `0 steps / no runner / no logs` ⇒ quota/infrastructure first ⇒ free/local failover ⇒ continue work. A provider blocker is not a project blocker.
 
+## NO PAYMENT CREDENTIALS / NO CREDIT-CARD PATH — LOCKED
+
+This project must remain operable without asking Michael for payment credentials.
+
+- Do not enter, request, store, transmit, or ask Michael to provide a credit-card number, CVV, bank/payment credential, or billing authorization for development, CI, testing, research, temporary tooling, model access, hosting, or automation.
+- Do not activate paid trials that require a card, automatic billing, pay-as-you-go, paid credits, spend budgets above $0, metered add-ons, or any service capable of later charging automatically.
+- Prefer local, open-source, self-hosted, genuinely free-tier, or already-authorized zero-cost routes. A “free trial” that requires payment details is not a valid free route.
+- If a provider reaches a quota/paywall/card screen, stop that provider path before payment setup and fail over to the best viable zero-cost route.
+- Never make the private repository public, weaken privacy, reduce safety, or lower evidence quality merely to obtain free infrastructure.
+- Any future paid purchase or payment-credential use requires Michael's new, explicit, specific approval for that exact purchase. Standing authorization to continue engineering work is not authorization to pay.
+
 ## Safety boundary
 The final SOS product still requires real-device Android testing with SIM/carrier behavior before public release. CI or emulator evidence never substitutes for that physical acceptance boundary.
