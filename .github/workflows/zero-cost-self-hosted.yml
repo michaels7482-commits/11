@@ -34,6 +34,11 @@ jobs:
           clean: true
           persist-credentials: false
 
+      - name: Verify CI boundary contract independently
+        shell: powershell
+        run: |
+          & .\scripts\assert-ci-boundaries.ps1
+
       - name: Resolve mode
         id: mode
         shell: powershell
