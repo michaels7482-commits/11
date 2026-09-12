@@ -41,7 +41,3 @@ workflows:
         inputs:
         - deploy_path: $BITRISE_SOURCE_DIR/app/build/outputs/apk/debug/app-debug.apk
         - is_compress: 'false'
-
-meta:
-  bitrise.io:
-    machine_type_id: standard
