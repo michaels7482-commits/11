@@ -1,0 +1,32 @@
+[
+  {
+    "schemaVersion": 1,
+    "originProject": "studio-shmidt",
+    "category": "evidence_integrity",
+    "finding": "A PASS manifest must not be independently generatable without proof that its preceding verification step succeeded.",
+    "reusablePattern": "Bind evidence generation to an explicit success handoff from the canonical test step and clear the handoff afterward.",
+    "verificationPattern": "Self-test rejection without proof context and assert test-before-evidence ordering in every verification path.",
+    "decision": "ADOPT",
+    "evidenceLevel": "static"
+  },
+  {
+    "schemaVersion": 1,
+    "originProject": "studio-shmidt",
+    "category": "offline_recovery",
+    "finding": "An offline-critical capability is only reliable when every runtime module it depends on is part of the offline shell contract.",
+    "reusablePattern": "Treat offline dependencies as an explicit allowlisted shell and fail regression tests if a required module disappears from that shell.",
+    "verificationPattern": "Assert required modules are present in the offline shell and exercise the capability after a fully offline reload.",
+    "decision": "ADOPT",
+    "evidenceLevel": "static"
+  },
+  {
+    "schemaVersion": 1,
+    "originProject": "studio-shmidt",
+    "category": "privacy_security",
+    "finding": "Opening a sensitive capability surface must not itself activate permission, capture, selection, or destructive work.",
+    "reusablePattern": "Separate reveal or navigation from activation and require a second explicit user action for the sensitive operation.",
+    "verificationPattern": "Assert protected state remains idle after reveal and changes only after the explicit activation action.",
+    "decision": "ADOPT",
+    "evidenceLevel": "static"
+  }
+]
