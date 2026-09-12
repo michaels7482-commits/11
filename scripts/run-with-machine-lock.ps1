@@ -29,7 +29,7 @@ function Run-Firewall {
   if (Test-Path $PacketRoot) {
     $packets = @(Get-ChildItem $PacketRoot -File -Filter '*.json' | Sort-Object FullName)
     foreach ($packet in $packets) {
-      & powershell -NoProfile -ExecutionPolicy Bypass -File $Firewall -Path $packet.FullName
+      & powershell -NoProfile -ExecutionPolicy Bypass -File $Firewall -Path $packet.FullName -ReceiverProject 'sos'
       if ($LASTEXITCODE -ne 0) { throw "Cross-project build-intelligence packet rejected: $($packet.Name)" }
     }
   }
