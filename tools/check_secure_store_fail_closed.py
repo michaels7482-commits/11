@@ -6,6 +6,7 @@ STORE = Path("app/src/main/java/app/lomehakim/pilot/SecureStore.java")
 CONFIG = Path("app/src/main/java/app/lomehakim/pilot/AppConfig.java")
 MAIN = Path("app/src/main/java/app/lomehakim/pilot/MainActivity.java")
 QUICK = Path("app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java")
+SETUP = Path("app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java")
 
 
 def fail(message: str) -> None:
@@ -28,6 +29,7 @@ def main() -> None:
     config = read(CONFIG)
     main_ui = read(MAIN)
     quick = read(QUICK)
+    setup = read(SETUP)
 
     require('Cipher.getInstance("AES/GCM/NoPadding")' in store, "AES-GCM storage missing")
     require('.setKeySize(256)' in store, "256-bit Android Keystore key requirement missing")
@@ -52,6 +54,11 @@ def main() -> None:
     require('showPrivateDataLocked()' in quick, "QuickHelp does not fail closed visibly")
     require('לא שולחת SOS ולא בוחרת אדם אחר' in quick, "QuickHelp must explicitly state no send/no target substitution")
 
+    require('if (config.personalDataLoadFailed())' in setup, "one-tap setup ignores locked private data")
+    require('לא משנה יעד SOS ולא מבקשת הרשאת SMS' in setup, "one-tap setup must explain no target/permission change")
+    require('configureTarget' in setup and 'המעגל הפרטי נעול להגנה. יעד SOS לא שונה.' in setup,
+            "one-tap target save needs a second fail-closed guard")
+
     forbidden_plaintext = (
         'putString("contacts"',
         'putString("phone"',
@@ -60,7 +67,7 @@ def main() -> None:
     for marker in forbidden_plaintext:
         require(marker not in store, f"possible plaintext fallback marker found: {marker}")
 
-    print("SECURE STORE FAIL-CLOSED PASS: load failure locks writes, QuickHelp sends nothing, reset is explicit")
+    print("SECURE STORE FAIL-CLOSED PASS: load failure locks writes, QuickHelp sends nothing, one-tap setup is blocked, reset is explicit")
 
 
 if __name__ == "__main__":
