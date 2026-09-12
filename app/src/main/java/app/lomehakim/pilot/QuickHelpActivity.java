@@ -34,6 +34,7 @@ public class QuickHelpActivity extends Activity {
     private Handler handler;
     private Runnable timeoutRunnable;
     private boolean waitingForSms;
+    private boolean whatsappOpenedForDirect;
     private AppConfig.SupportContact directTarget;
     private String currentSentAction;
 
@@ -52,20 +53,16 @@ public class QuickHelpActivity extends Activity {
         }
 
         // One-press SOS is allowed only for the exact private RED contact selected while calm.
-        // If SEND_SMS was not granted, there is no SIM/default SMS subscription, or sending
-        // fails, we degrade to a prepared composer/private alternatives. We never infer a new
-        // recipient and never route a private SOS to an official service.
+        // A single user action now does the maximum reliable work available on-device:
+        // 1) request direct SMS dispatch when permission + telephony are available;
+        // 2) open the exact same private target in WhatsApp with the same message pre-filled.
+        // WhatsApp deliberately keeps the final send action under the user's control, so we never
+        // fake a second send by Accessibility/UI automation. If one channel is unavailable, the
+        // other remains usable and no official/emergency destination is inferred automatically.
         AppConfig.SupportContact oneTap = explicitOneTapContact();
         if (oneTap != null) {
-            if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-                if (attemptDirectSms(oneTap)) return;
-            } else {
-                Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED");
-            }
-            if (openPreparedSms(oneTap)) {
-                finish();
-                return;
-            }
+            launchCombinedHelp(oneTap, config.oneTapMessage);
+            return;
         }
         showQuickHelp();
     }
@@ -75,6 +72,39 @@ public class QuickHelpActivity extends Activity {
         if (config.oneTapContactId == null || config.oneTapContactId.trim().isEmpty()) return null;
         AppConfig.SupportContact selected = config.contactById(config.oneTapContactId);
         return selected != null && selected.red ? selected : null;
+    }
+
+    private void launchCombinedHelp(AppConfig.SupportContact contact, String message) {
+        boolean smsRequested = false;
+        if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
+            smsRequested = attemptDirectSms(contact);
+        } else {
+            Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED");
+        }
+
+        boolean whatsappOpened = openWhatsApp(contact.phone, message);
+        whatsappOpenedForDirect = whatsappOpened;
+
+        if (smsRequested) {
+            Log.i(TAG, whatsappOpened
+                    ? "ONE_PRESS_CHANNELS=SMS_REQUESTED+WHATSAPP_PREFILLED"
+                    : "ONE_PRESS_CHANNELS=SMS_REQUESTED_ONLY");
+            return;
+        }
+
+        if (whatsappOpened) {
+            Log.i(TAG, "ONE_PRESS_CHANNELS=WHATSAPP_PREFILLED_ONLY");
+            finish();
+            return;
+        }
+
+        // Last free/local fallback: open the system SMS composer with the same exact target.
+        // This is only reached when neither automatic SMS dispatch nor WhatsApp could start.
+        if (openPreparedSms(contact)) {
+            finish();
+            return;
+        }
+        showQuickHelp();
     }
 
     private boolean attemptDirectSms(AppConfig.SupportContact contact) {
@@ -136,11 +166,16 @@ public class QuickHelpActivity extends Activity {
 
                 int result = getResultCode();
                 AppConfig.SupportContact target = directTarget;
+                boolean whatsappAlreadyOpen = whatsappOpenedForDirect;
                 stopWaitingForSms();
                 if (result == Activity.RESULT_OK) {
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=OK");
                     String name = target == null ? "האדם שבחרת" : target.name;
-                    Toast.makeText(QuickHelpActivity.this, "הודעת ה־SOS יצאה מהמכשיר ל־" + name + ".", Toast.LENGTH_LONG).show();
+                    Toast.makeText(QuickHelpActivity.this, "ה־SMS יצא ל־" + name + ". WhatsApp מוכן לאותו אדם.", Toast.LENGTH_LONG).show();
+                    finish();
+                } else if (whatsappAlreadyOpen) {
+                    Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + result + ";WHATSAPP_PREFILLED=1");
+                    Toast.makeText(QuickHelpActivity.this, "ה־SMS לא יצא. WhatsApp כבר פתוח עם ההודעה המוכנה.", Toast.LENGTH_LONG).show();
                     finish();
                 } else {
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + result);
@@ -160,15 +195,22 @@ public class QuickHelpActivity extends Activity {
         timeoutRunnable = () -> {
             if (!waitingForSms) return;
             AppConfig.SupportContact target = directTarget;
+            boolean whatsappAlreadyOpen = whatsappOpenedForDirect;
             Log.i(TAG, "ONE_PRESS_SMS_RESULT=UNCERTAIN_TIMEOUT");
             stopWaitingForSms();
-            showSendUncertain(target);
+            if (whatsappAlreadyOpen) {
+                Toast.makeText(this, "אין עדיין אישור SMS. WhatsApp כבר פתוח עם ההודעה המוכנה.", Toast.LENGTH_LONG).show();
+                finish();
+            } else {
+                showSendUncertain(target);
+            }
         };
         handler.postDelayed(timeoutRunnable, SEND_CONFIRM_TIMEOUT_MS);
     }
 
     private void stopWaitingForSms() {
         waitingForSms = false;
+        whatsappOpenedForDirect = false;
         if (timeoutRunnable != null && handler != null) handler.removeCallbacks(timeoutRunnable);
         timeoutRunnable = null;
         directTarget = null;
@@ -187,15 +229,18 @@ public class QuickHelpActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle("ה־SMS לא נשלח")
                 .setMessage("הטלפון החזיר כשל בשליחה ל־" + contact.name + ". שום יעד אחר לא נבחר אוטומטית.")
-                .setPositiveButton("פתח SMS מוכן", (d, w) -> {
+                .setPositiveButton("פתח WhatsApp מוכן", (d, w) -> {
+                    if (openWhatsApp(contact.phone, config.oneTapMessage)) finish();
+                    else showQuickHelp();
+                })
+                .setNeutralButton("פתח SMS מוכן", (d, w) -> {
                     if (openPreparedSms(contact)) finish();
                     else showQuickHelp();
                 })
-                .setNeutralButton("חיוג", (d, w) -> {
+                .setNegativeButton("חיוג", (d, w) -> {
                     openDialer(contact.phone);
                     finish();
                 })
-                .setNegativeButton("אפשרויות נוספות", (d, w) -> showQuickHelp())
                 .setOnCancelListener(d -> showQuickHelp())
                 .show();
     }
@@ -207,13 +252,13 @@ public class QuickHelpActivity extends Activity {
         }
         new AlertDialog.Builder(this)
                 .setTitle("אין עדיין אישור שליחה")
-                .setMessage("כדי לא ליצור הודעה כפולה, האפליקציה לא שולחת שוב אוטומטית. אפשר לעבור עכשיו לחיוג או ל־WhatsApp ל־" + contact.name + ".")
-                .setPositiveButton("חיוג", (d, w) -> {
-                    openDialer(contact.phone);
-                    finish();
+                .setMessage("כדי לא ליצור SMS כפול, האפליקציה לא שולחת אותו שוב אוטומטית. אפשר לפתוח עכשיו WhatsApp מוכן לאותו אדם.")
+                .setPositiveButton("פתח WhatsApp מוכן", (d, w) -> {
+                    if (openWhatsApp(contact.phone, config.oneTapMessage)) finish();
+                    else showQuickHelp();
                 })
-                .setNeutralButton("WhatsApp", (d, w) -> {
-                    openWhatsApp(contact.phone, config.oneTapMessage);
+                .setNeutralButton("חיוג", (d, w) -> {
+                    openDialer(contact.phone);
                     finish();
                 })
                 .setNegativeButton("אפשרויות נוספות", (d, w) -> showQuickHelp())
@@ -269,18 +314,15 @@ public class QuickHelpActivity extends Activity {
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("🔴 צריך עזרה עכשיו")
-                .setMessage("המסך הזה פונה רק לאנשים שהגדרת לאדום. שום גוף רשמי לא מקבל את הלחיצה." + targetNote)
-                .setPositiveButton("SMS מוכן ל־" + first.name, (d, w) -> {
-                    if (openPreparedSms(first)) finish();
-                    else showQuickHelp();
-                })
-                .setNeutralButton("WhatsApp ל־" + first.name, (d, w) -> {
-                    openWhatsApp(first.phone, config.redMessage);
+                .setMessage("פעולה אחת תנסה לשלוח SMS ולפתוח WhatsApp לאותו אדם. WhatsApp עדיין דורש את לחיצת השליחה שלו." + targetNote)
+                .setPositiveButton("שלח עזרה ל־" + first.name, (d, w) -> launchCombinedHelp(first, config.redMessage))
+                .setNeutralButton("חיוג", (d, w) -> {
+                    openDialer(first.phone);
                     finish();
                 })
-                .setNegativeButton(redContacts.size() > 1 ? "אדם אחר / חיוג" : "חיוג / רמזור", (d, w) -> {
+                .setNegativeButton(redContacts.size() > 1 ? "אדם אחר" : "חזרה", (d, w) -> {
                     if (redContacts.size() > 1) showOtherRedContacts(redContacts);
-                    else showContactActions(first);
+                    else openMainRed();
                 })
                 .create();
         dialog.setOnCancelListener(d -> finish());
@@ -290,7 +332,7 @@ public class QuickHelpActivity extends Activity {
     private void showPrivateDataLocked() {
         new AlertDialog.Builder(this)
                 .setTitle("ה־SOS הפרטי נעול להגנה")
-                .setMessage("לא ניתן לקרוא כרגע את המעגל הפרטי המוצפן, ולכן האפליקציה לא שולחת SOS ולא בוחרת אדם אחר במקומך. פתח את האפליקציה כדי לנסות שוב או לבצע איפוס מאובטח במפורש. קווי סיוע ושירותי חירום נשארים באזור הנפרד באפליקציה.")
+                .setMessage("לא ניתן לקרוא כרגע את המעגל הפרטי המוצפן, ולכן האפליקציה לא שולחת SOS ולא בוחרת אדם אחר במקומך. פתח את האפליקציה כדי לנסות שוב או לבצע איפוס מאובטח במפורש. קווי סיוע ושירותי החירום נשארים באזור הנפרד באפליקציה.")
                 .setPositiveButton("פתח את האפליקציה", (d, w) -> {
                     startActivity(new Intent(this, MainActivity.class));
                     finish();
@@ -316,13 +358,9 @@ public class QuickHelpActivity extends Activity {
     private void showContactActions(AppConfig.SupportContact c) {
         new AlertDialog.Builder(this)
                 .setTitle(c.name)
-                .setItems(new String[]{"SMS — הודעה מוכנה", "WhatsApp — הודעה מוכנה", "חיוג"}, (d, which) -> {
+                .setItems(new String[]{"שלח עזרה — SMS + WhatsApp", "חיוג"}, (d, which) -> {
                     if (which == 0) {
-                        if (!openPreparedSms(c)) showQuickHelp();
-                        else finish();
-                    } else if (which == 1) {
-                        openWhatsApp(c.phone, config.redMessage);
-                        finish();
+                        launchCombinedHelp(c, config.redMessage);
                     } else {
                         openDialer(c.phone);
                         finish();
@@ -339,23 +377,38 @@ public class QuickHelpActivity extends Activity {
         finish();
     }
 
-    private void openWhatsApp(String phone, String message) {
+    private boolean openWhatsApp(String phone, String message) {
         String normalized = normalizeForWhatsApp(phone);
         if (normalized.isEmpty()) {
             Toast.makeText(this, "מספר הטלפון אינו תקין ל־WhatsApp.", Toast.LENGTH_LONG).show();
-            return;
+            return false;
         }
         Uri uri = Uri.parse("https://wa.me/" + normalized + "?text=" + Uri.encode(message));
         Intent direct = new Intent(Intent.ACTION_VIEW, uri);
         direct.setPackage("com.whatsapp");
-        try { startActivity(direct); return; } catch (ActivityNotFoundException ignored) { }
+        try {
+            startActivity(direct);
+            Log.i(TAG, "ONE_PRESS_WHATSAPP_PREFILLED=STANDARD");
+            return true;
+        } catch (ActivityNotFoundException ignored) { }
 
         Intent business = new Intent(Intent.ACTION_VIEW, uri);
         business.setPackage("com.whatsapp.w4b");
-        try { startActivity(business); return; } catch (ActivityNotFoundException ignored) { }
+        try {
+            startActivity(business);
+            Log.i(TAG, "ONE_PRESS_WHATSAPP_PREFILLED=BUSINESS");
+            return true;
+        } catch (ActivityNotFoundException ignored) { }
 
-        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
-        catch (ActivityNotFoundException e) { Toast.makeText(this, "WhatsApp אינו זמין במכשיר.", Toast.LENGTH_LONG).show(); }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            Log.i(TAG, "ONE_PRESS_WHATSAPP_PREFILLED=BROWSER_OR_HANDLER");
+            return true;
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "WhatsApp אינו זמין במכשיר.", Toast.LENGTH_LONG).show();
+            Log.i(TAG, "ONE_PRESS_WHATSAPP_PREFILLED=UNAVAILABLE");
+            return false;
+        }
     }
 
     private void openDialer(String phone) {
