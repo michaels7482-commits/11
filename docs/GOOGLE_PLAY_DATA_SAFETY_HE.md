@@ -17,6 +17,18 @@
 - `SEND_SMS` משמש רק ל־SOS בלחיצה אחת לאדם פרטי מדויק שהמשתמש בחר מראש.
 - אם direct SMS אינו אפשרי, האפליקציה עוברת ל־SMS composer/חלופה בטוחה ואינה בוחרת יעד אחר.
 
+## Backup / device-transfer boundary
+
+הנחיות האבטחה הרשמיות של Android ממליצות להחריג מידע רגיש במיוחד מגיבוי כאשר אין צורך מובהק להעבירו. עבור רמזור SOS, המעגל הפרטי, מספרי הטלפון, שיוכי הצבעים והיעד האדום הם מידע רגיש ולכן ברירת המחדל היא **לא לגבות ולא להעביר אוטומטית**.
+
+Release gate קבוע:
+- `android:allowBackup="false"` חייב להישאר פעיל.
+- `android:dataExtractionRules` ו־`android:fullBackupContent` חייבים להמשיך לחסום cloud backup ו־device-to-device transfer של נתוני האפליקציה.
+- אין להוסיף בעתיד cloud restore, D2D restore או sync של המעגל הפרטי בלי החלטת מוצר מפורשת, threat model, מסלול opt-in ברור ובדיקת מכשיר אמיתי.
+- נתון מוצפן שאינו ניתן לפענוח **אינו שקול לנתון ריק**: כשל פענוח של המאגר המאובטח חייב להיכשל סגור ולא לגרום לדריסה אוטומטית של payload קיים. מחיקה בלתי הפיכה מותרת רק בעקבות פעולת מחיקה מפורשת של המשתמש.
+
+הגבול הזה נועד למנוע מצב שבו שחזור חלקי, מפתח Keystore שאינו זמין או כשל אחסון זמני הופכים בטעות לאיפוס שקט של המעגל הפרטי.
+
 ## למה לא להצהיר אוטומטית “No data collected”
 
 Google מגדיר Collection כמצב שבו נתוני משתמש מועברים מהאפליקציה מחוץ למכשיר. שליחת SMS ישירה באמצעות `SEND_SMS` מעבירה את תוכן ההודעה מחוץ למכשיר אל רשת הסלולר והנמען, אף שאין שרת של המוצר.
@@ -66,6 +78,8 @@ Google מגדיר Collection כמצב שבו נתוני משתמש מועברי�
 - https://support.google.com/googleplay/android-developer/answer/10787469
 - https://support.google.com/googleplay/android-developer/answer/10144311
 - https://support.google.com/googleplay/android-developer/answer/10208820
+- https://developer.android.com/privacy-and-security/risks/backup-best-practices
+- https://developer.android.com/identity/data/backup
 
 ## Release gate
 
@@ -74,4 +88,6 @@ Google מגדיר Collection כמצב שבו נתוני משתמש מועברי�
 2. Privacy Policy הציבורית ובתוך האפליקציה.
 3. Data Safety + SMS Permissions Declaration ב־Play Console.
 
-כל שינוי עתידי בהרשאות, SDK, analytics, backend, crash reporting או שיתוף מידע מחייב פתיחה מחדש של ההצהרה.
+בנוסף, אין לקדם Release אם בדיקת recovery מראה שכשל פענוח של SecureStore יכול להתפרש כמאגר ריק ולהידרס בשמירה רגילה.
+
+כל שינוי עתידי בהרשאות, SDK, analytics, backend, crash reporting, backup/device-transfer או שיתוף מידע מחייב פתיחה מחדש של ההצהרה.
