@@ -1,0 +1,24 @@
+version: 2.1
+
+jobs:
+  android_candidate:
+    docker:
+      - image: saschpe/android-sdk:36-jdk17.0.19_10
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Build exact SOS Android candidate
+          command: bash ci/android_candidate_build.sh
+      - store_artifacts:
+          path: dist/ci
+          destination: sos-android-candidate
+
+workflows:
+  sos_android_failover:
+    jobs:
+      - android_candidate:
+          filters:
+            branches:
+              only:
+                - candidate/sos-integrated-2026-09-12
