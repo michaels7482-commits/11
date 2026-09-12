@@ -5,31 +5,27 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Dark traffic-light housing, kept well inside the adaptive-icon safe zone. -->
     <path
-        android:fillColor="#22282D"
+        android:fillColor="@color/sos_traffic_housing"
         android:pathData="M45,18H63C70,18 75,23 75,30V86C75,93 70,98 63,98H45C38,98 33,93 33,86V30C33,23 38,18 45,18Z" />
 
-    <!-- Static red/blue SOS beacon. Decorative only; never animated. -->
     <path
-        android:fillColor="#C53F3F"
+        android:fillColor="@color/sos_beacon_red"
         android:pathData="M44,24a5,5 0,1 0,0 10a5,5 0,1 0,0 -10" />
     <path
-        android:fillColor="#3477B6"
+        android:fillColor="@color/sos_beacon_blue"
         android:pathData="M64,24a5,5 0,1 0,0 10a5,5 0,1 0,0 -10" />
 
-    <!-- The three SOS traffic-light states, matching the app's calm visual language. -->
     <path
-        android:fillColor="#2E7D5B"
+        android:fillColor="@color/sos_green"
         android:pathData="M54,39a9,9 0,1 0,0 18a9,9 0,1 0,0 -18" />
     <path
-        android:fillColor="#F2C94C"
+        android:fillColor="@color/sos_yellow"
         android:pathData="M54,59a9,9 0,1 0,0 18a9,9 0,1 0,0 -18" />
     <path
-        android:fillColor="#C84C4C"
+        android:fillColor="@color/sos_red"
         android:pathData="M54,79a9,9 0,1 0,0 18a9,9 0,1 0,0 -18" />
 
-    <!-- Small non-color status marks preserve meaning beyond hue. -->
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M49,47l3,3l7,-7l2,2l-9,9l-5,-5Z" />
