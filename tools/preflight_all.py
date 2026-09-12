@@ -8,6 +8,7 @@ GATES = [
     [sys.executable, "tools/check_org_sync.py"],
     [sys.executable, "tools/check_support_directory_verification.py"],
     [sys.executable, "tools/check_theme_config.py"],
+    [sys.executable, "tools/check_focused_home.py"],
     [sys.executable, "tools/check_store_listing.py"],
     [sys.executable, "tools/check_policy_consistency.py"],
     [sys.executable, "tools/check_contact_scaling.py"],
