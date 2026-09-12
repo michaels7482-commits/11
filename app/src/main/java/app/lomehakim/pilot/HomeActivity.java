@@ -28,6 +28,14 @@ public class HomeActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        String action = getIntent() == null ? null : getIntent().getAction();
+        if (MainActivity.ACTION_RED.equals(action)) {
+            startActivity(new Intent(this, QuickHelpActivity.class));
+            finish();
+            return;
+        }
+
         configureColors();
         setContentView(buildHome());
     }
@@ -156,8 +164,8 @@ public class HomeActivity extends Activity {
             if (level == MainActivity.Level.RED) {
                 startActivity(new Intent(this, QuickHelpActivity.class));
             } else {
-                String action = level == MainActivity.Level.GREEN ? MainActivity.ACTION_GREEN : MainActivity.ACTION_YELLOW;
-                startActivity(new Intent(this, MainActivity.class).setAction(action));
+                String nextAction = level == MainActivity.Level.GREEN ? MainActivity.ACTION_GREEN : MainActivity.ACTION_YELLOW;
+                startActivity(new Intent(this, MainActivity.class).setAction(nextAction));
             }
         });
         return row;
