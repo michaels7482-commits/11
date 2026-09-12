@@ -1,10 +1,6 @@
 name: Zero-cost self-hosted SOS verification
 
 on:
-  push:
-    branches:
-      - main
-      - 'ci/**'
   workflow_dispatch:
     inputs:
       mode:
@@ -136,8 +132,9 @@ jobs:
           }
           Write-Host "Emulator evidence preserved locally at $archive"
 
-# No pull_request trigger: a private self-hosted machine must not execute untrusted
-# PR code automatically. Trusted ci/** maintenance branches can prove themselves
-# before verified changes are forwarded to the active release candidate.
+# Manual dispatch only: while no matching private runner is ONLINE, do not create
+# a fresh queued run on every infrastructure commit. The bootstrap dispatches one
+# exact-current-head verification only after GitHub reports the trusted runner ONLINE.
+# No pull_request trigger: a private self-hosted machine must not execute untrusted PR code.
 # No upload-artifact: quota recovery avoids hosted compute and unnecessary storage.
 # Real-device/SIM direct-send remains a distinct release gate and is never inferred.
