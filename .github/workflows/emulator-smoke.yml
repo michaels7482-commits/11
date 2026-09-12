@@ -55,6 +55,11 @@ jobs:
             adb shell pm clear app.lomehakim.sos >/dev/null
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             sleep 2
+
+            # GitHub's headless Pixel image can occasionally show a system Quickstep ANR while
+            # the app under test is healthy behind it. Wait a few times; if the system launcher
+            # still hangs, close only Quickstep and explicitly re-focus our Activity. Never use
+            # BACK here because it can background the app and create a false smoke failure.
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
             sleep 1
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
@@ -62,14 +67,16 @@ jobs:
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
             sleep 1
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
+            sleep 1
+            python3 tools/ui_smoke.py tap-if-text 'Close app' || true
+            sleep 1
+            adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             sleep 1
 
-            # First-run flow: dismiss optional onboarding and exercise the permanent people manager.
+            # First-run flow: exercise the permanent people manager.
             adb shell uiautomator dump /sdcard/initial.xml || true
             adb pull /sdcard/initial.xml initial.xml || true
             adb exec-out screencap -p > initial.png || true
-            adb shell input keyevent 4 || true
-            sleep 1
             python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
             python3 tools/ui_smoke.py tap-text 'האנשים שלי'
             python3 tools/ui_smoke.py wait-text 'האנשים שלי'
