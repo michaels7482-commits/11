@@ -73,6 +73,11 @@ public class MainActivity extends Activity {
         configureColors();
         buildScreen();
 
+        if (config.personalDataLoadFailed()) {
+            root.postDelayed(this::showPersonalDataLoadFailure, 300);
+            return;
+        }
+
         if (config.contacts.isEmpty()) root.postDelayed(this::showFirstSetup, 450);
 
         String action = getIntent() == null ? null : getIntent().getAction();
@@ -128,6 +133,14 @@ public class MainActivity extends Activity {
         hint.setPadding(dp(8), dp(5), dp(8), dp(14));
         root.addView(hint);
 
+        if (config.personalDataLoadFailed()) {
+            Button warning = pillButton("⚠ לא ניתן לקרוא כרגע את המעגל הפרטי — הנתונים נעולים להגנה", Color.rgb(128, 78, 22), Color.WHITE);
+            warning.setContentDescription("תקלה בקריאת המעגל הפרטי. הנתונים נעולים כדי למנוע דריסה. לחץ לפרטים.");
+            warning.setOnClickListener(v -> showPersonalDataLoadFailure());
+            root.addView(warning);
+            addSpace(14);
+        }
+
         root.addView(trafficLightPanel());
 
         addSpace(16);
@@ -138,12 +151,18 @@ public class MainActivity extends Activity {
 
         addSpace(20);
         Button people = pillButton("👥 האנשים שלי  ·  " + config.contacts.size(), titleColor, Color.WHITE);
-        people.setOnClickListener(v -> showPeopleManager());
+        people.setOnClickListener(v -> {
+            if (config.personalDataLoadFailed()) showPersonalDataLoadFailure();
+            else showPeopleManager();
+        });
         root.addView(people);
 
         addSpace(10);
         Button messages = outlinedPillButton("✍ ההודעות המוכנות שלי");
-        messages.setOnClickListener(v -> showMessageManager());
+        messages.setOnClickListener(v -> {
+            if (config.personalDataLoadFailed()) showPersonalDataLoadFailure();
+            else showMessageManager();
+        });
         root.addView(messages);
 
         addSpace(24);
@@ -160,7 +179,12 @@ public class MainActivity extends Activity {
         external.setOnClickListener(v -> showExternalSupportHub());
         root.addView(external);
 
-        addSpace(20);
+        addSpace(12);
+        Button privacyButton = outlinedPillButton("🔒 פרטיות ואבטחת מידע");
+        privacyButton.setOnClickListener(v -> showPrivacyPolicy());
+        root.addView(privacyButton);
+
+        addSpace(10);
         TextView privacy = text("האנשים שלך נשמרים מוצפנים במכשיר בלבד • אין גישה מלאה לפנקס אנשי הקשר • אין חשבון • אין מעקב", 12, subTextColor, Typeface.NORMAL);
         privacy.setGravity(Gravity.CENTER);
         privacy.setPadding(dp(8), dp(8), dp(8), 0);
@@ -208,7 +232,7 @@ public class MainActivity extends Activity {
         circleLp.gravity = Gravity.CENTER;
         wrap.addView(circle, circleLp);
 
-        TextView count = text(countLabel(level), 12, Color.rgb(218, 225, 229), Typeface.BOLD);
+        TextView count = text(config.personalDataLoadFailed() ? "המעגל הפרטי נעול זמנית" : countLabel(level), 12, Color.rgb(218, 225, 229), Typeface.BOLD);
         count.setGravity(Gravity.CENTER);
         count.setPadding(0, dp(7), 0, 0);
         wrap.addView(count);
@@ -229,6 +253,10 @@ public class MainActivity extends Activity {
     }
 
     private void handleLevel(Level level) {
+        if (config.personalDataLoadFailed()) {
+            showPersonalDataLoadFailure();
+            return;
+        }
         List<AppConfig.SupportContact> eligible = config.contactsFor(level);
         if (eligible.isEmpty()) {
             showNoPersonalContact(level);
@@ -295,6 +323,10 @@ public class MainActivity extends Activity {
     }
 
     private void showPeopleManager() {
+        if (config.personalDataLoadFailed()) {
+            showPersonalDataLoadFailure();
+            return;
+        }
         LinearLayout box = dialogColumn();
         box.addView(dialogText("האנשים שלי", 22, Typeface.BOLD));
         box.addView(dialogText("כל אדם יכול להיות בירוק, בצהוב, באדום — או בכמה צבעים. אפשר להוסיף כמה אנשים שצריך; רק אנשים שאתה מוסיף נמצאים כאן.", 13, Typeface.NORMAL));
@@ -356,6 +388,10 @@ public class MainActivity extends Activity {
     }
 
     private void editContact(AppConfig.SupportContact c) {
+        if (config.personalDataLoadFailed()) {
+            showPersonalDataLoadFailure();
+            return;
+        }
         LinearLayout box = dialogColumn();
         box.addView(dialogText(c.name, 22, Typeface.BOLD));
         box.addView(dialogText("באילו כפתורי רמזור האדם הזה יופיע?", 14, Typeface.BOLD));
@@ -427,6 +463,10 @@ public class MainActivity extends Activity {
     }
 
     private void showMessageManager() {
+        if (config.personalDataLoadFailed()) {
+            showPersonalDataLoadFailure();
+            return;
+        }
         LinearLayout box = dialogColumn();
         box.addView(dialogText("ההודעות המוכנות שלי", 22, Typeface.BOLD));
         box.addView(dialogText("אפשר לערוך בזמן רגוע. ההודעה נפתחת אצל האדם שבחרת ורק אז אתה שולח.", 13, Typeface.NORMAL));
@@ -474,6 +514,7 @@ public class MainActivity extends Activity {
         addDialogSpace(box);
 
         Button manage = secondaryButton("בחר אילו קווי תמיכה יוצגו כאן");
+        manage.setEnabled(!config.personalDataLoadFailed());
         manage.setOnClickListener(v -> showOfficialManager());
         box.addView(manage);
 
@@ -481,6 +522,10 @@ public class MainActivity extends Activity {
     }
 
     private void showOfficialManager() {
+        if (config.personalDataLoadFailed()) {
+            Toast.makeText(this, "במצב הגנה אפשר להשתמש בקווי הסיוע, אבל לא לשנות הגדרות עד שהמעגל הפרטי נקרא מחדש או מאופס במפורש.", Toast.LENGTH_LONG).show();
+            return;
+        }
         LinearLayout box = dialogColumn();
         box.addView(dialogText("קווי תמיכה חיצוניים", 22, Typeface.BOLD));
         box.addView(dialogText("הם לעולם לא מחוברים אוטומטית לצבעי הרמזור. כאן רק בוחרים מה יוצג במסך הנפרד.", 13, Typeface.NORMAL));
@@ -529,6 +574,10 @@ public class MainActivity extends Activity {
     }
 
     private void showFirstSetup() {
+        if (config.personalDataLoadFailed()) {
+            showPersonalDataLoadFailure();
+            return;
+        }
         new AlertDialog.Builder(this)
                 .setTitle("מכינים את הרמזור בזמן רגוע")
                 .setMessage("קודם מוסיפים אנשים שסומכים עליהם. אחרי ההוספה בוחרים באילו צבעים כל אדם יופיע. שום גוף רשמי לא מחובר לרמזור.")
@@ -539,6 +588,10 @@ public class MainActivity extends Activity {
     }
 
     private void pickContact() {
+        if (config.personalDataLoadFailed()) {
+            showPersonalDataLoadFailure();
+            return;
+        }
         Intent intent = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {
@@ -552,6 +605,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (config.personalDataLoadFailed()) {
+            showPersonalDataLoadFailure();
+            return;
+        }
         if (requestCode != REQUEST_PICK_CONTACT || resultCode != RESULT_OK || data == null || data.getData() == null) return;
 
         Uri uri = data.getData();
@@ -585,6 +642,10 @@ public class MainActivity extends Activity {
     }
 
     private void addContactManually(String preName, String prePhone) {
+        if (config.personalDataLoadFailed()) {
+            showPersonalDataLoadFailure();
+            return;
+        }
         LinearLayout box = dialogColumn();
         EditText name = input("שם", preName, InputType.TYPE_CLASS_TEXT);
         EditText phone = input("מספר טלפון", prePhone, InputType.TYPE_CLASS_PHONE);
@@ -617,6 +678,10 @@ public class MainActivity extends Activity {
     }
 
     private void addContact(String name, String phone, String role) {
+        if (config.personalDataLoadFailed()) {
+            showPersonalDataLoadFailure();
+            return;
+        }
         if (digitsOnly(phone).length() < 7) {
             Toast.makeText(this, "לא נמצא מספר תקין.", Toast.LENGTH_LONG).show();
             return;
@@ -643,6 +708,49 @@ public class MainActivity extends Activity {
             if (normalizeComparable(c.phone).equals(d)) return true;
         }
         return false;
+    }
+
+    private void showPersonalDataLoadFailure() {
+        new AlertDialog.Builder(this)
+                .setTitle("המעגל הפרטי נעול להגנה")
+                .setMessage("האפליקציה לא הצליחה לקרוא את הנתונים המוצפנים של האנשים שלך. כדי לא לדרוס אותם בטעות, כל שינוי במעגל הפרטי נעול כרגע. אפשר לנסות לקרוא מחדש. קווי הסיוע ושירותי החירום הנפרדים עדיין זמינים. איפוס מאובטח מוחק רק את הנתונים המקומיים של האפליקציה שלא ניתן לקרוא — ורק לאחר אישור נוסף.")
+                .setPositiveButton("נסה שוב", (d, w) -> rebuild())
+                .setNeutralButton("קווי סיוע", (d, w) -> showExternalSupportHub())
+                .setNegativeButton("איפוס מאובטח", (d, w) -> confirmSecureReset())
+                .show();
+    }
+
+    private void confirmSecureReset() {
+        new AlertDialog.Builder(this)
+                .setTitle("לאפס את המעגל הפרטי?")
+                .setMessage("פעולה זו תמחק מהמכשיר את הנתונים המוצפנים המקומיים שלא ניתן לקרוא ותתחיל מעגל חדש וריק. היא לא מוחקת אנשי קשר מפנקס הטלפון. אי אפשר לשחזר את המעגל הישן מתוך האפליקציה אחרי האיפוס.")
+                .setPositiveButton("מחק והתחל מחדש", (d, w) -> {
+                    if (config.resetPersonalDataAfterLoadFailure()) {
+                        Toast.makeText(this, "האיפוס המאובטח הושלם. אפשר להגדיר מחדש את האנשים שלך.", Toast.LENGTH_LONG).show();
+                        rebuild();
+                        root.postDelayed(this::showFirstSetup, 350);
+                    } else {
+                        Toast.makeText(this, "האיפוס לא הושלם. הנתונים נשארו נעולים ולא נדרסו.", Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton("ביטול", null)
+                .show();
+    }
+
+    private void showPrivacyPolicy() {
+        LinearLayout box = dialogColumn();
+        box.addView(dialogText("פרטיות ואבטחת מידע", 22, Typeface.BOLD));
+        box.addView(dialogText("העיקרון: המידע האישי הדרוש להפעלה נשאר במכשיר ככל האפשר. אין חשבון משתמש, אין מערכת מעקב ואין שרת שמקבל את מעגל התמיכה הפרטי.", 14, Typeface.NORMAL));
+        box.addView(dialogText("מה נשמר במכשיר\n• האנשים שבחרת למעגל התמיכה.\n• השיוך שלהם ל־🟢 / 🟡 / 🔴.\n• יעד ה־SOS המדויק שבחרת.\n• הודעות והעדפות מקומיות.\n\nהנתונים האישיים נשמרים מוצפנים באמצעות Android Keystore ו־AES-GCM.", 14, Typeface.NORMAL));
+        box.addView(dialogText("הרשאות\nהאפליקציה אינה מבקשת לקרוא את כל אנשי הקשר, לקרוא או לקבל SMS, מיקום, מיקרופון או חיוג ישיר. SEND_SMS מתבקשת רק למסלול SOS הישיר שהמשתמש מפעיל במפורש ובוחר לו יעד פרטי מראש. ללא ההרשאה נשאר מסלול הודעה מוכנה וחיוג ידני.", 14, Typeface.NORMAL));
+        box.addView(dialogText("אינטרנט ומעקב\nלאפליקציית Android אין הרשאת Internet, אין analytics, אין פרסום ואין SDK מעקב. בחירת איש קשר נעשית דרך picker נקודתי או מספר ידני.", 14, Typeface.NORMAL));
+        box.addView(dialogText("גיבוי ומחיקה\nגיבוי אפליקטיבי חסום. אפשר להסיר אנשים או לנקות את המעגל מהמכשיר. הסרת האפליקציה מוחקת את נתוני האפליקציה המקומיים בהתאם להתנהגות Android.", 14, Typeface.NORMAL));
+        box.addView(dialogText("גבולות המוצר\nהאפליקציה אינה מאבחנת מצב רפואי או נפשי, אינה עוקבת אחריך ואינה מבטיחה שהודעה נקראה או שהנמען זמין. אישור שליחת SMS הוא אישור של מערכת המכשיר/הסלולר לבקשת השליחה — לא אישור קריאה. האפליקציה אינה תחליף לשירותי חירום או טיפול מקצועי.", 14, Typeface.NORMAL));
+
+        ScrollView privacyScroll = new ScrollView(this);
+        privacyScroll.setFillViewport(true);
+        privacyScroll.addView(box, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        new AlertDialog.Builder(this).setView(privacyScroll).setPositiveButton("סיום", null).show();
     }
 
     private void openWhatsApp(String phone, String message) {
@@ -841,5 +949,6 @@ public class MainActivity extends Activity {
         config = AppConfig.load(this);
         configureColors();
         buildScreen();
+        if (config.personalDataLoadFailed()) root.postDelayed(this::showPersonalDataLoadFailure, 250);
     }
 }
