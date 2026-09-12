@@ -1,0 +1,17 @@
+{
+  "name": "SOS Android Free Build",
+  "image": "saschpe/android-sdk:36-jdk17.0.19_10",
+  "containerUser": "root",
+  "remoteUser": "root",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "postCreateCommand": "bash .devcontainer/sos_build.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": []
+    }
+  }
+}

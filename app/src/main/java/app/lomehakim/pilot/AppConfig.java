@@ -87,12 +87,12 @@ final class AppConfig {
     String redMessage = "צריך עזרה עכשיו. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר או להסביר. בבקשה צור/י איתי קשר עכשיו.";
     String oneTapMessage = "צריך עזרה עכשיו. בבקשה צור/י איתי קשר מיד. קשה לי לדבר.";
 
-    // Kept only so installs upgrading from the earlier prototype can be read safely.
-    // The community pilot never performs privileged background/direct SMS sending.
+    // Kept only so installs upgrading from earlier development builds can be read safely.
     boolean oneTapSmsEnabled = false;
     String oneTapContactId = "";
 
     private final SecureStore store;
+    private boolean personalDataLoadFailed;
 
     private AppConfig(Context context) {
         store = new SecureStore(context);
@@ -102,12 +102,16 @@ final class AppConfig {
     static AppConfig load(Context context) {
         AppConfig c = new AppConfig(context);
         String raw = c.store.load();
+        if (c.store.lastLoadFailed()) {
+            c.personalDataLoadFailed = true;
+            return c;
+        }
         if (raw == null || raw.trim().isEmpty() || raw.trim().equals("[]")) return c;
         try {
             String t = raw.trim();
             if (t.startsWith("[")) {
                 JSONArray old = new JSONArray(t);
-                for (int i = 0; i < old.length() && c.contacts.size() < 8; i++) {
+                for (int i = 0; i < old.length(); i++) {
                     JSONObject o = old.optJSONObject(i);
                     if (o == null) continue;
                     String phone = o.optString("phone", "").trim();
@@ -116,14 +120,14 @@ final class AppConfig {
                                 "אדם קרוב", true, true, true));
                     }
                 }
-                c.save();
+                if (!c.save()) c.personalDataLoadFailed = true;
                 return c;
             }
 
             JSONObject root = new JSONObject(t);
             JSONArray arr = root.optJSONArray("contacts");
             if (arr != null) {
-                for (int i = 0; i < arr.length() && c.contacts.size() < 8; i++) {
+                for (int i = 0; i < arr.length(); i++) {
                     JSONObject o = arr.optJSONObject(i);
                     if (o == null) continue;
                     SupportContact sc = SupportContact.fromJson(o);
@@ -135,8 +139,7 @@ final class AppConfig {
             c.redMessage = root.optString("redMessage", c.redMessage);
             c.oneTapContactId = root.optString("oneTapContactId", "");
 
-            // Old builds could persist a direct-SMS toggle. Do not reactivate that restricted
-            // permission path when upgrading into the freely shareable community pilot.
+            // Never reactivate a persisted permission toggle when loading data.
             c.oneTapSmsEnabled = false;
 
             // Never migrate or infer a new SOS target. The exact previously selected private
@@ -148,11 +151,23 @@ final class AppConfig {
                 for (OfficialService s : c.services) s.enabled = enabled.optBoolean(s.id, s.enabled);
             }
         } catch (Exception ignored) {
+            // Decryption may succeed while the authenticated plaintext is still structurally
+            // unusable (for example after an interrupted legacy migration). Treat that as a
+            // personal-data load failure too; never overwrite the existing encrypted payload.
+            c.contacts.clear();
+            c.oneTapContactId = "";
+            c.oneTapSmsEnabled = false;
+            c.personalDataLoadFailed = true;
         }
         return c;
     }
 
+    boolean personalDataLoadFailed() {
+        return personalDataLoadFailed;
+    }
+
     boolean save() {
+        if (personalDataLoadFailed) return false;
         String previousTargetId = oneTapContactId;
         try {
             if (oneTapContact() == null) oneTapContactId = "";
@@ -180,7 +195,21 @@ final class AppConfig {
         }
     }
 
+    boolean resetPersonalDataAfterLoadFailure() {
+        if (!personalDataLoadFailed) return true;
+        // One destructive operation only. If the encrypted payload cannot be removed, remain
+        // locked. If removal succeeds, absence of a payload is already the canonical empty state;
+        // do not add a second write that could fail after the old data has been deleted.
+        if (!store.clear()) return false;
+        contacts.clear();
+        oneTapSmsEnabled = false;
+        oneTapContactId = "";
+        personalDataLoadFailed = false;
+        return true;
+    }
+
     boolean clearPersonalContacts() {
+        if (personalDataLoadFailed) return false;
         contacts.clear();
         oneTapSmsEnabled = false;
         oneTapContactId = "";
@@ -209,6 +238,7 @@ final class AppConfig {
     }
 
     void makePrimary(String contactId) {
+        if (personalDataLoadFailed) return;
         for (int i = 0; i < contacts.size(); i++) {
             if (contacts.get(i).id.equals(contactId)) {
                 SupportContact c = contacts.remove(i);
@@ -220,6 +250,7 @@ final class AppConfig {
     }
 
     void removeContact(String contactId) {
+        if (personalDataLoadFailed) return;
         for (int i = contacts.size() - 1; i >= 0; i--) {
             if (contacts.get(i).id.equals(contactId)) contacts.remove(i);
         }

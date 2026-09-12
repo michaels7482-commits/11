@@ -43,6 +43,14 @@ public class QuickHelpActivity extends Activity {
         config = AppConfig.load(this);
         handler = new Handler(Looper.getMainLooper());
 
+        // Never interpret an encrypted-store failure as "no contact configured". If the exact
+        // private target cannot be read, fail closed: do not send and do not infer another person.
+        if (config.personalDataLoadFailed()) {
+            Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PRIVATE_DATA_LOCKED");
+            showPrivateDataLocked();
+            return;
+        }
+
         // One-press SOS is allowed only for the exact private RED contact selected while calm.
         // If SEND_SMS was not granted, there is no SIM/default SMS subscription, or sending
         // fails, we degrade to a prepared composer/private alternatives. We never infer a new
@@ -63,6 +71,7 @@ public class QuickHelpActivity extends Activity {
     }
 
     private AppConfig.SupportContact explicitOneTapContact() {
+        if (config.personalDataLoadFailed()) return null;
         if (config.oneTapContactId == null || config.oneTapContactId.trim().isEmpty()) return null;
         AppConfig.SupportContact selected = config.contactById(config.oneTapContactId);
         return selected != null && selected.red ? selected : null;
@@ -86,9 +95,6 @@ public class QuickHelpActivity extends Activity {
             return false;
         }
 
-        // The per-attempt action is deliberately unguessable. On Android 13+ the dynamic
-        // receiver is also explicitly NOT_EXPORTED. On API 26-32, the random action plus the
-        // package-scoped immutable PendingIntent prevents a stable public broadcast target.
         currentSentAction = ACTION_SMS_SENT_BASE + "." + UUID.randomUUID();
         registerSentReceiver(currentSentAction);
         directTarget = contact;
@@ -103,8 +109,6 @@ public class QuickHelpActivity extends Activity {
 
         try {
             SmsManager manager = SmsManager.getSmsManagerForSubscriptionId(subscriptionId);
-            // Keep the direct alert to the single short organization-approved oneTapMessage.
-            // This avoids needlessly turning the distress alert into a multipart SMS.
             manager.sendTextMessage(contact.phone, null, config.oneTapMessage, sentIntent, null);
             Log.i(TAG, "ONE_PRESS_SMS_DISPATCH_REQUESTED");
             Toast.makeText(this, "שולח SOS ל־" + contact.name + "…", Toast.LENGTH_SHORT).show();
@@ -134,8 +138,6 @@ public class QuickHelpActivity extends Activity {
                 AppConfig.SupportContact target = directTarget;
                 stopWaitingForSms();
                 if (result == Activity.RESULT_OK) {
-                    // No personal data is written to logs; this marker exists so automated QA can
-                    // distinguish a completed direct-send callback from a crash or silent exit.
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=OK");
                     String name = target == null ? "האדם שבחרת" : target.name;
                     Toast.makeText(QuickHelpActivity.this, "הודעת ה־SOS יצאה מהמכשיר ל־" + name + ".", Toast.LENGTH_LONG).show();
@@ -150,8 +152,6 @@ public class QuickHelpActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(sentReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
-            // API 26–32 do not provide the export-flag overload. The action is randomized for
-            // every send attempt and the immutable PendingIntent is package-scoped.
             registerReceiver(sentReceiver, filter);
         }
     }
@@ -237,6 +237,11 @@ public class QuickHelpActivity extends Activity {
     }
 
     private void showQuickHelp() {
+        if (config.personalDataLoadFailed()) {
+            showPrivateDataLocked();
+            return;
+        }
+
         List<AppConfig.SupportContact> redContacts = config.contactsFor(MainActivity.Level.RED);
         if (redContacts.isEmpty()) {
             new AlertDialog.Builder(this)
@@ -249,10 +254,18 @@ public class QuickHelpActivity extends Activity {
             return;
         }
 
-        AppConfig.SupportContact first = redContacts.get(0);
-        String targetNote = explicitOneTapContact() == null
+        AppConfig.SupportContact selectedOneTap = explicitOneTapContact();
+        if (selectedOneTap == null && redContacts.size() > 1) {
+            // With several RED people and no exact one-press target, require an explicit choice
+            // instead of biasing the first contact in storage order.
+            showOtherRedContacts(redContacts);
+            return;
+        }
+
+        AppConfig.SupportContact first = selectedOneTap != null ? selectedOneTap : redContacts.get(0);
+        String targetNote = selectedOneTap == null
                 ? " אפשר להגדיר מראש יעד SOS בלחיצה אחת בווידג׳ט."
-                : " יעד ה־SOS שלך הוא " + explicitOneTapContact().name + ".";
+                : " יעד ה־SOS שלך הוא " + selectedOneTap.name + ".";
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("🔴 צריך עזרה עכשיו")
@@ -272,6 +285,19 @@ public class QuickHelpActivity extends Activity {
                 .create();
         dialog.setOnCancelListener(d -> finish());
         dialog.show();
+    }
+
+    private void showPrivateDataLocked() {
+        new AlertDialog.Builder(this)
+                .setTitle("ה־SOS הפרטי נעול להגנה")
+                .setMessage("לא ניתן לקרוא כרגע את המעגל הפרטי המוצפן, ולכן האפליקציה לא שולחת SOS ולא בוחרת אדם אחר במקומך. פתח את האפליקציה כדי לנסות שוב או לבצע איפוס מאובטח במפורש. קווי סיוע ושירותי חירום נשארים באזור הנפרד באפליקציה.")
+                .setPositiveButton("פתח את האפליקציה", (d, w) -> {
+                    startActivity(new Intent(this, MainActivity.class));
+                    finish();
+                })
+                .setNegativeButton("ביטול", (d, w) -> finish())
+                .setOnCancelListener(d -> finish())
+                .show();
     }
 
     private void showOtherRedContacts(List<AppConfig.SupportContact> contacts) {
