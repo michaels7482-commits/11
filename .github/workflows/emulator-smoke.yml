@@ -56,9 +56,6 @@ jobs:
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             sleep 2
 
-            # GitHub's headless Pixel image can occasionally show a system Quickstep ANR while
-            # the app under test is healthy behind it. Wait a few times; if the system launcher
-            # still hangs, close only Quickstep and explicitly re-focus our Activity.
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
             sleep 1
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
@@ -72,8 +69,7 @@ jobs:
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             sleep 1
 
-            # Fresh installs intentionally open a calm-time setup dialog. Exercise that exact
-            # path instead of dismissing it: add the first trusted person manually.
+            # Fresh install: add one trusted person manually.
             adb shell uiautomator dump /sdcard/initial.xml || true
             adb pull /sdcard/initial.xml initial.xml || true
             adb exec-out screencap -p > initial.png || true
@@ -95,7 +91,7 @@ jobs:
             python3 tools/ui_smoke.py tap-text 'שמור'
             sleep 1
 
-            # Home: production wording, explicit levels and private-circle ownership.
+            # Home: production wording and private-circle ownership.
             python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
             python3 tools/ui_smoke.py wait-text 'לחיצה אחת כשאין מילים'
             python3 tools/ui_smoke.py not-text 'פיילוט'
@@ -107,9 +103,18 @@ jobs:
             python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
             adb exec-out screencap -p > smoke-main.png
 
-            # Encrypted persistence must survive a process restart.
+            # Encrypted persistence is release-critical. Capture only ciphertext/metadata,
+            # never plaintext contact data, around the process restart so failures are diagnosable.
+            adb shell run-as app.lomehakim.sos sh -c 'ls -l shared_prefs; cat shared_prefs/support_circle_secure.xml' > secure-store-before-restart.txt 2>&1 || true
+            adb logcat -c
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
+            sleep 2
+            adb logcat -d -s LoMehakimStore:V AndroidRuntime:E '*:S' > secure-store-restart-logcat.txt || true
+            adb shell run-as app.lomehakim.sos sh -c 'ls -l shared_prefs; cat shared_prefs/support_circle_secure.xml' > secure-store-after-restart.txt 2>&1 || true
+            adb shell uiautomator dump /sdcard/after-restart.xml || true
+            adb pull /sdcard/after-restart.xml after-restart.xml || true
+            adb exec-out screencap -p > after-restart.png || true
             python3 tools/ui_smoke.py wait-text '1/8'
 
             # Official support stays separate from private distress controls.
@@ -131,8 +136,6 @@ jobs:
             adb shell input keyevent 4
 
             # Calm-time one-press setup: exact private RED target + SEND_SMS request.
-            # Headless permission-controller button labels vary by image/locale, so after
-            # capturing the actual system dialog we grant the same runtime permission with ADB.
             adb shell pm revoke app.lomehakim.sos android.permission.SEND_SMS || true
             adb shell dumpsys package app.lomehakim.sos > permission-before-setup.txt
             grep -q 'android.permission.SEND_SMS: granted=false' permission-before-setup.txt
@@ -153,8 +156,7 @@ jobs:
             adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
             grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
-            # One urgent launch now enters direct-send logic. A synthetic emulator success is
-            # accepted only when the app's privacy-safe RESULT_OK marker proves the callback.
+            # One urgent launch now enters direct-send logic.
             adb logcat -c
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
@@ -191,6 +193,11 @@ jobs:
             after-add.xml
             after-add-logcat.txt
             smoke-main.png
+            secure-store-before-restart.txt
+            secure-store-after-restart.txt
+            secure-store-restart-logcat.txt
+            after-restart.png
+            after-restart.xml
             smoke-red.png
             home.xml
             red.xml
