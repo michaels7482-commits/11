@@ -49,7 +49,8 @@ if web_manifest.get("short_name") != product["name"]:
 for key in ("green", "yellow", "red"):
     level = levels[key]
     must(f"Android {key} title", main + home + quick, level["title"])
-    must(f"Android {key} detail", main + home, level["detail"])
+    must(f"Android {key} full detail", main, level["detail"])
+    must(f"Android {key} short Home action", home, level["homeAction"])
     must(f"Android {key} message", app_config, level["message"])
     must(f"Web {key} title", web_index + web_app, html.escape(level["title"], quote=True))
     must(f"Web {key} detail", web_index, html.escape(level["detail"], quote=True))
