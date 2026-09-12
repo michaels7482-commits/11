@@ -1,17 +1,11 @@
 param(
-  [switch]$InstallAsService,
-  [switch]$NoService
+  [switch]$InstallAsService
 )
 
 $ErrorActionPreference = 'Stop'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $RepoRoot
 
-function Test-IsAdmin {
-  $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-  $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-  return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-}
 function Ensure-Winget {
   if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'winget is unavailable. Install Microsoft App Installer first.' }
 }
@@ -36,23 +30,16 @@ function Select-Java17 {
   if (-not $candidate) { throw "Temurin Java 17 was not found under $root" }
   $env:JAVA_HOME = $candidate.FullName
   $env:Path = "$(Join-Path $candidate.FullName 'bin');$env:Path"
-  [Environment]::SetEnvironmentVariable('JAVA_HOME',$candidate.FullName,'User')
+  [Environment]::SetEnvironmentVariable('SOS_JAVA_HOME',$candidate.FullName,'User')
   $line = ((& java -version 2>&1) | Select-Object -First 1).ToString()
   if ($line -notmatch 'version "17(\.|\")') { throw "Java 17 selection failed: $line" }
-}
-
-$UseService = -not $NoService
-if ($InstallAsService) { $UseService = $true }
-if ($UseService -and -not (Test-IsAdmin)) {
-  Write-Host 'Windows will ask once for administrator approval so the private runner can stay active.' -ForegroundColor Yellow
-  $args = @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"' + $PSCommandPath + '"'),'-InstallAsService')
-  $p = Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList $args -Wait -PassThru
-  exit $p.ExitCode
+  Write-Host "Selected Java 17: $($candidate.FullName)" -ForegroundColor Green
 }
 
 Write-Host 'SOS — Zero-Cost CI Setup' -ForegroundColor Cyan
 Write-Host '========================'
 Write-Host 'Private repository. No paid CI. Self-hosted GitHub minutes: 0.'
+Write-Host 'Default mode runs under your Windows user so Android SDK/emulator stay visible.'
 Write-Host ''
 $license = Read-Host 'Have you read and accepted the Android SDK License at https://developer.android.com/studio/terms ? Type YES to continue'
 if ($license -ne 'YES') { throw 'Setup stopped because Android SDK license acceptance is required.' }
@@ -88,8 +75,8 @@ if ([string]::IsNullOrWhiteSpace($token)) { throw 'GitHub returned an empty runn
 Write-Host 'Step 4/4 — register and start private SOS runner' -ForegroundColor Cyan
 try {
   $runnerScript = Join-Path $PSScriptRoot 'setup-self-hosted-runner.ps1'
-  if ($UseService) { & $runnerScript -RunnerToken $token -InstallAsService }
-  else { & $runnerScript -RunnerToken $token }
+  if ($InstallAsService) { & $runnerScript -RunnerToken $token -InstallAsService }
+  else { & $runnerScript -RunnerToken $token -StartForCurrentUser }
   if ($LASTEXITCODE -ne 0) { throw 'SOS self-hosted runner setup failed.' }
 } finally {
   $token = $null
@@ -100,8 +87,8 @@ try {
 Write-Host ''
 Write-Host 'SOS ZERO-COST SETUP PASS boundary:' -ForegroundColor Green
 Write-Host '- local Build + QA executed before runner registration'
-Write-Host '- private self-hosted runner registered'
-if ($UseService) { Write-Host '- private runner service started' }
+Write-Host '- private self-hosted runner registered and started'
+if (-not $InstallAsService) { Write-Host '- current-user startup launcher installed so Android SDK/emulator remain visible after logon' }
 Write-Host '- GitHub-hosted minutes used by this lane: 0'
-Write-Host '- emulator smoke is NOT claimed by this setup'
+Write-Host '- emulator smoke is NOT claimed by this setup; queued workflow will run it separately'
 Write-Host '- real-device/SIM direct-send is NOT claimed by this setup'
