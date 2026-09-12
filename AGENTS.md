@@ -27,12 +27,12 @@ As of 2026-09-12 the GitHub account has reached 100% of the included 2,000 GitHu
 
 This project must remain operable without asking Michael for payment credentials.
 
-- Do not enter, request, store, transmit, or ask Michael to provide a credit-card number, CVV, bank/payment credential, or billing authorization for development, CI, testing, research, temporary tooling, model access, hosting, or automation.
+- Never enter, request, store, transmit, paste, type, or ask Michael to provide a credit-card number, CVV, debit-card details, bank/payment credential, or billing authorization for development, CI, testing, research, temporary tooling, model access, hosting, or automation.
+- This no-card rule is absolute. General authorization to continue work, and even a future decision to use a paid service, never authorizes entering card details. Any future paid route must use a separate method that does not require Michael or the assistant to enter payment-card credentials.
 - Do not activate paid trials that require a card, automatic billing, pay-as-you-go, paid credits, spend budgets above $0, metered add-ons, or any service capable of later charging automatically.
 - Prefer local, open-source, self-hosted, genuinely free-tier, or already-authorized zero-cost routes. A “free trial” that requires payment details is not a valid free route.
 - If a provider reaches a quota/paywall/card screen, stop that provider path before payment setup and fail over to the best viable zero-cost route.
 - Never make the private repository public, weaken privacy, reduce safety, or lower evidence quality merely to obtain free infrastructure.
-- Any future paid purchase or payment-credential use requires Michael's new, explicit, specific approval for that exact purchase. Standing authorization to continue engineering work is not authorization to pay.
 
 ## Safety boundary
 The final SOS product still requires real-device Android testing with SIM/carrier behavior before public release. CI or emulator evidence never substitutes for that physical acceptance boundary.
