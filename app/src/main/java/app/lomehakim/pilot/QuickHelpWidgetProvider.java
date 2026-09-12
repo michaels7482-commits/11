@@ -25,6 +25,7 @@ public class QuickHelpWidgetProvider extends AppWidgetProvider {
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
+        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent);
         views.setOnClickPendingIntent(R.id.widget_help_button, pendingIntent);
         appWidgetManager.updateAppWidget(appWidgetId, views);
     }
