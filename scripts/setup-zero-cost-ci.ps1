@@ -4,6 +4,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$Repository = 'michaels7482-commits/11'
+$WorkflowFile = 'zero-cost-self-hosted.yml'
 Set-Location $RepoRoot
 
 function Ensure-Winget {
@@ -49,9 +51,9 @@ function Select-Java17 {
   Write-Host "Selected Java 17: $($candidate.FullName)" -ForegroundColor Green
 }
 function Wait-RunnerOnline {
-  param([string]$Repository,[string]$Label)
+  param([string]$RepositoryName,[string]$Label)
   for ($i=0; $i -lt 60; $i++) {
-    $raw = (& gh api "repos/$Repository/actions/runners?per_page=100" 2>&1 | Out-String)
+    $raw = (& gh api "repos/$RepositoryName/actions/runners?per_page=100" 2>&1 | Out-String)
     if ($LASTEXITCODE -eq 0) {
       $payload = $raw | ConvertFrom-Json
       $runner = @($payload.runners) | Where-Object {
@@ -66,6 +68,47 @@ function Wait-RunnerOnline {
   }
   throw "Runner registration/start completed locally, but GitHub did not report an ONLINE runner with label '$Label'."
 }
+function Invoke-FreshExactHeadVerification {
+  param([string]$RepositoryName,[string]$Workflow)
+
+  $branch = (& git branch --show-current).Trim()
+  $headSha = (& git rev-parse HEAD).Trim()
+  if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($headSha)) { throw 'Could not resolve the local Git HEAD for exact-head SOS verification.' }
+  if ([string]::IsNullOrWhiteSpace($branch)) { throw 'Detached HEAD is not allowed for the zero-cost SOS bootstrap.' }
+  if ($branch -ne 'main' -and $branch -notlike 'ci/*') { throw "Refusing to dispatch SOS self-hosted verification from untrusted branch '$branch'. Expected main or ci/**." }
+
+  Write-Host "Dispatching fresh SOS self-hosted verification for $branch @ $headSha" -ForegroundColor Cyan
+  & gh workflow run $Workflow --repo $RepositoryName --ref $branch -f mode=all
+  if ($LASTEXITCODE -ne 0) { throw 'Could not dispatch the fresh SOS self-hosted verification workflow.' }
+
+  $run = $null
+  for ($i=0; $i -lt 60; $i++) {
+    $json = (& gh run list --repo $RepositoryName --workflow $Workflow --branch $branch --event workflow_dispatch --limit 10 --json databaseId,headSha,status,conclusion,url 2>&1 | Out-String)
+    if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($json)) {
+      $runs = @($json | ConvertFrom-Json)
+      $run = $runs | Where-Object { $_.headSha -eq $headSha } | Select-Object -First 1
+      if ($run) { break }
+    }
+    Start-Sleep -Seconds 1
+  }
+  if (-not $run) { throw "GitHub accepted SOS workflow dispatch, but no workflow_dispatch run for exact head $headSha became visible." }
+
+  Write-Host "Fresh SOS exact-head run found: $($run.databaseId)" -ForegroundColor Green
+  & gh run watch $run.databaseId --repo $RepositoryName --exit-status
+  if ($LASTEXITCODE -ne 0) { throw "Fresh exact-head SOS self-hosted verification failed. Run: $($run.databaseId)" }
+
+  $finalJson = (& gh run view $run.databaseId --repo $RepositoryName --json headSha,status,conclusion,url 2>&1 | Out-String)
+  if ($LASTEXITCODE -ne 0) { throw "Could not read final SOS status for run $($run.databaseId)." }
+  $final = $finalJson | ConvertFrom-Json
+  if ($final.headSha -ne $headSha) { throw "SOS run $($run.databaseId) completed for unexpected head $($final.headSha); expected $headSha." }
+  if ($final.status -ne 'completed' -or $final.conclusion -ne 'success') { throw "SOS run $($run.databaseId) did not complete successfully: status=$($final.status), conclusion=$($final.conclusion)." }
+
+  return [pscustomobject]@{
+    RunId = [string]$run.databaseId
+    HeadSha = $headSha
+    Url = [string]$final.url
+  }
+}
 
 Write-Host 'SOS — Zero-Cost CI Setup' -ForegroundColor Cyan
 Write-Host '========================'
@@ -78,7 +121,7 @@ if ($license -ne 'YES') {
 }
 if ($license -ne 'YES') { throw 'Setup stopped because Android SDK license acceptance is required.' }
 
-Write-Host 'Step 1/4 — prerequisites' -ForegroundColor Cyan
+Write-Host 'Step 1/5 — prerequisites' -ForegroundColor Cyan
 Ensure-Package -Command 'git' -WingetId 'Git.Git' -Label 'Git for Windows'
 Ensure-Package -Command 'python' -WingetId 'Python.Python.3.13' -Label 'Python 3'
 Ensure-Package -Command 'node' -WingetId 'OpenJS.NodeJS' -Label 'Node.js'
@@ -89,13 +132,13 @@ Ensure-WingetId -WingetId 'EclipseAdoptium.Temurin.17.JDK' -Label 'Java 17 JDK'
 Refresh-Path
 Select-Java17
 
-Write-Host 'Step 2/4 — Android SDK + real local Build/QA' -ForegroundColor Cyan
+Write-Host 'Step 2/5 — Android SDK + real local Build/QA' -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot 'setup-android-sdk.ps1') -AcceptAndroidSdkLicense
 if ($LASTEXITCODE -ne 0) { throw 'Android SDK setup failed.' }
 & (Join-Path $PSScriptRoot 'local-ci.ps1') -Mode all
 if ($LASTEXITCODE -ne 0) { throw 'Local SOS Build/QA failed. Runner registration is blocked until this passes.' }
 
-Write-Host 'Step 3/4 — GitHub browser authorization' -ForegroundColor Cyan
+Write-Host 'Step 3/5 — GitHub browser authorization' -ForegroundColor Cyan
 & gh auth status --hostname github.com *> $null
 if ($LASTEXITCODE -ne 0) {
   Write-Host 'GitHub will open in the browser for one approval; no runner token needs to be copied.' -ForegroundColor Yellow
@@ -108,7 +151,7 @@ $tokenObj = $tokenJson | ConvertFrom-Json
 $token = [string]$tokenObj.token
 if ([string]::IsNullOrWhiteSpace($token)) { throw 'GitHub returned an empty runner token.' }
 
-Write-Host 'Step 4/4 — register/start private SOS runner + ONLINE verification' -ForegroundColor Cyan
+Write-Host 'Step 4/5 — register/start private SOS runner + ONLINE verification' -ForegroundColor Cyan
 try {
   $runnerScript = Join-Path $PSScriptRoot 'setup-self-hosted-runner.ps1'
   if ($InstallAsService) { & $runnerScript -RunnerToken $token -InstallAsService }
@@ -119,13 +162,17 @@ try {
   $tokenObj = $null
   $tokenJson = $null
 }
-$onlineRunner = Wait-RunnerOnline -Repository 'michaels7482-commits/11' -Label 'sos-zero-cost'
+$onlineRunner = Wait-RunnerOnline -RepositoryName $Repository -Label 'sos-zero-cost'
+
+Write-Host 'Step 5/5 — fresh exact-head Build + QA + emulator verification' -ForegroundColor Cyan
+$verification = Invoke-FreshExactHeadVerification -RepositoryName $Repository -Workflow $WorkflowFile
 
 Write-Host ''
-Write-Host 'SOS ZERO-COST SETUP PASS boundary:' -ForegroundColor Green
+Write-Host 'SOS ZERO-COST SETUP + VERIFICATION PASS boundary:' -ForegroundColor Green
 Write-Host '- local Build + QA executed before runner registration'
 Write-Host "- private self-hosted runner ONLINE verified by GitHub: $onlineRunner"
 if (-not $InstallAsService) { Write-Host '- current-user startup launcher installed so Android SDK/emulator remain visible after logon' }
+Write-Host "- exact-head self-hosted verification SUCCESS: run $($verification.RunId) @ $($verification.HeadSha)"
+Write-Host '- self-hosted workflow executed Build + QA + full API 35 emulator smoke'
 Write-Host '- GitHub-hosted minutes used by this lane: 0'
-Write-Host '- emulator smoke is NOT claimed by this setup; queued workflow will run it separately'
-Write-Host '- real-device/SIM direct-send is NOT claimed by this setup'
+Write-Host '- real-device/SIM direct-send remains separate and is NOT claimed by this setup'
