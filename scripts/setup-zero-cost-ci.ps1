@@ -35,6 +35,24 @@ function Select-Java17 {
   if ($line -notmatch 'version "17(\.|\")') { throw "Java 17 selection failed: $line" }
   Write-Host "Selected Java 17: $($candidate.FullName)" -ForegroundColor Green
 }
+function Wait-RunnerOnline {
+  param([string]$Repository,[string]$Label)
+  for ($i=0; $i -lt 60; $i++) {
+    $raw = (& gh api "repos/$Repository/actions/runners?per_page=100" 2>&1 | Out-String)
+    if ($LASTEXITCODE -eq 0) {
+      $payload = $raw | ConvertFrom-Json
+      $runner = @($payload.runners) | Where-Object {
+        $_.status -eq 'online' -and (@($_.labels | ForEach-Object { $_.name }) -contains $Label)
+      } | Select-Object -First 1
+      if ($runner) {
+        Write-Host "ONLINE runner verified by GitHub: $($runner.name) [$Label]" -ForegroundColor Green
+        return $runner.name
+      }
+    }
+    Start-Sleep -Seconds 1
+  }
+  throw "Runner registration/start completed locally, but GitHub did not report an ONLINE runner with label '$Label'."
+}
 
 Write-Host 'SOS — Zero-Cost CI Setup' -ForegroundColor Cyan
 Write-Host '========================'
@@ -75,7 +93,7 @@ $tokenObj = $tokenJson | ConvertFrom-Json
 $token = [string]$tokenObj.token
 if ([string]::IsNullOrWhiteSpace($token)) { throw 'GitHub returned an empty runner token.' }
 
-Write-Host 'Step 4/4 — register and start private SOS runner' -ForegroundColor Cyan
+Write-Host 'Step 4/4 — register/start private SOS runner + ONLINE verification' -ForegroundColor Cyan
 try {
   $runnerScript = Join-Path $PSScriptRoot 'setup-self-hosted-runner.ps1'
   if ($InstallAsService) { & $runnerScript -RunnerToken $token -InstallAsService }
@@ -86,11 +104,12 @@ try {
   $tokenObj = $null
   $tokenJson = $null
 }
+$onlineRunner = Wait-RunnerOnline -Repository 'michaels7482-commits/11' -Label 'sos-zero-cost'
 
 Write-Host ''
 Write-Host 'SOS ZERO-COST SETUP PASS boundary:' -ForegroundColor Green
 Write-Host '- local Build + QA executed before runner registration'
-Write-Host '- private self-hosted runner registered and started'
+Write-Host "- private self-hosted runner ONLINE verified by GitHub: $onlineRunner"
 if (-not $InstallAsService) { Write-Host '- current-user startup launcher installed so Android SDK/emulator remain visible after logon' }
 Write-Host '- GitHub-hosted minutes used by this lane: 0'
 Write-Host '- emulator smoke is NOT claimed by this setup; queued workflow will run it separately'
