@@ -22,6 +22,9 @@ import android.widget.Toast;
 /** Focused entry point for distress use. */
 public class HomeActivity extends Activity {
     private static final String PEER_SERVICE_URL = "https://halombulance.com/halom-bulance";
+    private static final String DISTRIBUTION_CONTACT_TYPE = "none";
+    private static final String DISTRIBUTION_CONTACT_LABEL = "יצירת קשר לקבלת האפליקציה";
+    private static final String DISTRIBUTION_CONTACT_VALUE = "";
 
     private int bg;
     private int text;
@@ -249,11 +252,54 @@ public class HomeActivity extends Activity {
     }
 
     private void showAccessInfo() {
-        new AlertDialog.Builder(this)
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
                 .setTitle("מידע ונגישות")
-                .setMessage("האפליקציה מיועדת לטובת כולם — לכל מי שצריך דרך פשוטה לבקש קשר כשקשה לדבר. אם לא הצלחת להשיג, להתקין או להפעיל את האפליקציה, אפשר לבקש סיוע מהאדם או מהגוף שהעביר לך אותה. בכל הפצה ניתן להגדיר גורם קשר מקומי בלי לשנות את מנגנון ה־SOS.\n\nהמטרה היא נגישות: כפתורים גדולים, עברית פשוטה, תמיכה בקורא מסך, ללא הבהוב, ללא פרסומות וללא מעקב.\n\nהאפליקציה אינה מחליפה שירות חירום או טיפול מקצועי.")
-                .setPositiveButton("הבנתי", null)
-                .show();
+                .setMessage("האפליקציה מיועדת לטובת כולם — לכל מי שצריך דרך פשוטה לבקש קשר כשקשה לדבר. אם לא הצלחת להשיג, להתקין או להפעיל את האפליקציה, אפשר לפנות לגורם ההפצה שמופיע כאן. בכל הפצה ניתן להחליף את גורם הקשר בלי לשנות את מנגנון ה־SOS.\n\nהמטרה היא נגישות: כפתורים גדולים, עברית פשוטה, תמיכה בקורא מסך, ללא הבהוב, ללא פרסומות וללא מעקב.\n\nהאפליקציה אינה מחליפה שירות חירום או טיפול מקצועי.");
+
+        if (!DISTRIBUTION_CONTACT_VALUE.trim().isEmpty() && !"none".equals(DISTRIBUTION_CONTACT_TYPE)) {
+            builder.setPositiveButton(DISTRIBUTION_CONTACT_LABEL, (d, w) -> openDistributionContact());
+            builder.setNegativeButton("חזרה", null);
+        } else {
+            builder.setPositiveButton("הבנתי", null);
+        }
+        builder.show();
+    }
+
+    private void openDistributionContact() {
+        String value = DISTRIBUTION_CONTACT_VALUE == null ? "" : DISTRIBUTION_CONTACT_VALUE.trim();
+        if (value.isEmpty() || "none".equals(DISTRIBUTION_CONTACT_TYPE)) return;
+
+        Intent intent;
+        switch (DISTRIBUTION_CONTACT_TYPE) {
+            case "phone":
+                intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(value)));
+                break;
+            case "whatsapp":
+                String digits = value.replaceAll("[^0-9]", "");
+                if (digits.startsWith("00")) digits = digits.substring(2);
+                if (digits.startsWith("0") && digits.length() >= 9) digits = "972" + digits.substring(1);
+                if (digits.isEmpty()) {
+                    Toast.makeText(this, "פרטי הקשר להפצה אינם תקינים.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + digits));
+                break;
+            case "email":
+                intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(value)));
+                break;
+            case "url":
+                intent = new Intent(Intent.ACTION_VIEW, Uri.parse(value));
+                break;
+            default:
+                Toast.makeText(this, "גורם ההפצה עדיין לא הוגדר.", Toast.LENGTH_LONG).show();
+                return;
+        }
+
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "לא נמצאה אפליקציה מתאימה ליצירת קשר.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private void openExternal(String url) {
