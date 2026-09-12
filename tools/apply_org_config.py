@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import html
 import json
 import re
 
@@ -8,6 +9,9 @@ CFG = ROOT / "org-config" / "content-he.json"
 APP_CONFIG = ROOT / "app" / "src" / "main" / "java" / "app" / "lomehakim" / "pilot" / "AppConfig.java"
 MAIN = ROOT / "app" / "src" / "main" / "java" / "app" / "lomehakim" / "pilot" / "MainActivity.java"
 QUICK = ROOT / "app" / "src" / "main" / "java" / "app" / "lomehakim" / "pilot" / "QuickHelpActivity.java"
+WEB_APP = ROOT / "web" / "app.js"
+WEB_INDEX = ROOT / "web" / "index.html"
+WEB_MANIFEST = ROOT / "web" / "manifest.webmanifest"
 
 
 def die(msg: str):
@@ -16,6 +20,10 @@ def die(msg: str):
 
 def jstr(value: str) -> str:
     return json.dumps(str(value), ensure_ascii=False)
+
+
+def hstr(value: str) -> str:
+    return html.escape(str(value), quote=True)
 
 
 def need(obj, path):
@@ -120,8 +128,62 @@ quick = quick.replace('"🔴 צריך עזרה עכשיו"', jstr("🔴 " + leve
 quick = quick.replace('"🔴 צריך עזרה עכשיו\\n"', jstr("🔴 " + levels["red"]["title"] + "\n"))
 QUICK.write_text(quick, encoding="utf-8")
 
+# Web companion: the same approved organization content must drive the PWA so an authorized
+# editor does not have to keep a second, easily-diverging copy of sensitive wording/numbers.
+web = WEB_APP.read_text(encoding="utf-8")
+web_services = []
+for s in services:
+    web_services.append({
+        "id": s["id"],
+        "name": s["name"],
+        "phone": s["phone"],
+        "whatsapp": s.get("whatsapp", ""),
+        "note": s.get("note", ""),
+    })
+web = regex_once(
+    web,
+    r'const OFFICIAL = \[.*?\];',
+    "const OFFICIAL = " + json.dumps(web_services, ensure_ascii=False, separators=(",", ":")) + ";",
+    "web official services",
+    flags=re.S,
+)
+web = regex_once(web, r"green:'[^']*'", "green:" + jstr(levels["green"]["message"]), "web green message")
+web = regex_once(web, r"yellow:'[^']*'", "yellow:" + jstr(levels["yellow"]["message"]), "web yellow message")
+web = regex_once(web, r"red:'[^']*'", "red:" + jstr(levels["red"]["message"]), "web red message")
+web = regex_once(
+    web,
+    r"function coordinationMessage\(\)\{return '.*?';\}",
+    "function coordinationMessage(){return " + jstr(coordination) + ";}",
+    "web coordination message",
+)
+web = regex_once(
+    web,
+    r"function levelMeta\(level\)\{return \{.*?\}\[level\];\}",
+    "function levelMeta(level){return {green:{symbol:'🟢',title:" + jstr(levels["green"]["title"]) + "},yellow:{symbol:'🟡',title:" + jstr(levels["yellow"]["title"]) + "},red:{symbol:'🔴',title:" + jstr(levels["red"]["title"]) + "}}[level];}",
+    "web level titles",
+)
+WEB_APP.write_text(web, encoding="utf-8")
+
+index = WEB_INDEX.read_text(encoding="utf-8")
+index = regex_once(index, r'<meta name="apple-mobile-web-app-title" content=".*?">', f'<meta name="apple-mobile-web-app-title" content="{hstr(product_name)}">', "web app title meta")
+index = regex_once(index, r'<title>.*?</title>', f'<title>{hstr(product_name)}</title>', "web title")
+index = regex_once(index, r'<div class="eyebrow">.*?</div>', f'<div class="eyebrow">{hstr(eyebrow)}</div>', "web eyebrow")
+index = regex_once(index, r'<h1>.*?</h1>', f'<h1>{hstr(product_name)}</h1>', "web h1")
+index = regex_once(index, r'(<section class="card intro">\s*<h2>).*?(</h2>)', rf'\g<1>{hstr(home_prompt)}\g<2>', "web home prompt", flags=re.S)
+for key, symbol in (("green", "🟢"), ("yellow", "🟡"), ("red", "🔴")):
+    pattern = rf'(<button class="level {key}" data-level="{key}"><span aria-hidden="true">{symbol}</span><span><b>).*?(</b><small>).*?(</small></span></button>)'
+    replacement = rf'\g<1>{hstr(levels[key]["title"])}\g<2>{hstr(levels[key]["detail"])}\g<3>'
+    index = regex_once(index, pattern, replacement, f"web {key} level", flags=re.S)
+WEB_INDEX.write_text(index, encoding="utf-8")
+
+manifest = json.loads(WEB_MANIFEST.read_text(encoding="utf-8"))
+manifest["name"] = product_name + " — לחצן תמיכה"
+manifest["short_name"] = product_name
+WEB_MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
 print("Organization content applied successfully")
 print(f"Product: {product_name}")
 print(f"Official services: {len(services)}")
 print(f"Emergency services: {len(emergency)}")
 print(f"One-tap SOS copy length: {len(one_tap_message)}")
+print("Targets: Android + Web/PWA")
