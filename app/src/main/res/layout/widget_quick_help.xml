@@ -1,26 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="6dp"
-    android:background="#B3261E"
+    android:padding="8dp"
+    android:background="@drawable/widget_sos_background"
+    android:contentDescription="@string/widget_sos_description"
     tools:ignore="Overdraw">
 
-    <!-- This is a RemoteViews home-screen widget, not an Activity content root. The solid
-         background is the actual SOS surface; the Activity-theme overdraw heuristic is a false
-         positive here. -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="28dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:importantForAccessibility="no">
+
+        <TextView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:background="@drawable/widget_beacon_red"
+            android:text="" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
+            android:text="SOS"
+            android:textColor="#F3F7F8"
+            android:textStyle="bold"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:background="@drawable/widget_beacon_blue"
+            android:text="" />
+    </LinearLayout>
+
     <TextView
         android:id="@+id/widget_help_button"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="6dp"
         android:gravity="center"
+        android:padding="8dp"
+        android:background="@drawable/widget_sos_button"
         android:text="@string/widget_sos_label"
         android:textColor="#FFFFFF"
         android:textStyle="bold"
         android:textSize="20sp"
         android:lineSpacingExtra="2dp"
-        android:contentDescription="@string/widget_sos_description" />
+        android:importantForAccessibility="no" />
 </LinearLayout>
