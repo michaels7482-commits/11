@@ -52,7 +52,7 @@ public class HomeActivity extends Activity {
         bg = dark ? Color.rgb(9, 26, 38) : Color.rgb(245, 249, 250);
         text = dark ? Color.rgb(243, 247, 248) : Color.rgb(16, 42, 58);
         sub = dark ? Color.rgb(181, 197, 205) : Color.rgb(70, 96, 111);
-        housing = dark ? Color.rgb(18, 31, 41) : Color.rgb(38, 45, 50);
+        housing = dark ? Color.rgb(15, 24, 31) : Color.rgb(34, 40, 45);
         accent = dark ? Color.rgb(116, 183, 227) : Color.rgb(14, 65, 108);
         getWindow().setStatusBarColor(dark ? Color.rgb(9, 26, 38) : Color.rgb(14, 65, 108));
     }
@@ -67,7 +67,9 @@ public class HomeActivity extends Activity {
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(dp(20), dp(22), dp(20), dp(26));
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        scroll.addView(root, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        scroll.addView(root, new ScrollView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView eyebrow = label("לחיצה אחת כשאין מילים", 13, sub, Typeface.BOLD);
         eyebrow.setGravity(Gravity.CENTER);
@@ -87,25 +89,24 @@ public class HomeActivity extends Activity {
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
         shell.setGravity(Gravity.CENTER);
-        shell.setPadding(dp(18), dp(18), dp(18), dp(20));
-        shell.setBackground(roundRect(housing, Color.argb(45, 255, 255, 255), 1, 36));
-        shell.setElevation(dp(6));
+        shell.setPadding(dp(18), dp(16), dp(18), dp(22));
+        shell.setBackground(roundRect(housing, Color.argb(55, 255, 255, 255), 1, 38));
+        shell.setElevation(dp(8));
+        shell.setContentDescription("רמזור תמיכה עם שלוש רמות. ללא הבהוב.");
 
-        TextView beacon = label("SOS", 12, Color.rgb(225, 232, 236), Typeface.BOLD);
-        beacon.setGravity(Gravity.CENTER);
-        beacon.setContentDescription("רמזור תמיכה. ללא הבהוב.");
-        LinearLayout.LayoutParams beaconLp = new LinearLayout.LayoutParams(dp(72), dp(30));
-        beaconLp.gravity = Gravity.CENTER;
-        beacon.setBackground(roundRect(Color.rgb(72, 82, 90), Color.TRANSPARENT, 0, 15));
-        shell.addView(beacon, beaconLp);
-        shell.addView(space(12));
-
+        shell.addView(buildStaticBeacon());
+        shell.addView(space(14));
         shell.addView(levelButton(MainActivity.Level.GREEN, "משהו מתחיל לעלות", "אני רוצה קשר מוקדם"));
-        shell.addView(space(12));
+        shell.addView(space(14));
         shell.addView(levelButton(MainActivity.Level.YELLOW, "קשה לי עכשיו", "אני צריך קשר בהקדם"));
-        shell.addView(space(12));
+        shell.addView(space(14));
         shell.addView(levelButton(MainActivity.Level.RED, "צריך עזרה עכשיו", "שלח עזרה לאדם שהוגדר מראש"));
-        root.addView(shell, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout.LayoutParams shellLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        shellLp.setMargins(dp(8), 0, dp(8), 0);
+        root.addView(shell, shellLp);
 
         root.addView(space(16));
         TextView trust = label("הצבעים פונים רק לאנשים שלך. שום גוף רשמי או שירות עמיתים לא מקבל לחיצה אוטומטית.", 13, sub, Typeface.BOLD);
@@ -116,7 +117,9 @@ public class HomeActivity extends Activity {
         root.addView(space(16));
         Button more = secondaryButton("🤝 עוד עזרה והגדרות");
         more.setOnClickListener(v -> showMoreHelpMenu());
-        root.addView(more, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(more, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
 
         root.addView(space(12));
         TextView publicBenefit = label("מיועד לטובת כולם • ללא פרסומות וללא מעקב", 12, sub, Typeface.NORMAL);
@@ -125,45 +128,83 @@ public class HomeActivity extends Activity {
         return scroll;
     }
 
+    private View buildStaticBeacon() {
+        LinearLayout beacon = new LinearLayout(this);
+        beacon.setOrientation(LinearLayout.HORIZONTAL);
+        beacon.setGravity(Gravity.CENTER);
+        beacon.setPadding(dp(12), dp(7), dp(12), dp(7));
+        beacon.setBackground(roundRect(Color.rgb(57, 65, 71), Color.argb(70, 255, 255, 255), 1, 20));
+        beacon.setContentDescription("צ'קלקת SOS סטטית אדום כחול. ללא הבהוב וללא אנימציה.");
+
+        TextView red = beaconDot(Color.rgb(197, 63, 63));
+        TextView blue = beaconDot(Color.rgb(52, 119, 182));
+        TextView sos = label("SOS", 12, Color.rgb(239, 244, 246), Typeface.BOLD);
+        sos.setGravity(Gravity.CENTER);
+        sos.setPadding(dp(8), 0, dp(8), 0);
+
+        beacon.addView(red, new LinearLayout.LayoutParams(dp(22), dp(22)));
+        beacon.addView(sos, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(24)));
+        beacon.addView(blue, new LinearLayout.LayoutParams(dp(22), dp(22)));
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.CENTER;
+        beacon.setLayoutParams(lp);
+        return beacon;
+    }
+
+    private TextView beaconDot(int color) {
+        TextView dot = new TextView(this);
+        dot.setBackground(oval(color));
+        dot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return dot;
+    }
+
     private View levelButton(MainActivity.Level level, String title, String detail) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(14), dp(10), dp(14), dp(10));
-        row.setMinimumHeight(dp(96));
+        row.setPadding(dp(14), dp(11), dp(14), dp(11));
+        row.setMinimumHeight(dp(104));
         row.setClickable(true);
         row.setFocusable(true);
-        row.setBackground(roundRect(Color.argb(24, 255, 255, 255), Color.argb(35, 255, 255, 255), 1, 26));
+        row.setBackground(roundRect(Color.argb(22, 255, 255, 255), Color.argb(42, 255, 255, 255), 1, 30));
         row.setContentDescription(title + ". " + detail);
 
         TextView light = new TextView(this);
         light.setGravity(Gravity.CENTER);
         light.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         light.setText(level == MainActivity.Level.GREEN ? "✓" : level == MainActivity.Level.YELLOW ? "!" : "SOS");
-        light.setTextSize(level == MainActivity.Level.RED ? 15 : 28);
+        light.setTextSize(level == MainActivity.Level.RED ? 16 : 30);
         light.setTextColor(level == MainActivity.Level.YELLOW ? Color.rgb(29, 37, 42) : Color.WHITE);
         light.setBackground(oval(level.color));
-        light.setElevation(dp(5));
-        light.setContentDescription("");
-        LinearLayout.LayoutParams lightLp = new LinearLayout.LayoutParams(dp(72), dp(72));
+        light.setElevation(dp(7));
+        light.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams lightLp = new LinearLayout.LayoutParams(dp(84), dp(84));
         lightLp.gravity = Gravity.CENTER_VERTICAL;
         row.addView(light, lightLp);
 
         LinearLayout copy = new LinearLayout(this);
         copy.setOrientation(LinearLayout.VERTICAL);
         copy.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        copy.setPadding(dp(14), 0, dp(4), 0);
-        TextView h = label(title, 19, Color.WHITE, Typeface.BOLD);
+        copy.setPadding(dp(16), 0, dp(4), 0);
+        TextView h = label(title, 20, Color.WHITE, Typeface.BOLD);
         TextView d = label(detail, 13, Color.rgb(218, 225, 229), Typeface.NORMAL);
         copy.addView(h);
         copy.addView(d);
-        row.addView(copy, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(copy, new LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f));
 
         row.setOnClickListener(v -> {
             if (level == MainActivity.Level.RED) {
                 startActivity(new Intent(this, QuickHelpActivity.class));
             } else {
-                String nextAction = level == MainActivity.Level.GREEN ? MainActivity.ACTION_GREEN : MainActivity.ACTION_YELLOW;
+                String nextAction = level == MainActivity.Level.GREEN
+                        ? MainActivity.ACTION_GREEN
+                        : MainActivity.ACTION_YELLOW;
                 startActivity(new Intent(this, MainActivity.class).setAction(nextAction));
             }
         });
@@ -256,7 +297,9 @@ public class HomeActivity extends Activity {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
         g.setCornerRadius(dp(radiusDp));
-        if (strokeWidthDp > 0 && stroke != Color.TRANSPARENT) g.setStroke(dp(strokeWidthDp), stroke);
+        if (strokeWidthDp > 0 && stroke != Color.TRANSPARENT) {
+            g.setStroke(dp(strokeWidthDp), stroke);
+        }
         return g;
     }
 
@@ -264,7 +307,7 @@ public class HomeActivity extends Activity {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
         g.setColor(fill);
-        g.setStroke(dp(3), Color.argb(75, 255, 255, 255));
+        g.setStroke(dp(3), Color.argb(80, 255, 255, 255));
         return g;
     }
 
