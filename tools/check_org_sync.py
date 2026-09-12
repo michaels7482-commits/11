@@ -70,14 +70,21 @@ for service in cfg["emergencyServices"]:
     must(f"Android emergency {service['name']}", main, service["name"])
     must(f"Android emergency {service['phone']}", main, service["phone"])
 
-# Pending services may be named in the peer-support explanation, but their unverified
-# phone/WhatsApp values must remain quarantined from runtime UI.
-for service in cfg.get("pendingOfficialServices", []):
-    must(f"Pending service name is explainable {service['id']}", home + json.dumps(cfg, ensure_ascii=False), service["name"])
+pending_by_id = {s["id"]: s for s in cfg.get("pendingOfficialServices", [])}
+featured_pending = community.get("featuredPendingIds", [])
+for service_id in featured_pending:
+    if service_id not in pending_by_id:
+        raise SystemExit(f"ORG SYNC FAIL: featured pending peer service missing from pendingOfficialServices: {service_id}")
+    must(f"Featured peer service name {service_id}", home, pending_by_id[service_id]["name"])
+
+# Unverified contacts must never leak into runtime Home, even when the service name is featured.
+for service in pending_by_id.values():
     if service.get("verificationStatus") != "official-source":
-        if str(service.get("phone", "")) and str(service["phone"]) in home:
+        phone = str(service.get("phone", ""))
+        whatsapp = str(service.get("whatsapp", ""))
+        if phone and phone in home:
             raise SystemExit(f"ORG SYNC FAIL: unverified phone leaked into Home runtime for {service['id']}")
-        if str(service.get("whatsapp", "")) and str(service["whatsapp"]) in home:
+        if whatsapp and whatsapp in home:
             raise SystemExit(f"ORG SYNC FAIL: unverified WhatsApp leaked into Home runtime for {service['id']}")
 
-print("ORG SYNC PASS: one approved content source drives focused Home + Android management + Web/PWA")
+print("ORG SYNC PASS: focused Home + Android management + Web/PWA share approved content; pending peer contacts quarantined")
