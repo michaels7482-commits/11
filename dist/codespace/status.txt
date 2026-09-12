@@ -1,0 +1,5 @@
+timestamp_utc=2026-09-12T16:58:03Z
+source_branch=ci/sos-codespaces-free-build
+source_sha=9f609f3ac771cb40d0820dbc705099f90b47b1a7
+exit_code=0
+result=PASS

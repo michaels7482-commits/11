@@ -1,0 +1,484 @@
+
+===== Environment =====
+Get:1 http://security.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+Get:2 http://archive.ubuntu.com/ubuntu resolute InRelease [136 kB]
+Get:3 http://security.ubuntu.com/ubuntu resolute-security/restricted amd64 Packages [493 kB]
+Get:4 http://security.ubuntu.com/ubuntu resolute-security/multiverse amd64 Packages [13.6 kB]
+Get:5 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages [579 kB]
+Get:6 http://security.ubuntu.com/ubuntu resolute-security/universe amd64 Packages [212 kB]
+Get:7 http://archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+Get:8 http://archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+Get:9 http://archive.ubuntu.com/ubuntu resolute/main amd64 Packages [1,874 kB]
+Get:10 http://archive.ubuntu.com/ubuntu resolute/multiverse amd64 Packages [352 kB]
+Get:11 http://archive.ubuntu.com/ubuntu resolute/universe amd64 Packages [20.1 MB]
+Get:12 http://archive.ubuntu.com/ubuntu resolute/restricted amd64 Packages [189 kB]
+Get:13 http://archive.ubuntu.com/ubuntu resolute-updates/restricted amd64 Packages [505 kB]
+Get:14 http://archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64 Packages [14.6 kB]
+Get:15 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages [745 kB]
+Get:16 http://archive.ubuntu.com/ubuntu resolute-updates/universe amd64 Packages [359 kB]
+Get:17 http://archive.ubuntu.com/ubuntu resolute-backports/universe amd64 Packages [3,306 B]
+Fetched 26.0 MB in 2s (10.5 MB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+unzip is already the newest version (6.0-29ubuntu1).
+ca-certificates is already the newest version (20260601~26.04.1).
+Solving dependencies...
+The following additional packages will be installed:
+  libada-url0-3 libcares2 libcurl3t64-gnutls libcurl4t64 libicu78 libllhttp9.3
+  libnode127 libpython3-stdlib libpython3.14-minimal libpython3.14-stdlib
+  libsimdjson29 libsimdutf31 libuv1t64 media-types netbase node-acorn
+  node-balanced-match node-brace-expansion node-cjs-module-lexer node-corepack
+  node-debug node-llhttp node-lru-cache node-minimatch node-ms node-semver
+  node-undici node-xtend python3-minimal python3.14 python3.14-minimal
+Suggested packages:
+  npm python3-doc python3-tk python3-venv python3.14-venv python3.14-doc
+  binfmt-support
+Recommended packages:
+  nodejs-doc
+The following NEW packages will be installed:
+  libada-url0-3 libcares2 libicu78 libllhttp9.3 libnode127 libpython3-stdlib
+  libpython3.14-minimal libpython3.14-stdlib libsimdjson29 libsimdutf31
+  libuv1t64 media-types netbase node-acorn node-balanced-match
+  node-brace-expansion node-cjs-module-lexer node-corepack node-debug
+  node-llhttp node-lru-cache node-minimatch node-ms node-semver node-undici
+  node-xtend nodejs python3 python3-minimal python3.14 python3.14-minimal
+The following packages will be upgraded:
+  curl libcurl3t64-gnutls libcurl4t64
+3 upgraded, 31 newly installed, 0 to remove and 51 not upgraded.
+Need to get 38.4 MB of archives.
+After this operation, 150 MB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libpython3.14-minimal amd64 3.14.4-1ubuntu0.2 [916 kB]
+Get:2 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 python3.14-minimal amd64 3.14.4-1ubuntu0.2 [2,579 kB]
+Get:3 http://archive.ubuntu.com/ubuntu resolute/main amd64 python3-minimal amd64 3.14.3-0ubuntu2 [25.8 kB]
+Get:4 http://archive.ubuntu.com/ubuntu resolute/main amd64 media-types all 14.0.0build1 [31.4 kB]
+Get:5 http://archive.ubuntu.com/ubuntu resolute/main amd64 netbase all 6.5build1 [13.0 kB]
+Get:6 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libpython3.14-stdlib amd64 3.14.4-1ubuntu0.2 [2,415 kB]
+Get:7 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 python3.14 amd64 3.14.4-1ubuntu0.2 [830 kB]
+Get:8 http://archive.ubuntu.com/ubuntu resolute/main amd64 libpython3-stdlib amd64 3.14.3-0ubuntu2 [8,476 B]
+Get:9 http://archive.ubuntu.com/ubuntu resolute/main amd64 python3 amd64 3.14.3-0ubuntu2 [22.9 kB]
+Get:10 http://archive.ubuntu.com/ubuntu resolute/main amd64 libuv1t64 amd64 1.51.0-2ubuntu1 [103 kB]
+Get:11 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 curl amd64 8.18.0-1ubuntu2.5 [272 kB]
+Get:12 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libcurl4t64 amd64 8.18.0-1ubuntu2.5 [427 kB]
+Get:13 http://archive.ubuntu.com/ubuntu resolute/main amd64 libsimdutf31 amd64 8.0.0-1 [147 kB]
+Get:14 http://archive.ubuntu.com/ubuntu resolute/universe amd64 libada-url0-3 amd64 3.4.3-1 [241 kB]
+Get:15 http://archive.ubuntu.com/ubuntu resolute/main amd64 libcares2 amd64 1.34.6-1 [102 kB]
+Get:16 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libcurl3t64-gnutls amd64 8.18.0-1ubuntu2.5 [419 kB]
+Get:17 http://archive.ubuntu.com/ubuntu resolute/main amd64 libicu78 amd64 78.2-2ubuntu1 [11.5 MB]
+Get:18 http://archive.ubuntu.com/ubuntu resolute/universe amd64 libllhttp9.3 amd64 9.3.3~really9.3.0+~cs12.11.8-3build1 [30.3 kB]
+Get:19 http://archive.ubuntu.com/ubuntu resolute/universe amd64 libsimdjson29 amd64 4.2.4-1 [82.1 kB]
+Get:20 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-corepack all 0.24.0-5build1 [761 kB]
+Get:21 http://archive.ubuntu.com/ubuntu resolute/universe amd64 nodejs amd64 22.22.1+dfsg+~cs22.19.15-1ubuntu1 [367 kB]
+Get:22 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-xtend all 4.0.2-3 [3,902 B]
+Get:23 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-acorn all 8.16.0+ds+~cs25.18.7-4 [121 kB]
+Get:24 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-cjs-module-lexer all 1.2.3+dfsg-1 [32.1 kB]
+Get:25 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-balanced-match all 2.0.0-1 [4,910 B]
+Get:26 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-brace-expansion all 2.0.1+~1.1.0-2 [8,172 B]
+Get:27 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-minimatch all 9.0.3-6 [78.0 kB]
+Get:28 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-ms all 2.1.3+~cs0.7.31-3 [5,738 B]
+Get:29 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-debug all 4.4.3+~4.1.13-1 [16.8 kB]
+Get:30 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-lru-cache all 10.0.1-3 [61.9 kB]
+Get:31 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-semver all 7.6.1+~7.5.8-2 [45.2 kB]
+Get:32 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-llhttp all 9.3.3~really9.3.0+~cs12.11.8-3build1 [159 kB]
+Get:33 http://archive.ubuntu.com/ubuntu resolute/universe amd64 node-undici all 7.18.2+dfsg+~cs3.2.0-1build1 [394 kB]
+Get:34 http://archive.ubuntu.com/ubuntu resolute/universe amd64 libnode127 amd64 22.22.1+dfsg+~cs22.19.15-1ubuntu1 [16.2 MB]
+Fetched 38.4 MB in 1s (49.4 MB/s)
+Selecting previously unselected package libpython3.14-minimal:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 13701 files and directories currently installed.)
+Preparing to unpack .../libpython3.14-minimal_3.14.4-1ubuntu0.2_amd64.deb ...
+Unpacking libpython3.14-minimal:amd64 (3.14.4-1ubuntu0.2) ...
+Selecting previously unselected package python3.14-minimal.
+Preparing to unpack .../python3.14-minimal_3.14.4-1ubuntu0.2_amd64.deb ...
+Unpacking python3.14-minimal (3.14.4-1ubuntu0.2) ...
+Setting up libpython3.14-minimal:amd64 (3.14.4-1ubuntu0.2) ...
+Setting up python3.14-minimal (3.14.4-1ubuntu0.2) ...
+Selecting previously unselected package python3-minimal.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 14047 files and directories currently installed.)
+Preparing to unpack .../0-python3-minimal_3.14.3-0ubuntu2_amd64.deb ...
+Unpacking python3-minimal (3.14.3-0ubuntu2) ...
+Selecting previously unselected package media-types.
+Preparing to unpack .../1-media-types_14.0.0build1_all.deb ...
+Unpacking media-types (14.0.0build1) ...
+Selecting previously unselected package netbase.
+Preparing to unpack .../2-netbase_6.5build1_all.deb ...
+Unpacking netbase (6.5build1) ...
+Selecting previously unselected package libpython3.14-stdlib:amd64.
+Preparing to unpack .../3-libpython3.14-stdlib_3.14.4-1ubuntu0.2_amd64.deb ...
+Unpacking libpython3.14-stdlib:amd64 (3.14.4-1ubuntu0.2) ...
+Selecting previously unselected package python3.14.
+Preparing to unpack .../4-python3.14_3.14.4-1ubuntu0.2_amd64.deb ...
+Unpacking python3.14 (3.14.4-1ubuntu0.2) ...
+Selecting previously unselected package libpython3-stdlib:amd64.
+Preparing to unpack .../5-libpython3-stdlib_3.14.3-0ubuntu2_amd64.deb ...
+Unpacking libpython3-stdlib:amd64 (3.14.3-0ubuntu2) ...
+Setting up python3-minimal (3.14.3-0ubuntu2) ...
+Selecting previously unselected package python3.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 14521 files and directories currently installed.)
+Preparing to unpack .../00-python3_3.14.3-0ubuntu2_amd64.deb ...
+Unpacking python3 (3.14.3-0ubuntu2) ...
+Selecting previously unselected package libuv1t64:amd64.
+Preparing to unpack .../01-libuv1t64_1.51.0-2ubuntu1_amd64.deb ...
+Unpacking libuv1t64:amd64 (1.51.0-2ubuntu1) ...
+Preparing to unpack .../02-curl_8.18.0-1ubuntu2.5_amd64.deb ...
+Unpacking curl (8.18.0-1ubuntu2.5) over (8.18.0-1ubuntu2.3) ...
+Preparing to unpack .../03-libcurl4t64_8.18.0-1ubuntu2.5_amd64.deb ...
+Unpacking libcurl4t64:amd64 (8.18.0-1ubuntu2.5) over (8.18.0-1ubuntu2.3) ...
+Selecting previously unselected package libsimdutf31:amd64.
+Preparing to unpack .../04-libsimdutf31_8.0.0-1_amd64.deb ...
+Unpacking libsimdutf31:amd64 (8.0.0-1) ...
+Selecting previously unselected package libada-url0-3:amd64.
+Preparing to unpack .../05-libada-url0-3_3.4.3-1_amd64.deb ...
+Unpacking libada-url0-3:amd64 (3.4.3-1) ...
+Selecting previously unselected package libcares2:amd64.
+Preparing to unpack .../06-libcares2_1.34.6-1_amd64.deb ...
+Unpacking libcares2:amd64 (1.34.6-1) ...
+Preparing to unpack .../07-libcurl3t64-gnutls_8.18.0-1ubuntu2.5_amd64.deb ...
+Unpacking libcurl3t64-gnutls:amd64 (8.18.0-1ubuntu2.5) over (8.18.0-1ubuntu2.3) ...
+Selecting previously unselected package libicu78:amd64.
+Preparing to unpack .../08-libicu78_78.2-2ubuntu1_amd64.deb ...
+Unpacking libicu78:amd64 (78.2-2ubuntu1) ...
+Selecting previously unselected package libllhttp9.3.
+Preparing to unpack .../09-libllhttp9.3_9.3.3~really9.3.0+~cs12.11.8-3build1_amd64.deb ...
+Unpacking libllhttp9.3 (9.3.3~really9.3.0+~cs12.11.8-3build1) ...
+Selecting previously unselected package libsimdjson29:amd64.
+Preparing to unpack .../10-libsimdjson29_4.2.4-1_amd64.deb ...
+Unpacking libsimdjson29:amd64 (4.2.4-1) ...
+Selecting previously unselected package node-corepack.
+Preparing to unpack .../11-node-corepack_0.24.0-5build1_all.deb ...
+Unpacking node-corepack (0.24.0-5build1) ...
+Selecting previously unselected package nodejs.
+Preparing to unpack .../12-nodejs_22.22.1+dfsg+~cs22.19.15-1ubuntu1_amd64.deb ...
+Unpacking nodejs (22.22.1+dfsg+~cs22.19.15-1ubuntu1) ...
+Selecting previously unselected package node-xtend.
+Preparing to unpack .../13-node-xtend_4.0.2-3_all.deb ...
+Unpacking node-xtend (4.0.2-3) ...
+Selecting previously unselected package node-acorn.
+Preparing to unpack .../14-node-acorn_8.16.0+ds+~cs25.18.7-4_all.deb ...
+Unpacking node-acorn (8.16.0+ds+~cs25.18.7-4) ...
+Selecting previously unselected package node-cjs-module-lexer.
+Preparing to unpack .../15-node-cjs-module-lexer_1.2.3+dfsg-1_all.deb ...
+Unpacking node-cjs-module-lexer (1.2.3+dfsg-1) ...
+Selecting previously unselected package node-balanced-match.
+Preparing to unpack .../16-node-balanced-match_2.0.0-1_all.deb ...
+Unpacking node-balanced-match (2.0.0-1) ...
+Selecting previously unselected package node-brace-expansion.
+Preparing to unpack .../17-node-brace-expansion_2.0.1+~1.1.0-2_all.deb ...
+Unpacking node-brace-expansion (2.0.1+~1.1.0-2) ...
+Selecting previously unselected package node-minimatch.
+Preparing to unpack .../18-node-minimatch_9.0.3-6_all.deb ...
+Unpacking node-minimatch (9.0.3-6) ...
+Selecting previously unselected package node-ms.
+Preparing to unpack .../19-node-ms_2.1.3+~cs0.7.31-3_all.deb ...
+Unpacking node-ms (2.1.3+~cs0.7.31-3) ...
+Selecting previously unselected package node-debug.
+Preparing to unpack .../20-node-debug_4.4.3+~4.1.13-1_all.deb ...
+Unpacking node-debug (4.4.3+~4.1.13-1) ...
+Selecting previously unselected package node-lru-cache.
+Preparing to unpack .../21-node-lru-cache_10.0.1-3_all.deb ...
+Unpacking node-lru-cache (10.0.1-3) ...
+Selecting previously unselected package node-semver.
+Preparing to unpack .../22-node-semver_7.6.1+~7.5.8-2_all.deb ...
+Unpacking node-semver (7.6.1+~7.5.8-2) ...
+Selecting previously unselected package node-llhttp.
+Preparing to unpack .../23-node-llhttp_9.3.3~really9.3.0+~cs12.11.8-3build1_all.deb ...
+Unpacking node-llhttp (9.3.3~really9.3.0+~cs12.11.8-3build1) ...
+Selecting previously unselected package node-undici.
+Preparing to unpack .../24-node-undici_7.18.2+dfsg+~cs3.2.0-1build1_all.deb ...
+Unpacking node-undici (7.18.2+dfsg+~cs3.2.0-1build1) ...
+Selecting previously unselected package libnode127:amd64.
+Preparing to unpack .../25-libnode127_22.22.1+dfsg+~cs22.19.15-1ubuntu1_amd64.deb ...
+Unpacking libnode127:amd64 (22.22.1+dfsg+~cs22.19.15-1ubuntu1) ...
+Setting up media-types (14.0.0build1) ...
+Setting up node-lru-cache (10.0.1-3) ...
+Setting up libcurl4t64:amd64 (8.18.0-1ubuntu2.5) ...
+Setting up libuv1t64:amd64 (1.51.0-2ubuntu1) ...
+Setting up libcurl3t64-gnutls:amd64 (8.18.0-1ubuntu2.5) ...
+Setting up node-cjs-module-lexer (1.2.3+dfsg-1) ...
+Setting up libicu78:amd64 (78.2-2ubuntu1) ...
+Setting up libsimdutf31:amd64 (8.0.0-1) ...
+Setting up libsimdjson29:amd64 (4.2.4-1) ...
+Setting up node-balanced-match (2.0.0-1) ...
+Setting up node-brace-expansion (2.0.1+~1.1.0-2) ...
+Setting up libcares2:amd64 (1.34.6-1) ...
+Setting up libllhttp9.3 (9.3.3~really9.3.0+~cs12.11.8-3build1) ...
+Setting up libada-url0-3:amd64 (3.4.3-1) ...
+Setting up netbase (6.5build1) ...
+Setting up curl (8.18.0-1ubuntu2.5) ...
+Setting up node-minimatch (9.0.3-6) ...
+Setting up node-xtend (4.0.2-3) ...
+Setting up libpython3.14-stdlib:amd64 (3.14.4-1ubuntu0.2) ...
+Setting up python3.14 (3.14.4-1ubuntu0.2) ...
+Setting up libpython3-stdlib:amd64 (3.14.3-0ubuntu2) ...
+Setting up python3 (3.14.3-0ubuntu2) ...
+Setting up node-acorn (8.16.0+ds+~cs25.18.7-4) ...
+Setting up node-ms (2.1.3+~cs0.7.31-3) ...
+Setting up node-corepack (0.24.0-5build1) ...
+Setting up node-debug (4.4.3+~4.1.13-1) ...
+Setting up libnode127:amd64 (22.22.1+dfsg+~cs22.19.15-1ubuntu1) ...
+Setting up nodejs (22.22.1+dfsg+~cs22.19.15-1ubuntu1) ...
+update-alternatives: using /usr/bin/nodejs to provide /usr/bin/js (js) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/js.1.gz because associated file /usr/share/man/man1/nodejs.1.gz (of link group js) does not exist
+Setting up node-semver (7.6.1+~7.5.8-2) ...
+Setting up node-llhttp (9.3.3~really9.3.0+~cs12.11.8-3build1) ...
+Setting up node-undici (7.18.2+dfsg+~cs3.2.0-1build1) ...
+Processing triggers for libc-bin (2.43-2ubuntu2) ...
+openjdk version "17.0.19" 2026-04-21
+OpenJDK Runtime Environment Temurin-17.0.19+10 (build 17.0.19+10)
+OpenJDK 64-Bit Server VM Temurin-17.0.19+10 (build 17.0.19+10, mixed mode, sharing)
+Python 3.14.4
+v22.22.1
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Use Android CLI instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+
+22.0
+
+ANDROID_SDK_ROOT=/opt/android-sdk-linux
+
+===== Gradle 8.13 =====
+
+Welcome to Gradle 8.13!
+
+Here are the highlights of this release:
+ - Daemon JVM auto-provisioning
+ - Enhancements for Scala plugin and JUnit testing
+ - Improvements for build authors and plugin developers
+
+For more details see https://docs.gradle.org/8.13/release-notes.html
+
+
+------------------------------------------------------------
+Gradle 8.13
+------------------------------------------------------------
+
+Build time:    2025-02-25 09:22:14 UTC
+Revision:      073314332697ba45c16c0a0ce1891fa6794179ff
+
+Kotlin:        2.0.21
+Groovy:        3.0.22
+Ant:           Apache Ant(TM) version 1.10.15 compiled on August 25 2024
+Launcher JVM:  17.0.19 (Eclipse Adoptium 17.0.19+10)
+Daemon JVM:    /opt/java/openjdk (no JDK specified, using current Java home)
+OS:            Linux 6.8.0-1064-azure amd64
+
+
+===== Apply organization content =====
+Organization content applied successfully
+Product: לא מחכים לקצה
+Official services: 4
+Emergency services: 2
+One-tap SOS copy length: 55
+Targets: Android + Web/PWA
+
+===== Production identity and SDK gate =====
+
+===== 77-point release gate =====
+PASS 01 backup disabled
+PASS 02 cleartext disabled
+PASS 03 data extraction rules present
+PASS 04 legacy backup rules present
+PASS 05 no INTERNET permission
+PASS 06 no broad contacts permission
+PASS 07 SOS has send-only SMS permission
+PASS 08 no direct-call permission
+PASS 09 no precise location permission
+PASS 10 no coarse location permission
+PASS 11 no microphone permission
+PASS 12 main activity exported for launcher
+PASS 13 quick-help activity private
+PASS 14 widget receiver private
+PASS 15 static shortcut metadata wired
+PASS 16 AndroidKeyStore used
+PASS 17 AES GCM used
+PASS 18 AES key size 256
+PASS 19 Keystore generates randomized GCM IV
+PASS 20 generated GCM IV is required before persistence
+PASS 21 encrypted payload key
+PASS 22 commit result checked
+PASS 23 failed secure save throws
+PASS 24 no plaintext SharedPreferences fallback
+PASS 25 clear removes encrypted value
+PASS 26 maximum private contacts bounded
+PASS 27 scoped system contact picker used
+PASS 28 temporary URI read grant only
+PASS 29 manual number entry available
+PASS 30 duplicate phone protection
+PASS 31 user can remove one contact
+PASS 32 user can clear private circle
+PASS 33 user can choose primary contact
+PASS 34 per-contact green control
+PASS 35 per-contact yellow control
+PASS 36 per-contact red control
+PASS 37 at least one level required
+PASS 38 phone masked in chooser
+PASS 39 traffic light explicitly private-only
+PASS 40 official support is separate hub
+PASS 41 NATAL preset present
+PASS 42 Nefesh Achat preset present
+PASS 43 ERAN preset present
+PASS 44 Halumbulance preset present
+PASS 45 MDA emergency number separate
+PASS 46 police emergency number separate
+PASS 47 official services can be shown/hidden
+PASS 48 release requires number re-verification
+PASS 49 green prepared message exists
+PASS 50 yellow prepared message exists
+PASS 51 red prepared message exists
+PASS 52 message preview shown before manual external action
+PASS 53 WhatsApp prefill supported
+PASS 54 manual SMS uses SENDTO handoff
+PASS 55 calls use dialer handoff
+PASS 56 manual traffic-light flow states nothing is sent until choice
+PASS 57 one-press SOS sends only to exact private RED target and fails safe
+PASS 58 one-press SOS setup is explicit, permission-scoped and widget-bound
+PASS 59 RTL enabled in manifest
+PASS 60 runtime layout set RTL
+PASS 61 main title exposed as heading
+PASS 62 traffic controls have content descriptions
+PASS 63 traffic targets are very large
+PASS 64 primary pills exceed 48dp
+PASS 65 dialogs/buttons meet >=48dp intent
+PASS 66 yellow uses dark text for contrast
+PASS 67 green has explicit text label
+PASS 68 yellow has explicit text label
+PASS 69 red has explicit text label
+PASS 70 dark appearance supported
+PASS 71 web document is Hebrew RTL
+PASS 72 web level buttons have large targets
+PASS 73 web action controls exceed 48px
+PASS 74 reduced-motion preference respected
+PASS 75 dark-mode preference respected
+PASS 76 web bundle has no common analytics trackers
+PASS 77 PWA is standalone, encrypted-only, and private-light routed
+
+77-GATE RESULT: 77/77 passed
+
+===== Privacy permission gate =====
+
+===== One-press SOS gate =====
+
+===== Organization and support-directory gates =====
+ORG SYNC PASS: one approved content source drives Android + Web/PWA
+
+===== Quick-access gate =====
+
+===== PWA structure and privacy gate =====
+
+===== Android build =====
+Starting a Gradle Daemon (subsequent builds will be faster)
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+Checking the license for package Android SDK Build-Tools 35 in /opt/android-sdk-linux/licenses
+License for package Android SDK Build-Tools 35 accepted.
+Preparing "Install Android SDK Build-Tools 35 v.35.0.0".
+"Install Android SDK Build-Tools 35 v.35.0.0" ready.
+Installing Android SDK Build-Tools 35 in /opt/android-sdk-linux/build-tools/35.0.0
+"Install Android SDK Build-Tools 35 v.35.0.0" complete.
+"Install Android SDK Build-Tools 35 v.35.0.0" finished.
+[=========                              ] 25%                                   [=========                              ] 25% Fetch remote repository...        [=======================================] 100% Fetch remote repository...       
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkDebugAarMetadata
+> Task :app:javaPreCompileDebug
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugManifest
+> Task :app:mergeDebugShaders
+> Task :app:processDebugManifestForPackage
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:mergeDebugJavaResource
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:processDebugResources
+> Task :app:validateSigningDebug
+
+> Task :app:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+[Incubating] Problems report is available at: file:///workspaces/11/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 55s
+32 actionable tasks: 32 executed
+
+===== Android 16 / 16 KB gate =====
+
+===== Android lint =====
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResValues
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:extractProguardFiles
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:generateDebugLintReportModel
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeDebugUnitTest
+> Task :app:lintAnalyzeDebug
+> Task :app:lintReportDebug
+> Task :app:lintDebug
+
+[Incubating] Problems report is available at: file:///workspaces/11/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 29s
+26 actionable tasks: 11 executed, 15 up-to-date
+
+===== Local PWA smoke =====
+
+===== PASS =====
+All Codespaces build, static QA, lint and PWA gates passed.
