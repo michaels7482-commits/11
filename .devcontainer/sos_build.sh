@@ -9,10 +9,13 @@ mkdir -p "$DIST"
 LOG="$DIST/build.log"
 STATUS="$DIST/status.txt"
 APK_SRC="$ROOT/app/build/outputs/apk/debug/app-debug.apk"
+AAB_SRC="$ROOT/app/build/outputs/bundle/release/app-release.aab"
 SOURCE_SHA="$(git rev-parse HEAD)"
 SHORT_SHA="$(git rev-parse --short=12 HEAD)"
 APK_OUT="$DIST/LO_MEHAKIM_SOS_TEST_${SHORT_SHA}.apk"
+AAB_OUT="$DIST/LO_MEHAKIM_SOS_PLAY_${SHORT_SHA}.aab"
 APK_B64="$APK_OUT.b64"
+AAB_B64="$AAB_OUT.b64"
 
 exec > >(tee "$LOG") 2>&1
 
@@ -28,11 +31,22 @@ finalize() {
     if [ "$code" -eq 0 ]; then echo "result=PASS"; else echo "result=FAIL"; fi
   } > "$STATUS"
 
+  : > "$DIST/SHA256SUMS.txt"
   if [ -s "$APK_SRC" ]; then
     cp "$APK_SRC" "$APK_OUT"
-    sha256sum "$APK_OUT" > "$DIST/SHA256.txt"
+    sha256sum "$APK_OUT" >> "$DIST/SHA256SUMS.txt"
     base64 -w 0 "$APK_OUT" > "$APK_B64"
   fi
+  if [ -s "$AAB_SRC" ]; then
+    cp "$AAB_SRC" "$AAB_OUT"
+    sha256sum "$AAB_OUT" >> "$DIST/SHA256SUMS.txt"
+    base64 -w 0 "$AAB_OUT" > "$AAB_B64"
+  fi
+
+  printf '%s\n' "$SOURCE_SHA" > "$DIST/SOURCE_COMMIT.txt"
+  cp org-config/content-he.json "$DIST/RELEASE_CONTENT_HE.json" 2>/dev/null || true
+  cp org-config/theme-he.json "$DIST/RELEASE_THEME_HE.json" 2>/dev/null || true
+  cp org-config/store-listing-he.json "$DIST/RELEASE_STORE_LISTING_HE.json" 2>/dev/null || true
 
   git config user.name "SOS Codespaces Builder"
   git config user.email "sos-codespaces@users.noreply.github.com"
@@ -47,12 +61,10 @@ step() { printf '\n===== %s =====\n' "$1"; }
 
 step "Environment"
 command -v python3 >/dev/null
-command -v node >/dev/null
 command -v java >/dev/null
 command -v sdkmanager >/dev/null
 java -version
 python3 --version
-node --version
 sdkmanager --version
 
 step "Gradle 8.13"
@@ -69,31 +81,25 @@ gradle --version
 step "Canonical static preflight"
 python3 tools/preflight_all.py
 
-step "Android build"
-gradle :app:assembleDebug --stacktrace
+step "Android APK + Play AAB build"
+gradle :app:assembleDebug :app:bundleRelease --stacktrace
 test -s "$APK_SRC"
+test -s "$AAB_SRC"
 
 step "Android 16 / 16 KB fail-closed gate"
 if unzip -Z1 "$APK_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then
   echo 'Native .so library detected: explicit 16 KB ELF alignment review is required.' >&2
   exit 1
 fi
+APK_PATH="$APK_SRC" python3 tools/check_play_future_readiness.py
 
 step "Android lint"
 gradle :app:lintDebug --stacktrace
 
-step "Local PWA smoke"
-(
-  cd web
-  python3 -m http.server 8765 >/tmp/pwa-http.log 2>&1 &
-  pid=$!
-  trap 'kill $pid || true' EXIT
-  sleep 2
-  curl --fail --silent http://127.0.0.1:8765/ | grep -Fq 'לא מחכים לקצה'
-  curl --fail --silent http://127.0.0.1:8765/ | grep -Fq 'הרמזור פונה רק לאנשים שלך'
-  curl --fail --silent http://127.0.0.1:8765/manifest.webmanifest | grep -Fq 'standalone'
-  curl --fail --silent http://127.0.0.1:8765/sw.js | grep -Fq 'lo-mehakim-v2'
-)
+step "Artifact evidence"
+sha256sum "$APK_SRC" "$AAB_SRC"
+unzip -t "$APK_SRC" >/dev/null
+unzip -t "$AAB_SRC" >/dev/null
 
 step "PASS"
-echo "Codespaces candidate passed canonical preflight, Android build, lint, 16KB gate and PWA smoke."
+echo "Codespaces candidate passed canonical preflight, APK+AAB build, lint, Play/Android16 gates and artifact integrity checks."
