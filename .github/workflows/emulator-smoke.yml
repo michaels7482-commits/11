@@ -104,9 +104,7 @@ jobs:
             python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
             adb exec-out screencap -p > smoke-main.png
 
-            # Encrypted persistence must survive a cold process restart. On a cold launch the
-            # contact-management counter may be below the ScrollView viewport, so assert the
-            # visible level-count copy instead of the stale viewport-dependent "1/8" text.
+            # Encrypted persistence must survive a cold process restart.
             adb logcat -c
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
@@ -156,23 +154,17 @@ jobs:
             adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
             grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
-            # Record the emulator's telephony state. Hosted emulator images do not always expose
-            # a default SMS subscription even when SEND_SMS can be granted. The product must fail
-            # safe in that environment; an actual direct-send callback remains mandatory on the
-            # real-device/SIM acceptance gate before public release.
-            {
-              echo '--- gsm.sim.state ---'
-              adb shell getprop gsm.sim.state || true
-              echo '--- gsm.operator.numeric ---'
-              adb shell getprop gsm.operator.numeric || true
-              echo '--- telephony services ---'
-              adb shell service list | grep -Ei 'isub|isms|phone|telephony' || true
-            } > telephony-env.txt
+            # Record hosted-emulator telephony state without multiline shell groups.
+            echo '--- gsm.sim.state ---' > telephony-env.txt
+            adb shell getprop gsm.sim.state >> telephony-env.txt || true
+            echo '--- gsm.operator.numeric ---' >> telephony-env.txt
+            adb shell getprop gsm.operator.numeric >> telephony-env.txt || true
+            echo '--- telephony services ---' >> telephony-env.txt
+            adb shell service list | grep -Ei 'isub|isms|phone|telephony' >> telephony-env.txt || true
 
-            # One urgent launch exercises the exact selected target. If this emulator has a valid
-            # default SMS subscription, direct send + callback must complete. If the hosted image
-            # has no usable SMS subscription/telephony messaging feature, the only acceptable path
-            # is the explicit safe fallback to a prepared SMS for the SAME selected target.
+            # Exercise the exact selected target. Direct send is mandatory only when the
+            # emulator exposes a usable default SMS subscription; otherwise safe fallback
+            # is the required behavior. Real-device/SIM direct-send remains a release gate.
             adb logcat -c
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity || true
@@ -183,22 +175,12 @@ jobs:
             adb shell uiautomator dump /sdcard/red.xml || true
             adb pull /sdcard/red.xml red.xml || true
             adb exec-out screencap -p > smoke-red.png || true
-
-            if grep -q 'ONE_PRESS_SMS_DISPATCH_REQUESTED' quick-help-logcat.txt; then
-              grep -q 'ONE_PRESS_SMS_RESULT=OK' quick-help-logcat.txt
-              echo 'DIRECT_SMS_EMULATOR_PATH=PASS' >> telephony-env.txt
-            else
-              grep -Eq 'ONE_PRESS_DIRECT_UNAVAILABLE=(NO_DEFAULT_SMS_SUBSCRIPTION|NO_TELEPHONY_MESSAGING|SUBSCRIPTION_LOOKUP_ERROR)' quick-help-logcat.txt
-              grep -q 'ONE_PRESS_FALLBACK=SMS_COMPOSER' quick-help-logcat.txt
-              grep -Eq 'topResumedActivity=.*com.android.messaging' quick-help-activity.txt
-              echo 'DIRECT_SMS_EMULATOR_PATH=UNAVAILABLE_SAFE_FALLBACK_PASS' >> telephony-env.txt
-            fi
+            sh -c "if grep -q 'ONE_PRESS_SMS_DISPATCH_REQUESTED' quick-help-logcat.txt; then grep -q 'ONE_PRESS_SMS_RESULT=OK' quick-help-logcat.txt && echo 'DIRECT_SMS_EMULATOR_PATH=PASS' >> telephony-env.txt; else grep -Eq 'ONE_PRESS_DIRECT_UNAVAILABLE=(NO_DEFAULT_SMS_SUBSCRIPTION|NO_TELEPHONY_MESSAGING|SUBSCRIPTION_LOOKUP_ERROR)' quick-help-logcat.txt && grep -q 'ONE_PRESS_FALLBACK=SMS_COMPOSER' quick-help-logcat.txt && grep -Eq 'topResumedActivity=.*com.android.messaging' quick-help-activity.txt && echo 'DIRECT_SMS_EMULATOR_PATH=UNAVAILABLE_SAFE_FALLBACK_PASS' >> telephony-env.txt; fi"
             python3 tools/ui_smoke.py not-text 'נט״ל' || true
             python3 tools/ui_smoke.py not-text 'נפש אחת' || true
             python3 tools/ui_smoke.py not-text 'ער״ן' || true
 
-            # Denied/revoked permission must degrade safely to the prepared SMS composer for the
-            # same exact target, never to an official service and never to another private target.
+            # Denied/revoked permission must degrade safely to prepared SMS for the same target.
             adb shell pm revoke app.lomehakim.sos android.permission.SEND_SMS
             adb logcat -c
             adb shell am force-stop app.lomehakim.sos
@@ -213,10 +195,7 @@ jobs:
             python3 tools/ui_smoke.py not-text 'נפש אחת' || true
             python3 tools/ui_smoke.py not-text 'ער״ן' || true
 
-            # Basic accessibility/responsiveness smoke: large text + dark appearance still opens
-            # the product and keeps the three explicit distress levels available. Close the
-            # external SMS composer first and force the ScrollView back to its top so this tests
-            # rendering/accessibility rather than restored scroll position from an earlier step.
+            # Accessibility/responsiveness: large text + dark appearance still exposes all levels.
             adb shell am force-stop com.android.messaging || true
             adb shell cmd uimode night yes || true
             adb shell settings put system font_scale 1.30
