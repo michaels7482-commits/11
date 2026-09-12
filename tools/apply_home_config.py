@@ -70,10 +70,9 @@ home = replace_once(
 )
 home = replace_once(
     home,
-    r'(String\[] options = new String\[]\{\s*)"🤝 .*?",',
-    rf'\g<1>{jstr("🤝 " + community["title"])},',
+    r'"🤝 .*?",',
+    f'{jstr("🤝 " + community["title"])},',
     "peer-support menu item",
-    flags=re.S,
 )
 
 peer_message = (
