@@ -28,12 +28,11 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final int REQUEST_PICK_CONTACT = 7001;
-    private static final int MAX_CONTACTS = 8;
 
     private static final String PRODUCT_NAME = "לא מחכים לקצה";
     private static final String PRODUCT_SUBTITLE = "הרמזור שלך לאנשים שאתה בוחר וסומך עליהם.";
     private static final String HOME_PROMPT = "מה הכי קרוב למה שאתה מרגיש עכשיו?";
-    private static final String HOME_HINT = "לוחצים על צבע ובוחרים אדם שהגדרת מראש לאותה רמה. אף גוף רשמי לא מקבל את הלחיצה.";
+    private static final String HOME_HINT = "לוחצים על צבע ובוחרים מתוך האנשים שהגדרת מראש לאותה רמה. אף גוף רשמי לא מקבל את הלחיצה.";
     private static final String GREEN_DETAIL = "אני עוד בסדר, אבל לא רוצה להישאר עם זה לבד.";
     private static final String YELLOW_DETAIL = "אני צריך קשר בהקדם. לא חייבים לפתור — רק להיות איתי.";
     private static final String RED_DETAIL = "אני צריך שמישהו יחזור אליי עכשיו.";
@@ -105,7 +104,7 @@ public class MainActivity extends Activity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         scroll.addView(root, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView eyebrow = text("פיילוט קהילתי • הרמזור פונה רק לאנשים שלך", 12, subTextColor, Typeface.BOLD);
+        TextView eyebrow = text("לחיצה אחת כשאין מילים • הרמזור פונה רק לאנשים שלך", 12, subTextColor, Typeface.BOLD);
         eyebrow.setGravity(Gravity.CENTER);
         root.addView(eyebrow);
 
@@ -138,7 +137,7 @@ public class MainActivity extends Activity {
         root.addView(trust);
 
         addSpace(20);
-        Button people = pillButton("👥 האנשים שלי  ·  " + config.contacts.size() + "/" + MAX_CONTACTS, titleColor, Color.WHITE);
+        Button people = pillButton("👥 האנשים שלי  ·  " + config.contacts.size(), titleColor, Color.WHITE);
         people.setOnClickListener(v -> showPeopleManager());
         root.addView(people);
 
@@ -298,7 +297,7 @@ public class MainActivity extends Activity {
     private void showPeopleManager() {
         LinearLayout box = dialogColumn();
         box.addView(dialogText("האנשים שלי", 22, Typeface.BOLD));
-        box.addView(dialogText("כל אדם יכול להיות בירוק, בצהוב, באדום — או בכמה צבעים. רק אנשים שאתה מוסיף נמצאים כאן.", 13, Typeface.NORMAL));
+        box.addView(dialogText("כל אדם יכול להיות בירוק, בצהוב, באדום — או בכמה צבעים. אפשר להוסיף כמה אנשים שצריך; רק אנשים שאתה מוסיף נמצאים כאן.", 13, Typeface.NORMAL));
 
         if (config.contacts.isEmpty()) {
             box.addView(dialogText("עוד לא הוספת אנשים.", 15, Typeface.NORMAL));
@@ -311,10 +310,8 @@ public class MainActivity extends Activity {
             }
         }
 
-        Button addPhone = primaryButton(config.contacts.size() >= MAX_CONTACTS ? "המעגל מלא" : "＋ הוסף מאנשי הקשר בטלפון", titleColor);
-        addPhone.setEnabled(config.contacts.size() < MAX_CONTACTS);
+        Button addPhone = primaryButton("＋ הוסף מאנשי הקשר בטלפון", titleColor);
         Button addManual = secondaryButton("＋ הוסף מספר ידנית");
-        addManual.setEnabled(config.contacts.size() < MAX_CONTACTS);
         box.addView(addPhone);
         addDialogSpace(box);
         box.addView(addManual);
@@ -340,7 +337,11 @@ public class MainActivity extends Activity {
             });
         }
 
-        AlertDialog d = new AlertDialog.Builder(this).setView(box).setNegativeButton("סיום", null).create();
+        ScrollView peopleScroll = new ScrollView(this);
+        peopleScroll.setFillViewport(true);
+        peopleScroll.addView(box, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        AlertDialog d = new AlertDialog.Builder(this).setView(peopleScroll).setNegativeButton("סיום", null).create();
         addPhone.setOnClickListener(v -> { d.dismiss(); pickContact(); });
         addManual.setOnClickListener(v -> { d.dismiss(); addContactManually("", ""); });
         d.show();
@@ -538,10 +539,6 @@ public class MainActivity extends Activity {
     }
 
     private void pickContact() {
-        if (config.contacts.size() >= MAX_CONTACTS) {
-            Toast.makeText(this, "הגעת למספר המרבי של אנשי קשר.", Toast.LENGTH_LONG).show();
-            return;
-        }
         Intent intent = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {
@@ -620,10 +617,6 @@ public class MainActivity extends Activity {
     }
 
     private void addContact(String name, String phone, String role) {
-        if (config.contacts.size() >= MAX_CONTACTS) {
-            Toast.makeText(this, "המעגל מלא.", Toast.LENGTH_LONG).show();
-            return;
-        }
         if (digitsOnly(phone).length() < 7) {
             Toast.makeText(this, "לא נמצא מספר תקין.", Toast.LENGTH_LONG).show();
             return;
