@@ -70,9 +70,10 @@ home = replace_once(
 )
 home = replace_once(
     home,
-    r'Button peers = peerButton\(".*?"\);',
-    f'Button peers = peerButton({jstr("🤝 " + community["title"])});',
-    "peer-support button",
+    r'(String\[] options = new String\[]\{\s*)"🤝 .*?",',
+    rf'\g<1>{jstr("🤝 " + community["title"])},',
+    "peer-support menu item",
+    flags=re.S,
 )
 
 peer_message = (
