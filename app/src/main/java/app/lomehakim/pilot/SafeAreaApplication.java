@@ -40,6 +40,10 @@ public class SafeAreaApplication extends Application {
     }
 
     private void applyMainSafeArea(Activity activity) {
+        // Keep the API check in the same method as the API-30+ WindowInsets calls so
+        // Android Lint can prove the calls are safe with minSdk 26.
+        if (Build.VERSION.SDK_INT < 35) return;
+
         View content = activity.findViewById(android.R.id.content);
         if (content == null) return;
 
