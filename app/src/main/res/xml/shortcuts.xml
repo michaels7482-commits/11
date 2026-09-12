@@ -9,6 +9,6 @@
         <intent
             android:action="app.lomehakim.pilot.RED"
             android:targetPackage="app.lomehakim.sos"
-            android:targetClass="app.lomehakim.pilot.MainActivity" />
+            android:targetClass="app.lomehakim.pilot.HomeActivity" />
     </shortcut>
 </shortcuts>
