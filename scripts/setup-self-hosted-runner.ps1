@@ -10,6 +10,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $RepoUrl = 'https://github.com/michaels7482-commits/11'
+$RunnerVersion = '2.337.0'
+$RunnerArchive = "actions-runner-win-x64-$RunnerVersion.zip"
+$RunnerUri = "https://github.com/actions/runner/releases/download/v$RunnerVersion/$RunnerArchive"
+$RunnerSha256 = '1150692afa94e71f872017e254ea55b6eece1eece3fe7e3a6d4c93d0a1b85cfc'
 
 function Start-RunnerAsCurrentUser {
   param([string]$Directory)
@@ -60,22 +64,16 @@ New-Item -ItemType Directory -Force -Path $RunnerDir | Out-Null
 Set-Location $RunnerDir
 
 if (-not (Test-Path '.runner')) {
-  $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/actions/runner/releases/latest' -Headers @{ 'User-Agent'='SOS-Zero-Cost-Runner-Bootstrap' }
-  $asset = $release.assets | Where-Object { $_.name -match '^actions-runner-win-x64-.*\.zip$' } | Select-Object -First 1
-  if (-not $asset) { throw 'Could not locate the official Windows x64 GitHub Actions runner asset.' }
+  $zip = Join-Path $RunnerDir $RunnerArchive
+  Write-Host "Downloading pinned GitHub Actions runner v$RunnerVersion..." -ForegroundColor Cyan
+  Invoke-WebRequest -Uri $RunnerUri -OutFile $zip -UseBasicParsing
 
-  $zip = Join-Path $RunnerDir $asset.name
-  Write-Host "Downloading $($asset.name)..." -ForegroundColor Cyan
-  Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -UseBasicParsing
-
-  if ($asset.digest -and $asset.digest -match '^sha256:(.+)$') {
-    $expected = $Matches[1].ToLowerInvariant()
-    $actual = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-    if ($actual -ne $expected) { throw "Runner SHA-256 mismatch. Expected $expected got $actual" }
-    Write-Host 'Runner archive digest verified.' -ForegroundColor Green
-  } else {
-    Write-Host "Runner SHA-256: $((Get-FileHash $zip -Algorithm SHA256).Hash)" -ForegroundColor Yellow
+  $actual = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+  if ($actual -ne $RunnerSha256) {
+    Remove-Item $zip -Force -ErrorAction SilentlyContinue
+    throw "Runner SHA-256 mismatch. Expected $RunnerSha256 got $actual"
   }
+  Write-Host "Runner v$RunnerVersion SHA-256 verified." -ForegroundColor Green
 
   Expand-Archive -Path $zip -DestinationPath $RunnerDir -Force
   Remove-Item $zip -Force
@@ -110,6 +108,7 @@ if ($InstallAsService) {
 }
 
 Write-Host 'Security/runtime boundary:' -ForegroundColor Yellow
+Write-Host "- initial runner bootstrap pinned to actions/runner v$RunnerVersion with SHA-256 verification"
 Write-Host '- private repository and trusted branches only'
 Write-Host '- zero GitHub-hosted minutes'
 Write-Host '- current-user mode intentionally preserves access to Android SDK, Java and emulator acceleration'
