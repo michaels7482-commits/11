@@ -2,94 +2,96 @@
 
 עודכן: 12.09.2026
 
-מסמך זה הוא תמונת מצב תפעולית אחת לפרויקט „לא מחכים לקצה”. הוא אינו מחליף את קוד המקור או את ה־CI; הוא מונע עבודה כפולה, merge שגוי והכרזה מוקדמת על Release.
+מסמך זה הוא מקור האמת התפעולי לפרויקט „לא מחכים לקצה”. קוד וראיות Build קודמות לכל ניסוח במסמך.
 
-## 1. מועמד ה־Release הפעיל
+## 1. מועמד הבנייה הפעיל
 
 - מאגר: `michaels7482-commits/11`
-- Pull Request: `#4`
-- ענף: `release-readiness-2026-09-12`
-- HEAD שנבדק אחרון: `759deb9b5c274284e6cdb5b2ced5712cec942289`
-- Base: `main`
-- מצב PR: פתוח, לא ממוזג.
+- ענף פעיל: `candidate/sos-integrated-2026-09-12`
+- בסיס Release Readiness אחרון: `759deb9b5c274284e6cdb5b2ced5712cec942289` (PR #4)
+- המועמד המאוחד כולל:
+  - תיקון Lint/API 26→27 של Release Readiness.
+  - Release/Privacy/Store/Theme/Handoff.
+  - ריבוי אנשים ללא תקרת 8.
+  - fail-closed לכשל קריאת SecureStore/Keystore.
+  - חסימת QuickHelp/one-tap כאשר הנתונים הפרטיים נעולים.
+  - PWA multi-person + fail-closed.
+  - canonical preflight הכולל 77/77, Theme, Store, Policy, Google Play future readiness, contact scaling ו-secure-store fail-closed.
+  - מסלול Codespaces חינמי שמייצר Build/Lint/PWA evidence ו-APK כאשר סביבת Codespaces מופעלת.
+  - כלל מוחלט: אין אשראי, אין paid trial, אין הפיכת המאגר לציבורי לצורך CI.
 
-אין למזג את PR #4 עד שכל שערי ה־CI ירוקים מחדש על אותו HEAD או על HEAD מאוחר יותר שנבדק כולו.
+אין למזג ל-`main` ואין לקרוא למועמד Release עד evidence טרי במסלול שעובד בפועל.
 
-## 2. מה הוכח לפני חסם ה־runner
+## 2. הראיה ההיסטורית האחרונה לפני חסם GitHub Actions
 
-על commit מוקדם יותר באותו PR, `33305fdaac7c100cceed3a5fde667fa74200766a`:
+על `33305fdaac7c100cceed3a5fde667fa74200766a`:
 - `Build Android APK` עבר.
 - `Android Emulator Smoke` עבר.
-- `Product Release QA Gates` הגיע עד Android Lint; 77/77 שערי הבטיחות עברו.
-- ה־Lint הצביע על שתי שגיאות `NewApi` הקשורות ל־`android:windowLightNavigationBar`, שנדרש עבורו API 27 בזמן `minSdk=26`.
+- 77/77 וכל שערי הבטיחות לפני Lint עברו.
+- Android Lint עצר על שתי שגיאות `windowLightNavigationBar` עבור `minSdk=26`.
 
-התיקון ב־HEAD הפעיל מפריד את אותו מאפיין למשאבי `values-v27` ו־`values-night-v27`, בלי להעלות `minSdk`, בלי Lint baseline ובלי להחליש Gate.
+ב-`759deb9...` תוקנו רק קבצי styles כך שהמאפיין קיים ב-`values-v27` / `values-night-v27` בלבד. אחר כך GitHub-hosted Actions חדל להקצות runner בגלל quota, ולכן אין Build/Lint טרי של אותו HEAD.
 
-## 3. החסם הנוכחי
+## 3. סיווג חסם התשתית
 
-הריצות האחרונות של GitHub-hosted Actions נכשלות לפני `Checkout` ולפני כל Step, עם `runner_id=0` ואפס Steps. גם rerun ידני נוסף של Build חזר באותה צורה.
+`runner_id=0` / אפס Steps / no logs / no runner = `GITHUB INFRASTRUCTURE/QUOTA`, לא `CODE FAILURE`.
 
-לכן כרגע אין ראיה חדשה שכשל Android/Gradle נוצר ב־`759deb9...`; ה־runner אינו מוקצה ולכן הקוד אינו מגיע למכונת Build.
+כלל קבוע:
+1. לא לבצע retries עיוורים.
+2. לא לתקן קוד בלי evidence שהקוד נכשל.
+3. לעבור למסלול local/self-hosted/Codespaces חינמי.
+4. להמשיך את כל העבודה שאינה תלויה ב-runner.
 
-כלל: אין להסיק מכשל כזה שה־APK שבור, אבל גם אין להכריז שהתיקון עבר עד שה־CI ירוץ באמת.
+## 4. מועמד hardening המאוחד
 
-## 4. ענף עבודה בטוח שאינו מפעיל CI
+השינויים המשמעותיים מעל `759deb9...`:
+- `AppConfig.java` — ריבוי אנשי קשר, יעד one-tap מדויק בלבד, lock על כשל טעינה.
+- `SecureStore.java` — clear סינכרוני עם הצלחה/כשל מפורשים.
+- `MainActivity.java` — UI שמבדיל load-failure ממעגל ריק, איפוס מאובטח מפורש, Privacy view offline, רשימת אנשים scrollable.
+- `QuickHelpActivity.java` — `PRIVATE_DATA_LOCKED` ⇒ לא שולח ולא בוחר יעד חלופי.
+- `OneTapSetupActivity.java` — לא משנה יעד ולא מבקש SEND_SMS כאשר הנתונים נעולים.
+- `web/app.js` — אין תקרת 8, אין auto-first-red, כשל decrypt ננעל fail-closed.
+- `tools/check_contact_scaling.py` ו-`tools/check_secure_store_fail_closed.py` — Gates ייעודיים.
 
-- ענף: `release-docs-2026-09-12`
-- ייעוד: Store/Privacy/Handoff/Theme והכנת ניהול עתידי.
-- אין לפתוח ממנו PR ל־`main` לפני שה־runner חוזר, כדי לא לייצר רעש CI מיותר.
+## 5. ניהול תוכן ומראה
 
-נבנו בו:
-- `docs/GOOGLE_PLAY_DATA_SAFETY_HE.md`
-- `docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md`
-- `docs/PRIVACY_HE.md`
-- דף Privacy סטטי מוכן לפרסום.
-- Store Listing בעברית.
-- `org-config/content-he.json` — מקור אמת לתוכן.
-- `org-config/theme-he.json` — מקור אמת חזותי/ניהולי.
-- `tools/check_theme_config.py` — Gate שמפריד Theme מלוגיקת SOS.
-- `docs/ORG_HANDOFF.md` — מסירת ניהול לגוף מקצועי.
-- `docs/REAL_DEVICE_ACCEPTANCE_HE.md` — בדיקות מכשיר אמיתי.
-- `docs/RELEASE_OPERATOR.md` — תהליך שחרור מבוקר.
+מקורות הניהול:
+- `org-config/content-he.json`
+- `org-config/theme-he.json`
+- `org-config/store-listing-he.json`
 
-## 5. גבול קשיח בין ניהול לעזרה עצמה
+מנהל עתידי רשאי לשנות תוכן, מיתוג, צבעים, אייקונים ומיקרו-קופי במסגרת Gates.
 
-מנהל עתידי רשאי לשנות תוכן, מיתוג, צבעים, לוגו, אייקונים, עומק חזותי ומיקרו־קופי במסגרת Gate.
+Theme אינו רשאי לשנות אנשי קשר פרטיים, יעד SOS, ניתוב 🟢/🟡/🔴, SEND_SMS, fallback, הצפנה או מספרי חירום.
 
-Theme אינו רשאי לשנות:
-- אנשי קשר פרטיים.
-- יעד SOS בלחיצה אחת.
-- ניתוב 🟢 / 🟡 / 🔴.
-- הרשאת `SEND_SMS`.
-- מספרי חירום רשמיים.
-- fallback.
-- הצפנה או אחסון.
+## 6. מסלול Build חלופי
 
-ריבוי אנשים ברמה מסוימת מותר, אבל יעד SOS הישיר נשאר האדם המדויק שנבחר מראש עד לשינוי מפורש של המשתמש.
+`.devcontainer/devcontainer.json` מפעיל `.devcontainer/sos_build.sh`.
 
-## 6. תנאי Release מחייבים
+המסלול מבצע:
+1. Environment/JDK/Android SDK check.
+2. Gradle 8.13.
+3. `tools/preflight_all.py`.
+4. Android `assembleDebug`.
+5. 16 KB fail-closed check.
+6. Android `lintDebug`.
+7. PWA smoke.
+8. כתיבת `dist/codespace/status.txt`, `build.log`, `SHA256.txt`, APK ו-APK.b64.
+9. commit/push של evidence חזרה לאותו ענף כדי שניתן יהיה לבדוק אותו בלי להעתיק לוגים ידנית.
 
-Release ציבורי אסור עד שכל הסעיפים הבאים מתקיימים:
-1. Build Android APK ירוק.
-2. Product Release QA Gates ירוק, כולל 77/77 ו־Lint.
-3. Android Emulator Smoke ירוק.
-4. שלושת השערים מתייחסים לאותו commit.
-5. בדיקת מכשיר Android אמיתי עם SIM פעיל למסלול direct SMS.
-6. בדיקת multi-SIM, הרשאה שנשללה, כשל שליחה, restart ועדכון גרסה.
-7. אימות מחדש של מספרי סיוע רשמיים.
-8. התאמה מלאה בין Privacy Policy, Data Safety, הרשאות APK/AAB והצהרת `SEND_SMS`.
-9. חתימת Release יציבה ו־SHA-256 של APK/AAB.
+## 7. תנאי Release מחייבים
 
-## 7. סדר ההמשך האוטומטי
-
-כאשר GitHub-hosted runner חוזר:
-1. להריץ Build בלבד על HEAD הפעיל.
-2. אם Build נכשל עם Steps — לפתוח log ולתקן root cause.
-3. אם Build ירוק — להריץ QA + Smoke על אותו HEAD.
-4. אין להשתמש ב־Lint baseline, אין להשבית Gate ואין להעלות `minSdk` רק כדי להסתיר את שגיאת התאימות.
-5. לאחר שלושת הירוקים — לשלב את שכבת Theme בענף נפרד, להוסיף בדיקות Android/Web ולתת לה לעבור את כל אותם Gate.
-6. רק לאחר מכן להתקדם ל־signed release ולבדיקות SIM אמיתי.
+Release ציבורי אסור עד:
+1. Build טרי PASS על המועמד המאוחד.
+2. canonical preflight PASS כולל 77/77 + contact-scaling + fail-closed + Privacy/Store/Theme/Policy.
+3. Android Lint PASS.
+4. Emulator/Smoke PASS על אותו source commit או artifact source commit מזוהה.
+5. Samsung/Pixel אמיתי עם SIM פעיל, כולל SEND_SMS, permission denied, no service/failure, dual-SIM ו-restart/widget.
+6. אין החלפת יעד שקטה.
+7. אימות מחדש של מספרי הסיוע לפני הפצה.
+8. התאמה בין Manifest, Privacy, Data Safety, Store Listing והצהרת SEND_SMS.
+9. חתימת Release יציבה ו-SHA-256 של APK/AAB.
 
 ## כלל עליון
 
-הוכחה לפני הכרזה: `נבנה`, `תוקן`, `מוכן` או `Release candidate` נאמרים רק כאשר קיימת ראיה טרייה מהשער המתאים. חסם תשתית אינו מועבר למשתמש כעבודה ידנית אם ניתן להמשיך במסלול אחר.
+הוכחה לפני הכרזה. חסם של ספק אינו חסם של הפרויקט. אין להעביר למיכאל ניהול CI/Gradle/YAML/billing; אם פעולה פיזית שלו באמת בלתי נמנעת, מחזירים פעולה אחת בלבד.
