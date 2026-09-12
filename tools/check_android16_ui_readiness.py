@@ -23,6 +23,7 @@ def main() -> None:
     gradle = read("app/build.gradle")
     manifest = read("app/src/main/AndroidManifest.xml")
     safe_area = read("app/src/main/java/app/lomehakim/pilot/SafeAreaApplication.java")
+    home_activity = read("app/src/main/java/app/lomehakim/pilot/HomeActivity.java")
     main_activity = read("app/src/main/java/app/lomehakim/pilot/MainActivity.java")
     quick_help = read("app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java")
     setup = read("app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java")
@@ -34,10 +35,13 @@ def main() -> None:
             "SafeAreaApplication must remain the application class")
 
     # Android 15+ enforces edge-to-edge for target 35+, and Android 16 removes
-    # the target-36 opt-out. The persistent Activity content container must own
-    # the inset listener so MainActivity.setContentView() rebuilds cannot remove it.
+    # the target-36 opt-out. Both user-facing content screens must be protected.
     require("Build.VERSION.SDK_INT < 35" in safe_area,
             "safe-area handling must be scoped to enforced edge-to-edge API 35+")
+    require("activity instanceof HomeActivity" in safe_area,
+            "focused Home must receive safe-area handling")
+    require("activity instanceof MainActivity" in safe_area,
+            "management screen must receive safe-area handling")
     require("android.R.id.content" in safe_area,
             "insets must attach to the persistent Activity content container")
     require("setOnApplyWindowInsetsListener" in safe_area,
@@ -62,9 +66,8 @@ def main() -> None:
                 f"deprecated edge-to-edge opt-out present in {path}")
 
     # Predictive back is on by default for target 36. The current app does not
-    # need a migration because it does not intercept legacy back events. Fail
-    # if a future change silently introduces one without an explicit review.
-    combined = "\n".join([main_activity, quick_help, setup])
+    # intercept legacy back events. Fail if a future change silently introduces one.
+    combined = "\n".join([home_activity, main_activity, quick_help, setup])
     require("onBackPressed(" not in combined,
             "legacy onBackPressed interception added; predictive-back review required")
     require("KEYCODE_BACK" not in combined,
@@ -75,7 +78,7 @@ def main() -> None:
     require('name="android:windowLightStatusBar">false' in dark_style,
             "dark theme must keep status-bar icons readable")
 
-    print("ANDROID 16 UI READINESS PASS: API35+ persistent system-bar/cutout insets + predictive-back guard verified")
+    print("ANDROID 16 UI READINESS PASS: focused Home + management screen protected by persistent API35+ insets")
 
 
 if __name__ == "__main__":
