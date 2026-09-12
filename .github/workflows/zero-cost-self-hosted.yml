@@ -1,0 +1,139 @@
+name: Zero-cost self-hosted SOS verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Verification slice
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - build
+          - qa
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sos-zero-cost-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-qa:
+    name: Zero-cost local Build + QA
+    runs-on: [self-hosted, Windows, X64, sos-zero-cost]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          clean: true
+          persist-credentials: false
+
+      - name: Resolve mode
+        id: mode
+        shell: powershell
+        run: |
+          $mode = 'all'
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch' -and '${{ inputs.mode }}') {
+            $mode = '${{ inputs.mode }}'
+          }
+          "mode=$mode" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Zero-cost boundary
+        shell: powershell
+        run: |
+          Write-Host "Runner: $env:RUNNER_NAME"
+          Write-Host "OS: $env:RUNNER_OS"
+          Write-Host "Mode: ${{ steps.mode.outputs.mode }}"
+          Write-Host 'GitHub-hosted minutes expected: 0'
+          Write-Host 'Build + QA is engineering evidence only. Physical-device/SIM remains separate.'
+          Write-Host 'Heavy verification is serialized with Studio Shmidt on this Windows machine.'
+
+      - name: Run canonical local SOS CI under shared machine lock
+        shell: powershell
+        run: |
+          & .\scripts\run-with-machine-lock.ps1 -Script '.\scripts\local-ci.ps1' -Arguments @('-Mode','${{ steps.mode.outputs.mode }}')
+
+      - name: Print latest Build + QA evidence
+        if: always()
+        shell: powershell
+        run: |
+          if (Test-Path artifacts/local-ci) {
+            Get-ChildItem artifacts/local-ci -Filter 'sos-local-ci-*.json' |
+              Sort-Object LastWriteTime -Descending |
+              Select-Object -First 1 |
+              ForEach-Object {
+                Write-Host "Evidence: $($_.FullName)"
+                Get-Content $_.FullName -Raw | Write-Host
+              }
+          }
+
+      - name: Preserve Build + QA evidence on runner only
+        if: always()
+        shell: powershell
+        run: |
+          $archive = Join-Path $env:USERPROFILE 'sos-zero-cost-ci-evidence\build-qa'
+          New-Item -ItemType Directory -Force -Path $archive | Out-Null
+          if (Test-Path artifacts/local-ci) {
+            Copy-Item artifacts/local-ci\sos-local-ci-*.json $archive -Force -ErrorAction SilentlyContinue
+          }
+          if (Test-Path app/build/outputs/apk/debug/app-debug.apk) {
+            Copy-Item app/build/outputs/apk/debug/app-debug.apk $archive -Force
+          }
+          Write-Host "Build/QA evidence preserved locally at $archive"
+
+  emulator-smoke:
+    name: Zero-cost Android Emulator Smoke
+    needs: build-qa
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.mode == 'all' }}
+    runs-on: [self-hosted, Windows, X64, sos-zero-cost]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          clean: true
+          persist-credentials: false
+
+      - name: Emulator truth boundary
+        shell: powershell
+        run: |
+          Write-Host "Runner: $env:RUNNER_NAME"
+          Write-Host 'Running the full API 35 local emulator smoke gate.'
+          Write-Host 'GitHub-hosted minutes expected: 0'
+          Write-Host 'A PASS here still does NOT claim real-device/SIM direct-send PASS.'
+          Write-Host 'Emulator execution is serialized with Studio Shmidt heavy verification.'
+
+      - name: Run full Windows emulator smoke under shared machine lock
+        shell: powershell
+        run: |
+          & .\scripts\run-with-machine-lock.ps1 -Script '.\scripts\emulator-smoke-windows.ps1'
+
+      - name: Print emulator evidence manifest
+        if: always()
+        shell: powershell
+        run: |
+          $manifest = 'artifacts/emulator-smoke/emulator-smoke-evidence.json'
+          if (Test-Path $manifest) {
+            Get-Content $manifest -Raw | Write-Host
+          } else {
+            Write-Host 'No PASS evidence manifest was produced.'
+          }
+
+      - name: Preserve emulator evidence on runner only
+        if: always()
+        shell: powershell
+        run: |
+          $archive = Join-Path $env:USERPROFILE 'sos-zero-cost-ci-evidence\emulator'
+          New-Item -ItemType Directory -Force -Path $archive | Out-Null
+          if (Test-Path artifacts/emulator-smoke) {
+            Copy-Item artifacts/emulator-smoke\* $archive -Recurse -Force -ErrorAction SilentlyContinue
+          }
+          Write-Host "Emulator evidence preserved locally at $archive"
+
+# Manual dispatch only. The workflow file exists on default branch so GitHub can
+# dispatch this workflow against a trusted release/ci branch after a private runner
+# is ONLINE. No pull_request or automatic push execution on Michael's private machine.
+# No upload-artifact: evidence stays on the private runner and quota/storage are avoided.
+# Real-device/SIM direct-send remains a distinct release gate and is never inferred.
