@@ -1,0 +1,15 @@
+# Local CI evidence and generated build output
+artifacts/local-ci/
+.gradle/
+app/build/
+*.apk
+*.aab
+
+# Local Android/IDE state
+local.properties
+.idea/
+.vscode/
+
+# Local logs
+*.log
+logs/
