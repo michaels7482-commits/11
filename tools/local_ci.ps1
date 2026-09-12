@@ -38,6 +38,17 @@ function Invoke-Step([string]$Name,[scriptblock]$Action) {
 function Require-Command([string]$Name,[string]$Hint) {
   if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) { throw "Missing '$Name'. $Hint" }
 }
+function Ensure-GitBashPath {
+  if (Get-Command bash -ErrorAction SilentlyContinue) { return }
+  $candidates=@(
+    "$env:ProgramFiles\Git\bin",
+    "$env:ProgramFiles\Git\usr\bin",
+    "${env:ProgramFiles(x86)}\Git\bin"
+  ) | Where-Object { $_ -and (Test-Path (Join-Path $_ 'bash.exe')) }
+  if ($candidates.Count -gt 0) {
+    $env:Path="$($candidates[0]);$env:Path"
+  }
+}
 function Resolve-AndroidHome {
   if ($env:ANDROID_HOME) { return $env:ANDROID_HOME }
   if ($env:ANDROID_SDK_ROOT) { return $env:ANDROID_SDK_ROOT }
@@ -78,7 +89,8 @@ function Write-Evidence {
 try {
   Invoke-Step 'Preflight' {
     Require-Command git 'Install Git for Windows.'
-    Require-Command bash 'Git Bash must be on PATH.'
+    Ensure-GitBashPath
+    Require-Command bash 'Git Bash must be installed with Git for Windows.'
     Require-Command node 'Install Node.js 22+.'
     Require-Command python 'Install Python 3.'
     Require-Command java 'Install Java 17 JDK.'
@@ -88,7 +100,7 @@ try {
     $gradleText=(& gradle --version | Out-String)
     if ($gradleText -notmatch 'Gradle 8\.13') { throw 'Gradle 8.13 is required to match the canonical workflow.' }
     $javaText=((& java -version 2>&1) | Select-Object -First 1).ToString()
-    if ($javaText -notmatch '17[\._"]') { throw "Java 17 is required; found: $javaText" }
+    if ($javaText -notmatch 'version "17(\.|\")') { throw "Java 17 is required; found: $javaText" }
     $androidHome=Resolve-AndroidHome
     if (-not $androidHome) { throw 'Android SDK not found. Run tools/setup_android_ci.ps1.' }
     $env:ANDROID_HOME=$androidHome; $env:ANDROID_SDK_ROOT=$androidHome
