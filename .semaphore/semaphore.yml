@@ -1,0 +1,19 @@
+version: v1.0
+name: SOS Android failover
+agent:
+  machine:
+    type: e1-standard-2
+    os_image: ubuntu2404
+  containers:
+    - name: main
+      image: saschpe/android-sdk:36-jdk17.0.19_10
+blocks:
+  - name: Android candidate
+    dependencies: []
+    task:
+      jobs:
+        - name: APK + AAB + evidence
+          commands:
+            - checkout
+            - bash ci/android_candidate_build.sh
+            - artifact push workflow dist/ci
