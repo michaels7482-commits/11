@@ -41,26 +41,40 @@ def main() -> None:
     ):
         forbid(manifest, forbidden_permission, "unneeded high-scope permission")
 
-    # Core emergency functionality must be explicit in implementation and store copy.
+    # Core emergency behavior must match the public disclosure exactly.
     require(quick, "sendTextMessage(contact.phone", "direct SMS to explicit private target")
     require(quick, "contactById(config.oneTapContactId)", "exact one-press recipient lookup")
     require(quick, "ONE_PRESS_SMS_RESULT=OK", "platform callback before success wording")
-    require(quick, "openWhatsApp(contact.phone", "same-target WhatsApp fallback/prefill")
-    require(store, "למצב האדום ניתן להגדיר מראש יעד SOS פרטי מדויק", "store one-press core-function disclosure")
-    require(store, "האפליקציה יכולה לנסות לשלוח SMS ישירות", "store direct-SMS core-function disclosure")
+    require(quick, "openWhatsApp(contact.phone", "same-target WhatsApp prefill")
+    require(store, "למצב האדום ניתן להגדיר מראש יעד SOS פרטי מדויק", "store exact-target disclosure")
+    require(store, "לחיצה אחת על SOS מנסה לשלוח SMS קצר ישירות לאותו אדם", "store direct-SMS behavior")
+    require(store, "פותחת WhatsApp לאותו אדם עם אותה הודעה מוכנה", "store same-target WhatsApp behavior")
+    require(store, "WhatsApp שומר את פעולת השליחה הסופית בידי המשתמש", "store WhatsApp user-control truth")
+    require(store, "האפליקציה אינה מחליפה את הנמען", "store same-recipient fallback truth")
+    forbid(store, "WhatsApp נשלח אוטומטית", "false automatic-WhatsApp claim")
 
     # Permission must be requested while calm, after an exact target is chosen and explained.
     require(setup, "למי SOS בלחיצה אחת יפנה? בוחרים עכשיו בזמן רגוע", "calm exact-target selection")
     require(setup, "requestPermissions(new String[]{Manifest.permission.SEND_SMS}", "runtime SEND_SMS request")
     require(setup, "האפליקציה עצמה מבקשת רק SEND_SMS", "prominent narrow-scope disclosure")
+    require(setup, "WhatsApp עצמו שומר את פעולת השליחה הסופית בידי המשתמש", "prominent WhatsApp final-send disclosure")
 
-    # Submission packet must identify the official physical-safety/emergency-alert exception.
+    # Privacy policy must describe the same channel and fallback behavior.
+    require(privacy, "לחיצה אחת על 🔴 מנסה לשלוח SMS קצר ישירות לאותו אדם", "privacy direct-SMS behavior")
+    require(privacy, "פותחת WhatsApp לאותו אדם עם אותה הודעה מוכנה", "privacy WhatsApp prefill behavior")
+    require(privacy, "האפליקציה אינה שולחת WhatsApp אוטומטית בשם המשתמש", "privacy no-auto-WhatsApp truth")
+    require(privacy, "האפליקציה אינה בוחרת נמען אחר", "privacy exact-recipient fallback")
+
+    # Submission packet must identify the official physical-safety/emergency-alert exception
+    # and give reviewers the exact behavior they will see in the submitted build.
     require(decl, "Physical safety / emergency alerts to send SMS", "official exception category")
     require(decl, "Permissions Declaration Form", "Play permissions declaration workflow")
+    require(decl, "in the same user action, opens WhatsApp to the same contact with the same message prefilled", "English reviewer one-press truth")
+    require(decl, "WhatsApp retains the final send action under the user’s control", "English reviewer WhatsApp user control")
     require(decl, "סרטון חובה לבודק Google Play", "reviewer demo evidence")
-    require(privacy, "SEND_SMS", "privacy-policy permission disclosure")
+    require(decl, "WhatsApp עדיין משאיר את פעולת \"שלח\" בידי המשתמש", "review script WhatsApp user control")
 
-    print("PLAY SMS GATE PASS: emergency SEND_SMS use is narrow, exact-target, disclosed, and Play-submission-ready")
+    print("PLAY SMS GATE PASS: SEND_SMS and same-target WhatsApp prefill are narrow, exact-target, consistently disclosed, and reviewer-ready")
 
 
 if __name__ == "__main__":
