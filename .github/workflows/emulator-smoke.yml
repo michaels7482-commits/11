@@ -56,6 +56,7 @@ jobs:
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             sleep 2
 
+            # Stabilize the headless system launcher if Android shows a transient Quickstep ANR.
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
             sleep 1
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
@@ -91,7 +92,7 @@ jobs:
             python3 tools/ui_smoke.py tap-text 'שמור'
             sleep 1
 
-            # Home: production wording and private-circle ownership.
+            # Home: production wording, explicit levels and private-circle ownership.
             python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
             python3 tools/ui_smoke.py wait-text 'לחיצה אחת כשאין מילים'
             python3 tools/ui_smoke.py not-text 'פיילוט'
@@ -103,19 +104,18 @@ jobs:
             python3 tools/ui_smoke.py wait-text 'צריך עזרה עכשיו'
             adb exec-out screencap -p > smoke-main.png
 
-            # Encrypted persistence is release-critical. Capture only ciphertext/metadata,
-            # never plaintext contact data, around the process restart so failures are diagnosable.
-            adb shell run-as app.lomehakim.sos sh -c 'ls -l shared_prefs; cat shared_prefs/support_circle_secure.xml' > secure-store-before-restart.txt 2>&1 || true
+            # Encrypted persistence must survive a cold process restart. On a cold launch the
+            # contact-management counter may be below the ScrollView viewport, so assert the
+            # visible level-count copy instead of the stale viewport-dependent "1/8" text.
             adb logcat -c
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             sleep 2
             adb logcat -d -s LoMehakimStore:V AndroidRuntime:E '*:S' > secure-store-restart-logcat.txt || true
-            adb shell run-as app.lomehakim.sos sh -c 'ls -l shared_prefs; cat shared_prefs/support_circle_secure.xml' > secure-store-after-restart.txt 2>&1 || true
             adb shell uiautomator dump /sdcard/after-restart.xml || true
             adb pull /sdcard/after-restart.xml after-restart.xml || true
             adb exec-out screencap -p > after-restart.png || true
-            python3 tools/ui_smoke.py wait-text '1/8'
+            python3 tools/ui_smoke.py wait-text 'אדם אחד מוגדר כאן'
 
             # Official support stays separate from private distress controls.
             adb shell input swipe 540 1750 540 650 500
@@ -125,7 +125,7 @@ jobs:
             adb shell uiautomator dump /sdcard/home.xml
             adb pull /sdcard/home.xml home.xml
 
-            # RED deep-link must remain private-only.
+            # RED deep-link proves the exact saved private contact survived the restart.
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -a app.lomehakim.pilot.RED -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             python3 tools/ui_smoke.py wait-text 'עבור: SmokeFriend'
@@ -193,8 +193,6 @@ jobs:
             after-add.xml
             after-add-logcat.txt
             smoke-main.png
-            secure-store-before-restart.txt
-            secure-store-after-restart.txt
             secure-store-restart-logcat.txt
             after-restart.png
             after-restart.xml
