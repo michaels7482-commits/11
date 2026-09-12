@@ -21,7 +21,7 @@
     "priority": "before-official-services",
     "description": "יש מצבים שבהם האדם במצוקה מחפש קודם אדם שמבין את החוויה מבפנים ולא מערכת. קטגוריה זו מיועדת לשירותי עמיתים וקהילה, ונשארת נפרדת מהרמזור הפרטי ומקווי החירום הרשמיים.",
     "featuredPendingIds": ["halumbulance"],
-    "runtimeRule": "מותר להציג שם ומטרת שירות שנמצא באימות, אך אין להציג מספר טלפון/WhatsApp או לחבר חיוג/שליחה עד אימות ישיר מול הגוף המפעיל."
+    "runtimeRule": "מותר להציג שירות עמיתים וקישור נחיתה שאומתו מול מפעיל השירות, אך אין להציג מספר טלפון/WhatsApp או לחבר חיוג/שליחה עד אימות ישיר של ערוץ הקשר עצמו."
   },
   "levels": {
     "green": {
@@ -86,8 +86,10 @@
       "name": "הלומבולנס",
       "phone": "02-6466466",
       "whatsapp": "97226466466",
-      "note": "נמצא בפרסומי כאן ובמקורות משניים; לתת במה בקטגוריית עזרת עמיתים, אך לא להציג מספר/WhatsApp ולא לחבר runtime עד אימות ישיר מול הגוף המפעיל",
-      "verificationStatus": "pending-direct-verification"
+      "verifiedLandingPage": "https://halombulance.com/halom-bulance",
+      "operatorSource": "https://shikum.app/privacy",
+      "note": "זהות מפעיל השירות ודף הנחיתה הישיר אומתו מול מקורות המפעיל. המספר מופיע בפרסומי כאן ובמקורות משניים אך עדיין לא אומת בדף ישיר של המפעיל; לכן מותר לקשר לדף השירות, אך אסור להציג מספר/WhatsApp או לחבר חיוג/שליחה עד אימות ישיר של ערוץ הקשר.",
+      "verificationStatus": "operator-verified-contact-pending"
     }
   ],
   "emergencyServices": [
