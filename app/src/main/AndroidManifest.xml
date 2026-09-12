@@ -37,21 +37,26 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|fontScale|density|locale|layoutDirection" />
 
         <activity
-            android:name="app.lomehakim.pilot.MainActivity"
+            android:name="app.lomehakim.pilot.HomeActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <activity
+            android:name="app.lomehakim.pilot.MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="app.lomehakim.pilot.GREEN" />
                 <action android:name="app.lomehakim.pilot.YELLOW" />
                 <action android:name="app.lomehakim.pilot.RED" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
         </activity>
 
         <receiver
