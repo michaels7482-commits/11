@@ -310,7 +310,7 @@ public class QuickHelpActivity extends Activity {
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("🔴 צריך עזרה עכשיו")
                 .setMessage("פעולה אחת תנסה לשלוח SMS ולפתוח WhatsApp לאותו אדם. WhatsApp עדיין דורש את לחיצת השליחה שלו." + targetNote)
-                .setPositiveButton("שלח עזרה ל־" + first.name, (d, w) -> launchCombinedHelp(first, config.redMessage))
+                .setPositiveButton("שלח עזרה ל־" + first.name, (d, w) -> launchCombinedHelp(first, config.oneTapMessage))
                 .setNeutralButton("חיוג", (d, w) -> {
                     openDialer(first.phone);
                     finish();
@@ -355,7 +355,7 @@ public class QuickHelpActivity extends Activity {
                 .setTitle(c.name)
                 .setItems(new String[]{"שלח עזרה — SMS + WhatsApp", "חיוג"}, (d, which) -> {
                     if (which == 0) {
-                        launchCombinedHelp(c, config.redMessage);
+                        launchCombinedHelp(c, config.oneTapMessage);
                     } else {
                         openDialer(c.phone);
                         finish();
