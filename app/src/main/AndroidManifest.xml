@@ -36,6 +36,12 @@
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|fontScale|density|locale|layoutDirection" />
 
+        <!-- Explicit PendingIntent target for SmsManager sent callbacks. Internal-only so
+             external apps cannot spoof an SOS send result into the product UI. -->
+        <receiver
+            android:name="app.lomehakim.pilot.SmsSentReceiver"
+            android:exported="false" />
+
         <activity
             android:name="app.lomehakim.pilot.HomeActivity"
             android:exported="true">
