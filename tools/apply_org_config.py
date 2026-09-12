@@ -65,20 +65,41 @@ if len(one_tap_message) > 60:
 coordination = need(cfg, "coordinationMessage")
 services = need(cfg, "officialServices")
 emergency = need(cfg, "emergencyServices")
+pending_services = cfg.get("pendingOfficialServices", [])
 
 if not isinstance(services, list) or not services:
     die("officialServices must be a non-empty list")
 ids = set()
 for s in services:
-    for k in ("id", "name", "phone", "note"):
+    for k in ("id", "name", "phone", "note", "verificationStatus", "verifiedAt", "officialSource"):
         if not str(s.get(k, "")).strip():
             die(f"official service missing {k}")
     if s["id"] in ids:
         die(f"duplicate official service id {s['id']}")
     ids.add(s["id"])
+    if s.get("verificationStatus") != "official-source":
+        die(f"official service {s['id']} is not verified from an official source")
+    if not str(s.get("officialSource", "")).startswith("https://"):
+        die(f"official service {s['id']} must have an https officialSource")
+
+if not isinstance(pending_services, list):
+    die("pendingOfficialServices must be a list")
+for s in pending_services:
+    if not str(s.get("id", "")).strip() or not str(s.get("phone", "")).strip():
+        die("pending official service must include id and phone")
+    if s.get("id") in ids:
+        die(f"pending service {s['id']} must not also exist in officialServices")
 
 if not isinstance(emergency, list) or len(emergency) < 2:
     die("emergencyServices must contain at least two entries")
+for s in emergency:
+    for k in ("name", "phone", "verificationStatus", "verifiedAt", "officialSource"):
+        if not str(s.get(k, "")).strip():
+            die(f"emergency service missing {k}")
+    if s.get("verificationStatus") != "official-source":
+        die(f"emergency service {s['name']} is not verified from an official source")
+    if not str(s.get("officialSource", "")).startswith("https://"):
+        die(f"emergency service {s['name']} must have an https officialSource")
 
 # AppConfig: user-editable message defaults, organization-controlled one-tap copy,
 # and external support directory.
@@ -89,9 +110,10 @@ app = regex_once(app, r'String redMessage = ".*?";', f'String redMessage = {jstr
 app = regex_once(app, r'String oneTapMessage = ".*?";', f'String oneTapMessage = {jstr(one_tap_message)};', "one-tap message")
 service_lines = []
 for s in services:
+    enabled = "true" if s.get("enabledByDefault", False) else "false"
     service_lines.append(
         "        services.add(new OfficialService(" + ", ".join([
-            jstr(s["id"]), jstr(s["name"]), jstr(s["phone"]), jstr(s.get("whatsapp", "")), jstr(s.get("note", "")), "true"
+            jstr(s["id"]), jstr(s["name"]), jstr(s["phone"]), jstr(s.get("whatsapp", "")), jstr(s.get("note", "")), enabled
         ]) + "));"
     )
 new_method = "    private void addOfficialDefaults() {\n" + "\n".join(service_lines) + "\n    }"
@@ -149,6 +171,13 @@ web = regex_once(
     "web official services",
     flags=re.S,
 )
+web_defaults = {s["id"]: bool(s.get("enabledByDefault", False)) for s in services}
+web = regex_once(
+    web,
+    r'officialEnabled:\{.*?\},',
+    "officialEnabled:" + json.dumps(web_defaults, ensure_ascii=False, separators=(",", ":")) + ",",
+    "web official defaults",
+)
 for key in ("green", "yellow", "red"):
     web = regex_once(
         web,
@@ -189,7 +218,8 @@ WEB_MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n
 
 print("Organization content applied successfully")
 print(f"Product: {product_name}")
-print(f"Official services: {len(services)}")
+print(f"Verified official services: {len(services)}")
+print(f"Pending services quarantined: {len(pending_services)}")
 print(f"Emergency services: {len(emergency)}")
 print(f"One-tap SOS copy length: {len(one_tap_message)}")
 print("Targets: Android + Web/PWA")
