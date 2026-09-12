@@ -26,14 +26,21 @@ def java_rgb(hex_value: str) -> str:
     return f"Color.rgb({int(value[1:3], 16)}, {int(value[3:5], 16)}, {int(value[5:7], 16)})"
 
 
+def java_string(value: str) -> str:
+    return json.dumps(str(value), ensure_ascii=False)
+
+
 def main() -> None:
     home = HOME.read_text(encoding="utf-8")
     theme_raw = THEME.read_text(encoding="utf-8")
     theme = json.loads(theme_raw)
-    content = CONTENT.read_text(encoding="utf-8")
+    content_cfg = json.loads(CONTENT.read_text(encoding="utf-8"))
     traffic = theme["trafficLight"]
     palette = theme["palette"]
     beacon = theme["sosBeacon"]
+    product = content_cfg["product"]
+    access = content_cfg["accessAndDistribution"]
+    community = content_cfg["communitySupport"]
 
     lamp_dp = int(traffic["lampDiameterDp"])
     button_dp = int(traffic["buttonMinHeightDp"])
@@ -41,7 +48,9 @@ def main() -> None:
     corner_dp = int(traffic["cornerRadiusDp"])
 
     # Distress surface: one central traffic light, one secondary action, no blocking setup popup.
-    require(home, 'TextView title = label("לא מחכים לקצה"', "product identity")
+    # Product/public-benefit/peer copy comes from content-he.json; the gate must not freeze
+    # editable branding into a literal string.
+    require(home, f"TextView title = label({java_string(product['name'])}", "managed product identity")
     require(home, 'Button more = secondaryButton("🤝 עוד עזרה והגדרות")', "single secondary action")
     forbid(home, "postDelayed(this::maybeOfferCalmSetup", "automatic setup dialog over distress Home")
     forbid(home, "private void maybeOfferCalmSetup", "blocking calm-setup method on distress Home")
@@ -77,12 +86,15 @@ def main() -> None:
     require(theme_raw, '"noPulseOnRed": true', "theme no-pulse rule")
     require(theme_raw, '"noAutoAnimation": true', "theme no-auto-animation rule")
 
-    # Public-benefit / peer-support framing is visible without leaking unverified contacts.
-    require(home, "מיועד לטובת כולם", "public-benefit label")
-    require(home, "אנשים שמבינים / עזרת עמיתים", "peer-support lane")
-    require(content, '"contactMode": "deployment-configurable"', "deployment-configurable access contact")
+    # Public-benefit / peer-support framing is visible without freezing editable copy.
+    require(home, access["publicBenefitLabel"], "managed public-benefit label")
+    require(home, community["title"], "managed peer-support lane")
+    if access.get("contactMode") != "deployment-configurable":
+        raise SystemExit("FOCUSED HOME FAIL: distribution contact mode must remain deployment-configurable")
+    require(home, "DISTRIBUTION_CONTACT_TYPE", "distribution contact type slot")
+    require(home, "DISTRIBUTION_CONTACT_VALUE", "distribution contact value slot")
 
-    print(f"FOCUSED HOME PASS: physical traffic-light, lamp={lamp_dp}dp, touch={button_dp}dp, gap={gap_dp}dp, static managed beacon")
+    print(f"FOCUSED HOME PASS: managed branding + physical traffic-light, lamp={lamp_dp}dp, touch={button_dp}dp, gap={gap_dp}dp, static managed beacon")
 
 
 if __name__ == "__main__":
