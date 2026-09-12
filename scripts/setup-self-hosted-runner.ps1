@@ -26,8 +26,22 @@ function Start-RunnerAsCurrentUser {
     'call run.cmd'
   ) | Set-Content -Encoding ASCII $launcher
 
-  Start-Process -FilePath $run -WorkingDirectory $Directory -WindowStyle Hidden
-  Start-Sleep -Seconds 2
+  $directoryPrefix = [IO.Path]::GetFullPath($Directory).TrimEnd('\') + '\'
+  $already = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+    Where-Object {
+      $_.ExecutablePath -and
+      ([IO.Path]::GetFullPath($_.ExecutablePath)).StartsWith($directoryPrefix, [StringComparison]::OrdinalIgnoreCase) -and
+      $_.Name -eq 'Runner.Listener.exe'
+    } |
+    Select-Object -First 1
+
+  if ($already) {
+    Write-Host "SOS runner is already active for this directory (PID $($already.ProcessId)); not starting a duplicate listener." -ForegroundColor Green
+  } else {
+    Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c',('"' + $run + '"')) -WorkingDirectory $Directory -WindowStyle Hidden
+    Start-Sleep -Seconds 2
+    Write-Host 'SOS runner started for the current Windows user.' -ForegroundColor Green
+  }
   Write-Host "Current-user SOS runner launch is installed at: $launcher" -ForegroundColor Green
 }
 
