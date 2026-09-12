@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "themeId": "calm-trauma-informed-v1",
+  "themeId": "calm-trauma-informed-v2",
   "direction": "rtl",
   "principles": {
     "calmBeforeDecoration": true,
@@ -23,6 +23,9 @@
     "yellowText": "#1D252A",
     "red": "#C84C4C",
     "redText": "#FFFFFF",
+    "beaconRed": "#C53F3F",
+    "beaconBlue": "#3477B6",
+    "trafficHousing": "#22282D",
     "darkSurface": "#091A26",
     "darkSurfaceElevated": "#121F29",
     "darkTextPrimary": "#F3F7F8",
@@ -32,10 +35,12 @@
   },
   "trafficLight": {
     "layout": "vertical-centered",
+    "visualStyle": "physical-housing-round-lamps",
     "depth": "subtle",
     "shadowStrength": 0.16,
-    "cornerRadiusDp": 28,
-    "buttonMinHeightDp": 96,
+    "cornerRadiusDp": 38,
+    "buttonMinHeightDp": 104,
+    "lampDiameterDp": 84,
     "gapDp": 14,
     "showTextLabel": true,
     "showStatusIcon": true,
@@ -58,6 +63,15 @@
         "visualMeaning": "צורך בעזרה אנושית עכשיו"
       }
     }
+  },
+  "sosBeacon": {
+    "style": "static-red-blue",
+    "redBlueVisible": true,
+    "flashing": false,
+    "animated": false,
+    "decorativeOnly": true,
+    "mustNotChangeRouting": true,
+    "accessibilityLabel": "צ'קלקת SOS סטטית אדום כחול. ללא הבהוב וללא אנימציה."
   },
   "traumaInformedIcons": {
     "style": "simple-respectful-human",
