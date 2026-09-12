@@ -29,6 +29,10 @@ levels = cfg["levels"]
 access = cfg["accessAndDistribution"]
 community = cfg["communitySupport"]
 
+for key in ("green", "yellow", "red"):
+    if not str(levels[key].get("homeAction", "")).strip():
+        die(f"levels.{key}.homeAction is required for low-cognitive-load Home")
+
 home = HOME.read_text(encoding="utf-8")
 
 home = replace_once(
@@ -54,7 +58,7 @@ for key, enum_name in (("green", "GREEN"), ("yellow", "YELLOW"), ("red", "RED"))
     home = replace_once(
         home,
         rf'shell\.addView\(levelButton\(MainActivity\.Level\.{enum_name}, ".*?", ".*?"\)\);',
-        f'shell.addView(levelButton(MainActivity.Level.{enum_name}, {jstr(level["title"])}, {jstr(level["detail"])}));',
+        f'shell.addView(levelButton(MainActivity.Level.{enum_name}, {jstr(level["title"])}, {jstr(level["homeAction"])}));',
         f"home {key} level",
     )
 
