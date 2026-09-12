@@ -78,7 +78,7 @@ check("24 no plaintext SharedPreferences fallback", 'putString(VALUE_KEY, plaint
 check("25 clear removes encrypted value", "preferences.edit().remove(VALUE_KEY)" in secure)
 
 # User control / trusted contacts
-check("26 maximum private contacts bounded", "MAX_CONTACTS = 8" in main)
+check("26 no artificial private contact cap", "MAX_CONTACTS" not in main and "contacts.size() < 8" not in config and "ScrollView peopleScroll" in main)
 check("27 scoped system contact picker used", "Intent.ACTION_PICK" in main and "ContactsContract.CommonDataKinds.Phone.CONTENT_URI" in main)
 check("28 temporary URI read grant only", "Intent.FLAG_GRANT_READ_URI_PERMISSION" in main)
 check("29 manual number entry available", "הוסף מספר ידנית" in main)
