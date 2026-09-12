@@ -5,6 +5,7 @@ from pathlib import Path
 
 MANIFEST = Path("app/src/main/AndroidManifest.xml")
 PRIVACY = Path("docs/PRIVACY_HE.md")
+PUBLIC_PRIVACY = Path("web/privacy.html")
 DATA_SAFETY = Path("docs/GOOGLE_PLAY_DATA_SAFETY_HE.md")
 STORE = Path("org-config/store-listing-he.json")
 
@@ -27,6 +28,7 @@ def read(path: Path) -> str:
 def main() -> None:
     manifest = read(MANIFEST)
     privacy = read(PRIVACY)
+    public_privacy = read(PUBLIC_PRIVACY)
     data_safety = read(DATA_SAFETY)
     store = json.loads(read(STORE))
     listing = store.get("fullDescription", "")
@@ -61,6 +63,29 @@ def main() -> None:
     for phrase in privacy_required:
         require(phrase in privacy, f"privacy statement missing: {phrase}")
 
+    public_required = (
+        "אין חשבון משתמש",
+        "אין הרשאת Internet",
+        "Android Keystore",
+        "AES-GCM",
+        "SEND_SMS",
+        "אינה מבטיחה שהודעה נקראה",
+        "אינה תחליף לשירותי חירום",
+    )
+    for phrase in public_required:
+        require(phrase in public_privacy, f"public privacy page missing: {phrase}")
+
+    lowered_public = public_privacy.lower()
+    for tracker in (
+        "google-analytics",
+        "googletagmanager",
+        "facebook.net",
+        "mixpanel",
+        "amplitude",
+        "segment.com",
+    ):
+        require(tracker not in lowered_public, f"public privacy page must remain tracker-free: {tracker}")
+
     data_required = (
         "אין חשבון משתמש",
         "אין Android `INTERNET` permission",
@@ -84,7 +109,7 @@ def main() -> None:
     require("אין הרשאת אינטרנט" in privacy and "אינה מבקשת הרשאת Internet" in listing, "Internet claims are inconsistent")
     require("READ_SMS" in privacy and "RECEIVE_SMS" in privacy, "privacy must explicitly deny SMS read/receive")
 
-    print("POLICY CONSISTENCY PASS: manifest, privacy, Data Safety and Store listing agree")
+    print("POLICY CONSISTENCY PASS: manifest, internal/public privacy, Data Safety and Store listing agree")
 
 
 if __name__ == "__main__":
