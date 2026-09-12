@@ -58,8 +58,7 @@ jobs:
 
             # GitHub's headless Pixel image can occasionally show a system Quickstep ANR while
             # the app under test is healthy behind it. Wait a few times; if the system launcher
-            # still hangs, close only Quickstep and explicitly re-focus our Activity. Never use
-            # BACK here because it can background the app and create a false smoke failure.
+            # still hangs, close only Quickstep and explicitly re-focus our Activity.
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
             sleep 1
             python3 tools/ui_smoke.py tap-if-text 'Wait' || true
@@ -73,14 +72,14 @@ jobs:
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.MainActivity
             sleep 1
 
-            # First-run flow: exercise the permanent people manager.
+            # Fresh installs intentionally open a calm-time setup dialog. Exercise that exact
+            # path instead of dismissing it: add the first trusted person manually.
             adb shell uiautomator dump /sdcard/initial.xml || true
             adb pull /sdcard/initial.xml initial.xml || true
             adb exec-out screencap -p > initial.png || true
-            python3 tools/ui_smoke.py wait-text 'לא מחכים לקצה'
-            python3 tools/ui_smoke.py tap-text 'האנשים שלי'
-            python3 tools/ui_smoke.py wait-text 'האנשים שלי'
-            python3 tools/ui_smoke.py tap-text 'הוסף מספר ידנית'
+            python3 tools/ui_smoke.py wait-text 'מכינים את הרמזור בזמן רגוע'
+            python3 tools/ui_smoke.py wait-text 'הזנה ידנית'
+            python3 tools/ui_smoke.py tap-text 'הזנה ידנית'
             python3 tools/ui_smoke.py wait-text 'הוספת אדם'
             python3 tools/ui_smoke.py tap-edit 0
             adb shell input text SmokeFriend
@@ -132,10 +131,8 @@ jobs:
             adb shell input keyevent 4
 
             # Calm-time one-press setup: exact private RED target + SEND_SMS request.
-            # We first prove the runtime permission is denied, then press the app's consent action.
-            # Headless Android permission-controller button labels vary by image/locale, so after
+            # Headless permission-controller button labels vary by image/locale, so after
             # capturing the actual system dialog we grant the same runtime permission with ADB.
-            # This makes CI deterministic without weakening the real app permission flow.
             adb shell pm revoke app.lomehakim.sos android.permission.SEND_SMS || true
             adb shell dumpsys package app.lomehakim.sos > permission-before-setup.txt
             grep -q 'android.permission.SEND_SMS: granted=false' permission-before-setup.txt
@@ -156,10 +153,8 @@ jobs:
             adb shell dumpsys package app.lomehakim.sos > permission-after-setup.txt
             grep -q 'android.permission.SEND_SMS: granted=true' permission-after-setup.txt
 
-            # One urgent launch now enters direct-send logic. The emulator may report a synthetic
-            # successful modem callback and return to Home; that is a valid result only when our
-            # privacy-safe QA marker proves RESULT_OK. Other safe outcomes are our private fallback
-            # screen or the system SMS composer.
+            # One urgent launch now enters direct-send logic. A synthetic emulator success is
+            # accepted only when the app's privacy-safe RESULT_OK marker proves the callback.
             adb logcat -c
             adb shell am force-stop app.lomehakim.sos
             adb shell am start -W -n app.lomehakim.sos/app.lomehakim.pilot.QuickHelpActivity
