@@ -113,12 +113,16 @@ final class SecureStore {
     }
 
     @SuppressLint("ApplySharedPref")
-    void clear() {
-        // Deliberately synchronous: after the user clears the private circle, this method must
-        // not return while a stale encrypted payload is still waiting to be removed from disk.
+    boolean clear() {
+        // Deliberately synchronous: after the user explicitly resets the private circle,
+        // this method must not return success while stale encrypted data remains on disk.
         boolean ok = preferences.edit().remove(VALUE_KEY).commit();
-        if (!ok) Log.w(TAG, "Secure store clear commit failed");
+        if (!ok) {
+            Log.w(TAG, "Secure store clear commit failed");
+            return false;
+        }
         lastLoadFailed = false;
+        return true;
     }
 
     private String decrypt(String ivBase64, String encryptedBase64, SecretKey key) throws Exception {
