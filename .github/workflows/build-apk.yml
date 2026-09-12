@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APK + AAB
 
 on:
   workflow_dispatch:
@@ -15,13 +15,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
-      - name: Checkout
+      - name: Checkout exact source commit
         uses: actions/checkout@v6
-
-      - name: Canonical product and release preflight
-        run: python3 tools/preflight_all.py
+        with:
+          fetch-depth: 0
 
       - name: Setup Java 17
         uses: actions/setup-java@v5
@@ -29,28 +28,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: '8.13'
+      - name: Canonical Android candidate build
+        env:
+          SOS_VERIFY_REPRODUCIBLE: '0'
+        run: bash ci/android_candidate_build.sh
 
-      - name: Build debug APK
-        run: gradle :app:assembleDebug --stacktrace
-
-      - name: Android lint
-        run: gradle :app:lintDebug --stacktrace
-
-      - name: Record APK SHA256
+      - name: Verify same-SHA evidence exists
         run: |
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          sha256sum app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/SHA256.txt
+          test -s dist/ci/SOURCE_COMMIT.txt
+          test "$(cat dist/ci/SOURCE_COMMIT.txt)" = "$GITHUB_SHA"
+          grep -Fxq 'result=PASS' dist/ci/status.txt
+          test -n "$(find dist/ci -maxdepth 1 -type f -name '*.apk' -size +0c -print -quit)"
+          test -n "$(find dist/ci -maxdepth 1 -type f -name '*.aab' -size +0c -print -quit)"
+          test -s dist/ci/SHA256SUMS.txt
 
-      - name: Upload APK and digest
+      - name: Upload APK, AAB and build evidence
         uses: actions/upload-artifact@v4
         with:
-          name: lo-mehakim-lakatze-apk
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/debug/SHA256.txt
+          name: lo-mehakim-sos-android-${{ github.sha }}
+          path: dist/ci/
           if-no-files-found: error
           retention-days: 7
