@@ -57,14 +57,21 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/release_gate_77.py
+          python3 tools/check_org_sync.py
           grep -q "applicationId 'app.lomehakim.sos'" app/build.gradle
           grep -q "versionName '1.0.0'" app/build.gradle
           grep -q 'android.permission.SEND_SMS' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.READ_SMS' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.RECEIVE_SMS' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.READ_CONTACTS' app/src/main/AndroidManifest.xml
+          ! grep -q 'android.permission.CALL_PHONE' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.ACCESS_FINE_LOCATION' app/src/main/AndroidManifest.xml
+          ! grep -q 'android.permission.ACCESS_COARSE_LOCATION' app/src/main/AndroidManifest.xml
+          ! grep -q 'android.permission.RECORD_AUDIO' app/src/main/AndroidManifest.xml
           ! grep -q 'android.permission.INTERNET' app/src/main/AndroidManifest.xml
+          grep -q 'contactById(config.oneTapContactId)' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
+          grep -q 'sendTextMessage' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
+          grep -q 'ONE_PRESS_SMS_RESULT=OK' app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java
 
       - name: Android lint
         run: gradle :app:lintRelease --stacktrace
