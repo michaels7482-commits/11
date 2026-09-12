@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 QUICK = ROOT / "app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java"
 HOME = ROOT / "app/src/main/java/app/lomehakim/pilot/HomeActivity.java"
 SETUP = ROOT / "app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java"
+SMS_RECEIVER = ROOT / "app/src/main/java/app/lomehakim/pilot/SmsSentReceiver.java"
 WIDGET = ROOT / "app/src/main/java/app/lomehakim/pilot/QuickHelpWidgetProvider.java"
 SHORTCUTS = ROOT / "app/src/main/res/xml/shortcuts.xml"
 MANIFEST = ROOT / "app/src/main/AndroidManifest.xml"
@@ -24,6 +25,7 @@ def main() -> None:
     quick = QUICK.read_text(encoding="utf-8")
     home = HOME.read_text(encoding="utf-8")
     setup = SETUP.read_text(encoding="utf-8")
+    sms_receiver = SMS_RECEIVER.read_text(encoding="utf-8")
     widget = WIDGET.read_text(encoding="utf-8")
     shortcuts = SHORTCUTS.read_text(encoding="utf-8")
     manifest = MANIFEST.read_text(encoding="utf-8")
@@ -49,6 +51,19 @@ def main() -> None:
     require(quick, "directMessage = message", "message retained for failure/timeout fallback")
     require(quick, "openPreparedSms(contact, exactMessage)", "composer fallback keeps exact message")
     require(quick, "ONE_PRESS_CHANNELS=SMS_REQUESTED+WHATSAPP_PREFILLED", "dual-channel evidence marker")
+
+    # The SMS callback must survive Activity/process loss and remain impossible to spoof externally.
+    require(quick, "new Intent(this, SmsSentReceiver.class)", "explicit process-resilient sent PendingIntent target")
+    require(quick, ".setAction(SmsSentReceiver.ACTION_SMS_SENT)", "internal sent callback action")
+    require(quick, ".putExtra(SmsSentReceiver.EXTRA_DISPATCH_ID, currentSentAction)", "opaque callback correlation token")
+    require(quick, "intent.getIntExtra(SmsSentReceiver.EXTRA_RESULT_CODE, getResultCode())", "relayed platform result code")
+    require(sms_receiver, "PROCESS_RESILIENT=1", "process-resilient callback evidence marker")
+    require(sms_receiver, "context.sendBroadcast(relay)", "same-package live-Activity result relay")
+    require(sms_receiver, "new Intent(dispatchId)", "opaque per-dispatch relay action")
+    forbid(sms_receiver, "SmsManager", "SMS sending from result receiver")
+    forbid(sms_receiver, "sendTextMessage", "automatic retry from result receiver")
+    forbid(sms_receiver, "contact.phone", "phone number in result receiver")
+    forbid(sms_receiver, "directMessage", "message content in result receiver")
 
     # The SMS result callback is a single-use capability. A stale callback must not be reusable.
     require(quick, "PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE", "one-shot immutable SMS callback")
@@ -106,18 +121,22 @@ def main() -> None:
     forbid(home, 'Button manage =', "extra management Home button")
     forbid(home, 'Button about =', "extra access-info Home button")
 
-    # Only the launcher-safe Home is an exported product boundary. QuickHelp and management remain internal.
+    # Only the launcher-safe Home is an exported product boundary. QuickHelp, SMS callback and management remain internal.
     require(manifest, 'android:name="app.lomehakim.pilot.QuickHelpActivity"', "QuickHelp manifest entry")
     quick_idx = manifest.index('android:name="app.lomehakim.pilot.QuickHelpActivity"')
     quick_window = manifest[quick_idx:quick_idx + 300]
     require(quick_window, 'android:exported="false"', "non-exported QuickHelp")
+    require(manifest, 'android:name="app.lomehakim.pilot.SmsSentReceiver"', "SMS result receiver manifest entry")
+    receiver_idx = manifest.index('android:name="app.lomehakim.pilot.SmsSentReceiver"')
+    receiver_window = manifest[receiver_idx:receiver_idx + 180]
+    require(receiver_window, 'android:exported="false"', "non-exported SMS result receiver")
     require(manifest, 'android:name="app.lomehakim.pilot.HomeActivity"', "Home manifest entry")
     main_idx = manifest.index('android:name="app.lomehakim.pilot.MainActivity"')
     main_window = manifest[main_idx:main_idx + 220]
     require(main_window, 'android:exported="false"', "internal-only MainActivity")
     forbid(main_window, '<intent-filter>', "legacy external management intent filter")
 
-    print("ONE_PRESS PASS: exact target; calm-time SMS readiness; SMS+WhatsApp-prepared; recreation-idempotent; internal management; safe permission/dual-SIM/transport failure; no duplicate SMS")
+    print("ONE_PRESS PASS: exact target; calm-time SMS readiness; SMS+WhatsApp-prepared; process-resilient internal callback; recreation-idempotent; safe dual-SIM/transport failure; no duplicate SMS")
 
 
 if __name__ == "__main__":
