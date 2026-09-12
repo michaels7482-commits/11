@@ -21,6 +21,19 @@ function Ensure-Package {
   if ($LASTEXITCODE -ne 0) { throw "winget failed installing $Label" }
   Refresh-Path
 }
+function Ensure-WingetId {
+  param([string]$WingetId,[string]$Label)
+  Ensure-Winget
+  $listed = (& winget list --id $WingetId --exact --accept-source-agreements 2>$null | Out-String)
+  if ($LASTEXITCODE -eq 0 -and $listed -match [regex]::Escape($WingetId)) {
+    Write-Host "OK: $Label installed." -ForegroundColor Green
+    return
+  }
+  Write-Host "Installing $Label..." -ForegroundColor Cyan
+  & winget install --id $WingetId --exact --accept-source-agreements --accept-package-agreements --silent
+  if ($LASTEXITCODE -ne 0) { throw "winget failed installing $Label" }
+  Refresh-Path
+}
 function Select-Java17 {
   $root = Join-Path $env:ProgramFiles 'Eclipse Adoptium'
   $candidate = Get-ChildItem $root -Directory -ErrorAction SilentlyContinue |
@@ -70,7 +83,9 @@ Ensure-Package -Command 'git' -WingetId 'Git.Git' -Label 'Git for Windows'
 Ensure-Package -Command 'python' -WingetId 'Python.Python.3.13' -Label 'Python 3'
 Ensure-Package -Command 'node' -WingetId 'OpenJS.NodeJS' -Label 'Node.js'
 Ensure-Package -Command 'gh' -WingetId 'GitHub.cli' -Label 'GitHub CLI'
-Ensure-Package -Command 'java' -WingetId 'EclipseAdoptium.Temurin.17.JDK' -Label 'Java 17 JDK'
+# Do not treat "some java.exe exists" as proof that SOS Java 17 exists.
+# Studio installs Java 21 first, so unified setup must verify the exact JDK package.
+Ensure-WingetId -WingetId 'EclipseAdoptium.Temurin.17.JDK' -Label 'Java 17 JDK'
 Refresh-Path
 Select-Java17
 
