@@ -197,16 +197,15 @@ final class AppConfig {
 
     boolean resetPersonalDataAfterLoadFailure() {
         if (!personalDataLoadFailed) return true;
+        // One destructive operation only. If the encrypted payload cannot be removed, remain
+        // locked. If removal succeeds, absence of a payload is already the canonical empty state;
+        // do not add a second write that could fail after the old data has been deleted.
         if (!store.clear()) return false;
-
         contacts.clear();
         oneTapSmsEnabled = false;
         oneTapContactId = "";
         personalDataLoadFailed = false;
-
-        if (save()) return true;
-        personalDataLoadFailed = true;
-        return false;
+        return true;
     }
 
     boolean clearPersonalContacts() {
