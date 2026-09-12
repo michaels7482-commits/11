@@ -150,7 +150,9 @@ public class QuickHelpActivity extends Activity {
         directMessage = message;
         waitingForSms = true;
 
-        Intent sent = new Intent(currentSentAction).setPackage(getPackageName());
+        Intent sent = new Intent(this, SmsSentReceiver.class)
+                .setAction(SmsSentReceiver.ACTION_SMS_SENT)
+                .putExtra(SmsSentReceiver.EXTRA_DISPATCH_ID, currentSentAction);
         PendingIntent sentIntent = PendingIntent.getBroadcast(
                 this,
                 (int) (System.currentTimeMillis() & 0x7fffffff),
@@ -184,7 +186,7 @@ public class QuickHelpActivity extends Activity {
                 if (!waitingForSms) return;
                 if (intent == null || currentSentAction == null || !currentSentAction.equals(intent.getAction())) return;
 
-                int result = getResultCode();
+                int result = intent.getIntExtra(SmsSentReceiver.EXTRA_RESULT_CODE, getResultCode());
                 AppConfig.SupportContact target = directTarget;
                 String message = directMessage;
                 boolean whatsappAlreadyOpen = whatsappOpenedForDirect;
