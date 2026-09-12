@@ -19,16 +19,13 @@ on:
 permissions:
   contents: read
 
-env:
-  SOS_CI_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'all' }}
-
 concurrency:
   group: sos-self-hosted-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   verify:
-    name: SOS local ${{ env.SOS_CI_MODE }} verification
+    name: SOS zero-cost self-hosted verification
     runs-on: [self-hosted, Windows, X64, sos-ci]
     timeout-minutes: 120
     steps:
@@ -37,19 +34,30 @@ jobs:
           clean: true
           persist-credentials: false
 
+      - name: Resolve verification mode
+        id: mode
+        shell: powershell
+        run: |
+          $mode = 'all'
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch' -and '${{ inputs.mode }}') {
+            $mode = '${{ inputs.mode }}'
+          }
+          "mode=$mode" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          Write-Host "Mode: $mode"
+
       - name: Zero-cost self-hosted boundary
         shell: powershell
         run: |
           Write-Host "Runner: $env:RUNNER_NAME"
           Write-Host "OS: $env:RUNNER_OS"
-          Write-Host "Mode: $env:SOS_CI_MODE"
+          Write-Host "Mode: ${{ steps.mode.outputs.mode }}"
           Write-Host "GitHub-hosted minutes expected: 0"
           Write-Host "Physical SIM/device PASS is not claimed by this workflow."
 
       - name: Run canonical SOS local CI
         shell: powershell
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tools/local_ci.ps1 -Mode "$env:SOS_CI_MODE"
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools/local_ci.ps1 -Mode "${{ steps.mode.outputs.mode }}"
 
       - name: Summarize local evidence
         if: always()
