@@ -52,17 +52,50 @@ The user chooses the exact recipient in advance, sees a prominent explanation be
 
 לפני Release ציבורי יש לבצע התאמה אחרונה בין הנוסח שבאפליקציה, מדיניות הפרטיות, Store Listing וה־Permissions Declaration Form כדי שלא תהיה סתירה ביניהם.
 
+## סרטון חובה לבודק Google Play
+
+Google Play דורש סרטון הדגמה כדי שהבודק יוכל לראות בקלות את פונקציונליות הליבה שמצדיקה הרשאה מוגבלת. הסרטון צריך להיות קצר, רציף וללא מידע אישי אמיתי. יש להשתמש באיש קשר ייעודי לבדיקה בלבד.
+
+### תסריט מומלץ — 60–90 שניות
+1. פתיחת האפליקציה והצגת ההפרדה הברורה בין **האנשים שלי** לבין **קווי תמיכה וחירום**.
+2. הוספת איש קשר בדיקה לרמת 🔴.
+3. פתיחת הגדרת SOS בלחיצה אחת ובחירה מפורשת של אותו איש קשר בזמן רגוע.
+4. הצגת ההסבר לפני בקשת ההרשאה ואז בקשת `SEND_SMS` של Android.
+5. לחיצה אחת על SOS והצגת מצב "שולח" — בלי להציג "נשלח" לפני callback של מערכת ה־SMS.
+6. הצגת callback מוצלח והניסוח שמבהיר שההודעה **יצאה מהמכשיר**, בלי לטעון שהנמען קרא אותה.
+7. הרצה שנייה עם הרשאת `SEND_SMS` מבוטלת או עם מצב שבו שליחה ישירה אינה זמינה, והצגת fallback ל־SMS מוכן **לאותו אדם**.
+8. סיום במסך קווי התמיכה כדי להראות שהם נפרדים ואינם מקבלים את לחיצת ה־SOS הפרטית.
+
+### כללי הסרטון
+- אין לצלם מספר טלפון אמיתי של משתמש/מטפל/בן משפחה.
+- אין להשתמש בשירות חירום אמיתי כנמען בדיקה.
+- אין לערוך את הסרטון באופן שמסתיר את חלון ההרשאה או את בחירת היעד.
+- אם נבדק Dual-SIM, יש להראות שאין בחירה אוטומטית של SIM כאשר אין ברירת מחדל.
+- הסרטון צריך להתאים בדיוק לגרסה ול־AAB שמוגשים לבדיקה.
+
+## הוראות Review מוצעות
+
+1. Launch the app; no account or special login is required.
+2. Add a test contact and assign it to RED.
+3. Add the one-press SOS widget and explicitly choose that RED test contact.
+4. Enable one-press SOS and grant SEND_SMS when Android asks.
+5. Press the SOS widget once. The app attempts to send only to the previously selected private contact and waits for the platform sent callback before showing success.
+6. Revoke SEND_SMS in system settings and repeat. The app opens a prepared SMS to the same contact instead of silently changing recipient.
+7. Open “Support and emergency lines” separately to verify that official services are not recipients of the private traffic-light SOS.
+
 ## צ'קליסט הגשה
 
 - [ ] `SEND_SMS` הוא חלק מהפונקציונליות המרכזית המוצהרת ב־Store Listing.
 - [ ] הוגש Permissions Declaration Form עבור `SEND_SMS` תחת שימוש בטיחות/התראת חירום.
 - [ ] צורף הסבר מדויק על one-press SOS ועל היעד הפרטי שנבחר מראש.
+- [ ] צורף סרטון Review רציף שמדגים יעד פרטי, בקשת הרשאה, שליחה, callback ו־fallback.
+- [ ] נוספו הוראות Review מפורשות; אין חשבון או גישה מיוחדת שנדרשים להפעלת פונקציונליות הליבה.
 - [ ] אין ב־Manifest הרשאות SMS/Call Log נוספות שאינן נדרשות.
 - [ ] Privacy Policy תואמת להתנהגות בפועל.
 - [ ] גילוי בולט ואישור משתמש מוצגים לפני בקשת ההרשאה.
 - [ ] נבדק מסלול שלילת הרשאה וכשל שליחה.
 - [ ] נבדק שאין החלפת יעד אוטומטית.
-- [ ] הועלה AAB חתום במפתח Release יציב.
+- [ ] ה־AAB נחתם במפתח **upload** נפרד, ומוגש עם Play App Signing; אין keystore/סיסמה במאגר.
 - [ ] מספרי התמיכה הרשמיים אומתו מחדש לפני ההגשה.
 
 ## נקודת עצירה
