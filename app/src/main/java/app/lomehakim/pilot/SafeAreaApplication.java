@@ -2,17 +2,21 @@ package app.lomehakim.pilot;
 
 import android.app.Activity;
 import android.app.Application;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowInsets;
 
 /**
- * Applies system-bar safe-area padding to the main scroll container.
+ * Keeps the main SOS screen clear of enforced edge-to-edge system UI.
  *
- * Android 16 (targetSdk 36) enforces edge-to-edge layouts, so app content can otherwise
- * render under the status/navigation bars. Keeping this in one application-level hook lets
- * the existing screen stay simple while ensuring the distress controls remain unobscured.
+ * Android 15+ enforces edge-to-edge for this target SDK, and Android 16 removes
+ * the target-36 opt-out. Apply insets to android.R.id.content (the persistent
+ * Activity content container), not to the current ScrollView child. MainActivity
+ * rebuilds its content after settings/contact changes, so a child listener would
+ * silently disappear after the first rebuild and could leave urgent controls
+ * underneath system bars.
  */
 public class SafeAreaApplication extends Application {
     @Override
@@ -22,6 +26,7 @@ public class SafeAreaApplication extends Application {
             @Override
             public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
                 if (!(activity instanceof MainActivity)) return;
+                if (Build.VERSION.SDK_INT < 35) return;
                 activity.getWindow().getDecorView().post(() -> applyMainSafeArea(activity));
             }
 
@@ -34,22 +39,16 @@ public class SafeAreaApplication extends Application {
         });
     }
 
-    @SuppressWarnings("deprecation")
     private void applyMainSafeArea(Activity activity) {
         View content = activity.findViewById(android.R.id.content);
-        if (!(content instanceof ViewGroup)) return;
-        ViewGroup contentGroup = (ViewGroup) content;
-        if (contentGroup.getChildCount() == 0) return;
+        if (content == null) return;
 
-        View screen = contentGroup.getChildAt(0);
-        screen.setOnApplyWindowInsetsListener((v, insets) -> {
-            int left = insets.getSystemWindowInsetLeft();
-            int top = insets.getSystemWindowInsetTop();
-            int right = insets.getSystemWindowInsetRight();
-            int bottom = insets.getSystemWindowInsetBottom();
-            v.setPadding(left, top, right, bottom);
-            return insets;
+        content.setOnApplyWindowInsetsListener((v, windowInsets) -> {
+            Insets safe = windowInsets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return windowInsets;
         });
-        screen.requestApplyInsets();
+        content.requestApplyInsets();
     }
 }
