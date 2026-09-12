@@ -36,6 +36,13 @@ final class SecureStore {
     }
 
     void save(String plaintext) throws Exception {
+        // Fail closed after any unreadable encrypted payload. A normal save must never
+        // silently replace ciphertext that we could not decrypt. Only an explicit clear()
+        // action may reset this state.
+        if (lastLoadFailed) {
+            throw new IllegalStateException("Refusing to overwrite unreadable secure store; explicit clear required");
+        }
+
         SecretKey key = getOrCreateKey(KEY_ALIAS, true);
 
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -113,12 +120,16 @@ final class SecureStore {
     }
 
     @SuppressLint("ApplySharedPref")
-    void clear() {
-        // Deliberately synchronous: after the user clears the private circle, this method must
-        // not return while a stale encrypted payload is still waiting to be removed from disk.
+    boolean clear() {
+        // Deliberately synchronous: after the user explicitly clears the private circle,
+        // this method must not return success while stale ciphertext remains on disk.
         boolean ok = preferences.edit().remove(VALUE_KEY).commit();
-        if (!ok) Log.w(TAG, "Secure store clear commit failed");
+        if (!ok) {
+            Log.w(TAG, "Secure store clear commit failed");
+            return false;
+        }
         lastLoadFailed = false;
+        return true;
     }
 
     private String decrypt(String ivBase64, String encryptedBase64, SecretKey key) throws Exception {

@@ -93,6 +93,10 @@ final class AppConfig {
     String oneTapContactId = "";
 
     private final SecureStore store;
+    // Any decrypt/load/parse failure makes normal persistence read-only. This prevents a
+    // default/empty in-memory model from silently replacing an unreadable encrypted payload.
+    // The state can be reset only by the existing explicit "delete all people" user action.
+    private boolean secureStoreReadOnly;
 
     private AppConfig(Context context) {
         store = new SecureStore(context);
@@ -102,6 +106,10 @@ final class AppConfig {
     static AppConfig load(Context context) {
         AppConfig c = new AppConfig(context);
         String raw = c.store.load();
+        if (c.store.lastLoadFailed()) {
+            c.secureStoreReadOnly = true;
+            return c;
+        }
         if (raw == null || raw.trim().isEmpty() || raw.trim().equals("[]")) return c;
         try {
             String t = raw.trim();
@@ -148,11 +156,17 @@ final class AppConfig {
                 for (OfficialService s : c.services) s.enabled = enabled.optBoolean(s.id, s.enabled);
             }
         } catch (Exception ignored) {
+            // Decryption succeeded but the plaintext model is not trustworthy. Keep the
+            // original encrypted payload untouched until an explicit user clear/reset.
+            c.secureStoreReadOnly = true;
         }
         return c;
     }
 
     boolean save() {
+        // A failed decrypt or parse must never become an implicit "empty store" overwrite.
+        if (secureStoreReadOnly || store.lastLoadFailed()) return false;
+
         String previousTargetId = oneTapContactId;
         try {
             if (oneTapContact() == null) oneTapContactId = "";
@@ -181,10 +195,21 @@ final class AppConfig {
     }
 
     boolean clearPersonalContacts() {
+        // This method is reached only after the user confirms the destructive clear dialog.
+        // If the prior store was unreadable, remove that ciphertext synchronously first;
+        // otherwise normal save() is deliberately blocked to protect it from overwrite.
+        if (secureStoreReadOnly || store.lastLoadFailed()) {
+            if (!store.clear()) return false;
+            secureStoreReadOnly = false;
+        }
         contacts.clear();
         oneTapSmsEnabled = false;
         oneTapContactId = "";
         return save();
+    }
+
+    boolean secureStoreNeedsExplicitReset() {
+        return secureStoreReadOnly || store.lastLoadFailed();
     }
 
     SupportContact primaryContact() {
