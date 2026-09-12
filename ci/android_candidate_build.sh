@@ -15,6 +15,7 @@ APK_SRC="$ROOT/app/build/outputs/apk/debug/app-debug.apk"
 AAB_SRC="$ROOT/app/build/outputs/bundle/release/app-release.aab"
 APK_OUT="$DIST/LO_MEHAKIM_SOS_TEST_${SHORT_SHA}.apk"
 AAB_OUT="$DIST/LO_MEHAKIM_SOS_PLAY_TEST_${SHORT_SHA}.aab"
+VERIFY_REPRO="${SOS_VERIFY_REPRODUCIBLE:-0}"
 
 exec > >(tee "$LOG") 2>&1
 
@@ -26,6 +27,7 @@ finalize() {
     echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "source_branch=$SOURCE_BRANCH"
     echo "source_sha=$SOURCE_SHA"
+    echo "reproducibility_requested=$VERIFY_REPRO"
     echo "exit_code=$code"
     if [ "$code" -eq 0 ]; then echo "result=PASS"; else echo "result=FAIL"; fi
   } > "$STATUS"
@@ -46,6 +48,7 @@ step "Environment"
 command -v bash >/dev/null
 command -v python3 >/dev/null
 command -v java >/dev/null
+command -v unzip >/dev/null
 java -version
 python3 --version
 
@@ -70,7 +73,6 @@ else
   GRADLE_BIN="$GRADLE_DIR/bin/gradle"
   if [ ! -x "$GRADLE_BIN" ]; then
     command -v curl >/dev/null || { echo "BUILD_TOOLCHAIN_FAIL: curl missing" >&2; exit 32; }
-    command -v unzip >/dev/null || { echo "BUILD_TOOLCHAIN_FAIL: unzip missing" >&2; exit 33; }
     mkdir -p "$GRADLE_BASE"
     curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/sos-gradle.zip
     unzip -q -o /tmp/sos-gradle.zip -d "$GRADLE_BASE"
@@ -98,17 +100,62 @@ fi
 unzip -tq "$APK_SRC" >/dev/null
 unzip -tq "$AAB_SRC" >/dev/null
 
-step "Copy evidence"
+ZIPALIGN=""
+if [ -d "$ANDROID_HOME/build-tools" ]; then
+  ZIPALIGN="$(find "$ANDROID_HOME/build-tools" -type f -name zipalign 2>/dev/null | sort -V | tail -n 1 || true)"
+fi
+if [ -n "$ZIPALIGN" ] && [ -x "$ZIPALIGN" ]; then
+  step "16 KB APK zip alignment"
+  "$ZIPALIGN" -c -P 16 -v 4 "$APK_SRC" | tee "$DIST/ZIPALIGN_16KB.txt"
+else
+  echo "ZIPALIGN_16KB=NOT_RUN_TOOL_MISSING" | tee "$DIST/ZIPALIGN_16KB.txt"
+fi
+
+step "Copy first-build evidence"
 cp "$APK_SRC" "$APK_OUT"
 cp "$AAB_SRC" "$AAB_OUT"
 sha256sum "$APK_OUT" "$AAB_OUT" | tee "$DIST/SHA256SUMS.txt"
 printf '%s\n' "$SOURCE_SHA" | tee "$DIST/SOURCE_COMMIT.txt"
+
+if [ "$VERIFY_REPRO" = "1" ]; then
+  step "Reproducibility: second clean build"
+  FIRST_APK_SHA="$(sha256sum "$APK_SRC" | awk '{print $1}')"
+  FIRST_AAB_SHA="$(sha256sum "$AAB_SRC" | awk '{print $1}')"
+  cp "$APK_SRC" "$DIST/FIRST_BUILD.apk"
+  cp "$AAB_SRC" "$DIST/FIRST_BUILD.aab"
+  "$GRADLE_BIN" :app:clean :app:assembleDebug :app:bundleRelease --stacktrace
+  test -s "$APK_SRC"
+  test -s "$AAB_SRC"
+  SECOND_APK_SHA="$(sha256sum "$APK_SRC" | awk '{print $1}')"
+  SECOND_AAB_SHA="$(sha256sum "$AAB_SRC" | awk '{print $1}')"
+  {
+    echo "first_apk_sha256=$FIRST_APK_SHA"
+    echo "second_apk_sha256=$SECOND_APK_SHA"
+    echo "first_aab_sha256=$FIRST_AAB_SHA"
+    echo "second_aab_sha256=$SECOND_AAB_SHA"
+  } | tee "$DIST/REPRODUCIBILITY.txt"
+  if [ "$FIRST_APK_SHA" != "$SECOND_APK_SHA" ]; then
+    echo "REPRODUCIBILITY_FAIL: APK bytes differ across clean builds." >&2
+    exit 35
+  fi
+  if [ "$FIRST_AAB_SHA" != "$SECOND_AAB_SHA" ]; then
+    echo "REPRODUCIBILITY_FAIL: AAB bytes differ across clean builds." >&2
+    exit 36
+  fi
+  echo "REPRODUCIBILITY_PASS=1" >> "$DIST/REPRODUCIBILITY.txt"
+  cp "$APK_SRC" "$APK_OUT"
+  cp "$AAB_SRC" "$AAB_OUT"
+  sha256sum "$APK_OUT" "$AAB_OUT" > "$DIST/SHA256SUMS.txt"
+else
+  echo "REPRODUCIBILITY_NOT_RUN=fast-candidate-mode" > "$DIST/REPRODUCIBILITY.txt"
+fi
 
 cat > "$DIST/README.txt" <<EOF
 SOS Android candidate build evidence
 source_sha=$SOURCE_SHA
 apk=$(basename "$APK_OUT")
 aab=$(basename "$AAB_OUT")
+reproducibility_requested=$VERIFY_REPRO
 NOTE: AAB is a build-verification artifact unless release signing credentials were injected by an approved release path. Do not upload an unsigned/unverified AAB to Google Play.
 EOF
 
