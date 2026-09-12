@@ -25,12 +25,40 @@ function Refresh-Path {
   if (Test-Path (Join-Path $gitBin 'bash.exe')) { $env:Path="$gitBin;$env:Path" }
 }
 function Ensure-Package([string]$Command,[string]$WingetId,[string]$Label) {
-  if (Get-Command $Command -ErrorAction SilentlyContinue) { Write-Host "OK: $Label" -ForegroundColor Green; return }
+  if (Get-Command $Command -ErrorAction SilentlyContinue) { Write-Host "OK: $Label command already available." -ForegroundColor Green; return }
   Ensure-Winget
   Write-Host "Installing $Label..." -ForegroundColor Cyan
   & winget install --id $WingetId --exact --accept-source-agreements --accept-package-agreements --silent
   if ($LASTEXITCODE -ne 0) { throw "Failed to install $Label" }
   Refresh-Path
+}
+function Ensure-WingetId([string]$WingetId,[string]$Label) {
+  Ensure-Winget
+  $listed=(& winget list --id $WingetId --exact --accept-source-agreements 2>$null | Out-String)
+  if ($LASTEXITCODE -eq 0 -and $listed -match [regex]::Escape($WingetId)) {
+    Write-Host "OK: $Label installed." -ForegroundColor Green
+    return
+  }
+  Write-Host "Installing $Label..." -ForegroundColor Cyan
+  & winget install --id $WingetId --exact --accept-source-agreements --accept-package-agreements --silent
+  if ($LASTEXITCODE -ne 0) { throw "Failed to install $Label" }
+  Refresh-Path
+}
+function Select-TemurinJava([int]$Major) {
+  $root=Join-Path $env:ProgramFiles 'Eclipse Adoptium'
+  $candidate=$null
+  if (Test-Path $root) {
+    $candidate=Get-ChildItem $root -Directory -ErrorAction SilentlyContinue |
+      Where-Object { $_.Name -like "jdk-$Major*" } |
+      Sort-Object Name -Descending |
+      Select-Object -First 1
+  }
+  if (-not $candidate) { throw "Temurin Java $Major installation directory was not found under $root" }
+  $env:JAVA_HOME=$candidate.FullName
+  $env:Path="$(Join-Path $candidate.FullName 'bin');$env:Path"
+  $first=((& java -version 2>&1) | Select-Object -First 1).ToString()
+  if ($first -notmatch "version \"$Major(\.|\")") { throw "Failed to select Java $Major. Found: $first" }
+  Write-Host "Selected Java $Major: $($candidate.FullName)" -ForegroundColor Green
 }
 
 Write-Host 'Step 1/5 — Windows prerequisites' -ForegroundColor Cyan
@@ -43,18 +71,21 @@ if (-not (Get-Command bash -ErrorAction SilentlyContinue)) {
 if (-not (Get-Command bash -ErrorAction SilentlyContinue)) { throw 'Git Bash was not found after Git installation.' }
 Ensure-Package 'node' 'OpenJS.NodeJS' 'Node.js'
 Ensure-Package 'python' 'Python.Python.3.13' 'Python 3.13'
-Ensure-Package 'java' 'EclipseAdoptium.Temurin.17.JDK' 'Java 17 JDK'
+Ensure-WingetId 'EclipseAdoptium.Temurin.17.JDK' 'Java 17 JDK'
 Refresh-Path
+Select-TemurinJava 17
 
 Write-Host 'Step 2/5 — pinned Gradle 8.13' -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot 'setup_gradle_8_13.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'Gradle setup failed.' }
 Refresh-Path
+Select-TemurinJava 17
 
 Write-Host 'Step 3/5 — Android SDK + API 35 emulator image' -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot 'setup_android_ci.ps1') -WithEmulator -AcceptAndroidSdkLicense
 if ($LASTEXITCODE -ne 0) { throw 'Android SDK/emulator setup failed.' }
 Refresh-Path
+Select-TemurinJava 17
 
 Write-Host 'Step 4/5 — local build + QA before runner registration' -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot 'local_ci.ps1') -Mode qa
@@ -82,4 +113,5 @@ try {
 
 Write-Host ''
 Write-Host 'SOS zero-cost CI setup completed.' -ForegroundColor Green
+Write-Host 'Java 17 was selected explicitly for SOS; Studio Shmidt may keep Java 21 on the same machine.'
 Write-Host 'Next: start the runner/service and execute the self-hosted workflow. Emulator PASS still requires an actual local emulator run; real SIM/device PASS remains separate.'
