@@ -67,16 +67,23 @@ def main() -> None:
     require(home, 'level == MainActivity.Level.GREEN ? "✓"', "green non-color status mark")
     require(home, 'level == MainActivity.Level.YELLOW ? "!"', "yellow non-color status mark")
     require(home, ': "SOS"', "red non-color status mark")
-    require(home, "row.setContentDescription(title + \". \" + detail)", "TalkBack label")
+    require(home, "row.setContentDescription(title + \". \" + detail)", "single actionable TalkBack label")
     require(home, "View.LAYOUT_DIRECTION_RTL", "RTL layout")
     require(home, "Configuration.UI_MODE_NIGHT_MASK", "dark mode support")
     require(theme_raw, '"visualStyle": "physical-housing-round-lamps"', "physical traffic-light theme contract")
+
+    # TalkBack focus contract: decoration must never compete with the three emergency actions.
+    require(home, "shell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO)", "decorative housing excluded from TalkBack")
+    require(home, "beacon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO)", "decorative SOS beacon excluded from TalkBack")
+    require(home, "h.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO)", "row title merged into single action node")
+    require(home, "d.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO)", "row detail merged into single action node")
+    forbid(home, "shell.setContentDescription(", "duplicate traffic-light container TalkBack stop")
+    forbid(home, "beacon.setContentDescription(", "duplicate beacon TalkBack stop")
 
     # Static red/blue SOS beacon, with colors controlled by theme and no flashing/animation.
     require(home, "private View buildStaticBeacon()", "static SOS beacon builder")
     require(home, f"TextView red = beaconDot({java_rgb(palette['beaconRed'])})", "managed beacon red lamp")
     require(home, f"TextView blue = beaconDot({java_rgb(palette['beaconBlue'])})", "managed beacon blue lamp")
-    require(home, "ללא הבהוב וללא אנימציה", "beacon trauma-informed accessibility label")
     if beacon.get("style") != "static-red-blue" or beacon.get("flashing") is not False or beacon.get("animated") is not False:
         raise SystemExit("FOCUSED HOME FAIL: managed SOS beacon must remain static red/blue")
 
@@ -94,7 +101,7 @@ def main() -> None:
     require(home, "DISTRIBUTION_CONTACT_TYPE", "distribution contact type slot")
     require(home, "DISTRIBUTION_CONTACT_VALUE", "distribution contact value slot")
 
-    print(f"FOCUSED HOME PASS: managed branding + physical traffic-light, lamp={lamp_dp}dp, touch={button_dp}dp, gap={gap_dp}dp, static managed beacon")
+    print(f"FOCUSED HOME PASS: managed branding + physical traffic-light, lamp={lamp_dp}dp, touch={button_dp}dp, gap={gap_dp}dp, static beacon, focused TalkBack actions")
 
 
 if __name__ == "__main__":
