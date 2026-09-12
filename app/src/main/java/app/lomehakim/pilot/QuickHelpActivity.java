@@ -127,7 +127,7 @@ public class QuickHelpActivity extends Activity {
                 this,
                 (int) (System.currentTimeMillis() & 0x7fffffff),
                 sent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
 
         try {
             SmsManager manager = SmsManager.getSmsManagerForSubscriptionId(subscriptionId);
