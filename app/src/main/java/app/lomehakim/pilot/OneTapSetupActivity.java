@@ -84,7 +84,7 @@ public class OneTapSetupActivity extends Activity {
     private void showConsent(AppConfig.SupportContact contact) {
         new AlertDialog.Builder(this)
                 .setTitle("SOS בלחיצה אחת")
-                .setMessage("אם תאשר/י הרשאת שליחת SMS, לחיצה אחת על כפתור ה־SOS תנסה לשלוח מיד הודעה מוכנה רק ל־" + contact.name + ". ההרשאה היא לשליחה בלבד: האפליקציה לא קוראת SMS, לא קוראת אנשי קשר, לא שולחת לגוף רשמי ולא מוסיפה אף אדם שלא בחרת. אם ההרשאה חסרה או השליחה לא זמינה, האפליקציה עוברת למסלול חלופי ולא בוחרת יעד אחר.")
+                .setMessage("לחיצה אחת על כפתור ה־SOS תנסה לשלוח מיד הודעה מוכנה רק ל־" + contact.name + ". לשם כך Android יבקש הרשאת SMS. בחלק מגרסאות Android חלון המערכת עשוי לנסח את ההרשאה בצורה רחבה, אבל האפליקציה עצמה מבקשת רק SEND_SMS ואין לה הרשאת READ_SMS או RECEIVE_SMS. היא גם לא קוראת אנשי קשר, לא שולחת לגוף רשמי ולא מוסיפה אף אדם שלא בחרת. אם ההרשאה חסרה או השליחה לא זמינה, האפליקציה עוברת למסלול חלופי ולא בוחרת יעד אחר.")
                 .setPositiveButton("הפעל SOS בלחיצה אחת", (d, w) -> configureTarget(contact))
                 .setNegativeButton("לא עכשיו", (d, w) -> finish())
                 .setOnCancelListener(d -> finish())
