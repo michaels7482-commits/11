@@ -19,6 +19,8 @@ METADATA="$DIST/ARTIFACT_METADATA.txt"
 NATIVE_GATE="$DIST/NATIVE_LIBS_16KB_GATE.txt"
 ZIPALIGN_EVIDENCE="$DIST/ZIPALIGN_16KB.txt"
 REPRO_EVIDENCE="$DIST/REPRODUCIBILITY.txt"
+APK="$DIST/LO_MEHAKIM_SOS_TEST_${SHORT_SHA}.apk"
+AAB="$DIST/LO_MEHAKIM_SOS_UNSIGNED_TEST_${SHORT_SHA}.aab"
 
 for required in \
   "$STATUS" \
@@ -42,10 +44,8 @@ grep -Fxq "REPRODUCIBILITY_PASS=1" "$REPRO_EVIDENCE" || { echo "ARTIFACT_PUBLISH
   exit 95
 }
 
-APK="$(find "$DIST" -maxdepth 1 -type f -name '*.apk' -print -quit)"
-AAB="$(find "$DIST" -maxdepth 1 -type f -name '*.aab' -print -quit)"
-test -s "$APK" || { echo "ARTIFACT_PUBLISH_FAIL: candidate APK missing" >&2; exit 96; }
-test -s "$AAB" || { echo "ARTIFACT_PUBLISH_FAIL: candidate AAB missing" >&2; exit 97; }
+test -s "$APK" || { echo "ARTIFACT_PUBLISH_FAIL: canonical candidate APK missing: $(basename "$APK")" >&2; exit 96; }
+test -s "$AAB" || { echo "ARTIFACT_PUBLISH_FAIL: canonical candidate AAB missing: $(basename "$AAB")" >&2; exit 97; }
 
 python3 - "$VERIFY_JSON" "$APK" "$AAB" "$SHA_FILE" <<'PY'
 import hashlib
@@ -96,7 +96,7 @@ for raw in sha_file.read_text(encoding="utf-8").splitlines():
 if apk_sha not in listed or aab_sha not in listed:
     raise SystemExit("ARTIFACT_PUBLISH_FAIL: SHA256SUMS.txt does not bind both published artifacts")
 
-print("ARTIFACT_PUBLISH_PRECHECK_PASS schema=3 build_tools=36.0.0 zipalign16k=PASS aab_signature=UNSIGNED_VERIFIED reproducible=PASS")
+print("ARTIFACT_PUBLISH_PRECHECK_PASS schema=3 build_tools=36.0.0 zipalign16k=PASS aab_signature=UNSIGNED_VERIFIED reproducible=PASS canonical_outputs=PASS")
 PY
 
 PUBLISH_DIR="$(mktemp -d)"
@@ -170,6 +170,7 @@ aab_signature_state=UNSIGNED_VERIFIED
 reproducibility=PASS
 play_upload_ready=0
 immutable_per_sha=1
+canonical_outputs=1
 EOF
 
   git add -A
@@ -182,4 +183,4 @@ EOF
   git push origin "HEAD:refs/heads/$ARTIFACT_BRANCH"
 )
 
-echo "CODESPACES_ARTIFACT_PUBLISH_PASS source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH evidence_schema=3 reproducible=1 immutable_per_sha=1"
+echo "CODESPACES_ARTIFACT_PUBLISH_PASS source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH evidence_schema=3 reproducible=1 immutable_per_sha=1 canonical_outputs=1"
