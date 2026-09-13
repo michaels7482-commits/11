@@ -7,11 +7,12 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-30138b81f53d64d782fffe2c4419a2f70e157712` / `30138b81f53d64d782fffe2c4419a2f70e157712`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-36110e5d80d062c42093d78321283cef58fadeec` / `36110e5d80d062c42093d78321283cef58fadeec`.
 - זהו full-SHA immutable RC.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
+- RC `30138b81...` הוחלף כי process-resilient SMS failure callback דיווח `RETRY_GUARD_CLEARED=1` בלי לבדוק אם synchronous clear באמת נשמר. ה-RC הנוכחי בודק את תוצאת ה-clear, מדווח success/failure באופן אמין, ונועל זאת ב-gate ייעודי; אין auto-retry.
 - RC `08c1ccae...` נפסל כי clock rollback ב-RecentDispatchGuard טופל כ-expiry רגיל ועלול היה לפתוח חלון duplicate SMS אחרי process death; ה-RC הנוכחי נכשל-סגור גם על clock rollback וגם על כשל clear של guard שפג תוקף.
 - RC `33d9379...` הוחלף כי Codespaces publisher אפשר build log אופציונלי למרות חוזה P4; ה-RC הנוכחי מחייב `BUILD_LOG.txt` לא-ריק ונועל זאת ב-gate. runtime לא השתנה.
 - RC `99bf95d...` הוחלף כי image הבנייה הקודם לא הוכיח במפורש Build Tools 36.0.0 ובגלל toolchain gate ישן; runtime לא השתנה.
@@ -26,10 +27,11 @@
 - אין picker, target substitution, WhatsApp automation או duplicate SMS.
 - RecentDispatchGuard persistence fail-closed; כשל שמירה חוסם direct SMS באותו ניסיון.
 - RecentDispatchGuard clock rollback fail-closed; `age < 0` נשאר guarded ולא נחשב expiry. guard שפג תוקף נחשב expired רק אם clear סינכרוני הצליח.
+- process-resilient SMS callback מדווח retry-guard clear רק אם ה-clear הסינכרוני הצליח; כשל clear נשאר guarded ומדווח בנפרד.
 - SecureStore fail-closed וכל fallback נשאר על אותו יעד.
 - שינויי המעגל הפרטי transactional; כשל makePrimary/removeContact אינו מוצג כהצלחה.
 
-**Exit:** one-press/security/contact/duplicate-guard/clock-rollback/transactional-mutation gates PASS.
+**Exit:** one-press/security/contact/duplicate-guard/clock-rollback/callback-evidence/transactional-mutation gates PASS.
 
 ## P2 — Home / Accessibility
 - Home מינימלי ורמזור מרכזי; ללא flashing/pulse/auto-animation.
@@ -40,10 +42,11 @@
 
 ## P3 — Static gates
 - שער יחיד: `python3 tools/preflight_all.py`.
-- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence + clock rollback fail-closed, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory build-log publication, reproducible active failovers, proven pinned Android36/BuildTools36/JDK17 image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence + clock rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory build-log publication, reproducible active failovers, proven pinned Android36/BuildTools36/JDK17 image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 - `check_failover_configs.py` ו-`check_toolchain_contract.py` אוסרים את ה-image הישן, shared artifact branch, force-push ו-first-match artifacts.
 - `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` ממקור `$DIST/build.log` ואוסר silent optional copy.
 - `check_recent_dispatch_guard.py` מחייב clock rollback ו-expiry-clear failure fail-closed.
+- `check_sms_receiver_evidence.py` מחייב checked clear result, truthful clear-success/clear-failure evidence ואוסר send/retry מתוך callback receiver.
 
 **Exit:** PREFLIGHT PASS על exact source.
 
