@@ -8,6 +8,8 @@ BUILD_SCRIPT = ROOT / "ci/android_candidate_build.sh"
 RELEASE_SCRIPT = ROOT / "ci/android_signed_release.sh"
 BOOTSTRAP = ROOT / "ci/bootstrap_android_sdk.sh"
 RELEASE_WORKFLOW = ROOT / ".github/workflows/release-product.yml"
+DEVCONTAINER = ROOT / ".devcontainer/devcontainer.json"
+CODESPACES_BUILD = ROOT / ".devcontainer/sos_build.sh"
 
 
 def require(text: str, needle: str, label: str) -> None:
@@ -27,6 +29,8 @@ def main() -> None:
     release = RELEASE_SCRIPT.read_text(encoding="utf-8")
     bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
     release_workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
+    devcontainer = DEVCONTAINER.read_text(encoding="utf-8")
+    codespaces = CODESPACES_BUILD.read_text(encoding="utf-8")
 
     # Canonical compatibility set verified against Android/Gradle primary docs.
     require(root_gradle, "id 'com.android.application' version '8.11.1' apply false", "AGP 8.11.1")
@@ -72,7 +76,16 @@ def main() -> None:
     require(release_workflow, "environment: production-release", "protected release environment")
     require(release_workflow, "permissions:\n  contents: read", "least-privilege release token")
 
-    print("TOOLCHAIN PASS: API 36 toolchain + verified distributions + signed-release identity + pinned release actions locked")
+    # Codespaces is an optional build worker, not another source of truth. It must
+    # invoke the canonical build script and must never mutate/push the source branch.
+    require(devcontainer, '"postCreateCommand": "bash .devcontainer/sos_build.sh"', "automatic one-click Codespaces build")
+    require(codespaces, "bash ci/android_candidate_build.sh", "canonical Codespaces build delegation")
+    require(codespaces, "python3 -m zipfile -c", "single Codespaces evidence bundle")
+    forbid(codespaces, "git push", "Codespaces source-branch mutation")
+    forbid(codespaces, "git commit", "Codespaces artifact commit")
+    forbid(codespaces, "gradle :app:", "duplicated Gradle build logic in Codespaces wrapper")
+
+    print("TOOLCHAIN PASS: API 36 + signed-release identity + pinned release actions + canonical Codespaces wrapper locked")
 
 
 if __name__ == "__main__":
