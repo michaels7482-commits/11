@@ -23,6 +23,7 @@ GATES = [
     [sys.executable, "tools/check_contact_scaling.py"],
     [sys.executable, "tools/check_secure_store_fail_closed.py"],
     [sys.executable, "tools/check_one_press_contract.py"],
+    [sys.executable, "tools/check_recent_dispatch_guard.py"],
     [sys.executable, "tools/check_failover_configs.py"],
     [sys.executable, "tools/release_gate_77.py"],
     [sys.executable, "tools/check_toolchain_contract.py"],
