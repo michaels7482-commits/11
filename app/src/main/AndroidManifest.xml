@@ -20,14 +20,23 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
 
+        <!-- Widget hosts need one exported configuration Activity. Keep that boundary
+             minimal: it validates ACTION_APPWIDGET_CONFIGURE + the provider-owned ID,
+             then delegates to the actual non-exported SOS setup screen. -->
         <activity
-            android:name="app.lomehakim.pilot.OneTapSetupActivity"
+            android:name="app.lomehakim.pilot.WidgetSetupActivity"
             android:exported="true"
             android:excludeFromRecents="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <!-- Actual SOS target selection and SEND_SMS permission flow are internal-only. -->
+        <activity
+            android:name="app.lomehakim.pilot.OneTapSetupActivity"
+            android:exported="false"
+            android:excludeFromRecents="true" />
 
         <activity
             android:name="app.lomehakim.pilot.QuickHelpActivity"
@@ -42,9 +51,8 @@
             android:name="app.lomehakim.pilot.SmsSentReceiver"
             android:exported="false" />
 
-        <!-- Sole exported launcher boundary. It never accepts a distress-level action;
-             it can only open the internal HomeActivity. This prevents another app from
-             triggering SOS merely by starting an exported Activity with a crafted action. -->
+        <!-- Sole exported ordinary launcher boundary. It never accepts a distress-level
+             action; it can only open the internal HomeActivity. -->
         <activity
             android:name="app.lomehakim.pilot.LauncherActivity"
             android:exported="true">
