@@ -7,15 +7,16 @@ import android.provider.Settings;
 
 /**
  * Short-lived, non-sensitive duplicate guard for SOS dispatch across process death.
- * Stores two technical timestamps plus Android's boot counter. No contact id, phone
- * number, name, message or traffic-light level is persisted here.
+ * New guard state stores only Android elapsed-realtime + boot counter. No wall-clock
+ * time or user/contact/message data is written by the current implementation.
  */
 final class RecentDispatchGuard {
     static final long WINDOW_MS = 45_000L;
     static final long REBOOT_GUARD_MS = 5 * 60_000L;
 
     private static final String PREFS = "sos_dispatch_guard";
-    private static final String KEY_LAST_STARTED_AT = "last_started_at_epoch_ms";
+    // Read/remove only for compatibility with earlier development builds.
+    private static final String LEGACY_KEY_LAST_STARTED_AT = "last_started_at_epoch_ms";
     private static final String KEY_LAST_STARTED_ELAPSED = "last_started_at_elapsed_ms";
     private static final String KEY_LAST_STARTED_BOOT_COUNT = "last_started_boot_count";
 
@@ -25,11 +26,11 @@ final class RecentDispatchGuard {
         int bootCount = currentBootCount(context);
         if (bootCount < 0) return false;
 
-        // commit() is intentional: all timing anchors must reach disk atomically before
-        // an external app is opened or Android kills this process. elapsedRealtime() is
-        // immune to manual/network wall-clock changes during the same verified boot.
+        // commit() is intentional: both non-sensitive anchors must reach disk atomically
+        // before an external app is opened or Android kills this process. Neither value
+        // changes when the user/network changes the wall clock.
         return prefs(context).edit()
-                .putLong(KEY_LAST_STARTED_AT, System.currentTimeMillis())
+                .remove(LEGACY_KEY_LAST_STARTED_AT)
                 .putLong(KEY_LAST_STARTED_ELAPSED, SystemClock.elapsedRealtime())
                 .putInt(KEY_LAST_STARTED_BOOT_COUNT, bootCount)
                 .commit();
@@ -37,7 +38,7 @@ final class RecentDispatchGuard {
 
     static boolean clear(Context context) {
         return prefs(context).edit()
-                .remove(KEY_LAST_STARTED_AT)
+                .remove(LEGACY_KEY_LAST_STARTED_AT)
                 .remove(KEY_LAST_STARTED_ELAPSED)
                 .remove(KEY_LAST_STARTED_BOOT_COUNT)
                 .commit();
@@ -49,24 +50,21 @@ final class RecentDispatchGuard {
 
     static long ageMs(Context context) {
         SharedPreferences p = prefs(context);
-        long wallThen = p.getLong(KEY_LAST_STARTED_AT, 0L);
-        if (wallThen <= 0L) return -1L;
-
         long elapsedThen = p.getLong(KEY_LAST_STARTED_ELAPSED, 0L);
         int bootThen = p.getInt(KEY_LAST_STARTED_BOOT_COUNT, -1);
-        int bootNow = currentBootCount(context);
 
         if (elapsedThen > 0L && bootThen >= 0) {
+            int bootNow = currentBootCount(context);
             // If Android cannot report the current boot identity, fail closed instead of
             // guessing whether the stored monotonic timestamp belongs to this boot.
             if (bootNow < 0) return 0L;
 
+            long elapsedNow = SystemClock.elapsedRealtime();
             if (bootNow == bootThen) {
-                long elapsedNow = SystemClock.elapsedRealtime();
                 if (elapsedNow < elapsedThen) return 0L;
 
-                // Same verified boot: monotonic time is authoritative. Wall-clock jumps
-                // in either direction cannot shorten or extend the normal guard window.
+                // Same verified boot: monotonic time is authoritative. Manual/network
+                // wall-clock changes cannot shorten or extend the normal guard window.
                 long elapsedAge = elapsedNow - elapsedThen;
                 if (elapsedAge > WINDOW_MS) {
                     if (!clear(context)) return 0L;
@@ -75,17 +73,19 @@ final class RecentDispatchGuard {
                 return elapsedAge;
             }
 
-            // A different boot is proven by Android's boot counter. Keep a conservative
-            // grace period based on wall time; backwards/uncertain wall time stays guarded.
-            long wallAgeAfterReboot = System.currentTimeMillis() - wallThen;
-            if (wallAgeAfterReboot < 0L || wallAgeAfterReboot <= REBOOT_GUARD_MS) return 0L;
+            // A different boot is proven by Android's boot counter. Ignore wall time
+            // entirely and retain a conservative guard until the new boot has itself
+            // been running for the reboot-grace duration.
+            if (elapsedNow <= REBOOT_GUARD_MS) return 0L;
             if (!clear(context)) return 0L;
             return -1L;
         }
 
-        // Legacy development installs may contain only the old wall timestamp. Preserve
-        // fail-closed rollback behavior while allowing that old state to expire normally.
-        long legacyAge = System.currentTimeMillis() - wallThen;
+        // Earlier development builds stored only a wall timestamp. Read it only for safe
+        // migration; new record() removes it and never writes it again.
+        long legacyThen = p.getLong(LEGACY_KEY_LAST_STARTED_AT, 0L);
+        if (legacyThen <= 0L) return -1L;
+        long legacyAge = System.currentTimeMillis() - legacyThen;
         if (legacyAge < 0L) return 0L;
         if (legacyAge > WINDOW_MS) {
             if (!clear(context)) return 0L;
