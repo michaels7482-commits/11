@@ -75,18 +75,43 @@ def main() -> None:
             "artifact manifest must declare immutable per-SHA publication")
 
     # Repeat builds for the same exact SHA must be safe. If the immutable branch
-    # already exists, it is accepted only after source/status/reproducibility and
-    # the remote APK/AAB bytes are re-verified against the current local outputs.
+    # already exists, accept it only after proving the complete mandatory evidence
+    # set is present and nonempty, then re-verifying source/status/reproducibility
+    # and the remote APK/AAB bytes against the current local outputs.
     require('git ls-remote --exit-code --heads origin "refs/heads/$ARTIFACT_BRANCH"' in publish,
             "publisher must detect an already-published immutable SHA branch")
     require('git fetch --no-tags origin "refs/heads/$ARTIFACT_BRANCH:$REMOTE_TRACKING_REF"' in publish,
             "publisher must fetch existing immutable evidence for verification")
+    require('REMOTE_REQUIRED_FILES=(' in publish,
+            "idempotent path must enumerate mandatory remote evidence")
+    remote_start = publish.find('REMOTE_REQUIRED_FILES=(')
+    remote_end = publish.find('  REMOTE_SOURCE=', remote_start)
+    require(remote_start >= 0 and remote_end > remote_start,
+            "could not isolate idempotent remote-evidence validation block")
+    remote_block = publish[remote_start:remote_end]
+    remote_required = required_evidence + (
+        "ARTIFACT_MANIFEST.txt",
+        "SOS_CURRENT_TEST.apk",
+        "SOS_CURRENT_UNSIGNED_VERIFIED_TEST.aab",
+    )
+    for name in remote_required:
+        require(f'"{name}"' in remote_block,
+                f"idempotent path does not require nonempty remote {name}")
+    require('git cat-file -s "$REMOTE_TRACKING_REF:$remote_required"' in remote_block,
+            "idempotent path must verify remote evidence size from the fetched immutable branch")
+    require('ARTIFACT_PUBLISH_COLLISION_FAIL: existing immutable branch is missing required nonempty evidence' in remote_block,
+            "incomplete existing artifact branch must fail closed")
+
     require('REMOTE_APK_SHA=' in publish and 'REMOTE_AAB_SHA=' in publish,
             "publisher must hash the already-published APK/AAB bytes")
     require('[ "$REMOTE_APK_SHA" = "$LOCAL_APK_SHA" ]' in publish,
             "existing remote APK must equal the current reproducible APK bytes")
     require('[ "$REMOTE_AAB_SHA" = "$LOCAL_AAB_SHA" ]' in publish,
             "existing remote AAB must equal the current reproducible AAB bytes")
+    require('grep -Fxq "build_log=BUILD_LOG.txt" <<<"$REMOTE_MANIFEST"' in publish,
+            "existing artifact manifest must bind the mandatory build log")
+    require('evidence_complete=1' in publish,
+            "verified duplicate publication must explicitly attest complete evidence")
     require('CODESPACES_ARTIFACT_ALREADY_EXISTS_VERIFIED' in publish,
             "verified duplicate publication must terminate successfully and explicitly")
     require('ARTIFACT_PUBLISH_COLLISION_FAIL' in publish,
@@ -110,7 +135,7 @@ def main() -> None:
     require('ARTIFACT_BRANCH="artifacts/sos-codespaces-$SOURCE_SHA"' in dev,
             "Codespaces worker must report the exact immutable per-SHA artifact branch")
 
-    print("CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; canonical final outputs; mandatory build log; full evidence; immutable per-SHA no-force publication; duplicate same-SHA runs are byte-verified idempotently")
+    print("CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; canonical final outputs; mandatory build log; complete nonempty evidence for new and existing immutable branches; full-SHA no-force publication; duplicate same-SHA runs are byte-verified idempotently")
 
 
 if __name__ == "__main__":
