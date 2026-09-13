@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROOT_GRADLE = ROOT / "build.gradle"
 APP_GRADLE = ROOT / "app/build.gradle"
 BUILD_SCRIPT = ROOT / "ci/android_candidate_build.sh"
+RELEASE_SCRIPT = ROOT / "ci/android_signed_release.sh"
 BOOTSTRAP = ROOT / "ci/bootstrap_android_sdk.sh"
 
 
@@ -22,6 +23,7 @@ def main() -> None:
     root_gradle = ROOT_GRADLE.read_text(encoding="utf-8")
     app_gradle = APP_GRADLE.read_text(encoding="utf-8")
     build = BUILD_SCRIPT.read_text(encoding="utf-8")
+    release = RELEASE_SCRIPT.read_text(encoding="utf-8")
     bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
 
     # Canonical compatibility set verified against Android/Gradle primary docs.
@@ -32,10 +34,11 @@ def main() -> None:
     require(app_gradle, "sourceCompatibility JavaVersion.VERSION_17", "Java source 17")
     require(app_gradle, "targetCompatibility JavaVersion.VERSION_17", "Java target 17")
 
-    require(build, 'GRADLE_VERSION="8.13"', "Gradle 8.13")
-    require(build, 'GRADLE_SHA256="20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78"', "official Gradle 8.13 binary checksum")
-    require(build, 'EXPECTED_TARGET_SDK="36"', "artifact target SDK check")
-    require(build, 'EXPECTED_MIN_SDK="26"', "artifact min SDK check")
+    for script, label in ((build, "candidate"), (release, "release")):
+        require(script, 'GRADLE_VERSION="8.13"', f"{label} Gradle 8.13")
+        require(script, 'GRADLE_SHA256="20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78"', f"{label} official Gradle 8.13 binary checksum")
+        require(script, 'EXPECTED_TARGET_SDK="36"', f"{label} target SDK evidence")
+        require(script, 'EXPECTED_MIN_SDK="26"', f"{label} min SDK evidence")
 
     require(bootstrap, 'CMDLINE_REV="15859902"', "current Android command-line tools revision")
     require(bootstrap, '"platforms;android-36"', "Android 36 platform bootstrap")
@@ -47,7 +50,19 @@ def main() -> None:
     forbid(bootstrap, "trap '", "bootstrap EXIT trap")
     require(bootstrap, "( set +o pipefail; yes |", "license pipeline isolated in subshell")
 
-    print("TOOLCHAIN PASS: AGP 8.11.1 + Gradle 8.13 + JDK 17 + API 36 + Build Tools 36.0.0 locked")
+    # Release artifacts are higher-trust than a candidate build. A failed run may
+    # never leave stale signed files, and successful APK/AAB signatures must match
+    # the configured release keystore certificate rather than merely be valid.
+    require(release, 'rm -rf "$DIST"', "release stale-evidence cleanup")
+    require(release, 'rm -rf "$ROOT/app/build/outputs/apk/release"', "release stale APK cleanup")
+    require(release, 'if [ "$code" -ne 0 ]; then', "release failure cleanup")
+    require(release, 'EXPECTED_CERT_SHA256=', "keystore certificate fingerprint")
+    require(release, 'APK_CERT_SHA256=', "APK signer certificate fingerprint")
+    require(release, 'AAB_CERT_SHA256=', "AAB signer certificate fingerprint")
+    require(release, 'signing_cert_match=PASS', "APK/AAB/keystore certificate identity proof")
+    require(release, 'zipalign is required for 16 KB release evidence', "release 16 KB fail-closed check")
+
+    print("TOOLCHAIN PASS: AGP 8.11.1 + Gradle 8.13 + JDK 17 + API 36 + Build Tools 36.0.0 + signed-release identity locked")
 
 
 if __name__ == "__main__":
