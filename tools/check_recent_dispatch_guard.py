@@ -19,7 +19,7 @@ def forbid(text: str, needle: str, label: str) -> None:
 # New guard state is intentionally tiny and non-sensitive: one monotonic timestamp
 # plus Android's boot counter. The legacy wall timestamp is read/removed only.
 require(GUARD, "static final long WINDOW_MS = 45_000L", "normal 45-second window")
-require(GUARD, "static final long REBOOT_GUARD_MS = 5 * 60_000L", "bounded reboot window")
+require(GUARD, "static final long REBOOT_GUARD_MS = WINDOW_MS", "reboot grace matches normal duplicate window")
 require(GUARD, 'LEGACY_KEY_LAST_STARTED_AT = "last_started_at_epoch_ms"', "legacy wall key")
 require(GUARD, 'KEY_LAST_STARTED_ELAPSED = "last_started_at_elapsed_ms"', "monotonic timing anchor")
 require(GUARD, 'KEY_LAST_STARTED_BOOT_COUNT = "last_started_boot_count"', "boot identity anchor")
@@ -46,10 +46,12 @@ require(GUARD, "long elapsedAge = elapsedNow - elapsedThen;", "monotonic age cal
 require(GUARD, "if (elapsedAge > WINDOW_MS)", "monotonic normal expiry")
 require(GUARD, "wall-clock changes cannot shorten or extend", "wall-clock independence rationale")
 
-# After a proven reboot, current-boot uptime controls the bounded conservative grace.
-# No wall-clock value may decide expiry of new guard state.
+# After a proven reboot, current-boot uptime controls the conservative grace. Keep the
+# grace equal to the normal duplicate window so reboot uncertainty cannot silently turn
+# into a multi-minute loss of one-press behavior.
 require(GUARD, "if (elapsedNow <= REBOOT_GUARD_MS) return 0L;", "reboot grace based on current uptime")
-require(GUARD, "Ignore wall time", "reboot wall-clock independence rationale")
+require(GUARD, "keep the same conservative duplicate window after boot", "bounded reboot grace rationale")
+require(GUARD, "without degrading one-press SOS for several minutes", "one-press reboot availability rationale")
 require(GUARD, "if (!clear(context)) return 0L;", "failed expiry clear remains guarded")
 
 # Legacy development state may still be read once for safe migration, but never rewritten.
@@ -104,4 +106,4 @@ require(resend, "ONE_PRESS_EXPLICIT_RESEND_REQUESTED=1", "explicit resend eviden
 require(resend, "launchCombinedHelp(contact, config.oneTapMessage)", "explicit resend through guarded combined path")
 forbid(resend, "RecentDispatchGuard.clear(this)", "unguarded gap before explicit resend")
 
-print("RECENT DISPATCH GUARD PASS: current guard state is wall-clock-free, boot-aware and monotonic; reboot grace and unavailable boot identity fail closed; explicit resend remains user-controlled")
+print("RECENT DISPATCH GUARD PASS: current guard state is wall-clock-free, boot-aware and monotonic; reboot grace is bounded to the normal duplicate window; unavailable boot identity fails closed; explicit resend remains user-controlled")

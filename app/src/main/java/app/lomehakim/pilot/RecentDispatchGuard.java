@@ -12,7 +12,7 @@ import android.provider.Settings;
  */
 final class RecentDispatchGuard {
     static final long WINDOW_MS = 45_000L;
-    static final long REBOOT_GUARD_MS = 5 * 60_000L;
+    static final long REBOOT_GUARD_MS = WINDOW_MS;
 
     private static final String PREFS = "sos_dispatch_guard";
     // Read/remove only for compatibility with earlier development builds.
@@ -74,8 +74,10 @@ final class RecentDispatchGuard {
             }
 
             // A different boot is proven by Android's boot counter. Ignore wall time
-            // entirely and retain a conservative guard until the new boot has itself
-            // been running for the reboot-grace duration.
+            // entirely. Because cross-boot age cannot be reconstructed from a monotonic
+            // timestamp, keep the same conservative duplicate window after boot and then
+            // clear it synchronously. This preserves fail-closed duplicate protection
+            // without degrading one-press SOS for several minutes after a normal reboot.
             if (elapsedNow <= REBOOT_GUARD_MS) return 0L;
             if (!clear(context)) return 0L;
             return -1L;
