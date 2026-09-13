@@ -6,6 +6,9 @@ set -euo pipefail
 # If the CI/account owner has already accepted those terms for this environment, set:
 #   SOS_ANDROID_SDK_LICENSES_ACCEPTED=1
 # Otherwise prefer an Android-ready image/provider and this script exits clearly.
+#
+# IMPORTANT: this file is sourced by ci/android_candidate_build.sh. It must never
+# install or replace the parent's EXIT trap or permanently alter shell options.
 
 SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-${HOME:-/tmp}/android-sdk}}"
 CMDLINE_REV="15859902"
@@ -28,14 +31,22 @@ if [ ! -x "$SDKMANAGER" ]; then
   command -v curl >/dev/null || { echo "BUILD_TOOLCHAIN_FAIL: curl missing" >&2; exit 41; }
   command -v unzip >/dev/null || { echo "BUILD_TOOLCHAIN_FAIL: unzip missing" >&2; exit 42; }
   tmp="$(mktemp -d)"
-  trap 'rm -rf "$tmp"' EXIT
   mkdir -p "$SDK_ROOT/cmdline-tools"
   echo "Downloading official Android command-line tools revision $CMDLINE_REV..."
-  curl -fL --retry 3 --retry-delay 2 "$CMDLINE_URL" -o "$tmp/$CMDLINE_ZIP"
-  unzip -q "$tmp/$CMDLINE_ZIP" -d "$tmp/unpacked"
+  if ! curl -fL --retry 3 --retry-delay 2 "$CMDLINE_URL" -o "$tmp/$CMDLINE_ZIP"; then
+    rm -rf "$tmp"
+    echo "BUILD_TOOLCHAIN_FAIL: Android command-line tools download failed." >&2
+    exit 44
+  fi
+  if ! unzip -q "$tmp/$CMDLINE_ZIP" -d "$tmp/unpacked"; then
+    rm -rf "$tmp"
+    echo "BUILD_TOOLCHAIN_FAIL: Android command-line tools archive could not be extracted." >&2
+    exit 45
+  fi
   rm -rf "$TOOLS_DIR"
   mkdir -p "$TOOLS_DIR"
   cp -R "$tmp/unpacked/cmdline-tools/." "$TOOLS_DIR/"
+  rm -rf "$tmp"
 fi
 
 if need_pkg "$SDK_ROOT/platforms/android-36/android.jar" \
@@ -49,7 +60,15 @@ set SOS_ANDROID_SDK_LICENSES_ACCEPTED=1 for this trusted build environment.
 EOF
     exit 43
   fi
-  yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+
+  # Keep the parent shell's `set -o pipefail` intact. `yes` is expected to receive
+  # SIGPIPE once sdkmanager stops reading; in a subshell without pipefail the
+  # pipeline status correctly reflects sdkmanager rather than the producer.
+  if ! ( set +o pipefail; yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null ); then
+    echo "BUILD_TOOLCHAIN_FAIL: Android SDK license acceptance command failed." >&2
+    exit 46
+  fi
+
   "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
     "platforms;android-36" \
     "build-tools;36.0.0" \
