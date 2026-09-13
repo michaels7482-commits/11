@@ -7,6 +7,15 @@ cd "$ROOT"
 HEAD_SHA="$(git rev-parse HEAD)"
 ACTUAL_REF="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
 CANONICAL_BRANCH="candidate/sos-integrated-2026-09-12"
+REQUIRE_FROZEN_RC="${SOS_REQUIRE_FROZEN_RC:-0}"
+
+case "$REQUIRE_FROZEN_RC" in
+  0|1) ;;
+  *)
+    echo "PROVIDER_CHECKOUT_FAIL: SOS_REQUIRE_FROZEN_RC must be 0 or 1" >&2
+    exit 81
+    ;;
+esac
 
 # Candidate-build isolation: production signing material must never be present in
 # any ordinary/failover build worker. The protected signed-release path does not
@@ -80,6 +89,22 @@ if [ -z "$ACTUAL_REF" ] && [ -z "$EXPECTED_REF" ] && [ -z "$EXPECTED_SHA" ]; the
   exit 80
 fi
 
+# P4 release-build/failover workers are stricter than ordinary candidate validation:
+# they must build an immutable full-SHA RC branch, never the moving candidate branch.
+if [ "$REQUIRE_FROZEN_RC" = "1" ]; then
+  if [ -z "$EXPECTED_REF" ]; then
+    echo "PROVIDER_CHECKOUT_FAIL: frozen-RC worker requires an explicit/checked-out RC ref" >&2
+    exit 82
+  fi
+  case "$EXPECTED_REF" in
+    build/sos-rc-*) ;;
+    *)
+      echo "PROVIDER_CHECKOUT_FAIL: frozen-RC worker refuses non-RC ref '$EXPECTED_REF'" >&2
+      exit 82
+      ;;
+  esac
+fi
+
 if [ -n "$EXPECTED_SHA" ] && [ "$HEAD_SHA" != "$EXPECTED_SHA" ]; then
   echo "PROVIDER_CHECKOUT_FAIL: git HEAD $HEAD_SHA != provider SHA $EXPECTED_SHA ($PROVIDER)" >&2
   exit 73
@@ -92,7 +117,12 @@ fi
 
 if [ -n "$EXPECTED_REF" ]; then
   case "$EXPECTED_REF" in
-    "$CANONICAL_BRANCH") ;;
+    "$CANONICAL_BRANCH")
+      if [ "$REQUIRE_FROZEN_RC" = "1" ]; then
+        echo "PROVIDER_CHECKOUT_FAIL: moving candidate branch is not allowed for frozen-RC P4 workers" >&2
+        exit 82
+      fi
+      ;;
     build/sos-rc-*)
       # Frozen RC names must end with the complete 40-character source SHA.
       # This makes the branch identity itself an exact immutable binding even on
@@ -124,5 +154,5 @@ if [ -n "$SOURCE_TREE_STATUS" ]; then
   exit 79
 fi
 
-printf 'PROVIDER_CHECKOUT_PASS provider=%s head=%s ref=%s signing_isolation=PASS clean_tree=PASS full_sha_rc_binding=PASS\n' \
-  "$PROVIDER" "$HEAD_SHA" "${EXPECTED_REF:-detached-with-explicit-sha-only}"
+printf 'PROVIDER_CHECKOUT_PASS provider=%s head=%s ref=%s signing_isolation=PASS clean_tree=PASS full_sha_rc_binding=PASS frozen_rc_required=%s\n' \
+  "$PROVIDER" "$HEAD_SHA" "${EXPECTED_REF:-detached-with-explicit-sha-only}" "$REQUIRE_FROZEN_RC"
