@@ -59,6 +59,7 @@ command -v bash >/dev/null
 command -v python3 >/dev/null
 command -v java >/dev/null
 command -v unzip >/dev/null
+command -v sha256sum >/dev/null
 java -version
 python3 --version
 
@@ -90,7 +91,10 @@ if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then
 fi
 
 step "Gradle 8.13"
-GRADLE_VERSION=8.13
+GRADLE_VERSION="8.13"
+# Official SHA-256 published by Gradle for gradle-8.13-bin.zip.
+# Fail closed before extraction so a compromised/corrupt distribution never reaches the build.
+GRADLE_SHA256="20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78"
 if command -v gradle >/dev/null 2>&1 && gradle --version | grep -q "Gradle ${GRADLE_VERSION}"; then
   GRADLE_BIN="$(command -v gradle)"
 else
@@ -100,8 +104,21 @@ else
   if [ ! -x "$GRADLE_BIN" ]; then
     command -v curl >/dev/null || { echo "BUILD_TOOLCHAIN_FAIL: curl missing" >&2; exit 32; }
     mkdir -p "$GRADLE_BASE"
-    curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/sos-gradle.zip
-    unzip -q -o /tmp/sos-gradle.zip -d "$GRADLE_BASE"
+    GRADLE_ZIP="$GRADLE_BASE/gradle-${GRADLE_VERSION}-bin.zip"
+    curl -fsSL --retry 2 --retry-all-errors \
+      "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" \
+      -o "$GRADLE_ZIP"
+    printf '%s  %s\n' "$GRADLE_SHA256" "$GRADLE_ZIP" | sha256sum -c - || {
+      rm -f "$GRADLE_ZIP"
+      echo "BUILD_TOOLCHAIN_FAIL: Gradle ${GRADLE_VERSION} SHA-256 mismatch; archive rejected." >&2
+      exit 33
+    }
+    rm -rf "$GRADLE_DIR"
+    unzip -q "$GRADLE_ZIP" -d "$GRADLE_BASE"
+    test -x "$GRADLE_BIN" || {
+      echo "BUILD_TOOLCHAIN_FAIL: verified Gradle archive did not produce expected executable." >&2
+      exit 33
+    }
   fi
 fi
 "$GRADLE_BIN" --version
