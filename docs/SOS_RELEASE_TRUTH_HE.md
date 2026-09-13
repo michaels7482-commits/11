@@ -9,8 +9,9 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-30138b81f53d64d782fffe2c4419a2f70e157712` ב-SHA `30138b81f53d64d782fffe2c4419a2f70e157712`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-36110e5d80d062c42093d78321283cef58fadeec` ב-SHA `36110e5d80d062c42093d78321283cef58fadeec`.
 - זהו full-SHA immutable RC; artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
+- RC `30138b81...` הוחלף לאחר שנמצא שה-SmsSentReceiver דיווח `RETRY_GUARD_CLEARED=1` גם בלי לבדוק אם `SharedPreferences.commit()` הצליח. ה-RC הנוכחי מדווח clear success רק על commit אמיתי, מדווח `RETRY_GUARD_CLEAR_FAILED=1` אחרת, ונועל זאת ב-gate חדש. אין auto-retry בשני המצבים.
 - RC `08c1ccae...` נפסל לאחר Red-Team ל-RecentDispatchGuard: clock rollback (`System.currentTimeMillis()` moving backwards) טופל קודם כה-expiry רגיל ועלול היה לאפשר חלון duplicate SMS אחרי process death. ה-RC הנוכחי נכשל-סגור על clock rollback וגם כאשר ניקוי guard שפג תוקף אינו נשמר. נוסף gate שמונע regression.
 - RC `33d9379...` הוחלף לאחר שנמצא ש-Codespaces publisher עדיין אפשר `BUILD_LOG.txt` אופציונלי, בניגוד לחוזה P4 המחייב build log. ה-RC הנוכחי דורש build log לא-ריק לפני publication ונועל זאת ב-static gate. ה-runtime לא השתנה.
 - RC `99bf95d...` הוחלף כ-Build Target לאחר שנמצא שה-image הקודם לא הוכיח במפורש Build Tools 36.0.0, ובנוסף `check_toolchain_contract.py` נשאר עם חוזה artifact ישן. ה-runtime לא השתנה.
@@ -39,6 +40,7 @@
 - callback SMS חד-פעמי; recreation/timeout אינם שולחים SMS נוסף.
 - duplicate-dispatch guard חייב להישמר fail-closed; כשל persistence מבטל direct SMS באותו ניסיון ומשאיר רק ערוצים user-mediated מוכנים.
 - clock rollback אינו נחשב expiry: guard נשאר פעיל. גם אם guard ישן עבר את חלון 45 השניות אבל `clear()` הסינכרוני נכשל, נשארים guarded ולא שולחים direct SMS נוסף אוטומטית.
+- process-resilient SMS failure callback מנקה guard רק אם synchronous clear הצליח; evidence אינו רשאי לדווח clear success על כשל persistence.
 - שינויי המעגל הפרטי (`makePrimary`, `removeContact`, clear, target selection) transactional; כשל שמירה מחזיר את המצב הקודם וה-UI מודיע שהשינוי לא נשמר.
 - SecureStore/Keystore fail-closed; no-SIM/permission/transport/WhatsApp failures נשארים על אותו יעד ומפעילים fallback בטוח.
 
@@ -48,9 +50,11 @@
 - RTL, Dark Mode, TalkBack, large text/touch targets.
 - Theme/Content/Store config-first; support contacts לא-מאומתים נשארים quarantine.
 - שער יחיד לפני build: `python3 tools/preflight_all.py`.
-- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, clock-rollback fail-closed, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, clock-rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 - `check_failover_configs.py` ו-`check_toolchain_contract.py` אוסרים במפורש את ה-image הישן ואת artifact publisher הישן.
 - `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` שמקורו ב-`$DIST/build.log` ואוסר silent optional copy.
+- `check_recent_dispatch_guard.py` מחייב clock rollback ו-expiry-clear failure fail-closed.
+- `check_sms_receiver_evidence.py` מחייב checked clear result, truthful success/failure markers ואוסר SMS send/retry מתוך callback receiver.
 - אין PASS ללא execution evidence על אותו SHA.
 
 ## 4. P4 — Build truth
@@ -85,8 +89,8 @@ GitHub job עם `runner_id=0/NULL`, `steps=[]/null` וללא logs = INFRASTRUCTU
 - Appcircle/Semaphore נשארים failover רק כאשר מסלול private/no-card מאומת ומחובר.
 - GitLab direct CI מול GitHub external private repo = REJECT למסלול Free הפעיל: התיעוד הרשמי העדכני מציב CI/CD for external repositories ו-GitHub integration ב-Premium/Ultimate. `.gitlab-ci.yml` נשאר dormant template בלבד ואינו חלק מהשרשרת הפעילה ללא מסלול private/free נפרד ומוכח.
 - Buddy = DEFER עד שיוכח immutable image binding והיעדר billing conflict.
-- Floot native = REJECT כ-builder קנוני: החשבון החינמי אכן מציג 2 native builds זמינים, אבל Floot בונה Capacitor wrapper של מקור Floot ולא checkout של Android/Gradle הקנוני; לפרויקט `SOS Build Worker` אין GitHub resource מחובר.
-- Floot VM = REJECT כ-builder קנוני בחיבור הנוכחי: סביבת `run_code_in_vm` היא temp filesystem מבודד ולא-מתמשך בין ריצות ואין לה credential ל-private GitHub exact-SHA.
+- Floot native = REJECT כ-builder קנוני: החשבון החינמי מציג 2 native builds זמינים, אבל Floot בונה Capacitor wrapper של מקור Floot ולא checkout של Android/Gradle הקנוני; לפרויקט `SOS Build Worker` אין GitHub resource מחובר.
+- Floot VM = REJECT כ-builder קנוני בחיבור הנוכחי: live probe הראה Linux ARM64, ללא Java/Git/Gradle/Android SDK, filesystem זמני ולא-מתמשך, וללא credential ל-private GitHub. בנוסף canonical build חוסם Linux ARM64 מפורשות בגלל Android Build Tools 36 host binaries.
 - Replit connector הנוכחי אינו חושף import/build גנרי של private Gradle repo; אין להשתמש בו ליצירת source-of-truth מתחרה.
 - Hugging Face Jobs rejected pay-as-you-go; Vercel connector הנוכחי אינו חושף generic Android Sandbox worker ולכן REJECT כ-Android builder דרך החיבור הנוכחי.
 
