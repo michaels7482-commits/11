@@ -7,12 +7,13 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-7a23c0b1461bbde5e663c4278cc31cf89b715435` / `7a23c0b1461bbde5e663c4278cc31cf89b715435`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-54fbf2ed8c40966bf948ff4d67155933016d7fb9` / `54fbf2ed8c40966bf948ff4d67155933016d7fb9`.
 - זהו full-SHA immutable RC.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
-- RC `e8edab9c...` הוחלף לאחר הוספת GitHub-hosted P4 frozen-RC workflow וה-gate שלו ל-preflight. ה-workflow דורש same-run reproducibility, frozen-RC mode, JDK17, immutable action SHAs, canonical build ו-exact-SHA evidence. יצירת RC `7a23c0b1...` הפעילה אותו בפועל, אך job הסתיים לפני הקצאת runner עם `steps=null` ו-`logs=null`; מסווג INFRASTRUCTURE/QUOTA ולא code failure. אין retry עיוור.
+- RC `7a23c0b1...` הוחלף כי direct SMS ו-WhatsApp לא היו קשורים לאותו endpoint קנוני: SMS השתמש במספר השמור ו-WhatsApp הפעיל normalization נפרד. ה-RC הנוכחי בוחר `canonicalPhone` אחד לפני duplicate-guard persistence ומשתמש בו ב-direct SMS, prepared SMS, WhatsApp והחייגן. מספר ישראלי מקומי 9–10 ספרות מומר ל-`+972`; international חייב `+`/`00`; bare ambiguous ו-international zero-prefix נכשלים-סגור. `check_phone_target_canonicalization.py` ו-`check_one_press_contract.py` נועלים זאת.
+- RC `e8edab9c...` הוחלף לאחר הוספת GitHub-hosted P4 frozen-RC workflow וה-gate שלו ל-preflight. ה-workflow דורש same-run reproducibility, frozen-RC mode, JDK17, immutable action SHAs, canonical build ו-exact-SHA evidence. גם על RC הנוכחי hosted job הופעל אך הסתיים לפני runner עם `steps=null` ו-`logs=null`; Infrastructure/Quota בלבד.
 - RC `095ea869...` הוחלף כי active failovers עדיין יכלו לבנות moving candidate ולבזבז free minutes/ליצור artifacts שאינם Build Target. ה-RC הבא חייב `SOS_REQUIRE_FROZEN_RC=1` בשער הקנוני ובכל P4 provider פעיל, מסיר candidate triggers מספקים פעילים, ומחייב Semaphore full-SHA RC regex. Codespaces frozen-RC-only. שני gates נועלים זאת.
 - RC `11b625c8...` הוחלף כי complete nonempty evidence לבדו לא הוכיח שהראיות הקיימות עקביות עם bytes של ה-APK/AAB. ה-RC הבא מפרש מחדש remote verification JSON, בודק SHA256SUMS מול הארטיפקטים, מחייב build-log PASS marker עם exact source SHA ו-BUILD_STATUS source binding, ונכשל-סגור על כל inconsistency.
 - RC `36110e5d...` הוחלף כי idempotent Codespaces publication לא חייב את כל סט הראיות הלא-ריק על artifact branch קיים.
@@ -26,7 +27,8 @@
 - widget הוא one-press אמיתי דרך app-created `PendingIntent`.
 - static shortcut → `LauncherActivity` אינרטית → Home; אין direct SOS.
 - Home/QuickHelp/Main/SmsSentReceiver נשארים `exported=false`.
-- exact private RED target; SMS ישיר + WhatsApp prefilled לאותו יעד/מסר.
+- exact private RED target; לפני dispatch נגזר endpoint טלפון קנוני יחיד, ו-SMS ישיר + prepared SMS + WhatsApp + dialer משתמשים באותו endpoint.
+- מספר עמום נכשל-סגור לפני persistence של duplicate guard; אין guessing של country code מחוץ לכלל Israel-local המפורש.
 - אין picker, target substitution, WhatsApp automation או duplicate SMS.
 - RecentDispatchGuard persistence fail-closed; כשל שמירה חוסם direct SMS באותו ניסיון.
 - RecentDispatchGuard clock rollback fail-closed; `age < 0` נשאר guarded ולא נחשב expiry. guard שפג תוקף נחשב expired רק אם clear סינכרוני הצליח.
@@ -34,7 +36,7 @@
 - SecureStore fail-closed וכל fallback נשאר על אותו יעד.
 - שינויי המעגל הפרטי transactional; כשל makePrimary/removeContact אינו מוצג כהצלחה.
 
-**Exit:** one-press/security/contact/duplicate-guard/clock-rollback/callback-evidence/transactional-mutation gates PASS.
+**Exit:** one-press/security/contact/canonical-target/duplicate-guard/clock-rollback/callback-evidence/transactional-mutation gates PASS.
 
 ## P2 — Home / Accessibility
 - Home מינימלי ורמזור מרכזי; ללא flashing/pulse/auto-animation.
@@ -45,7 +47,8 @@
 
 ## P3 — Static gates
 - שער יחיד: `python3 tools/preflight_all.py`.
-- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence + clock rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, frozen-RC-only P4 provider binding, one-click reproducible + complete + immutable Codespaces publication, mandatory build-log publication, complete nonempty + internally consistent evidence on existing immutable artifact branch before idempotent PASS, hosted frozen-RC workflow gate, reproducible active failovers, proven pinned Android36/BuildTools36/JDK17 image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, canonical phone target binding, duplicate-dispatch persistence + clock rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, frozen-RC-only P4 provider binding, one-click reproducible + complete + immutable Codespaces publication, mandatory build-log publication, complete nonempty + internally consistent evidence on existing immutable artifact branch before idempotent PASS, hosted frozen-RC workflow gate, reproducible active failovers, proven pinned Android36/BuildTools36/JDK17 image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- `check_phone_target_canonicalization.py` מחייב target קנוני אחד לכל ערוצי ה-SOS ואוסר raw direct-SMS target/WhatsApp normalization נפרד.
 - `check_failover_configs.py` מחייב active P4 providers להיות frozen-RC-only.
 - `check_failover_reproducibility.py` מחייב frozen-RC mode + one-run reproducibility לכל active P4 provider.
 - `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` ממקור `$DIST/build.log`, אוסר silent optional copy, ומחייב complete nonempty + content-consistent remote evidence verification במסלול idempotent.
@@ -102,4 +105,4 @@
 - repo נשאר private; הרשאות עתידיות מבוקרות.
 
 ## NO-STANDBY / NO-CLICK-BACK
-אם builder חסום: עוברים לספק הבא באותה ריצה או מבצעים עבודה ישירה שמקדמת P1–P4. כל provider research מסתיים APPLY/REJECT/DEFER. אין feature צדדי לפני APK/AAB אלא אם הוא פותר blocker או release risk מהותי. אין להחזיר למיכאל בקשת לחיצה/בחירת CI/branch/tool כברירת מחדל; פעולה שלו היא מוצא אחרון בלבד אחרי שמוצו מסלולים אוטונומיים מחוברים וחינמיים.
+אם builder חסום: עוברים לספק הבא באותה ריצה או מבצעים עבודה ישירה שמקדמת P1–P4. כל provider research מסתיים APPLY/REJECT/DEFER. אין feature צדדי לפני APK/AAB אלא אם הוא פותר blocker או release risk מהותי. אין להחזיר למיכאל בקשת לחיצה/בחירת CI/branch/tool כברירת מחדל; פעולה שלו היא מוצא אחרון בלבד אחרי שמוצו מסלולים אוטונומיים מחוברים והחינמיים.
