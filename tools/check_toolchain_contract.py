@@ -6,6 +6,7 @@ ROOT_GRADLE = ROOT / "build.gradle"
 APP_GRADLE = ROOT / "app/build.gradle"
 BUILD_SCRIPT = ROOT / "ci/android_candidate_build.sh"
 RELEASE_SCRIPT = ROOT / "ci/android_signed_release.sh"
+RELEASE_SOURCE_ASSERT = ROOT / "ci/assert_release_source.sh"
 BOOTSTRAP = ROOT / "ci/bootstrap_android_sdk.sh"
 RELEASE_WORKFLOW = ROOT / ".github/workflows/release-product.yml"
 DEVCONTAINER = ROOT / ".devcontainer/devcontainer.json"
@@ -28,6 +29,7 @@ def main() -> None:
     app_gradle = APP_GRADLE.read_text(encoding="utf-8")
     build = BUILD_SCRIPT.read_text(encoding="utf-8")
     release = RELEASE_SCRIPT.read_text(encoding="utf-8")
+    release_source_assert = RELEASE_SOURCE_ASSERT.read_text(encoding="utf-8")
     bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
     release_workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
     devcontainer = DEVCONTAINER.read_text(encoding="utf-8")
@@ -73,6 +75,20 @@ def main() -> None:
     forbid(release, 'jarsigner -verify -strict', "strict JAR verification that rejects expected self-signed Android certs")
     require(release, 'zipalign is required for 16 KB release evidence', "release 16 KB fail-closed check")
 
+    # Signed production artifacts may only come from a frozen RC whose branch name
+    # ends in the source SHA prefix. The workflow passes GitHub's exact ref+SHA into
+    # the assertion both before key material is created and immediately before build.
+    require(release_source_assert, 'SOS_EXPECTED_RELEASE_SHA', "release expected SHA binding")
+    require(release_source_assert, 'SOS_EXPECTED_RELEASE_REF', "release expected ref binding")
+    require(release_source_assert, 'build/sos-rc-*', "frozen RC-only release boundary")
+    require(release_source_assert, 'RC_PREFIX=', "RC source-SHA prefix validation")
+    require(release_source_assert, 'git status --porcelain=v1 --untracked-files=all', "clean release source tree")
+    require(release_workflow, 'SOS_EXPECTED_RELEASE_SHA: ${{ github.sha }}', "workflow exact release SHA handoff")
+    require(release_workflow, 'SOS_EXPECTED_RELEASE_REF: ${{ github.ref_name }}', "workflow exact release ref handoff")
+    if release_workflow.count('bash ci/assert_release_source.sh') < 2:
+        raise SystemExit("TOOLCHAIN FAIL: release source assertion must run before key material and again before signed build")
+    require(release_workflow, 'fetch-depth: 0', "release checkout branch identity")
+
     # Release workflow third-party code is pinned to immutable commits instead of
     # floating major-version tags. Update these only through an explicit review.
     require(release_workflow, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803", "pinned actions/checkout v6")
@@ -101,7 +117,7 @@ def main() -> None:
     forbid(publish, "candidate/sos-integrated-2026-09-12", "canonical source branch in artifact publisher")
     forbid(publish, "main", "default source branch in artifact publisher")
 
-    print("TOOLCHAIN PASS: API 36 + release identity + canonical Codespaces build + isolated exact-SHA artifact publishing locked")
+    print("TOOLCHAIN PASS: API 36 + exact-SHA frozen-RC signed release + canonical Codespaces build + isolated artifact publishing locked")
 
 
 if __name__ == "__main__":
