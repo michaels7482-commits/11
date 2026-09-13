@@ -9,8 +9,9 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-36110e5d80d062c42093d78321283cef58fadeec` ב-SHA `36110e5d80d062c42093d78321283cef58fadeec`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-11b625c803cbc78f2af92980a35b586021311acb` ב-SHA `11b625c803cbc78f2af92980a35b586021311acb`.
 - זהו full-SHA immutable RC; artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
+- RC `36110e5d...` הוחלף לאחר Red-Team ל-idempotent Codespaces publication: המסלול של artifact branch שכבר קיים אימת source/status/reproducibility ואת bytes של APK/AAB, אבל לא חייב את כל סט הראיות הלא-ריק לפני PASS. ה-RC הנוכחי מחייב כל remote evidence file החיוני — כולל `BUILD_LOG.txt`, manifest, hashes, badging/signature/metadata/16KB/reproducibility וגם שני ה-artifacts — להיות קיים ולא-ריק לפני `CODESPACES_ARTIFACT_ALREADY_EXISTS_VERIFIED`, ונועל זאת ב-static gate. runtime לא השתנה.
 - RC `30138b81...` הוחלף לאחר שנמצא שה-SmsSentReceiver דיווח `RETRY_GUARD_CLEARED=1` גם בלי לבדוק אם `SharedPreferences.commit()` הצליח. ה-RC הנוכחי מדווח clear success רק על commit אמיתי, מדווח `RETRY_GUARD_CLEAR_FAILED=1` אחרת, ונועל זאת ב-gate חדש. אין auto-retry בשני המצבים.
 - RC `08c1ccae...` נפסל לאחר Red-Team ל-RecentDispatchGuard: clock rollback (`System.currentTimeMillis()` moving backwards) טופל קודם כה-expiry רגיל ועלול היה לאפשר חלון duplicate SMS אחרי process death. ה-RC הנוכחי נכשל-סגור על clock rollback וגם כאשר ניקוי guard שפג תוקף אינו נשמר. נוסף gate שמונע regression.
 - RC `33d9379...` הוחלף לאחר שנמצא ש-Codespaces publisher עדיין אפשר `BUILD_LOG.txt` אופציונלי, בניגוד לחוזה P4 המחייב build log. ה-RC הנוכחי דורש build log לא-ריק לפני publication ונועל זאת ב-static gate. ה-runtime לא השתנה.
@@ -50,9 +51,9 @@
 - RTL, Dark Mode, TalkBack, large text/touch targets.
 - Theme/Content/Store config-first; support contacts לא-מאומתים נשארים quarantine.
 - שער יחיד לפני build: `python3 tools/preflight_all.py`.
-- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, clock-rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, clock-rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, complete nonempty evidence on idempotent publication, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 - `check_failover_configs.py` ו-`check_toolchain_contract.py` אוסרים במפורש את ה-image הישן ואת artifact publisher הישן.
-- `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` שמקורו ב-`$DIST/build.log` ואוסר silent optional copy.
+- `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` שמקורו ב-`$DIST/build.log`, אוסר silent optional copy, ומחייב existing immutable artifact branch לעבור complete nonempty evidence verification לפני idempotent PASS.
 - `check_recent_dispatch_guard.py` מחייב clock rollback ו-expiry-clear failure fail-closed.
 - `check_sms_receiver_evidence.py` מחייב checked clear result, truthful success/failure markers ואוסר SMS send/retry מתוך callback receiver.
 - אין PASS ללא execution evidence על אותו SHA.
@@ -71,6 +72,7 @@
 - `ARTIFACT_VERIFICATION.json`: schemaVersion 3, `buildToolsVersion=36.0.0`, `zipalign16k=PASS`, `aabSignatureState=UNSIGNED_VERIFIED`, `playUploadReady=false`.
 - publisher בוחר רק `LO_MEHAKIM_SOS_TEST_<SHORT_SHA>.apk` ו-`LO_MEHAKIM_SOS_UNSIGNED_TEST_<SHORT_SHA>.aab`; FIRST_BUILD אינו publish source.
 - Codespaces publisher חייב לסרב publication אם `build.log` חסר/ריק, ולפרסם אותו כ-`BUILD_LOG.txt`.
+- אם immutable artifact branch לאותו SHA כבר קיים, idempotent PASS מותר רק אם כל evidence/artifact חובה קיים ולא-ריק, manifest קשור ל-SHA הנכון, reproducibility PASS וה-APK/AAB המרוחקים זהים byte-for-byte ל-build המקומי המאומת.
 - Codespaces publication הוא לענף immutable `artifacts/sos-codespaces-<FULL_SOURCE_SHA>` ללא force-push.
 
 Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build Tools 36.0.0. Linux container paths משתמשים ב-image המוכח והקפוא לעיל. Android bootstrap נשאר fail-closed בלבד למקרה שרכיב באמת חסר ואינו מקבל רישיונות בשקט. `aapt2`/`apksigner`/`zipalign` exact; hashing ב-Python `hashlib`.
@@ -80,7 +82,7 @@ Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build 
 GitHub job עם `runner_id=0/NULL`, `steps=[]/null` וללא logs = INFRASTRUCTURE/RUNNER, לא CODE FAILURE.
 
 סדר פעיל: Codespaces → CircleCI → Buildkite → Codemagic → Appcircle → Semaphore.
-- Codespaces: one-click reproducible, proven immutable toolchain image, immutable per-SHA artifact branch, mandatory build log publication.
+- Codespaces: one-click reproducible, proven immutable toolchain image, immutable per-SHA artifact branch, mandatory build log publication, complete evidence verification גם במסלול idempotent של branch קיים.
 - CircleCI/Buildkite/Semaphore משתמשים באותו image digest מוכח; כל ספק פעיל דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה דרך canonical script.
 - Codemagic/Appcircle דורשים reproducibility באותה ריצה גם כאשר הם אינם משתמשים ב-container הזה.
 - CircleCI Free: private/no-card לפי התיעוד העדכני; config repo קיים, אך חיבור repo פרטי דורש authorization חיצוני אם אינו מחובר כבר.
