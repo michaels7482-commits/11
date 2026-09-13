@@ -15,22 +15,23 @@
 - מהם בלבד נגזר ה-BUILD TARGET/RC הקפוא החי. אין להעדיף SHA ישן מהשיחה או מהמסמך הזה.
 
 ## BUILD TARGET בזמן עדכון המסמך
-- Branch: `build/sos-rc-2026-09-13-30138b81f53d64d782fffe2c4419a2f70e157712`
-- SHA: `30138b81f53d64d782fffe2c4419a2f70e157712`
+- Branch: `build/sos-rc-2026-09-13-36110e5d80d062c42093d78321283cef58fadeec`
+- SHA: `36110e5d80d062c42093d78321283cef58fadeec`
 
 אם Release Truth עבר ל-RC חדש יותר — החדש גובר אוטומטית.
 
 ## מצב מאומת
 - ה-RC הנוכחי הוא full-SHA immutable.
+- RC `30138b81...` הוחלף כי process-resilient SMS failure callback דיווח retry-guard clear בלי לבדוק אם synchronous clear נשמר; ה-RC הנוכחי מדווח success/failure באופן אמין ונועל זאת ב-gate.
 - RC `08c1ccae...` נפסל בגלל duplicate-guard clock rollback risk; ה-RC הנוכחי fail-closed גם ב-clock rollback וגם בכשל clear של guard שפג תוקף.
 - אין עדיין artifact מאומת על ה-RC הנוכחי.
-- GitHub hosted/self-hosted run ללא runner/steps/logs הוא INFRASTRUCTURE/RUNNER ולא CODE FAILURE.
+- run GitHub על `36110e5d...` בוטל ללא steps/logs ולכן הוא INFRASTRUCTURE/RUNNER ולא CODE FAILURE.
 - אין להכריז APK/AAB מוכנים עד שיש artifact אמיתי עם `SOURCE_COMMIT` זהה ל-BUILD TARGET החי.
 
 ## מסלול ראשון ב-WORK — Codespaces
 השתמש בקישור החי שב-`docs/CODESPACES_ONE_CLICK_HE.md`. בזמן עדכון מסמך זה:
 
-`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-30138b81f53d64d782fffe2c4419a2f70e157712?quickstart=1`
+`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-36110e5d80d062c42093d78321283cef58fadeec?quickstart=1`
 
 אין להפוך owner-only UI לעצירה: אם יצירת Codespace אינה אוטונומית במשטח הפעיל, עוברים מיד ל-provider הבא או לעבודה ממשית P1–P4. אין להחזיר למיכאל בקשת לחיצה כברירת מחדל.
 
@@ -96,9 +97,9 @@ Codespaces דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה. אחרי PA
 - static shortcut אינו מפעיל SOS ישירות
 - RecentDispatchGuard fail-closed; recreation/process death אינם גורמים SMS כפול
 - clock rollback (`age < 0`) נשאר guarded; guard שפג תוקף נחשב expired רק אם clear סינכרוני הצליח
+- process-resilient SMS failure callback מדווח `RETRY_GUARD_CLEARED=1` רק אם clear נשמר; אחרת `RETRY_GUARD_CLEAR_FAILED=1`; לעולם אין auto-retry
 - `makePrimary` / `removeContact` / clear / target changes transactional; כשל שמירה מחזיר מצב קודם וה-UI מודיע שהשינוי לא נשמר
 - SecureStore fail-closed
-- confirmed SMS failure יכול לנקות רק retry guard לא-רגיש; לעולם לא auto-retry
 
 ## Failover אם Codespaces חסום
 1. CircleCI
