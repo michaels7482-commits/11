@@ -4,27 +4,52 @@ Set-Location $RepoRoot
 
 $RunnerScript=Join-Path $PSScriptRoot 'setup_self_hosted_runner.ps1'
 $RunnerDir=Join-Path $env:USERPROFILE 'sos-ci-runner'
-
-function Ensure-Winget {
-  if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'winget is unavailable; Microsoft App Installer is required.' }
-}
-
-function Ensure-GitHubCli {
-  if (Get-Command gh -ErrorAction SilentlyContinue) { return }
-  Ensure-Winget
-  Write-Host 'Installing GitHub CLI...' -ForegroundColor Cyan
-  & winget install --id GitHub.cli --exact --accept-source-agreements --accept-package-agreements --silent
-  if ($LASTEXITCODE -ne 0) { throw 'GitHub CLI installation failed.' }
-  $machine=[Environment]::GetEnvironmentVariable('Path','Machine')
-  $user=[Environment]::GetEnvironmentVariable('Path','User')
-  $env:Path="$machine;$user"
-  if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'GitHub CLI was installed but is not available on PATH.' }
-}
+$RegistrationUri='https://api.github.com/repos/michaels7482-commits/11/actions/runners/registration-token'
 
 function Test-IsAdministrator {
   $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
   $principal=New-Object Security.Principal.WindowsPrincipal($identity)
   return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+function Get-TokenFromGh {
+  if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { return $null }
+  & gh auth status --hostname github.com 1>$null 2>$null
+  if ($LASTEXITCODE -ne 0) { return $null }
+  try {
+    $value=(& gh api --method POST 'repos/michaels7482-commits/11/actions/runners/registration-token' --jq '.token' 2>$null | Select-Object -First 1)
+    if ($LASTEXITCODE -eq 0 -and $value) { return $value.ToString().Trim() }
+  } catch {}
+  return $null
+}
+
+function Get-TokenFromGitCredential {
+  if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return $null }
+  $credential=$null
+  try {
+    $request="protocol=https`nhost=github.com`n`n"
+    $response=$request | & git credential fill 2>$null
+    if ($LASTEXITCODE -ne 0 -or -not $response) { return $null }
+    $passwordLine=$response | Where-Object { $_ -like 'password=*' } | Select-Object -First 1
+    if (-not $passwordLine) { return $null }
+    $credential=$passwordLine.Substring('password='.Length)
+    if ([string]::IsNullOrWhiteSpace($credential)) { return $null }
+    $headers=@{
+      'Accept'='application/vnd.github+json'
+      'Authorization'="Bearer $credential"
+      'X-GitHub-Api-Version'='2026-03-10'
+      'User-Agent'='SOS-CI-Runner-Bootstrap'
+    }
+    $result=Invoke-RestMethod -Method Post -Uri $RegistrationUri -Headers $headers
+    if ($result -and -not [string]::IsNullOrWhiteSpace($result.token)) {
+      return $result.token.ToString().Trim()
+    }
+  } catch {
+    return $null
+  } finally {
+    $credential=$null
+  }
+  return $null
 }
 
 Write-Host 'SOS CI — one-shot runner bootstrap' -ForegroundColor Cyan
@@ -39,16 +64,13 @@ if (Test-Path (Join-Path $RunnerDir '.runner')) {
   exit 0
 }
 
-Ensure-GitHubCli
-& gh auth status --hostname github.com 1>$null 2>$null
-if ($LASTEXITCODE -ne 0) {
-  throw 'GitHub CLI is not authenticated. Open GitHub CLI authentication once, then run START_SOS_CI.cmd again.'
+Write-Host 'No existing SOS runner registration. Acquiring a one-hour registration token without storing credentials...' -ForegroundColor Cyan
+$token=Get-TokenFromGh
+if ([string]::IsNullOrWhiteSpace($token)) {
+  $token=Get-TokenFromGitCredential
 }
-
-Write-Host 'Requesting one-hour repository runner registration token through GitHub API...' -ForegroundColor Cyan
-$token=(& gh api --method POST 'repos/michaels7482-commits/11/actions/runners/registration-token' --jq '.token' 2>$null | Select-Object -First 1).Trim()
-if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($token)) {
-  throw 'GitHub CLI authentication lacks repository Administration(write) needed to create a runner registration token.'
+if ([string]::IsNullOrWhiteSpace($token)) {
+  throw 'Automatic GitHub authentication was unavailable. GitHub CLI auth or an existing Git Credential Manager login with repository Administration(write) is required once.'
 }
 
 try {
