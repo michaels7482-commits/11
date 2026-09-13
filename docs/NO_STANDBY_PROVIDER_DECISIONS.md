@@ -2,10 +2,12 @@
 
 Updated: 2026-09-13
 
-Purpose: prevent each automation run from re-testing the same blocked builders. This file is operational evidence for provider transition; it does not replace `docs/FREE_ANDROID_BUILD_FAILOVER.md` or the canonical build contract.
+Purpose: prevent each automation run from re-testing the same blocked builders. This file is operational evidence for provider transition; it does not replace `docs/FREE_ANDROID_BUILD_FAILOVER.md`, `docs/EXECUTION_PRIORITY.md` or the canonical build contract.
 
 ## Hard rule
 A run may not end only with “builder blocked / still blocked / no artifact”. If the active builder cannot execute the frozen approved SHA, the same run must either transition to the next eligible provider or perform concrete work that materially advances APK/Release readiness.
+
+NO-CLICK-BACK: owner-only UI is not a stopping condition. Do not return a click/login/tool-selection request to Michael as the default outcome. Continue through autonomous connected/free routes and P1–P4 work first. Ask for one owner action only if every viable autonomous route in that run is exhausted and the action is truly indispensable.
 
 Every external provider must satisfy all of these:
 - private repository remains private;
@@ -13,109 +15,88 @@ Every external provider must satisfy all of these:
 - exact approved source SHA/ref is checked out;
 - `bash ci/assert_provider_checkout.sh` passes;
 - Android candidate build delegates only to `bash ci/android_candidate_build.sh`;
-- APK/AAB/hash/source evidence belongs to the same SHA;
+- `SOS_VERIFY_REPRODUCIBLE=1` in the provider run;
+- APK/AAB/hash/source/build-log evidence belongs to the same SHA;
 - candidate AAB is explicitly unsigned structural test evidence and not a Play upload candidate.
 
-## Active priority
+## Active execution order
+Use the order in `docs/EXECUTION_PRIORITY.md`. Current verified order:
+1. GitHub Codespaces
+2. CircleCI
+3. Buildkite
+4. Codemagic
+5. Appcircle
+6. Semaphore
+7. Buddy only if the canonical provider gate allows it
+8. Another private/no-card worker only after APPLY-level verification
 
-### 1. GitHub Codespaces — FIRST
-Status: READY FOR AUTHORIZED USER CREATION / BUILD CONTRACT PREPARED.
+## Provider decisions
 
-Why first:
-- separate included quota from GitHub Actions;
+### GitHub Codespaces — APPLY / FIRST
+Status: BUILD CONTRACT PREPARED; current connector cannot create a Codespace itself.
+
+- separate quota from GitHub-hosted Actions;
 - private repository supported;
-- no payment method required to consume included quota; without billing, exhausted quota blocks rather than auto-charging;
-- repository already contains `.devcontainer/devcontainer.json` and `.devcontainer/sos_build.sh`;
-- build wrapper calls canonical build only and may publish evidence only to `artifacts/sos-codespaces`.
+- repo already contains immutable `.devcontainer` toolchain and one-run reproducible builder;
+- build delegates only to canonical `ci/android_candidate_build.sh`;
+- publication is only to immutable `artifacts/sos-codespaces-<FULL_SOURCE_SHA>`;
+- no force-push; `BUILD_LOG.txt` is mandatory.
 
-Blocker boundary: current ChatGPT GitHub connector does not expose Codespace creation, so creation may require one account-authorized UI action. That does not stop NO-STANDBY work on other routes.
+If creation is owner-only in the current surface, do not stop the run there: continue to the next provider or concrete P1–P4 work.
 
-### 2. CircleCI Free — ACTIVE FALLBACK
-Status: CONFIG READY; CONNECTION REQUIRES ONE-TIME GITHUB APP AUTHORIZATION.
+### CircleCI Free — APPLY WHEN CONNECTED
+Status: CONFIG READY; private GitHub authorization is external if not already connected.
 
-Official current facts verified 2026-09-13:
-- Free plan $0 and no credit card required;
-- up to 30,000 credits / roughly up to 6,000 small-Docker build minutes;
-- private/personal builds supported;
-- when free credits reach zero, personal builds are blocked until refill rather than billed separately on Free;
-- connecting GitHub Cloud requires installing/authorizing CircleCI's GitHub App and selecting the repository.
+Repo config `.circleci/config.yml` accepts canonical candidate / frozen RC, verifies checkout, requests reproducibility and calls the canonical build only. Do not ask Michael to connect it until all already-connected autonomous routes have been exhausted.
 
-Repo config: `.circleci/config.yml` accepts canonical candidate and `build/sos-rc-*`, verifies provider checkout, then calls canonical build.
+### Buildkite Free — APPLY WHEN CONNECTED
+Status: CONFIG READY; private GitHub authorization is external if not already connected.
 
-### 3. Codemagic Individual Free — ACTIVE FALLBACK
-Status: CONFIG READY; CONNECTION REQUIRES ONE-TIME GITHUB APP AUTHORIZATION.
+Repo config `.buildkite/pipeline.yml` uses the pinned Android image, exact provider checkout, reproducibility mode and the canonical build entrypoint.
 
-Official current facts verified 2026-09-13:
-- personal/individual account receives 500 free macOS M2 build minutes each month;
-- additional billing is a separate opt-in path and must remain disabled;
-- private GitHub repositories require Codemagic CI/CD GitHub App authorization;
-- personal account is usable without requiring a Team.
+### Codemagic Individual Free — APPLY WHEN CONNECTED
+Status: CONFIG READY; private GitHub authorization is external if not already connected.
 
-Repo config: `codemagic.yaml` accepts canonical candidate and `build/sos-rc-*`, verifies provider checkout, then calls canonical build.
+Repo config `codemagic.yaml` requests one-run reproducibility and canonical build. If exact SDK 36 / Build Tools 36.0.0 are unavailable, fail closed.
 
-### 4. Buildkite Free — ACTIVE FALLBACK
-Status: CONFIG READY; CONNECTION/ORG SETUP REQUIRES GITHUB APP AUTHORIZATION.
+### Appcircle Starter — CONDITIONAL APPLY
+Status: thin adapter exists; private repository profile must already be authorized before it can be autonomous.
 
-Official current facts verified 2026-09-13:
-- Free plan $0;
-- no credit card required to start;
-- up to 2,000 Linux vCPU minutes/month on Free;
-- Buildkite hosted agents support private GitHub repositories after full-access GitHub App authorization;
-- GitHub App code access can be restricted to the selected repository and hosted agents receive short-lived repository-scoped credentials.
+Do not create a competing Android source tree. Only exact frozen GitHub source plus the repo-owned canonical build contract is acceptable.
 
-Repo config: `.buildkite/pipeline.yml` accepts canonical candidate and `build/sos-rc-*`, passes provider SHA/ref into the pinned Android SDK container, then calls canonical build.
-
-### 5. Appcircle Starter — ACTIVE RESEARCHED FALLBACK
-Status: ELIGIBLE; REPOSITORY PROFILE CONNECTION NOT YET AUTHORIZED.
-
-Official current facts verified 2026-09-13:
-- Starter is “Always Free”;
-- 1 concurrent build;
-- 30-minute maximum build time;
-- 20 builds per month;
-- Android Java/Kotlin build profiles supported;
-- private GitHub repositories can be connected via GitHub App, with owner/admin access required;
-- any commit/branch can be selected for build.
-
-Do not create a competing Android source tree inside Appcircle. The build profile must checkout the frozen approved GitHub SHA and invoke the repository-owned build contract or an equivalent thin wrapper.
-
-### 6. Semaphore — CONDITIONAL FALLBACK
-Status: HOLD-ACTIVE / VERIFY CLOUD PLAN BEFORE AUTHORIZATION.
-
-Evidence:
-- current docs support GitHub login/app/OAuth and private repository access;
-- official onboarding states no credit card required for the trial;
-- current free-cloud entitlement/overage behavior was not established as clearly as CircleCI/Appcircle/Codemagic/Buildkite from fresh primary pricing material.
-
-Use only if a fresh signup screen confirms no payment method and no automatic post-trial billing path. Repo config `.semaphore/semaphore.yml` is already a thin wrapper around the canonical build.
-
-## Rejected or held providers
+### Semaphore — CONDITIONAL APPLY
+Status: config exists; use only when the account path is confirmed private/no-card with no automatic billing path.
 
 ### GitLab direct CI for private GitHub repo — REJECT ACTIVE FREE PATH
-Fresh GitLab documentation states the “CI/CD with a GitHub repository” external-repository integration is Premium/Ultimate. Do not route a Free-only build through this feature. `.gitlab-ci.yml` may remain as a dormant mirror/manual-import template, but GitLab is not in the active no-cost provider chain unless a genuinely free private mirror route is separately proven.
+Fresh official GitLab documentation verified 2026-09-13 states `CI/CD for external repositories` and the GitHub external-repository integration are Premium/Ultimate. Free `Repository by URL` import exists, but private import requires source credentials and does not provide the approved autonomous exact-SHA GitHub external-CI path. `.gitlab-ci.yml` remains a dormant template only.
 
-### Buddy — HOLD
-Fresh Buddy marketing/pricing pages advertise a Free plan and no-card trial, but current Terms language also states a credit card or PayPal account is needed to continue after trial. Because that conflicts with the SOS no-payment rule, Buddy stays HOLD until the contradiction is resolved from authoritative account behavior/terms.
+### Buddy — DEFER
+Free/trial messaging and billing continuation terms are not clean enough for the no-card rule, and the immutable-image provider gate must also pass. Do not use until both are resolved.
 
-### Floot native project — HOLD
-The connected Floot project is a different source/package, not an exact checkout of the canonical SOS Android repo. Do not consume its native build allowance for a non-canonical APK.
+### Floot native — REJECT CANONICAL BUILDER
+Live connected-account evidence on 2026-09-13: project `SOS Build Worker` is on Free and shows 2 native builds remaining. However Floot native publishing wraps Floot web source with Capacitor; it does not build the canonical Android/Gradle repository. The project has no GitHub resource connected. Do not spend native builds on a non-canonical APK.
 
-### Floot VM — HOLD
-No persistent workspace / Docker / Java / Git suitable for the canonical Android build path.
+### Floot VM — REJECT CANONICAL BUILDER
+Live probe shows `run_code_in_vm` executes in a new isolated temp filesystem on each call; a marker written under HOME disappeared on the next call. No GitHub credential/resource is connected to the project. This cannot currently provide persistent exact-SHA private-repo Android build state without creating a competing transfer/source path.
+
+### Replit — REJECT THROUGH CURRENT CONNECTOR
+Current connected Replit surface can create/update Replit apps but does not expose a generic exact-SHA private Gradle-repo import/build worker. Do not rewrite SOS into a Replit-native source tree merely to obtain an artifact.
 
 ### Hugging Face Jobs — REJECT
-Pay-as-you-go / positive credit balance requirement conflicts with NO-CARD / NO-PAID.
+Pay-as-you-go / positive-credit behavior conflicts with NO-CARD / NO-PAID.
 
-### Replit — REJECT WHILE SUBSCRIPTION REQUIRED
-Re-evaluate only if account/product state changes without payment.
+### Vercel through current connector — REJECT ANDROID BUILDER
+Current connector does not expose a generic Android worker capable of the canonical Gradle/toolchain contract.
 
-### GitHub-hosted Actions — INFRASTRUCTURE/QUOTA
-`runner_id=0/null`, zero steps/no logs remains infrastructure/quota evidence, not code failure. No blind retries.
+### GitHub-hosted / self-hosted Actions — INFRASTRUCTURE BOUNDARY
+Hosted quota remains exhausted. A self-hosted run with `runner_id=0/null`, `steps=[]/null`, or no logs is infrastructure/runner-unavailable evidence, not code failure. No blind retries.
 
 ## Provider transition rule
 At each NO-STANDBY run:
-1. Check `artifacts/sos-codespaces` first for verified artifact evidence.
-2. Try the highest-priority already-authorized eligible provider.
-3. If authorization is absent and cannot be created by the available connector, mark that provider `AUTH_REQUIRED`, move immediately to the next provider, and continue concrete work.
-4. Never substitute a different app/source tree merely because its builder is available.
-5. Never end with a provider-status-only report.
+1. Read live `docs/SOS_RELEASE_TRUTH_HE.md` and derive the exact frozen RC/SHA.
+2. Check only the immutable exact artifact branch `artifacts/sos-codespaces-<FULL_SOURCE_SHA>` for Codespaces evidence.
+3. Try the highest-priority already-authorized eligible provider.
+4. If authorization is absent and cannot be created by the available connector, mark `AUTH_REQUIRED` internally and move immediately to the next provider; do not stop to ask Michael.
+5. Never substitute a different app/source tree merely because its builder is available.
+6. If no builder can execute, continue concrete P1–P4 red-team, provenance, verifier, release-risk or provider-contract work.
+7. Never end with a provider-status-only report.
