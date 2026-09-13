@@ -116,13 +116,15 @@ if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "${ANDROID_HOME:-/nonexistent}" ]; then
   NEED_ANDROID_BOOTSTRAP=1
 elif [ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ]; then
   NEED_ANDROID_BOOTSTRAP=1
-elif [ ! -x "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" ]; then
+elif [ ! -x "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" ] \
+  || [ ! -x "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" ] \
+  || [ ! -x "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/zipalign" ]; then
   NEED_ANDROID_BOOTSTRAP=1
 fi
 if [ "$NEED_ANDROID_BOOTSTRAP" = "1" ]; then
   step "Portable Android SDK 36 bootstrap"
   if [ "$HOST_OS" != "Linux" ]; then
-    echo "BUILD_TOOLCHAIN_FAIL: Android SDK bootstrap is Linux-only; macOS providers must supply Android SDK platform 36 + Build Tools $BUILD_TOOLS_VERSION in their image." >&2
+    echo "BUILD_TOOLCHAIN_FAIL: Android SDK bootstrap is Linux-only; macOS providers must supply Android SDK platform 36 + complete Build Tools $BUILD_TOOLS_VERSION in their image." >&2
     exit 46
   fi
   source "$ROOT/ci/bootstrap_android_sdk.sh"
@@ -183,6 +185,7 @@ APKSIGNER="$(exact_build_tool apksigner)"
 ZIPALIGN="$(exact_build_tool zipalign)"
 [ -n "$AAPT2" ] && [ -x "$AAPT2" ] || { echo "BUILD_TOOLCHAIN_FAIL: Build Tools $BUILD_TOOLS_VERSION aapt2 required for APK identity/permission verification." >&2; exit 39; }
 [ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ] || { echo "BUILD_TOOLCHAIN_FAIL: Build Tools $BUILD_TOOLS_VERSION apksigner required for APK signature verification." >&2; exit 40; }
+[ -n "$ZIPALIGN" ] && [ -x "$ZIPALIGN" ] || { echo "BUILD_TOOLCHAIN_FAIL: Build Tools $BUILD_TOOLS_VERSION zipalign is required for mandatory 16 KB APK alignment evidence." >&2; exit 49; }
 
 step "APK identity + SDK + permission verification"
 BADGING="$DIST/APK_BADGING.txt"
@@ -210,12 +213,8 @@ done
 
 step "APK signature verification"
 "$APKSIGNER" verify --verbose --print-certs "$APK_SRC" | tee "$DIST/APK_SIGNATURE.txt"
-if [ -n "$ZIPALIGN" ] && [ -x "$ZIPALIGN" ]; then
-  step "16 KB APK zip alignment"
-  "$ZIPALIGN" -c -P 16 -v 4 "$APK_SRC" | tee "$DIST/ZIPALIGN_16KB.txt"
-else
-  echo "ZIPALIGN_16KB=NOT_RUN_TOOL_MISSING" | tee "$DIST/ZIPALIGN_16KB.txt"
-fi
+step "16 KB APK zip alignment"
+"$ZIPALIGN" -c -P 16 -v 4 "$APK_SRC" | tee "$DIST/ZIPALIGN_16KB.txt"
 
 step "Copy first-build evidence"
 cp "$APK_SRC" "$APK_OUT"
@@ -261,6 +260,7 @@ apk_signature_verified=1
 merged_sensitive_permissions_verified=1
 shared_artifact_verifier=1
 build_tools_version=$BUILD_TOOLS_VERSION
+zipalign_16kb_verified=1
 sha256_engine=python3-hashlib
 aab_kind=UNSIGNED_STRUCTURAL_TEST
 play_upload_ready=0
