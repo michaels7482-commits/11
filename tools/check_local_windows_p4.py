@@ -52,6 +52,14 @@ def main() -> None:
     require(r, "if (Test-GitBash $bash) { return $bash }", "validated Bash selection")
     require(r, "WSL bash is not accepted", "explicit WSL rejection")
 
+    # Python must be an executable Python 3, not merely a Windows Store alias or
+    # an old/broken command that happens to exist on PATH.
+    require(r, "function Test-Python3Command", "Python 3 execution probe")
+    require(r, "import sys; print(sys.version_info.major)", "Python major-version probe")
+    require(r, "Test-Python3Command 'python' @()", "validated python command")
+    require(r, "Test-Python3Command 'py' @('-3')", "validated py -3 fallback")
+    require(r, "Windows Store aliases and non-Python-3 commands are rejected", "broken alias rejection")
+
     # Candidate/failover signing remains isolated and the same canonical
     # provider assertion/build entrypoint are used locally.
     for name in (
@@ -99,7 +107,7 @@ def main() -> None:
     forbid(l.lower(), "gradle ", "launcher direct Gradle")
     forbid(l.lower(), "git checkout", "launcher branch mutation")
 
-    print("LOCAL WINDOWS P4 PASS: fresh origin/candidate truth selects the exact RC; Git Bash is validated; Android Studio SDK reuse is reproducible, signing-isolated and canonical-entrypoint delegated")
+    print("LOCAL WINDOWS P4 PASS: fresh origin/candidate truth selects the exact RC; Git Bash and Python 3 are validated; Android Studio SDK reuse is reproducible, signing-isolated and canonical-entrypoint delegated")
 
 
 if __name__ == "__main__":
