@@ -9,9 +9,10 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-6697ca8966f3c30c082d40f92a1ab0bcea23ae40` ב-SHA `6697ca8966f3c30c082d40f92a1ab0bcea23ae40`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-908b5a6b4d5be96d9c1197b4594771e87d38e2cd` ב-SHA `908b5a6b4d5be96d9c1197b4594771e87d38e2cd`.
 - זהו full-SHA immutable RC; artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
-- RC `8adc447f...` נפסל כ-Build Target מפני שמסלול הפרסום של Codespaces לא שימר את מלוא חבילת הראיות המובנית (`ARTIFACT_VERIFICATION.json`, 16KB, signature, metadata ועוד) ולא אימת אותה מחדש לפני push. ה-runtime עצמו לא נפסל; RC הנוכחי מוסיף evidence-complete fail-closed publication + preflight gate.
+- RC `6697ca89...` נפסל כ-Build Target מפני שהשתמש בענף artifact משותף עם force-push, ולכן Codespace ישן היה יכול לדרוס ראיות של SHA חדש. ה-RC הנוכחי מפרסם לענף immutable ייחודי `artifacts/sos-codespaces-<FULL_SHA>` וללא force-push.
+- RC `8adc447f...` נפסל כ-Build Target מפני שמסלול הפרסום של Codespaces לא שימר את מלוא חבילת הראיות המובנית ולא אימת אותה מחדש לפני push. ה-runtime עצמו לא נפסל.
 - RC `931b2d5...` נפסל כי כשל persistence ב-`makePrimary`/`removeContact` יכול היה להיסגר ב-UI בלי הודעת כשל מפורשת, ולכן המשתמש עלול היה לחשוב ששינוי במעגל הפרטי נשמר למרות rollback תקין.
 - RC `95532d0...` נפסל כי Candidate AAB סומן `UNSIGNED_STRUCTURAL_TEST` בלי הוכחה מתוך bytes שאין JAR signature entries.
 - RC `342bb692...` נפסל מפני שה-shared artifact verifier עדיין יכול היה להשתמש ב-highest-installed Android Build Tools וב-zipalign אופציונלי.
@@ -40,7 +41,7 @@
 - RTL, Dark Mode, TalkBack, large text/touch targets.
 - Theme/Content/Store config-first; support contacts לא-מאומתים נשארים quarantine.
 - שער יחיד לפני build: `python3 tools/preflight_all.py`.
-- preflight כולל generated/source cleanliness, org/theme, support, store/privacy/policy, SEND_SMS/Play, secure store, one-press, recent-dispatch guard persistence, failover configs, full-SHA binding, complete Codespaces artifact contract, signing isolation, pinned Codespaces image, exact Build Tools verification גם ב-build וגם ב-shared artifact verifier, mandatory 16KB zipalign, verified-unsigned candidate AAB, Buddy fail-closed defer, 77 gate, Android 16 UI ו-Play readiness.
+- preflight כולל generated/source cleanliness, org/theme, support, store/privacy/policy, SEND_SMS/Play, secure store, one-press, recent-dispatch guard persistence, failover configs, full-SHA binding, complete+immutable Codespaces artifact contract, signing isolation, pinned Codespaces image, exact Build Tools verification גם ב-build וגם ב-shared artifact verifier, mandatory 16KB zipalign, verified-unsigned candidate AAB, Buddy fail-closed defer, 77 gate, Android 16 UI ו-Play readiness.
 - אין PASS ללא execution evidence על אותו SHA.
 
 ## 4. P4 — Build truth
@@ -55,7 +56,8 @@
 - no unexpected native `.so`; 16KB zipalign evidence הוא חובה ולא best-effort.
 - `ARTIFACT_VERIFICATION.json` חייב להיות schemaVersion 3, `buildToolsVersion=36.0.0`, `zipalign16k=PASS`, `aabSignatureState=UNSIGNED_VERIFIED`.
 - Candidate AAB נפסל אם נמצאים JAR signature entries תחת `META-INF` (`.SF/.RSA/.DSA/.EC`).
-- artifact publication חייב לשמר את מלוא הראיות ולבצע revalidation של schema/build-tools/16KB/AAB signature/hashes לפני push ל-`artifacts/sos-codespaces`.
+- artifact publication חייב לשמר את מלוא הראיות ולבצע revalidation של schema/build-tools/16KB/AAB signature/hashes לפני push.
+- publication הוא לענף immutable ייחודי `artifacts/sos-codespaces-<FULL_SOURCE_SHA>`; אין force-push ואין alias משותף שניתן לדריסה.
 - לאחר artifact ראשון אמיתי: `SOS_VERIFY_REPRODUCIBLE=1`.
 
 Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build Tools 36.0.0 + Android command-line tools rev 15859902. `aapt2`/`apksigner`/`zipalign` נלקחים בדיוק מ-`build-tools/36.0.0` הן ב-build והן ב-shared verifier; חסרון של אחד מהם חוסם PASS. אין PATH/highest-installed fallback. Candidate hashing ו-published-artifact hashing משתמשים ב-Python `hashlib`.
@@ -67,8 +69,9 @@ GitHub job עם `runner_id=0/NULL`, `steps=[]/null` וללא logs = INFRASTRUCTU
 Codespaces:
 - build רק מ-frozen approved snapshot; המסלול הקנוני משתמש בשם branch שמכיל את כל 40 תווי ה-SHA.
 - image נעול ל-`saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754`.
-- `.devcontainer/sos_build.sh` קורא ל-build הקנוני בלבד ואחרי PASS רשאי לפרסם רק ל-`artifacts/sos-codespaces`.
+- `.devcontainer/sos_build.sh` קורא ל-build הקנוני בלבד ואחרי PASS רשאי לפרסם רק לענף `artifacts/sos-codespaces-<FULL_SOURCE_SHA>`.
 - publisher חייב לשמר ולבדוק מחדש `ARTIFACT_VERIFICATION.json`, APK badging/signature, metadata, native-libs gate, 16KB evidence, reproducibility evidence, source SHA, build status ו-SHA256.
+- stale worker אינו רשאי לדרוס artifact אחר; force-push אסור.
 - artifact branch מתקבל רק עם `result=PASS`, exact `SOURCE_COMMIT`, schema 3 ו-SHA256 תקינים.
 
 Failover פעיל: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore.
