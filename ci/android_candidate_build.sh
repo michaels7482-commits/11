@@ -20,6 +20,7 @@ EXPECTED_VERSION_CODE="10000"
 EXPECTED_VERSION_NAME="1.0.0"
 EXPECTED_MIN_SDK="26"
 EXPECTED_TARGET_SDK="36"
+BUILD_TOOLS_VERSION="36.0.0"
 
 rm -rf "$DIST"
 rm -rf "$ROOT/app/build/outputs/apk/debug" "$ROOT/app/build/outputs/bundle/release"
@@ -55,7 +56,11 @@ finalize() {
 trap finalize EXIT
 
 step() { printf '\n===== %s =====\n' "$1"; }
-latest_build_tool() { local name="$1"; find "$ANDROID_HOME/build-tools" -type f -name "$name" 2>/dev/null | sort -V | tail -n 1 || true; }
+exact_build_tool() {
+  local name="$1"
+  local tool="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/$name"
+  if [ -x "$tool" ]; then printf '%s\n' "$tool"; fi
+}
 
 step "Exact provider checkout"
 PROVIDER_ASSERT_SCRIPT="${SOS_PROVIDER_ASSERT_SCRIPT:-$ROOT/ci/assert_provider_checkout.sh}"
@@ -91,7 +96,7 @@ if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "${ANDROID_HOME:-/nonexistent}" ]; then
   NEED_ANDROID_BOOTSTRAP=1
 elif [ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ]; then
   NEED_ANDROID_BOOTSTRAP=1
-elif ! find "$ANDROID_HOME/build-tools" -type f -name aapt2 -print -quit 2>/dev/null | grep -q .; then
+elif [ ! -x "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" ]; then
   NEED_ANDROID_BOOTSTRAP=1
 fi
 if [ "$NEED_ANDROID_BOOTSTRAP" = "1" ]; then
@@ -144,11 +149,11 @@ if unzip -Z1 "$AAB_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then echo "BUILD_TOOLCHAI
 printf 'APK_NATIVE_SO=0\nAAB_NATIVE_SO=0\n' | tee "$DIST/NATIVE_LIBS_16KB_GATE.txt"
 unzip -Z1 "$AAB_SRC" | grep -Fxq 'base/manifest/AndroidManifest.xml' || { echo "ARTIFACT_VERIFY_FAIL: AAB missing base/manifest/AndroidManifest.xml" >&2; exit 38; }
 
-AAPT2="$(latest_build_tool aapt2)"
-APKSIGNER="$(latest_build_tool apksigner)"
-ZIPALIGN="$(latest_build_tool zipalign)"
-[ -n "$AAPT2" ] && [ -x "$AAPT2" ] || { echo "BUILD_TOOLCHAIN_FAIL: aapt2 required for APK identity/permission verification." >&2; exit 39; }
-[ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ] || { echo "BUILD_TOOLCHAIN_FAIL: apksigner required for APK signature verification." >&2; exit 40; }
+AAPT2="$(exact_build_tool aapt2)"
+APKSIGNER="$(exact_build_tool apksigner)"
+ZIPALIGN="$(exact_build_tool zipalign)"
+[ -n "$AAPT2" ] && [ -x "$AAPT2" ] || { echo "BUILD_TOOLCHAIN_FAIL: Build Tools $BUILD_TOOLS_VERSION aapt2 required for APK identity/permission verification." >&2; exit 39; }
+[ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ] || { echo "BUILD_TOOLCHAIN_FAIL: Build Tools $BUILD_TOOLS_VERSION apksigner required for APK signature verification." >&2; exit 40; }
 
 step "APK identity + SDK + permission verification"
 BADGING="$DIST/APK_BADGING.txt"
@@ -166,6 +171,7 @@ done
   echo "version_name=$EXPECTED_VERSION_NAME"
   echo "min_sdk=$EXPECTED_MIN_SDK"
   echo "target_sdk=$EXPECTED_TARGET_SDK"
+  echo "build_tools_version=$BUILD_TOOLS_VERSION"
   echo "required_permission=android.permission.SEND_SMS"
   echo "forbidden_sensitive_permissions=ABSENT"
   echo "apk_native_so=0"
@@ -225,6 +231,7 @@ artifact_identity_verified=1
 apk_signature_verified=1
 merged_sensitive_permissions_verified=1
 shared_artifact_verifier=1
+build_tools_version=$BUILD_TOOLS_VERSION
 aab_kind=UNSIGNED_STRUCTURAL_TEST
 play_upload_ready=0
 NOTE: This AAB is an unsigned/unverified build-test artifact. It is NOT a Google Play upload candidate. Use only the protected signed-release path for Play.
