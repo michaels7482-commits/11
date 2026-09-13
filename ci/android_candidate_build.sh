@@ -13,7 +13,7 @@ SHORT_SHA="${SOURCE_SHA:0:12}"
 APK_SRC="$ROOT/app/build/outputs/apk/debug/app-debug.apk"
 AAB_SRC="$ROOT/app/build/outputs/bundle/release/app-release.aab"
 APK_OUT="$DIST/LO_MEHAKIM_SOS_TEST_${SHORT_SHA}.apk"
-AAB_OUT="$DIST/LO_MEHAKIM_SOS_PLAY_TEST_${SHORT_SHA}.aab"
+AAB_OUT="$DIST/LO_MEHAKIM_SOS_UNSIGNED_TEST_${SHORT_SHA}.aab"
 VERIFY_REPRO="${SOS_VERIFY_REPRODUCIBLE:-0}"
 EXPECTED_APP_ID="app.lomehakim.sos"
 EXPECTED_VERSION_CODE="10000"
@@ -22,7 +22,6 @@ EXPECTED_MIN_SDK="26"
 EXPECTED_TARGET_SDK="36"
 
 # Evidence integrity: a reused worker must never expose artifacts from an older HEAD.
-# Keep caches, but clear only candidate outputs/evidence before opening the new log.
 rm -rf "$DIST"
 rm -rf "$ROOT/app/build/outputs/apk/debug" "$ROOT/app/build/outputs/bundle/release"
 mkdir -p "$DIST"
@@ -34,7 +33,6 @@ finalize() {
   trap - EXIT
   set +e
 
-  # Fail closed: partial/stale APK/AAB bytes are never published as candidate evidence.
   if [ "$code" -eq 0 ]; then
     if [ -s "$APK_SRC" ]; then cp "$APK_SRC" "$APK_OUT"; fi
     if [ -s "$AAB_SRC" ]; then cp "$AAB_SRC" "$AAB_OUT"; fi
@@ -68,6 +66,9 @@ latest_build_tool() {
   local name="$1"
   find "$ANDROID_HOME/build-tools" -type f -name "$name" 2>/dev/null | sort -V | tail -n 1 || true
 }
+
+step "Exact provider checkout"
+bash ci/assert_provider_checkout.sh
 
 step "Environment"
 command -v bash >/dev/null
@@ -107,8 +108,6 @@ fi
 
 step "Gradle 8.13"
 GRADLE_VERSION="8.13"
-# Official SHA-256 published by Gradle for gradle-8.13-bin.zip.
-# Fail closed before extraction so a compromised/corrupt distribution never reaches the build.
 GRADLE_SHA256="20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78"
 if command -v gradle >/dev/null 2>&1 && gradle --version | grep -q "Gradle ${GRADLE_VERSION}"; then
   GRADLE_BIN="$(command -v gradle)"
@@ -141,7 +140,7 @@ fi
 step "Canonical product preflight"
 python3 tools/preflight_all.py
 
-step "Android debug APK + Play test AAB"
+step "Android debug APK + unsigned structural test AAB"
 "$GRADLE_BIN" :app:assembleDebug :app:bundleRelease --stacktrace
 
 test -s "$APK_SRC"
@@ -205,6 +204,7 @@ done
   echo "forbidden_sensitive_permissions=ABSENT"
   echo "apk_native_so=0"
   echo "aab_native_so=0"
+  echo "aab_play_upload_ready=0"
 } | tee "$DIST/ARTIFACT_METADATA.txt"
 
 step "APK signature verification"
@@ -259,7 +259,9 @@ reproducibility_requested=$VERIFY_REPRO
 artifact_identity_verified=1
 apk_signature_verified=1
 merged_sensitive_permissions_verified=1
-NOTE: AAB is a build-verification artifact unless release signing credentials were injected by an approved release path. Do not upload an unsigned/unverified AAB to Google Play.
+aab_kind=UNSIGNED_STRUCTURAL_TEST
+play_upload_ready=0
+NOTE: This AAB is an unsigned/unverified build-test artifact. It is NOT a Google Play upload candidate. Use only the protected signed-release path for Play.
 EOF
 
 step "PASS"
