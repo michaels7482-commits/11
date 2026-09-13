@@ -7,12 +7,12 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-8adc447f1457b1e6cb85efcdb332ea496a8e47f1` / `8adc447f1457b1e6cb85efcdb332ea496a8e47f1`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-908b5a6b4d5be96d9c1197b4594771e87d38e2cd` / `908b5a6b4d5be96d9c1197b4594771e87d38e2cd`.
 - זהו full-SHA immutable RC.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
-- RC `931b2d5...` נפסל כי UI של makePrimary/removeContact יכול היה להיסגר בלי הודעת כשל מפורשת אחרי persistence rollback; RC `95532d0...` בגלל AAB unsigned claim ללא byte-level proof; RC `342bb692...` בגלל shared verifier floating tools/optional zipalign; RC `a88ab6b...` best-effort zipalign; RC `7e7295b...` floating verification Build Tools; RC `6fa04e9...` mutable Codespaces image.
+- RC `6697ca89...` נפסל בגלל shared artifact branch + force-push race; RC `8adc447f...` בגלל evidence-publication gap; RC `931b2d5...` בגלל UI success illusion after private-circle persistence rollback; RC `95532d0...` בגלל AAB unsigned claim ללא byte-level proof; RC `342bb692...` בגלל shared verifier floating tools/optional zipalign; RC `a88ab6b...` best-effort zipalign; RC `7e7295b...` floating verification Build Tools; RC `6fa04e9...` mutable Codespaces image.
 
 ## P1 — ליבת הצלה / one-press
 - 🔴 מתוך Home + widget → `QuickHelpActivity`.
@@ -36,7 +36,7 @@
 
 ## P3 — Static gates
 - שער יחיד: `python3 tools/preflight_all.py`.
-- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, transactional private-circle UI feedback, one-press, duplicate-dispatch persistence, provider/signing isolation, pinned Codespaces image, exact Build Tools 36.0.0 גם ב-build וגם ב-shared verifier, mandatory 16KB zipalign, byte-level unsigned AAB proof, cross-platform hashing, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, transactional private-circle UI feedback, one-press, duplicate-dispatch persistence, provider/signing isolation, full-SHA binding, complete+immutable per-SHA Codespaces artifact publication, pinned Codespaces image, exact Build Tools 36.0.0 גם ב-build וגם ב-shared verifier, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 
 **Exit:** PREFLIGHT PASS על exact source.
 
@@ -50,7 +50,9 @@
 - `ARTIFACT_VERIFICATION.json`: schemaVersion 3, `buildToolsVersion=36.0.0`, `zipalign16k=PASS`, `aabSignatureState=UNSIGNED_VERIFIED`.
 - Candidate AAB נפסל אם קיימים JAR signature entries תחת `META-INF` (`.SF/.RSA/.DSA/.EC`).
 - 16KB evidence: `zipalign -c -P 16 -v 4` חייב PASS; אין מסלול `NOT_RUN` שמסתיים ב-PASS.
-- Candidate SHA256 = Python hashlib, cross-platform Linux/macOS; אין תלות ב-GNU `sha256sum`.
+- Candidate/published SHA256 = Python hashlib.
+- Codespaces מפרסם רק לענף immutable `artifacts/sos-codespaces-<FULL_SOURCE_SHA>`; force-push אסור כדי למנוע stale-worker overwrite.
+- publisher משמר ומאמת מחדש את full evidence pack לפני push.
 - Codemagic free macOS M2 יכול להשתמש ב-canonical script; אם SDK 36/Build Tools 36.0.0 המלאים חסרים, fail closed.
 - Buddy אינו builder פעיל: `exit 89` לפני checkout/build עד שיוכח immutable image binding.
 - אין כרטיס, paid trial, pay-as-you-go, public repo או privacy weakening.
