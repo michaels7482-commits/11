@@ -7,7 +7,7 @@ cd "$ROOT"
 SOURCE_SHA="$(git rev-parse HEAD)"
 SHORT_SHA="${SOURCE_SHA:0:12}"
 DIST="${SOS_DIST_DIR:-$ROOT/dist/codespace}"
-ARTIFACT_BRANCH="artifacts/sos-codespaces"
+ARTIFACT_BRANCH="artifacts/sos-codespaces-$SOURCE_SHA"
 
 STATUS="$DIST/status.txt"
 SOURCE_FILE="$DIST/SOURCE_COMMIT.txt"
@@ -143,6 +143,7 @@ PY
   cat > BUILD_README.txt <<EOF
 SOS Android candidate build evidence
 source_sha=$SOURCE_SHA
+artifact_branch=$ARTIFACT_BRANCH
 artifact_verification_schema=3
 build_tools_version=36.0.0
 zipalign_16kb=PASS
@@ -164,6 +165,7 @@ build_tools_version=36.0.0
 zipalign_16kb=PASS
 aab_signature_state=UNSIGNED_VERIFIED
 play_upload_ready=0
+immutable_per_sha=1
 EOF
 
   git add -A
@@ -171,9 +173,9 @@ EOF
       -c user.email="sos-codespaces@users.noreply.github.com" \
       commit -m "artifact: SOS candidate ${SHORT_SHA}" >/dev/null
 
-  # This is the only permitted push from the Codespaces build path. The branch is
-  # artifact-only and deliberately separate from the canonical source branch.
-  git push --force origin "HEAD:refs/heads/$ARTIFACT_BRANCH"
+  # One immutable artifact branch per exact source SHA. No force-push is allowed:
+  # a stale Codespace can never overwrite evidence from another source revision.
+  git push origin "HEAD:refs/heads/$ARTIFACT_BRANCH"
 )
 
-echo "CODESPACES_ARTIFACT_PUBLISH_PASS source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH evidence_schema=3"
+echo "CODESPACES_ARTIFACT_PUBLISH_PASS source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH evidence_schema=3 immutable_per_sha=1"
