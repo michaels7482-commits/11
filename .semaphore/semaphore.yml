@@ -8,13 +8,14 @@ agent:
     - name: main
       image: saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754
 blocks:
-  - name: Android candidate
+  - name: Android reproducible candidate
     dependencies: []
     task:
       jobs:
-        - name: APK + AAB + evidence
+        - name: APK + AAB + reproducibility + evidence
           commands:
             - checkout
+            - export SOS_VERIFY_REPRODUCIBLE=1
             - bash ci/assert_provider_checkout.sh
             - bash ci/android_candidate_build.sh
             - artifact push workflow dist/ci
