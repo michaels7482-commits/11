@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HELPER = ROOT / "app/src/main/java/app/lomehakim/pilot/PhoneTargetCanonicalizer.java"
 QUICK = ROOT / "app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java"
+SETUP = ROOT / "app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java"
 
 
 def fail(message: str) -> None:
@@ -18,11 +19,12 @@ def require(condition: bool, message: str) -> None:
 
 
 def main() -> None:
-    require(HELPER.is_file(), f"missing {HELPER}")
-    require(QUICK.is_file(), f"missing {QUICK}")
+    for path in (HELPER, QUICK, SETUP):
+        require(path.is_file(), f"missing {path}")
 
     helper = HELPER.read_text(encoding="utf-8")
     quick = QUICK.read_text(encoding="utf-8")
+    setup = SETUP.read_text(encoding="utf-8")
 
     require('static String canonicalize(String raw)' in helper,
             "canonicalizer entrypoint missing")
@@ -52,6 +54,24 @@ def main() -> None:
             "ambiguous foreign/local bare numbers must fail closed")
     require('static String whatsAppDigits(String raw)' in helper,
             "WhatsApp must derive from the same canonical endpoint")
+
+    # Calm-time setup must prove the exact same target is usable before persisting
+    # one-tap. Never tell the user SOS is active and discover ambiguity only in crisis.
+    configure_start = setup.find('private void configureTarget(')
+    configure_end = setup.find('@Override\n    protected void onRequestPermissionsResult', configure_start)
+    configure = setup[configure_start:configure_end]
+    setup_canonical = configure.find('PhoneTargetCanonicalizer.canonicalize(contact.phone)')
+    setup_save = configure.find('config.setOneTapContact(contact.id)')
+    require(configure_start >= 0 and configure_end > configure_start,
+            "one-tap configureTarget method missing")
+    require(setup_canonical >= 0 and setup_save > setup_canonical,
+            "calm-time canonical validation must occur before persisting one-tap target")
+    require('if (canonicalPhone.isEmpty())' in configure,
+            "invalid calm-time target must fail closed")
+    require('בלי שלוחה או השהיה' in configure,
+            "calm-time UI must explain extension/pause incompatibility")
+    require('chooseTarget(config.contactsFor(MainActivity.Level.RED))' in configure,
+            "invalid one-tap target must return to safe target selection")
 
     launch_start = quick.find('private void launchCombinedHelp(')
     guard_pos = quick.find('RecentDispatchGuard.record(this)', launch_start)
@@ -112,7 +132,7 @@ def main() -> None:
     require('"972" + d.substring(1)' not in quick,
             "QuickHelp must not keep a second country-normalization implementation")
 
-    print("PHONE TARGET CANONICALIZATION PASS: extension/pause syntax fails closed; one canonical endpoint is selected before the guard, frozen into callback state, and reused by all fallbacks")
+    print("PHONE TARGET CANONICALIZATION PASS: calm setup rejects ambiguous targets; extension/pause syntax fails closed; one canonical endpoint is frozen and reused by all emergency fallbacks")
 
 
 if __name__ == "__main__":
