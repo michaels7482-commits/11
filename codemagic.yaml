@@ -1,18 +1,16 @@
 workflows:
   sos-android-candidate:
-    name: SOS Android reproducible candidate
+    name: SOS Android reproducible frozen RC
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
       vars:
         SOS_VERIFY_REPRODUCIBLE: "1"
+        SOS_REQUIRE_FROZEN_RC: "1"
     triggering:
       events:
         - push
       branch_patterns:
-        - pattern: 'candidate/sos-integrated-2026-09-12'
-          include: true
-          source: true
         - pattern: 'build/sos-rc-*'
           include: true
           source: true
@@ -26,10 +24,10 @@ workflows:
       - name: Set Android SDK location
         script: |
           echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
-      - name: Verify exact provider checkout
+      - name: Verify exact frozen RC checkout
         script: |
           bash ci/assert_provider_checkout.sh
-      - name: Build exact reproducible SOS candidate
+      - name: Build exact reproducible SOS frozen RC
         script: |
           bash ci/android_candidate_build.sh
     artifacts:
