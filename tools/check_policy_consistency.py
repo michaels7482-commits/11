@@ -8,6 +8,7 @@ PRIVACY = Path("docs/PRIVACY_HE.md")
 PUBLIC_PRIVACY = Path("web/privacy.html")
 DATA_SAFETY = Path("docs/GOOGLE_PLAY_DATA_SAFETY_HE.md")
 STORE = Path("org-config/store-listing-he.json")
+RECENT_GUARD = Path("app/src/main/java/app/lomehakim/pilot/RecentDispatchGuard.java")
 
 
 def fail(message: str) -> None:
@@ -30,6 +31,7 @@ def main() -> None:
     privacy = read(PRIVACY)
     public_privacy = read(PUBLIC_PRIVACY)
     data_safety = read(DATA_SAFETY)
+    recent_guard = read(RECENT_GUARD)
     store = json.loads(read(STORE))
     listing = store.get("fullDescription", "")
 
@@ -59,6 +61,10 @@ def main() -> None:
         "AES/GCM",
         "SEND_SMS",
         "אינה מבטיחה שהודעה נקראה",
+        "חותמת זמן מקומית קצרה",
+        "45 שניות",
+        "אינה כוללת שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
+        "אינה נשלחת לשום שרת או צד שלישי",
     )
     for phrase in privacy_required:
         require(phrase in privacy, f"privacy statement missing: {phrase}")
@@ -71,6 +77,10 @@ def main() -> None:
         "SEND_SMS",
         "אינה מבטיחה שהודעה נקראה",
         "אינה תחליף לשירותי חירום",
+        "חותמת זמן מקומית קצרה",
+        "45 שניות",
+        "אינה כוללת שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
+        "אינה נשלחת לשום שרת או צד שלישי",
     )
     for phrase in public_required:
         require(phrase in public_privacy, f"public privacy page missing: {phrase}")
@@ -93,6 +103,10 @@ def main() -> None:
         "SEND_SMS",
         "Android Keystore",
         "AES-GCM",
+        "חותמת זמן מקומית קצרה",
+        "45 שניות",
+        "אינה Collection",
+        "אינה מועברת מחוץ למכשיר",
     )
     for phrase in data_required:
         require(phrase in data_safety, f"Data Safety draft missing: {phrase}")
@@ -109,7 +123,18 @@ def main() -> None:
     require("אין הרשאת אינטרנט" in privacy and "אינה מבקשת הרשאת Internet" in listing, "Internet claims are inconsistent")
     require("READ_SMS" in privacy and "RECEIVE_SMS" in privacy, "privacy must explicitly deny SMS read/receive")
 
-    print("POLICY CONSISTENCY PASS: manifest, internal/public privacy, Data Safety and Store listing agree")
+    # The public disclosures are not free-form promises: bind them to the implementation.
+    require("static final long WINDOW_MS = 45_000L" in recent_guard,
+            "duplicate-guard implementation no longer matches disclosed 45-second window")
+    require('KEY_LAST_STARTED_AT = "last_started_at_epoch_ms"' in recent_guard,
+            "duplicate guard must remain timestamp-only")
+    require("putLong(KEY_LAST_STARTED_AT" in recent_guard,
+            "duplicate guard must store only the timestamp value")
+    for forbidden_storage in ("putString(", "putStringSet(", "putInt(", "putFloat("):
+        require(forbidden_storage not in recent_guard,
+                f"duplicate guard began storing additional data: {forbidden_storage}")
+
+    print("POLICY CONSISTENCY PASS: manifest, privacy, Data Safety and Store listing agree; 45s timestamp-only duplicate guard matches implementation")
 
 
 if __name__ == "__main__":
