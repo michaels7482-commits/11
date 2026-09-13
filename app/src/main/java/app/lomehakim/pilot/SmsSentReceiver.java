@@ -38,11 +38,17 @@ public final class SmsSentReceiver extends BroadcastReceiver {
             Log.i(TAG, "ONE_PRESS_SMS_RESULT=OK;PROCESS_RESILIENT=1");
         } else {
             // A platform callback has explicitly confirmed failure. Even if the Activity
-            // died, a later deliberate press may safely try again; do not keep a stale
-            // process-death guard blocking it. This stores/uses no recipient data.
-            RecentDispatchGuard.clear(context);
-            Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + resultCode
-                    + ";PROCESS_RESILIENT=1;RETRY_GUARD_CLEARED=1");
+            // died, a later deliberate press may safely try again. Clearing the guard is
+            // best-effort for availability only; if the synchronous clear fails, staying
+            // guarded is the safe state and the evidence must say so truthfully.
+            boolean guardCleared = RecentDispatchGuard.clear(context);
+            if (guardCleared) {
+                Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + resultCode
+                        + ";PROCESS_RESILIENT=1;RETRY_GUARD_CLEARED=1");
+            } else {
+                Log.w(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + resultCode
+                        + ";PROCESS_RESILIENT=1;RETRY_GUARD_CLEAR_FAILED=1");
+            }
         }
 
         // Relay only the opaque random dispatch action + platform result inside this package.
