@@ -19,5 +19,6 @@ case "$AC_GIT_BRANCH" in
     ;;
 esac
 
+export SOS_VERIFY_REPRODUCIBLE=1
 bash ci/assert_provider_checkout.sh
 exec bash ci/android_candidate_build.sh
