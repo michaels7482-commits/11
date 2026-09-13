@@ -10,6 +10,7 @@ FILES = {
     "codemagic": ROOT / "codemagic.yaml",
     "appcircle": ROOT / "ci/appcircle_candidate_build.sh",
     "semaphore": ROOT / ".semaphore/semaphore.yml",
+    "buddy": ROOT / "buddy.yml",
 }
 
 
@@ -43,11 +44,15 @@ def main() -> None:
     require(data["codemagic"], "candidate/sos-integrated-2026-09-12", "Codemagic candidate branch")
     require(data["codemagic"], "build/sos-rc-*", "Codemagic frozen RC pattern")
 
+    require(data["buddy"], "candidate/sos-integrated-2026-09-12", "Buddy candidate branch")
+    require(data["buddy"], "build/sos-rc-*", "Buddy frozen RC pattern")
+    require(data["buddy"], "36-jdk17.0.19_10", "Buddy Android 36/JDK17 image tag")
+
     # Appcircle uses a repository-owned wrapper because its workflow is configured in the provider UI.
     require(data["appcircle"], "AC_GIT_COMMIT", "Appcircle commit evidence")
     require(data["appcircle"], "AC_GIT_BRANCH", "Appcircle branch evidence")
 
-    # Supply-chain hardening: containerized providers use the reviewed immutable Android SDK image digest.
+    # Supply-chain hardening: containerized providers with digest-capable config use the reviewed immutable image.
     digest = "saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754"
     for name in ("circleci", "buildkite", "gitlab", "semaphore"):
         require(data[name], digest, f"{name} pinned Android SDK image")
@@ -60,7 +65,7 @@ def main() -> None:
             if token in lowered:
                 fail(f"{name}: duplicated build logic detected: {token}")
 
-    print("FAILOVER CONFIG PASS: CircleCI/Buildkite/GitLab/Codemagic/Appcircle/Semaphore share exact-SHA assertion and one canonical Android build entrypoint; RC branches enabled where provider config is repository-owned")
+    print("FAILOVER CONFIG PASS: CircleCI/Buildkite/GitLab/Codemagic/Appcircle/Semaphore/Buddy share exact-SHA assertion and one canonical Android build entrypoint; RC branches enabled where provider config is repository-owned")
 
 
 if __name__ == "__main__":
