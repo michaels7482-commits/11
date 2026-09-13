@@ -35,18 +35,20 @@ ACTUAL="$(git -C "$WORK" rev-parse HEAD)"
   exit 82
 }
 
+# Provider variables describe the driver checkout, not the frozen source worktree.
+# Clear them, then bind the canonical build to the exact frozen source explicitly.
 unset GITHUB_SHA GITHUB_REF_NAME CIRCLE_SHA1 CIRCLE_BRANCH BUILDKITE_COMMIT BUILDKITE_BRANCH
 unset CI_COMMIT_SHA CI_COMMIT_REF_NAME CM_COMMIT CM_BRANCH SEMAPHORE_GIT_SHA SEMAPHORE_GIT_BRANCH
 unset BUDDY_RUN_COMMIT BUDDY_RUN_BRANCH BUDDY_EXECUTION_REVISION BUDDY_EXECUTION_BRANCH AC_GIT_COMMIT AC_GIT_BRANCH
 
 export SOS_EXPECTED_SOURCE_SHA="$TARGET_SHA"
 export SOS_EXPECTED_SOURCE_REF="$TARGET_REF"
-export SOS_PROVIDER_ASSERT_SCRIPT="$DRIVER_ROOT/ci/assert_provider_checkout.sh"
 export SOS_DIST_DIR="$OUT"
 export SOS_VERIFY_REPRODUCIBLE="${SOS_VERIFY_REPRODUCIBLE:-1}"
 
+# Crucial provenance rule: execute the build contract FROM the frozen RC itself.
 cd "$WORK"
-bash "$DRIVER_ROOT/ci/android_candidate_build.sh"
+bash "$WORK/ci/android_candidate_build.sh"
 
 printf '%s\n' "$DRIVER_SHA" > "$OUT/BUILD_DRIVER_COMMIT.txt"
 printf '%s\n' "$TARGET_SHA" > "$OUT/FROZEN_SOURCE_COMMIT.txt"
@@ -65,4 +67,4 @@ grep -Fq "REPRODUCIBILITY_PASS=1" "$OUT/REPRODUCIBILITY.txt" || {
   exit 85
 }
 
-echo "FROZEN_DRIVER_PASS source_sha=$TARGET_SHA driver_sha=$DRIVER_SHA out=$OUT reproducibility=PASS"
+echo "FROZEN_DRIVER_PASS source_sha=$TARGET_SHA driver_sha=$DRIVER_SHA out=$OUT reproducibility=PASS build_contract=frozen-source"
