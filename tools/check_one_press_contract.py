@@ -71,7 +71,7 @@ def main() -> None:
     require(quick, "PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE", "one-shot immutable SMS callback")
     forbid(quick, "PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE", "reusable SMS result callback")
 
-    # Activity/process recreation must never re-dispatch SOS automatically.
+    # Activity recreation must never re-dispatch SOS automatically.
     require(quick, 'STATE_DISPATCH_STARTED = "state_dispatch_started"', "saved duplicate-prevention state")
     require(quick, "savedInstanceState.getBoolean(STATE_DISPATCH_STARTED, false)", "restore duplicate-prevention state")
     require(quick, "outState.putBoolean(STATE_DISPATCH_STARTED, dispatchStarted)", "persist duplicate-prevention state")
@@ -90,10 +90,29 @@ def main() -> None:
     require(quick, "ONE_PRESS_WHATSAPP_PREFILLED=UNAVAILABLE", "WhatsApp-unavailable evidence marker")
     require(quick, "ONE_PRESS_FALLBACK=SMS_COMPOSER", "prepared-SMS fallback evidence marker")
 
-    # Timeout/failure must not send a duplicate SMS automatically. The same target remains in control.
+    # Confirmed failure and uncertain timeout are different safety states.
+    # A confirmed platform failure may re-arm only for a new deliberate user action.
+    failure_start = quick.index("private void showDirectSendFailed")
+    failure_end = quick.index("private void showSendUncertain", failure_start)
+    confirmed_failure = quick[failure_start:failure_end]
+    require(confirmed_failure, "dispatchStarted = false;", "confirmed-failure deliberate retry re-arm")
+    require(confirmed_failure, "ONE_PRESS_RETRY_ARMED=CONFIRMED_FAILURE", "confirmed-failure retry evidence")
+    require(confirmed_failure, "ניסיון נוסף יתבצע רק אם תבחר/י בו במפורש", "explicit confirmed-failure retry disclosure")
+
+    # Timeout is uncertain: never expose direct SMS or composer from the same flow,
+    # and never route back to a screen whose primary action can attempt direct SMS again.
+    uncertain_start = quick.index("private void showSendUncertain")
+    uncertain_end = quick.index("private boolean openPreparedSms", uncertain_start)
+    uncertain = quick[uncertain_start:uncertain_end]
+    require(uncertain, "כדי לא ליצור SMS כפול", "explicit no-duplicate-SMS timeout behavior")
+    require(uncertain, '.setNegativeButton("סגור", (d, w) -> finish())', "uncertain-flow close action")
+    forbid(uncertain, "showQuickHelp()", "direct-SMS route from uncertain timeout")
+    forbid(uncertain, "openPreparedSms(", "SMS composer from uncertain timeout")
+    forbid(uncertain, "dispatchStarted = false", "retry re-arm from uncertain timeout")
+
+    # Timeout/failure must never send a duplicate SMS automatically. The same target remains in control.
     require(quick, "SEND_CONFIRM_TIMEOUT_MS", "bounded SMS confirmation timeout")
     require(quick, "ONE_PRESS_SMS_RESULT=UNCERTAIN_TIMEOUT", "uncertain-timeout evidence marker")
-    require(quick, "כדי לא ליצור SMS כפול", "explicit no-duplicate-SMS timeout behavior")
     forbid(quick, "startSendTimeout();\n            manager.sendTextMessage", "second automatic SMS after timeout")
     require(quick, "שום יעד אחר לא נבחר אוטומטית", "failed-send exact-target disclosure")
 
@@ -158,7 +177,7 @@ def main() -> None:
     require(main_window, 'android:exported="false"', "internal-only MainActivity")
     forbid(main_window, '<intent-filter>', "legacy external management intent filter")
 
-    print("ONE_PRESS PASS: exact private target; widget one-press; shortcut cannot externally trigger SOS; internal Home RED; process-resilient callback; no duplicate SMS")
+    print("ONE_PRESS PASS: exact private target; widget one-press; confirmed failure permits deliberate retry; uncertain timeout cannot resend direct SMS; process-resilient callback; no automatic duplicate SMS")
 
 
 if __name__ == "__main__":
