@@ -15,23 +15,25 @@
 - מהם בלבד נגזר ה-BUILD TARGET/RC הקפוא החי. אין להעדיף SHA ישן מהשיחה או מהמסמך הזה.
 
 ## BUILD TARGET בזמן עדכון המסמך
-- Branch: `build/sos-rc-2026-09-13-36110e5d80d062c42093d78321283cef58fadeec`
-- SHA: `36110e5d80d062c42093d78321283cef58fadeec`
+- Branch: `build/sos-rc-2026-09-13-095ea86921828c106214b5ab177c3ce6e49e638a`
+- SHA: `095ea86921828c106214b5ab177c3ce6e49e638a`
 
 אם Release Truth עבר ל-RC חדש יותר — החדש גובר אוטומטית.
 
 ## מצב מאומת
 - ה-RC הנוכחי הוא full-SHA immutable.
+- RC `11b625c8...` הוחלף כי complete nonempty evidence על branch קיים עדיין לא הוכיח consistency של verification JSON / SHA256SUMS / build log מול bytes של הארטיפקטים. ה-RC הנוכחי re-validates את תוכן הראיות וקושר אותן ל-exact source SHA ול-APK/AAB בפועל.
+- RC `36110e5d...` הוחלף כי idempotent Codespaces publication לא חייב את כל סט הראיות הלא-ריק על artifact branch קיים.
 - RC `30138b81...` הוחלף כי process-resilient SMS failure callback דיווח retry-guard clear בלי לבדוק אם synchronous clear נשמר; ה-RC הנוכחי מדווח success/failure באופן אמין ונועל זאת ב-gate.
 - RC `08c1ccae...` נפסל בגלל duplicate-guard clock rollback risk; ה-RC הנוכחי fail-closed גם ב-clock rollback וגם בכשל clear של guard שפג תוקף.
 - אין עדיין artifact מאומת על ה-RC הנוכחי.
-- run GitHub על `36110e5d...` בוטל ללא steps/logs ולכן הוא INFRASTRUCTURE/RUNNER ולא CODE FAILURE.
+- GitHub self-hosted runs ללא steps/logs מסווגים INFRASTRUCTURE/RUNNER ולא CODE FAILURE; אין retry עיוור.
 - אין להכריז APK/AAB מוכנים עד שיש artifact אמיתי עם `SOURCE_COMMIT` זהה ל-BUILD TARGET החי.
 
 ## מסלול ראשון ב-WORK — Codespaces
 השתמש בקישור החי שב-`docs/CODESPACES_ONE_CLICK_HE.md`. בזמן עדכון מסמך זה:
 
-`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-36110e5d80d062c42093d78321283cef58fadeec?quickstart=1`
+`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-095ea86921828c106214b5ab177c3ce6e49e638a?quickstart=1`
 
 אין להפוך owner-only UI לעצירה: אם יצירת Codespace אינה אוטונומית במשטח הפעיל, עוברים מיד ל-provider הבא או לעבודה ממשית P1–P4. אין להחזיר למיכאל בקשת לחיצה כברירת מחדל.
 
@@ -39,6 +41,8 @@
 
 Codespaces דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה. אחרי PASS מותר לפרסם evidence רק לענף immutable פר-SHA:
 `artifacts/sos-codespaces-<FULL_SOURCE_SHA>`.
+
+אם ענף artifact לאותו SHA כבר קיים, idempotent PASS מותר רק אחרי complete nonempty evidence verification, exact-SHA status/manifest binding, remote verification JSON + SHA256SUMS + build-log content consistency, reproducibility PASS והשוואת APK/AAB byte-for-byte ל-build המקומי המאומת.
 
 אין force-push ואין שינוי של candidate מתוך build.
 
@@ -50,6 +54,7 @@ Codespaces דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה. אחרי PA
 - AAB אמיתי ולא ריק
 - `REPRODUCIBILITY_PASS=1`
 - `BUILD_LOG.txt` קיים ולא-ריק ומקורו ב-`build.log`; publisher מסרב publication אם הוא חסר
+- במסלול branch קיים: complete nonempty evidence + verification JSON/SHA256SUMS/build-log consistency מול exact SHA וה-artifacts בפועל
 - SHA256 לשניהם
 - package `app.lomehakim.sos`
 - versionCode `10000`
