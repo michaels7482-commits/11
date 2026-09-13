@@ -28,18 +28,16 @@ ACTUAL="$(git -C "$WORK" rev-parse HEAD)"
   exit 82
 }
 
-# Provider variables refer to the driver checkout, not the frozen source worktree.
-# Clear them and provide the canonical frozen-source contract explicitly.
 unset GITHUB_SHA GITHUB_REF_NAME CIRCLE_SHA1 CIRCLE_BRANCH BUILDKITE_COMMIT BUILDKITE_BRANCH
 unset CI_COMMIT_SHA CI_COMMIT_REF_NAME CM_COMMIT CM_BRANCH SEMAPHORE_GIT_SHA SEMAPHORE_GIT_BRANCH
 unset BUDDY_EXECUTION_REVISION BUDDY_EXECUTION_BRANCH AC_GIT_COMMIT AC_GIT_BRANCH
 
 export SOS_EXPECTED_SOURCE_SHA="$TARGET_SHA"
 export SOS_EXPECTED_SOURCE_REF="$TARGET_REF"
+export SOS_PROVIDER_ASSERT_SCRIPT="$DRIVER_ROOT/ci/assert_provider_checkout.sh"
 export SOS_DIST_DIR="$OUT"
 
 cd "$WORK"
-# Use the reviewed current driver entrypoint against the frozen source tree.
 bash "$DRIVER_ROOT/ci/android_candidate_build.sh"
 
 printf '%s\n' "$DRIVER_SHA" > "$OUT/BUILD_DRIVER_COMMIT.txt"
