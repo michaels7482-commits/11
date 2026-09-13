@@ -9,7 +9,8 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-a88ab6b` ב-SHA `a88ab6b51f1e6c6bb11431eb0d34d2357156d8a8`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-a88ab6b51f1e6c6bb11431eb0d34d2357156d8a8` ב-SHA `a88ab6b51f1e6c6bb11431eb0d34d2357156d8a8`.
+- זהו full-SHA immutable alias; ה-short alias `build/sos-rc-2026-09-13-a88ab6b` מצביע לאותו SHA אך אינו מסלול build קנוני.
 - artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
 - RC `7e7295b...` נפסל בגלל floating highest-installed Android verification tools.
 - RC `6fa04e9...` נפסל בגלל mutable Codespaces image.
@@ -55,7 +56,7 @@ Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build 
 GitHub job עם `runner_id=0/NULL`, `steps=[]/null` וללא logs = INFRASTRUCTURE/RUNNER, לא CODE FAILURE; אין retries עיוורים.
 
 Codespaces:
-- build רק מ-frozen approved snapshot.
+- build רק מ-frozen approved snapshot; המסלול הקנוני משתמש בשם branch שמכיל את כל 40 תווי ה-SHA.
 - image נעול ל-`saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754`.
 - `.devcontainer/sos_build.sh` קורא ל-build הקנוני בלבד ואחרי PASS רשאי לפרסם רק ל-`artifacts/sos-codespaces`.
 - artifact branch מתקבל רק עם `result=PASS`, exact `SOURCE_COMMIT` ו-SHA256 תקינים.
