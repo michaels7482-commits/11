@@ -7,12 +7,12 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-342bb692b2a567d6db262401452852b67629780c` / `342bb692b2a567d6db262401452852b67629780c`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-95532d0872a8682c08361580665e1be93c2096e6` / `95532d0872a8682c08361580665e1be93c2096e6`.
 - זהו full-SHA immutable RC.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
-- RC `a88ab6b...` נפסל בגלל best-effort zipalign; RC `7e7295b...` נפסל בגלל floating verification Build Tools; RC `6fa04e9...` נפסל בגלל mutable Codespaces image.
+- RC `342bb692...` נפסל בגלל shared verifier עם floating tool selection / optional zipalign; RC `a88ab6b...` נפסל בגלל best-effort zipalign; RC `7e7295b...` נפסל בגלל floating verification Build Tools; RC `6fa04e9...` נפסל בגלל mutable Codespaces image.
 
 ## P1 — ליבת הצלה / one-press
 - 🔴 מתוך Home + widget → `QuickHelpActivity`.
@@ -35,7 +35,7 @@
 
 ## P3 — Static gates
 - שער יחיד: `python3 tools/preflight_all.py`.
-- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, provider/signing isolation, pinned Codespaces image, exact Build Tools 36.0.0, mandatory 16KB zipalign, cross-platform hashing, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, provider/signing isolation, pinned Codespaces image, exact Build Tools 36.0.0 גם ב-build וגם ב-shared artifact verifier, mandatory 16KB zipalign, cross-platform hashing, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 
 **Exit:** PREFLIGHT PASS על exact source.
 
@@ -45,7 +45,8 @@
 - frozen provider checkout משתמש ב-full-SHA branch כדי לקשור את שם ה-ref ל-exact SHA המלא.
 - סדר: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore → Buddy(DEFER) → provider אחר מתאים.
 - Codespaces image immutable: `saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754`.
-- Build/verification tools: Build Tools `36.0.0` בדיוק; `aapt2`, `apksigner` ו-`zipalign` כולם חובה.
+- Build + shared verifier: Build Tools `36.0.0` בדיוק; `aapt2`, `apksigner` ו-`zipalign` כולם חובה; אין highest-installed/PATH fallback.
+- `ARTIFACT_VERIFICATION.json`: schemaVersion 2, `buildToolsVersion=36.0.0`, `zipalign16k=PASS`.
 - 16KB evidence: `zipalign -c -P 16 -v 4` חייב PASS; אין מסלול `NOT_RUN` שמסתיים ב-PASS.
 - Candidate SHA256 = Python hashlib, cross-platform Linux/macOS; אין תלות ב-GNU `sha256sum`.
 - Codemagic free macOS M2 יכול להשתמש ב-canonical script; אם SDK 36/Build Tools 36.0.0 המלאים חסרים, fail closed.
