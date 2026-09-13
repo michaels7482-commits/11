@@ -7,12 +7,12 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-931b2d5d66c49e3ed06a61af235ab130d93e1fe4` / `931b2d5d66c49e3ed06a61af235ab130d93e1fe4`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-8adc447f1457b1e6cb85efcdb332ea496a8e47f1` / `8adc447f1457b1e6cb85efcdb332ea496a8e47f1`.
 - זהו full-SHA immutable RC.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
-- RC `95532d0...` נפסל בגלל AAB unsigned claim ללא byte-level proof; RC `342bb692...` בגלל shared verifier floating tools/optional zipalign; RC `a88ab6b...` best-effort zipalign; RC `7e7295b...` floating verification Build Tools; RC `6fa04e9...` mutable Codespaces image.
+- RC `931b2d5...` נפסל כי UI של makePrimary/removeContact יכול היה להיסגר בלי הודעת כשל מפורשת אחרי persistence rollback; RC `95532d0...` בגלל AAB unsigned claim ללא byte-level proof; RC `342bb692...` בגלל shared verifier floating tools/optional zipalign; RC `a88ab6b...` best-effort zipalign; RC `7e7295b...` floating verification Build Tools; RC `6fa04e9...` mutable Codespaces image.
 
 ## P1 — ליבת הצלה / one-press
 - 🔴 מתוך Home + widget → `QuickHelpActivity`.
@@ -23,8 +23,9 @@
 - אין picker, target substitution, WhatsApp automation או duplicate SMS.
 - RecentDispatchGuard persistence הוא fail-closed: אם guard לא נשמר, direct SMS באותו ניסיון חסום ונשארים prepared user-mediated fallbacks בלבד.
 - SecureStore fail-closed וכל fallback נשאר על אותו יעד.
+- שינויי המעגל הפרטי חייבים transactional persistence; כשל makePrimary/removeContact אינו מוצג כהצלחה וה-UI חייב להודיע שהמצב הקודם נשאר.
 
-**Exit:** one-press/security/contact/duplicate-guard gates PASS.
+**Exit:** one-press/security/contact/duplicate-guard/transactional-mutation gates PASS.
 
 ## P2 — Home / Accessibility
 - Home מינימלי ורמזור מרכזי; ללא flashing/pulse/auto-animation.
@@ -35,7 +36,7 @@
 
 ## P3 — Static gates
 - שער יחיד: `python3 tools/preflight_all.py`.
-- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, provider/signing isolation, pinned Codespaces image, exact Build Tools 36.0.0 גם ב-build וגם ב-shared verifier, mandatory 16KB zipalign, byte-level unsigned AAB proof, cross-platform hashing, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, transactional private-circle UI feedback, one-press, duplicate-dispatch persistence, provider/signing isolation, pinned Codespaces image, exact Build Tools 36.0.0 גם ב-build וגם ב-shared verifier, mandatory 16KB zipalign, byte-level unsigned AAB proof, cross-platform hashing, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 
 **Exit:** PREFLIGHT PASS על exact source.
 
