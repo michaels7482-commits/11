@@ -7,12 +7,12 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-a88ab6b51f1e6c6bb11431eb0d34d2357156d8a8` / `a88ab6b51f1e6c6bb11431eb0d34d2357156d8a8`.
-- זהו full-SHA immutable alias; ה-short alias `build/sos-rc-2026-09-13-a88ab6b` מצביע לאותו SHA אך אינו מסלול build קנוני.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-342bb692b2a567d6db262401452852b67629780c` / `342bb692b2a567d6db262401452852b67629780c`.
+- זהו full-SHA immutable RC.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
-- RC `7e7295b...` נפסל בגלל floating verification Build Tools; RC `6fa04e9...` נפסל בגלל mutable Codespaces image.
+- RC `a88ab6b...` נפסל בגלל best-effort zipalign; RC `7e7295b...` נפסל בגלל floating verification Build Tools; RC `6fa04e9...` נפסל בגלל mutable Codespaces image.
 
 ## P1 — ליבת הצלה / one-press
 - 🔴 מתוך Home + widget → `QuickHelpActivity`.
@@ -21,9 +21,10 @@
 - Home/QuickHelp/Main/SmsSentReceiver נשארים `exported=false`.
 - exact private RED target; SMS ישיר + WhatsApp prefilled לאותו יעד/מסר.
 - אין picker, target substitution, WhatsApp automation או duplicate SMS.
+- RecentDispatchGuard persistence הוא fail-closed: אם guard לא נשמר, direct SMS באותו ניסיון חסום ונשארים prepared user-mediated fallbacks בלבד.
 - SecureStore fail-closed וכל fallback נשאר על אותו יעד.
 
-**Exit:** one-press/security/contact gates PASS.
+**Exit:** one-press/security/contact/duplicate-guard gates PASS.
 
 ## P2 — Home / Accessibility
 - Home מינימלי ורמזור מרכזי; ללא flashing/pulse/auto-animation.
@@ -34,25 +35,26 @@
 
 ## P3 — Static gates
 - שער יחיד: `python3 tools/preflight_all.py`.
-- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, provider/signing isolation, pinned Codespaces image, exact Build Tools 36.0.0, cross-platform hashing, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, provider/signing isolation, pinned Codespaces image, exact Build Tools 36.0.0, mandatory 16KB zipalign, cross-platform hashing, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 
 **Exit:** PREFLIGHT PASS על exact source.
 
 ## P4 — APK + AAB
 - build entrypoint יחיד: `bash ci/android_candidate_build.sh`.
 - כל active provider מריץ קודם `ci/assert_provider_checkout.sh`.
-- frozen provider checkout משתמש ב-full-SHA branch alias כדי לקשור גם את שם ה-ref ל-exact SHA המלא.
+- frozen provider checkout משתמש ב-full-SHA branch כדי לקשור את שם ה-ref ל-exact SHA המלא.
 - סדר: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore → Buddy(DEFER) → provider אחר מתאים.
 - Codespaces image immutable: `saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754`.
-- Build/verification tools: Build Tools `36.0.0` בדיוק; אין highest-installed selection.
+- Build/verification tools: Build Tools `36.0.0` בדיוק; `aapt2`, `apksigner` ו-`zipalign` כולם חובה.
+- 16KB evidence: `zipalign -c -P 16 -v 4` חייב PASS; אין מסלול `NOT_RUN` שמסתיים ב-PASS.
 - Candidate SHA256 = Python hashlib, cross-platform Linux/macOS; אין תלות ב-GNU `sha256sum`.
-- Codemagic free macOS M2 יכול להשתמש ב-canonical script; אם SDK 36/Build Tools 36.0.0 חסרים, fail closed.
+- Codemagic free macOS M2 יכול להשתמש ב-canonical script; אם SDK 36/Build Tools 36.0.0 המלאים חסרים, fail closed.
 - Buddy אינו builder פעיל: `exit 89` לפני checkout/build עד שיוכח immutable image binding.
 - אין כרטיס, paid trial, pay-as-you-go, public repo או privacy weakening.
 - GitHub `runner_id=0/NULL` + no steps/logs = INFRASTRUCTURE/RUNNER, לא code failure.
 - אחרי artifact ראשון: `SOS_VERIFY_REPRODUCIBLE=1`.
 
-**Exit:** APK+AAB לא ריקים, SHA256, exact SOURCE_COMMIT, PASS, logs, identity/sdk/perms/signature/16KB evidence.
+**Exit:** APK+AAB לא ריקים, SHA256, exact SOURCE_COMMIT, PASS, logs, identity/sdk/perms/signature/mandatory 16KB evidence.
 
 ## P5 — Emulator
 - Launcher→Home; Home RED→QuickHelp; widget→QuickHelp; static shortcut→Home בלבד.
