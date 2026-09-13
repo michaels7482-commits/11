@@ -13,6 +13,9 @@ workflows:
         - pattern: 'candidate/sos-integrated-2026-09-12'
           include: true
           source: true
+        - pattern: 'build/sos-rc-*'
+          include: true
+          source: true
       cancel_previous_builds: true
     cache:
       cache_paths:
@@ -23,6 +26,9 @@ workflows:
       - name: Set Android SDK location
         script: |
           echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
+      - name: Verify exact provider checkout
+        script: |
+          bash ci/assert_provider_checkout.sh
       - name: Build exact SOS candidate
         script: |
           bash ci/android_candidate_build.sh
