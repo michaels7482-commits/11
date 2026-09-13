@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export LC_ALL=C
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT"
 
 DIST="${SOS_RELEASE_DIST_DIR:-$ROOT/dist/release}"
-mkdir -p "$DIST"
 LOG="$DIST/release-build.log"
 STATUS="$DIST/status.txt"
 SOURCE_SHA="$(git rev-parse HEAD)"
@@ -20,19 +20,32 @@ EXPECTED_VERSION_NAME="1.0.0"
 EXPECTED_MIN_SDK="26"
 EXPECTED_TARGET_SDK="36"
 
+# Evidence integrity: a reused worker must never expose a signed artifact from an older HEAD.
+rm -rf "$DIST"
+rm -rf "$ROOT/app/build/outputs/apk/release" "$ROOT/app/build/outputs/bundle/release"
+mkdir -p "$DIST"
+
 exec > >(tee "$LOG") 2>&1
 
 finalize() {
   code=$?
   trap - EXIT
   set +e
+
+  if [ "$code" -ne 0 ]; then
+    rm -f "$APK_OUT" "$AAB_OUT" "$DIST/SHA256SUMS.txt"
+    rm -f "$DIST/APK_BADGING.txt" "$DIST/APK_SIGNATURE.txt" "$DIST/AAB_SIGNATURE.txt"
+    rm -f "$DIST/KEYSTORE_CERT.txt" "$DIST/AAB_CERT.txt" "$DIST/SIGNING_CERT_MATCH.txt"
+    rm -f "$DIST/ZIPALIGN_16KB.txt"
+  fi
+
+  printf '%s\n' "$SOURCE_SHA" > "$DIST/SOURCE_COMMIT.txt"
   {
     echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "source_sha=$SOURCE_SHA"
     echo "exit_code=$code"
     if [ "$code" -eq 0 ]; then echo "result=PASS"; else echo "result=FAIL"; fi
   } > "$STATUS"
-  printf '%s\n' "$SOURCE_SHA" > "$DIST/SOURCE_COMMIT.txt"
   exit "$code"
 }
 trap finalize EXIT
@@ -41,6 +54,9 @@ step() { printf '\n===== %s =====\n' "$1"; }
 latest_build_tool() {
   local name="$1"
   find "$ANDROID_HOME/build-tools" -type f -name "$name" 2>/dev/null | sort -V | tail -n 1 || true
+}
+normalize_cert_sha256() {
+  tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]'
 }
 
 step "Protected signing inputs"
@@ -57,6 +73,7 @@ command -v python3 >/dev/null
 command -v unzip >/dev/null
 command -v keytool >/dev/null
 command -v jarsigner >/dev/null
+command -v sha256sum >/dev/null
 java -version
 
 if [ -z "${ANDROID_HOME:-}" ] && [ -n "${ANDROID_SDK_ROOT:-}" ]; then export ANDROID_HOME="$ANDROID_SDK_ROOT"; fi
@@ -73,7 +90,8 @@ if [ "$NEED_ANDROID_BOOTSTRAP" = "1" ]; then
 fi
 
 step "Gradle 8.13"
-GRADLE_VERSION=8.13
+GRADLE_VERSION="8.13"
+GRADLE_SHA256="20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78"
 if command -v gradle >/dev/null 2>&1 && gradle --version | grep -q "Gradle ${GRADLE_VERSION}"; then
   GRADLE_BIN="$(command -v gradle)"
 else
@@ -83,11 +101,22 @@ else
   if [ ! -x "$GRADLE_BIN" ]; then
     command -v curl >/dev/null || { echo "BUILD_TOOLCHAIN_FAIL: curl missing" >&2; exit 62; }
     mkdir -p "$GRADLE_BASE"
-    curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/sos-gradle.zip
-    unzip -q -o /tmp/sos-gradle.zip -d "$GRADLE_BASE"
+    GRADLE_ZIP="$GRADLE_BASE/gradle-${GRADLE_VERSION}-bin.zip"
+    curl -fsSL --retry 2 --retry-all-errors \
+      "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" \
+      -o "$GRADLE_ZIP"
+    printf '%s  %s\n' "$GRADLE_SHA256" "$GRADLE_ZIP" | sha256sum -c - || {
+      rm -f "$GRADLE_ZIP"
+      echo "BUILD_TOOLCHAIN_FAIL: Gradle ${GRADLE_VERSION} SHA-256 mismatch; archive rejected." >&2
+      exit 73
+    }
+    rm -rf "$GRADLE_DIR"
+    unzip -q "$GRADLE_ZIP" -d "$GRADLE_BASE"
+    test -x "$GRADLE_BIN" || { echo "BUILD_TOOLCHAIN_FAIL: verified Gradle archive did not produce expected executable." >&2; exit 74; }
   fi
 fi
-"$GRADLE_BIN" --version
+"$GRADLE_BIN" --version | tee "$DIST/GRADLE_VERSION.txt"
+"$GRADLE_BIN" --version | grep -q "Gradle ${GRADLE_VERSION}" || { echo "BUILD_TOOLCHAIN_FAIL: active Gradle is not ${GRADLE_VERSION}." >&2; exit 75; }
 
 step "Canonical release preflight"
 python3 tools/preflight_all.py
@@ -95,8 +124,11 @@ python3 tools/preflight_all.py
 # A release artifact may only be built from tracked source that already matches config.
 git diff --exit-code -- .
 
-step "Verify upload keystore alias"
-keytool -list -keystore "$RELEASE_STORE_FILE" -storepass "$RELEASE_STORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS" >/dev/null
+step "Verify upload keystore alias + expected certificate"
+keytool -list -v -keystore "$RELEASE_STORE_FILE" -storepass "$RELEASE_STORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS" \
+  | tee "$DIST/KEYSTORE_CERT.txt" >/dev/null
+EXPECTED_CERT_SHA256="$(awk -F'SHA256:' '/SHA256:/{print $2; exit}' "$DIST/KEYSTORE_CERT.txt" | normalize_cert_sha256)"
+[ -n "$EXPECTED_CERT_SHA256" ] || { echo "RELEASE_SIGNING_FAIL: could not read SHA-256 certificate fingerprint from keystore." >&2; exit 76; }
 
 step "Build signed release APK + AAB"
 "$GRADLE_BIN" :app:clean :app:assembleRelease :app:bundleRelease :app:lintRelease --stacktrace
@@ -122,14 +154,35 @@ for forbidden in android.permission.READ_SMS android.permission.RECEIVE_SMS andr
   fi
 done
 
-step "Release signatures"
+step "Release signatures + signing certificate identity"
 "$APKSIGNER" verify --verbose --print-certs "$APK_SRC" | tee "$DIST/APK_SIGNATURE.txt"
+APK_CERT_SHA256="$(awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print $2; exit}' "$DIST/APK_SIGNATURE.txt" | normalize_cert_sha256)"
+[ -n "$APK_CERT_SHA256" ] || { echo "RELEASE_VERIFY_FAIL: could not read APK signer certificate SHA-256." >&2; exit 77; }
+
 jarsigner -verify -strict -certs "$AAB_SRC" > "$DIST/AAB_SIGNATURE.txt" 2>&1 || {
   cat "$DIST/AAB_SIGNATURE.txt" >&2
   echo "RELEASE_VERIFY_FAIL: AAB JAR signature verification failed" >&2
   exit 70
 }
 cat "$DIST/AAB_SIGNATURE.txt"
+keytool -printcert -jarfile "$AAB_SRC" | tee "$DIST/AAB_CERT.txt" >/dev/null
+AAB_CERT_SHA256="$(awk -F'SHA256:' '/SHA256:/{print $2; exit}' "$DIST/AAB_CERT.txt" | normalize_cert_sha256)"
+[ -n "$AAB_CERT_SHA256" ] || { echo "RELEASE_VERIFY_FAIL: could not read AAB signer certificate SHA-256." >&2; exit 78; }
+
+if [ "$APK_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+  echo "RELEASE_VERIFY_FAIL: APK signer certificate does not match configured release keystore." >&2
+  exit 79
+fi
+if [ "$AAB_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+  echo "RELEASE_VERIFY_FAIL: AAB signer certificate does not match configured release keystore." >&2
+  exit 80
+fi
+{
+  echo "expected_release_cert_sha256=$EXPECTED_CERT_SHA256"
+  echo "apk_signer_cert_sha256=$APK_CERT_SHA256"
+  echo "aab_signer_cert_sha256=$AAB_CERT_SHA256"
+  echo "signing_cert_match=PASS"
+} | tee "$DIST/SIGNING_CERT_MATCH.txt"
 
 step "Native/16 KB readiness"
 unzip -tq "$APK_SRC" >/dev/null
@@ -139,7 +192,8 @@ if unzip -Z1 "$AAB_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then echo "RELEASE_VERIFY
 if [ -n "$ZIPALIGN" ] && [ -x "$ZIPALIGN" ]; then
   "$ZIPALIGN" -c -P 16 -v 4 "$APK_SRC" | tee "$DIST/ZIPALIGN_16KB.txt"
 else
-  echo "ZIPALIGN_16KB=NOT_RUN_TOOL_MISSING" | tee "$DIST/ZIPALIGN_16KB.txt"
+  echo "RELEASE_VERIFY_FAIL: zipalign is required for 16 KB release evidence." >&2
+  exit 81
 fi
 
 step "Release evidence bundle"
@@ -162,8 +216,10 @@ apk=$(basename "$APK_OUT")
 aab=$(basename "$AAB_OUT")
 apk_signature_verified=1
 aab_signature_verified=1
+signing_certificate_matches_release_keystore=1
 artifact_identity_verified=1
 merged_sensitive_permissions_verified=1
+zipalign_16kb_verified=1
 NOTE: Google Play submission still requires Play Console review, Permissions Declaration, Data Safety and the physical-device/SIM acceptance gate.
 EOF
 
