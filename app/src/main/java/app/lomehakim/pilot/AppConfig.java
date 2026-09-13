@@ -235,8 +235,20 @@ final class AppConfig {
         return contacts.isEmpty() ? null : contacts.get(0);
     }
 
+    private String emergencyCanonicalPhone(SupportContact contact) {
+        if (contact == null) return "";
+        return PhoneTargetCanonicalizer.canonicalize(contact.phone);
+    }
+
     private boolean emergencyTargetReady(SupportContact contact) {
-        return contact != null && !PhoneTargetCanonicalizer.canonicalize(contact.phone).isEmpty();
+        return !emergencyCanonicalPhone(contact).isEmpty();
+    }
+
+    private SupportContact emergencySnapshot(SupportContact contact) {
+        String canonicalPhone = emergencyCanonicalPhone(contact);
+        if (canonicalPhone.isEmpty()) return null;
+        return new SupportContact(contact.id, contact.name, canonicalPhone, contact.role,
+                contact.green, contact.yellow, contact.red);
     }
 
     SupportContact oneTapContact() {
@@ -310,8 +322,13 @@ final class AppConfig {
         List<SupportContact> out = new ArrayList<>();
         for (SupportContact c : contacts) {
             if (!c.allowed(level)) continue;
-            if (level == MainActivity.Level.RED && !emergencyTargetReady(c)) continue;
-            out.add(c);
+            if (level == MainActivity.Level.RED) {
+                SupportContact snapshot = emergencySnapshot(c);
+                if (snapshot == null) continue;
+                out.add(snapshot);
+            } else {
+                out.add(c);
+            }
         }
         return out;
     }
