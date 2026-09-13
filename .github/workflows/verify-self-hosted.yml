@@ -16,7 +16,11 @@ concurrency:
 jobs:
   build:
     name: SOS exact-RC zero-cost self-hosted P4
-    runs-on: [self-hosted, Windows, X64, sos-ci]
+    # Use only GitHub's default self-hosted labels here. Existing trusted Windows
+    # runners may have been registered before the custom `sos-ci` label existed;
+    # requiring that extra label can leave a perfectly valid repo-level runner
+    # queued forever. GitHub automatically assigns self-hosted + OS + architecture.
+    runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 120
     steps:
       # This checkout is only the controller. local_p4_windows.ps1 freshly reads
