@@ -5,6 +5,7 @@ ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT"
 
 HEAD_SHA="$(git rev-parse HEAD)"
+ACTUAL_REF="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
 CANONICAL_BRANCH="candidate/sos-integrated-2026-09-12"
 
 # Optional explicit values win when a provider/workflow supplies them.
@@ -49,14 +50,40 @@ pick_ref "${SEMAPHORE_GIT_BRANCH:-}"
 pick_sha "buddy" "${BUDDY_EXECUTION_REVISION:-}"
 pick_ref "${BUDDY_EXECUTION_BRANCH:-}"
 
+# Workers such as Codespaces may not expose provider ref variables. In that case,
+# bind the contract to the checked-out Git ref itself instead of silently skipping it.
+if [ -z "$EXPECTED_REF" ] && [ -n "$ACTUAL_REF" ]; then
+  EXPECTED_REF="$ACTUAL_REF"
+  PROVIDER="${PROVIDER}+git-ref"
+fi
+
 if [ -n "$EXPECTED_SHA" ] && [ "$HEAD_SHA" != "$EXPECTED_SHA" ]; then
   echo "PROVIDER_CHECKOUT_FAIL: git HEAD $HEAD_SHA != provider SHA $EXPECTED_SHA ($PROVIDER)" >&2
   exit 73
 fi
 
+if [ -n "$ACTUAL_REF" ] && [ -n "$EXPECTED_REF" ] && [ "$ACTUAL_REF" != "$EXPECTED_REF" ]; then
+  echo "PROVIDER_CHECKOUT_FAIL: checked-out ref '$ACTUAL_REF' != expected ref '$EXPECTED_REF'" >&2
+  exit 75
+fi
+
 if [ -n "$EXPECTED_REF" ]; then
   case "$EXPECTED_REF" in
-    "$CANONICAL_BRANCH"|build/sos-rc-*) ;;
+    "$CANONICAL_BRANCH") ;;
+    build/sos-rc-*)
+      # Frozen RC names end with the source SHA prefix used when the branch was cut.
+      # This catches a moved/mutated RC ref even when a provider does not supply its own SHA variable.
+      if [[ "$EXPECTED_REF" =~ ^build/sos-rc-.*-([0-9a-f]{7,40})$ ]]; then
+        RC_PREFIX="${BASH_REMATCH[1]}"
+        if [[ "$HEAD_SHA" != "$RC_PREFIX"* ]]; then
+          echo "PROVIDER_CHECKOUT_FAIL: frozen RC name encodes $RC_PREFIX but HEAD is $HEAD_SHA" >&2
+          exit 76
+        fi
+      else
+        echo "PROVIDER_CHECKOUT_FAIL: frozen RC branch must end with a 7-40 char SHA prefix: $EXPECTED_REF" >&2
+        exit 77
+      fi
+      ;;
     *)
       echo "PROVIDER_CHECKOUT_FAIL: ref '$EXPECTED_REF' is not an approved SOS candidate/RC branch" >&2
       exit 74
@@ -65,4 +92,4 @@ if [ -n "$EXPECTED_REF" ]; then
 fi
 
 printf 'PROVIDER_CHECKOUT_PASS provider=%s head=%s ref=%s\n' \
-  "$PROVIDER" "$HEAD_SHA" "${EXPECTED_REF:-local-or-detached}"
+  "$PROVIDER" "$HEAD_SHA" "${EXPECTED_REF:-detached-with-explicit-sha-only}"
