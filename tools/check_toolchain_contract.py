@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROOT_GRADLE = ROOT / "build.gradle"
 APP_GRADLE = ROOT / "app/build.gradle"
 BUILD_SCRIPT = ROOT / "ci/android_candidate_build.sh"
+ARTIFACT_VERIFIER = ROOT / "tools/verify_android_candidate_artifacts.py"
 RELEASE_SCRIPT = ROOT / "ci/android_signed_release.sh"
 RELEASE_SOURCE_ASSERT = ROOT / "ci/assert_release_source.sh"
 BOOTSTRAP = ROOT / "ci/bootstrap_android_sdk.sh"
@@ -28,6 +29,7 @@ def main() -> None:
     root_gradle = ROOT_GRADLE.read_text(encoding="utf-8")
     app_gradle = APP_GRADLE.read_text(encoding="utf-8")
     build = BUILD_SCRIPT.read_text(encoding="utf-8")
+    artifact_verifier = ARTIFACT_VERIFIER.read_text(encoding="utf-8")
     release = RELEASE_SCRIPT.read_text(encoding="utf-8")
     release_source_assert = RELEASE_SOURCE_ASSERT.read_text(encoding="utf-8")
     bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
@@ -71,6 +73,21 @@ def main() -> None:
     require(build, '"$ZIPALIGN" -c -P 16 -v 4 "$APK_SRC"', "candidate 16 KB zipalign execution")
     require(build, "zipalign_16kb_verified=1", "candidate 16 KB PASS evidence marker")
     forbid(build, "ZIPALIGN_16KB=NOT_RUN_TOOL_MISSING", "candidate best-effort zipalign PASS path")
+
+    # The shared artifact verifier is part of PASS evidence and must use the same
+    # exact Build Tools revision as the build script. It may not float to a newer
+    # installed tool or emit PASS when mandatory 16 KB verification was skipped.
+    require(artifact_verifier, 'BUILD_TOOLS_VERSION = "36.0.0"', "artifact verifier exact Build Tools version")
+    require(artifact_verifier, "def exact_build_tool", "artifact verifier exact tool resolver")
+    require(artifact_verifier, 'root / "build-tools" / BUILD_TOOLS_VERSION', "artifact verifier version-bound tool path")
+    require(artifact_verifier, 'aapt2 = exact_build_tool(android_home, "aapt2")', "artifact verifier exact aapt2")
+    require(artifact_verifier, 'apksigner = exact_build_tool(android_home, "apksigner")', "artifact verifier exact apksigner")
+    require(artifact_verifier, 'zipalign = exact_build_tool(android_home, "zipalign")', "artifact verifier mandatory exact zipalign")
+    require(artifact_verifier, '"zipalign16k": "PASS"', "artifact verifier 16 KB PASS evidence")
+    require(artifact_verifier, '"buildToolsVersion": BUILD_TOOLS_VERSION', "artifact verifier toolchain evidence")
+    forbid(artifact_verifier, "find_build_tool", "artifact verifier floating tool resolver")
+    forbid(artifact_verifier, "NOT_RUN_TOOL_MISSING", "artifact verifier skipped zipalign PASS path")
+    forbid(artifact_verifier, "shutil.which", "artifact verifier PATH fallback")
 
     require(bootstrap, 'CMDLINE_REV="15859902"', "current Android command-line tools revision")
     require(bootstrap, '"platforms;android-36"', "Android 36 platform bootstrap")
@@ -140,7 +157,7 @@ def main() -> None:
     forbid(publish, "candidate/sos-integrated-2026-09-12", "canonical source branch in artifact publisher")
     forbid(publish, "main", "default source branch in artifact publisher")
 
-    print("TOOLCHAIN PASS: API 36 + exact Build Tools 36.0.0 verification + mandatory 16 KB zipalign evidence + cross-platform candidate hashing + exact-SHA frozen-RC signed release + pinned Codespaces image + isolated artifact publishing locked")
+    print("TOOLCHAIN PASS: API 36 + exact Build Tools 36.0.0 build/evidence verification + mandatory 16 KB zipalign evidence + cross-platform candidate hashing + exact-SHA frozen-RC signed release + pinned Codespaces image + isolated artifact publishing locked")
 
 
 if __name__ == "__main__":
