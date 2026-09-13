@@ -105,7 +105,7 @@ PY
 # for the same exact SHA must never overwrite the first artifact branch, but it also
 # must not fail merely because identical verified evidence already exists. Verify the
 # remote branch against the current reproducible local bytes and the complete required
-# evidence set, then return success.
+# evidence set, then re-validate the content of the critical evidence files.
 REMOTE_TRACKING_REF="refs/remotes/origin/$ARTIFACT_BRANCH"
 if git ls-remote --exit-code --heads origin "refs/heads/$ARTIFACT_BRANCH" >/dev/null 2>&1; then
   git fetch --no-tags origin "refs/heads/$ARTIFACT_BRANCH:$REMOTE_TRACKING_REF" >/dev/null
@@ -160,8 +160,75 @@ PY
   REMOTE_APK_SHA="$(git show "$REMOTE_TRACKING_REF:SOS_CURRENT_TEST.apk" 2>/dev/null | python3 -c 'import hashlib,sys; h=hashlib.sha256(); [h.update(c) for c in iter(lambda: sys.stdin.buffer.read(1024*1024), b"")]; print(h.hexdigest())' || true)"
   REMOTE_AAB_SHA="$(git show "$REMOTE_TRACKING_REF:SOS_CURRENT_UNSIGNED_VERIFIED_TEST.aab" 2>/dev/null | python3 -c 'import hashlib,sys; h=hashlib.sha256(); [h.update(c) for c in iter(lambda: sys.stdin.buffer.read(1024*1024), b"")]; print(h.hexdigest())' || true)"
 
+  REMOTE_EVIDENCE_TMP="$(mktemp -d)"
+  git show "$REMOTE_TRACKING_REF:ARTIFACT_VERIFICATION.json" > "$REMOTE_EVIDENCE_TMP/ARTIFACT_VERIFICATION.json"
+  git show "$REMOTE_TRACKING_REF:SHA256SUMS.txt" > "$REMOTE_EVIDENCE_TMP/SHA256SUMS.txt"
+  git show "$REMOTE_TRACKING_REF:BUILD_LOG.txt" > "$REMOTE_EVIDENCE_TMP/BUILD_LOG.txt"
+  if ! python3 - \
+      "$REMOTE_EVIDENCE_TMP/ARTIFACT_VERIFICATION.json" \
+      "$REMOTE_EVIDENCE_TMP/SHA256SUMS.txt" \
+      "$REMOTE_EVIDENCE_TMP/BUILD_LOG.txt" \
+      "$SOURCE_SHA" "$REMOTE_APK_SHA" "$REMOTE_AAB_SHA" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+verify_path = Path(sys.argv[1])
+sha_path = Path(sys.argv[2])
+log_path = Path(sys.argv[3])
+source_sha = sys.argv[4]
+apk_sha = sys.argv[5]
+aab_sha = sys.argv[6]
+
+with verify_path.open("r", encoding="utf-8") as fh:
+    data = json.load(fh)
+
+expected = {
+    "schemaVersion": 3,
+    "result": "PASS",
+    "buildToolsVersion": "36.0.0",
+    "zipalign16k": "PASS",
+    "aabSignatureState": "UNSIGNED_VERIFIED",
+    "playUploadReady": False,
+}
+for key, value in expected.items():
+    if data.get(key) != value:
+        raise SystemExit(f"REMOTE_EVIDENCE_FAIL: {key}={data.get(key)!r}, expected {value!r}")
+if data.get("apk", {}).get("sha256") != apk_sha:
+    raise SystemExit("REMOTE_EVIDENCE_FAIL: verification JSON APK hash does not match remote APK bytes")
+if data.get("aab", {}).get("sha256") != aab_sha:
+    raise SystemExit("REMOTE_EVIDENCE_FAIL: verification JSON AAB hash does not match remote AAB bytes")
+
+sums = {}
+for raw in sha_path.read_text(encoding="utf-8").splitlines():
+    raw = raw.strip()
+    if not raw:
+        continue
+    parts = raw.split(maxsplit=1)
+    if len(parts) != 2:
+        raise SystemExit("REMOTE_EVIDENCE_FAIL: malformed SHA256SUMS.txt")
+    sums[parts[1].lstrip("* ")] = parts[0]
+if sums.get("SOS_CURRENT_TEST.apk") != apk_sha:
+    raise SystemExit("REMOTE_EVIDENCE_FAIL: SHA256SUMS.txt does not bind remote APK")
+if sums.get("SOS_CURRENT_UNSIGNED_VERIFIED_TEST.aab") != aab_sha:
+    raise SystemExit("REMOTE_EVIDENCE_FAIL: SHA256SUMS.txt does not bind remote AAB")
+
+pass_line = f"SOS_ANDROID_BUILD_PASS source_sha={source_sha}"
+if pass_line not in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
+    raise SystemExit("REMOTE_EVIDENCE_FAIL: BUILD_LOG.txt lacks exact source PASS marker")
+
+print("REMOTE_EVIDENCE_CONTENT_PASS schema=3 hashes=BOUND build_log_source=PASS")
+PY
+  then
+    rm -rf "$REMOTE_EVIDENCE_TMP"
+    echo "ARTIFACT_PUBLISH_COLLISION_FAIL: existing immutable branch contains inconsistent evidence" >&2
+    exit 100
+  fi
+  rm -rf "$REMOTE_EVIDENCE_TMP"
+
   if [ "$REMOTE_SOURCE" = "$SOURCE_SHA" ] \
     && grep -Fxq "result=PASS" <<<"$REMOTE_STATUS" \
+    && grep -Fxq "source_sha=$SOURCE_SHA" <<<"$REMOTE_STATUS" \
     && grep -Fxq "reproducibility_requested=1" <<<"$REMOTE_STATUS" \
     && grep -Fxq "REPRODUCIBILITY_PASS=1" <<<"$REMOTE_REPRO" \
     && grep -Fxq "source_sha=$SOURCE_SHA" <<<"$REMOTE_MANIFEST" \
@@ -171,7 +238,7 @@ PY
     && grep -Fxq "build_log=BUILD_LOG.txt" <<<"$REMOTE_MANIFEST" \
     && [ "$REMOTE_APK_SHA" = "$LOCAL_APK_SHA" ] \
     && [ "$REMOTE_AAB_SHA" = "$LOCAL_AAB_SHA" ]; then
-    echo "CODESPACES_ARTIFACT_ALREADY_EXISTS_VERIFIED source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH immutable_per_sha=1 idempotent=PASS evidence_complete=1"
+    echo "CODESPACES_ARTIFACT_ALREADY_EXISTS_VERIFIED source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH immutable_per_sha=1 idempotent=PASS evidence_complete=1 evidence_consistent=1"
     exit 0
   fi
 
