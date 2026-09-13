@@ -64,6 +64,11 @@ public class QuickHelpActivity extends Activity {
 
         AppConfig.SupportContact oneTap = explicitOneTapContact();
         if (oneTap != null) {
+            if (RecentDispatchGuard.isRecent(this)) {
+                Log.i(TAG, "ONE_PRESS_DUPLICATE_PREVENTED=RECENT_PROCESS_GUARD");
+                showRecentDispatchGuard(oneTap);
+                return;
+            }
             launchCombinedHelp(oneTap, config.oneTapMessage);
             return;
         }
@@ -91,6 +96,7 @@ public class QuickHelpActivity extends Activity {
             return;
         }
         dispatchStarted = true;
+        RecentDispatchGuard.record(this);
 
         String exactMessage = message == null ? "" : message;
         boolean smsRequested = false;
@@ -122,6 +128,7 @@ public class QuickHelpActivity extends Activity {
         }
 
         // No channel was successfully launched. Allow a deliberate manual retry from the fallback UI.
+        RecentDispatchGuard.clear(this);
         dispatchStarted = false;
         showQuickHelp();
     }
@@ -250,6 +257,7 @@ public class QuickHelpActivity extends Activity {
         // A platform sent-callback explicitly reported failure, so a new retry is allowed
         // only after another deliberate user action. This differs from an uncertain timeout,
         // where a second direct SMS could duplicate a message that actually left the device.
+        RecentDispatchGuard.clear(this);
         dispatchStarted = false;
         Log.i(TAG, "ONE_PRESS_RETRY_ARMED=CONFIRMED_FAILURE");
         if (contact == null) {
@@ -277,8 +285,8 @@ public class QuickHelpActivity extends Activity {
     }
 
     private void showSendUncertain(AppConfig.SupportContact contact, String message) {
-        // Keep dispatchStarted=true. The platform did not confirm failure, so this Activity
-        // must not expose a second direct-SMS action in the same uncertain flow.
+        // Keep dispatchStarted=true and keep the process-death guard. The platform did not
+        // confirm failure, so this Activity must not expose a second direct-SMS action.
         if (contact == null) {
             finish();
             return;
@@ -293,6 +301,24 @@ public class QuickHelpActivity extends Activity {
                 })
                 .setNeutralButton("חיוג", (d, w) -> {
                     openDialer(contact.phone);
+                    finish();
+                })
+                .setNegativeButton("סגור", (d, w) -> finish())
+                .setOnCancelListener(d -> finish())
+                .show();
+    }
+
+    private void showRecentDispatchGuard(AppConfig.SupportContact contact) {
+        long ageSeconds = Math.max(0L, RecentDispatchGuard.ageMs(this) / 1000L);
+        new AlertDialog.Builder(this)
+                .setTitle("SOS הופעל לפני רגע")
+                .setMessage("לפני " + ageSeconds + " שניות כבר הופעלה פעולת SOS. כדי למנוע SMS כפול אחרי שחזור של Android, לא שולחים שוב אוטומטית. אם באמת צריך לשלוח שוב, אפשר לבחור זאת במפורש.")
+                .setPositiveButton("שלח שוב במפורש", (d, w) -> {
+                    RecentDispatchGuard.clear(this);
+                    launchCombinedHelp(contact, config.oneTapMessage);
+                })
+                .setNeutralButton("פתח WhatsApp מוכן", (d, w) -> {
+                    openWhatsApp(contact.phone, config.oneTapMessage);
                     finish();
                 })
                 .setNegativeButton("סגור", (d, w) -> finish())
