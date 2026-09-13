@@ -21,32 +21,26 @@ EXPECTED_VERSION_NAME="1.0.0"
 EXPECTED_MIN_SDK="26"
 EXPECTED_TARGET_SDK="36"
 
-# Evidence integrity: a reused worker must never expose artifacts from an older HEAD.
 rm -rf "$DIST"
 rm -rf "$ROOT/app/build/outputs/apk/debug" "$ROOT/app/build/outputs/bundle/release"
 mkdir -p "$DIST"
-
 exec > >(tee "$LOG") 2>&1
 
 finalize() {
   code=$?
   trap - EXIT
   set +e
-
   if [ "$code" -eq 0 ]; then
     if [ -s "$APK_SRC" ]; then cp "$APK_SRC" "$APK_OUT"; fi
     if [ -s "$AAB_SRC" ]; then cp "$AAB_SRC" "$AAB_OUT"; fi
     : > "$DIST/SHA256SUMS.txt"
-    for f in "$APK_OUT" "$AAB_OUT"; do
-      [ -s "$f" ] && sha256sum "$f" >> "$DIST/SHA256SUMS.txt"
-    done
+    for f in "$APK_OUT" "$AAB_OUT"; do [ -s "$f" ] && sha256sum "$f" >> "$DIST/SHA256SUMS.txt"; done
   else
     rm -f "$APK_OUT" "$AAB_OUT" "$DIST/SHA256SUMS.txt"
     rm -f "$DIST/APK_BADGING.txt" "$DIST/APK_SIGNATURE.txt" "$DIST/ARTIFACT_METADATA.txt"
     rm -f "$DIST/NATIVE_LIBS_16KB_GATE.txt" "$DIST/ZIPALIGN_16KB.txt" "$DIST/REPRODUCIBILITY.txt"
     rm -f "$DIST/FIRST_BUILD.apk" "$DIST/FIRST_BUILD.aab"
   fi
-
   printf '%s\n' "$SOURCE_SHA" > "$DIST/SOURCE_COMMIT.txt"
   {
     echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -61,14 +55,12 @@ finalize() {
 trap finalize EXIT
 
 step() { printf '\n===== %s =====\n' "$1"; }
-
-latest_build_tool() {
-  local name="$1"
-  find "$ANDROID_HOME/build-tools" -type f -name "$name" 2>/dev/null | sort -V | tail -n 1 || true
-}
+latest_build_tool() { local name="$1"; find "$ANDROID_HOME/build-tools" -type f -name "$name" 2>/dev/null | sort -V | tail -n 1 || true; }
 
 step "Exact provider checkout"
-bash ci/assert_provider_checkout.sh
+PROVIDER_ASSERT_SCRIPT="${SOS_PROVIDER_ASSERT_SCRIPT:-$ROOT/ci/assert_provider_checkout.sh}"
+[ -f "$PROVIDER_ASSERT_SCRIPT" ] || { echo "PROVIDER_CHECKOUT_FAIL: assertion script missing: $PROVIDER_ASSERT_SCRIPT" >&2; exit 29; }
+bash "$PROVIDER_ASSERT_SCRIPT"
 
 step "Host architecture"
 HOST_OS="$(uname -s 2>/dev/null || echo unknown)"
@@ -91,12 +83,8 @@ command -v sha256sum >/dev/null
 java -version
 python3 --version
 
-if [ -z "${ANDROID_HOME:-}" ] && [ -n "${ANDROID_SDK_ROOT:-}" ]; then
-  export ANDROID_HOME="$ANDROID_SDK_ROOT"
-fi
-if [ -z "${ANDROID_SDK_ROOT:-}" ] && [ -n "${ANDROID_HOME:-}" ]; then
-  export ANDROID_SDK_ROOT="$ANDROID_HOME"
-fi
+if [ -z "${ANDROID_HOME:-}" ] && [ -n "${ANDROID_SDK_ROOT:-}" ]; then export ANDROID_HOME="$ANDROID_SDK_ROOT"; fi
+if [ -z "${ANDROID_SDK_ROOT:-}" ] && [ -n "${ANDROID_HOME:-}" ]; then export ANDROID_SDK_ROOT="$ANDROID_HOME"; fi
 
 NEED_ANDROID_BOOTSTRAP=0
 if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "${ANDROID_HOME:-/nonexistent}" ]; then
@@ -106,17 +94,11 @@ elif [ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ]; then
 elif ! find "$ANDROID_HOME/build-tools" -type f -name aapt2 -print -quit 2>/dev/null | grep -q .; then
   NEED_ANDROID_BOOTSTRAP=1
 fi
-
 if [ "$NEED_ANDROID_BOOTSTRAP" = "1" ]; then
   step "Portable Android SDK 36 bootstrap"
-  # shellcheck disable=SC1091
   source "$ROOT/ci/bootstrap_android_sdk.sh"
 fi
-
-if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then
-  echo "BUILD_TOOLCHAIN_FAIL: ANDROID_HOME/ANDROID_SDK_ROOT is missing after bootstrap." >&2
-  exit 31
-fi
+if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then echo "BUILD_TOOLCHAIN_FAIL: ANDROID_HOME/ANDROID_SDK_ROOT is missing after bootstrap." >&2; exit 31; fi
 
 step "Gradle 8.13"
 GRADLE_VERSION="8.13"
@@ -131,20 +113,11 @@ else
     command -v curl >/dev/null || { echo "BUILD_TOOLCHAIN_FAIL: curl missing" >&2; exit 32; }
     mkdir -p "$GRADLE_BASE"
     GRADLE_ZIP="$GRADLE_BASE/gradle-${GRADLE_VERSION}-bin.zip"
-    curl -fsSL --retry 2 --retry-all-errors \
-      "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" \
-      -o "$GRADLE_ZIP"
-    printf '%s  %s\n' "$GRADLE_SHA256" "$GRADLE_ZIP" | sha256sum -c - || {
-      rm -f "$GRADLE_ZIP"
-      echo "BUILD_TOOLCHAIN_FAIL: Gradle ${GRADLE_VERSION} SHA-256 mismatch; archive rejected." >&2
-      exit 33
-    }
+    curl -fsSL --retry 2 --retry-all-errors "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o "$GRADLE_ZIP"
+    printf '%s  %s\n' "$GRADLE_SHA256" "$GRADLE_ZIP" | sha256sum -c - || { rm -f "$GRADLE_ZIP"; echo "BUILD_TOOLCHAIN_FAIL: Gradle ${GRADLE_VERSION} SHA-256 mismatch; archive rejected." >&2; exit 33; }
     rm -rf "$GRADLE_DIR"
     unzip -q "$GRADLE_ZIP" -d "$GRADLE_BASE"
-    test -x "$GRADLE_BIN" || {
-      echo "BUILD_TOOLCHAIN_FAIL: verified Gradle archive did not produce expected executable." >&2
-      exit 33
-    }
+    test -x "$GRADLE_BIN" || { echo "BUILD_TOOLCHAIN_FAIL: verified Gradle archive did not produce expected executable." >&2; exit 33; }
   fi
 fi
 "$GRADLE_BIN" --version
@@ -154,7 +127,6 @@ python3 tools/preflight_all.py
 
 step "Android debug APK + unsigned structural test AAB"
 "$GRADLE_BIN" :app:assembleDebug :app:bundleRelease --stacktrace
-
 test -s "$APK_SRC"
 test -s "$AAB_SRC"
 
@@ -164,47 +136,26 @@ step "Android lint"
 step "Artifact integrity"
 unzip -tq "$APK_SRC" >/dev/null
 unzip -tq "$AAB_SRC" >/dev/null
-if unzip -Z1 "$APK_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then
-  echo "BUILD_TOOLCHAIN_FAIL: native .so detected in APK; explicit 16 KB ELF review required." >&2
-  exit 34
-fi
-if unzip -Z1 "$AAB_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then
-  echo "BUILD_TOOLCHAIN_FAIL: native .so detected in AAB; explicit 16 KB ELF/page-alignment review required before Play evidence." >&2
-  exit 37
-fi
+if unzip -Z1 "$APK_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then echo "BUILD_TOOLCHAIN_FAIL: native .so detected in APK; explicit 16 KB ELF review required." >&2; exit 34; fi
+if unzip -Z1 "$AAB_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then echo "BUILD_TOOLCHAIN_FAIL: native .so detected in AAB; explicit 16 KB ELF/page-alignment review required before Play evidence." >&2; exit 37; fi
 printf 'APK_NATIVE_SO=0\nAAB_NATIVE_SO=0\n' | tee "$DIST/NATIVE_LIBS_16KB_GATE.txt"
-unzip -Z1 "$AAB_SRC" | grep -Fxq 'base/manifest/AndroidManifest.xml' || {
-  echo "ARTIFACT_VERIFY_FAIL: AAB missing base/manifest/AndroidManifest.xml" >&2
-  exit 38
-}
+unzip -Z1 "$AAB_SRC" | grep -Fxq 'base/manifest/AndroidManifest.xml' || { echo "ARTIFACT_VERIFY_FAIL: AAB missing base/manifest/AndroidManifest.xml" >&2; exit 38; }
 
 AAPT2="$(latest_build_tool aapt2)"
 APKSIGNER="$(latest_build_tool apksigner)"
 ZIPALIGN="$(latest_build_tool zipalign)"
-if [ -z "$AAPT2" ] || [ ! -x "$AAPT2" ]; then
-  echo "BUILD_TOOLCHAIN_FAIL: aapt2 required for APK identity/permission verification." >&2
-  exit 39
-fi
-if [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
-  echo "BUILD_TOOLCHAIN_FAIL: apksigner required for APK signature verification." >&2
-  exit 40
-fi
+[ -n "$AAPT2" ] && [ -x "$AAPT2" ] || { echo "BUILD_TOOLCHAIN_FAIL: aapt2 required for APK identity/permission verification." >&2; exit 39; }
+[ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ] || { echo "BUILD_TOOLCHAIN_FAIL: apksigner required for APK signature verification." >&2; exit 40; }
 
 step "APK identity + SDK + permission verification"
 BADGING="$DIST/APK_BADGING.txt"
 "$AAPT2" dump badging "$APK_SRC" | tee "$BADGING"
-grep -Eq "^package: name='${EXPECTED_APP_ID}' .*versionCode='${EXPECTED_VERSION_CODE}' .*versionName='${EXPECTED_VERSION_NAME}'" "$BADGING" || {
-  echo "ARTIFACT_VERIFY_FAIL: APK package/version identity mismatch." >&2
-  exit 41
-}
+grep -Eq "^package: name='${EXPECTED_APP_ID}' .*versionCode='${EXPECTED_VERSION_CODE}' .*versionName='${EXPECTED_VERSION_NAME}'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: APK package/version identity mismatch." >&2; exit 41; }
 grep -Fq "sdkVersion:'${EXPECTED_MIN_SDK}'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: APK minSdk mismatch." >&2; exit 42; }
 grep -Fq "targetSdkVersion:'${EXPECTED_TARGET_SDK}'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: APK targetSdk mismatch." >&2; exit 43; }
 grep -Fq "uses-permission: name='android.permission.SEND_SMS'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: required SEND_SMS missing from merged APK." >&2; exit 44; }
 for forbidden in android.permission.READ_SMS android.permission.RECEIVE_SMS android.permission.READ_CONTACTS android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.RECORD_AUDIO android.permission.CALL_PHONE android.permission.INTERNET; do
-  if grep -Fq "uses-permission: name='${forbidden}'" "$BADGING"; then
-    echo "ARTIFACT_VERIFY_FAIL: forbidden permission present in merged APK: ${forbidden}" >&2
-    exit 45
-  fi
+  if grep -Fq "uses-permission: name='${forbidden}'" "$BADGING"; then echo "ARTIFACT_VERIFY_FAIL: forbidden permission present in merged APK: ${forbidden}" >&2; exit 45; fi
 done
 {
   echo "application_id=$EXPECTED_APP_ID"
@@ -221,7 +172,6 @@ done
 
 step "APK signature verification"
 "$APKSIGNER" verify --verbose --print-certs "$APK_SRC" | tee "$DIST/APK_SIGNATURE.txt"
-
 if [ -n "$ZIPALIGN" ] && [ -x "$ZIPALIGN" ]; then
   step "16 KB APK zip alignment"
   "$ZIPALIGN" -c -P 16 -v 4 "$APK_SRC" | tee "$DIST/ZIPALIGN_16KB.txt"
@@ -252,8 +202,8 @@ if [ "$VERIFY_REPRO" = "1" ]; then
     echo "first_aab_sha256=$FIRST_AAB_SHA"
     echo "second_aab_sha256=$SECOND_AAB_SHA"
   } | tee "$DIST/REPRODUCIBILITY.txt"
-  if [ "$FIRST_APK_SHA" != "$SECOND_APK_SHA" ]; then echo "REPRODUCIBILITY_FAIL: APK bytes differ across clean builds." >&2; exit 35; fi
-  if [ "$FIRST_AAB_SHA" != "$SECOND_AAB_SHA" ]; then echo "REPRODUCIBILITY_FAIL: AAB bytes differ across clean builds." >&2; exit 36; fi
+  [ "$FIRST_APK_SHA" = "$SECOND_APK_SHA" ] || { echo "REPRODUCIBILITY_FAIL: APK bytes differ across clean builds." >&2; exit 35; }
+  [ "$FIRST_AAB_SHA" = "$SECOND_AAB_SHA" ] || { echo "REPRODUCIBILITY_FAIL: AAB bytes differ across clean builds." >&2; exit 36; }
   echo "REPRODUCIBILITY_PASS=1" >> "$DIST/REPRODUCIBILITY.txt"
   cp "$APK_SRC" "$APK_OUT"
   cp "$AAB_SRC" "$AAB_OUT"
