@@ -12,6 +12,9 @@ This file applies to the entire repository.
 - Core promise: **"לחיצה אחת כשאין מילים"**.
 - Distress Home is traffic-light-first: real dark traffic-light housing, three large round lamps, one secondary management/help action, RTL, Dark Mode, TalkBack, large text/touch targets.
 - The red one-press route uses the exact private RED contact chosen while calm. It attempts direct SMS when permitted/available and, in the same user action, opens WhatsApp to the same target with the same message prefilled. Never silently substitute another person.
+- The home-screen SOS widget is an approved one-press fast path because the app itself creates the `PendingIntent` that targets the private `QuickHelpActivity`.
+- Android static shortcuts are **not** allowed to dispatch SOS directly. A shortcut may open only the tiny exported `LauncherActivity`, which immediately opens the non-exported `HomeActivity`; the user then presses 🔴 inside the app. Never make an exported Activity accept a RED/SOS action that can send or prepare emergency communication, because another app could invoke that exported component.
+- `LauncherActivity` is the sole ordinary exported launcher boundary. `HomeActivity`, `QuickHelpActivity`, `MainActivity` and `SmsSentReceiver` remain internal (`exported=false`) except for separately justified platform configuration surfaces such as widget setup.
 - WhatsApp consumer flow may require the user to press WhatsApp's Send button; do not use brittle Accessibility/UI automation to fake automatic WhatsApp sending.
 - Official/peer services never receive private traffic-light presses automatically.
 
@@ -64,4 +67,4 @@ This project must remain operable without asking Michael for payment credentials
 - If Google Play rejects the SEND_SMS exception, do not bypass policy. Use the safe prepared-message route for the Play-distributed variant.
 
 ## Physical acceptance boundary
-The final SOS product still requires real-device Android testing with SIM/carrier behavior before public release. CI or emulator evidence never substitutes for that physical acceptance boundary. Required cases include permission grant/denial, send success/failure/timeout, no default SMS subscription, dual-SIM, widget/shortcut routing, WhatsApp availability/unavailability, RTL, Dark Mode, 130% font and TalkBack.
+The final SOS product still requires real-device Android testing with SIM/carrier behavior before public release. CI or emulator evidence never substitutes for that physical acceptance boundary. Required cases include permission grant/denial, send success/failure/timeout, no default SMS subscription, dual-SIM, widget one-press routing, static-shortcut safe Home routing, WhatsApp availability/unavailability, RTL, Dark Mode, 130% font and TalkBack.
