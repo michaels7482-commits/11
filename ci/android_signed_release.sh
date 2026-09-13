@@ -159,10 +159,20 @@ step "Release signatures + signing certificate identity"
 APK_CERT_SHA256="$(awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print $2; exit}' "$DIST/APK_SIGNATURE.txt" | normalize_cert_sha256)"
 [ -n "$APK_CERT_SHA256" ] || { echo "RELEASE_VERIFY_FAIL: could not read APK signer certificate SHA-256." >&2; exit 77; }
 
-jarsigner -verify -strict -certs "$AAB_SRC" > "$DIST/AAB_SIGNATURE.txt" 2>&1 || {
+# Android upload/app signing certificates are normally self-signed. jarsigner
+# -strict turns that expected certificate-chain warning into a non-zero exit even
+# when the JAR/AAB signature is cryptographically valid. Verify the signature
+# without -strict, require the explicit verified marker, then separately prove
+# signer identity against the configured keystore SHA-256 fingerprint below.
+jarsigner -verify -verbose -certs "$AAB_SRC" > "$DIST/AAB_SIGNATURE.txt" 2>&1 || {
   cat "$DIST/AAB_SIGNATURE.txt" >&2
   echo "RELEASE_VERIFY_FAIL: AAB JAR signature verification failed" >&2
   exit 70
+}
+grep -Fq "jar verified." "$DIST/AAB_SIGNATURE.txt" || {
+  cat "$DIST/AAB_SIGNATURE.txt" >&2
+  echo "RELEASE_VERIFY_FAIL: jarsigner did not report 'jar verified.'" >&2
+  exit 82
 }
 cat "$DIST/AAB_SIGNATURE.txt"
 keytool -printcert -jarfile "$AAB_SRC" | tee "$DIST/AAB_CERT.txt" >/dev/null
