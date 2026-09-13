@@ -2,29 +2,44 @@
 
 זהו מסלול failover ל-Android כאשר GitHub Actions חסום במכסה. הוא שומר את המאגר פרטי ואינו דורש להפוך אותו לציבורי.
 
-## קישור ישיר לענף הקנוני
+## קישור ישיר ל-BUILD TARGET הקפוא הנוכחי
 
-https://codespaces.new/michaels7482-commits/11/tree/candidate/sos-integrated-2026-09-12?quickstart=1
+https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-99bf95d56a1a95f6c5ad82e30883a12221ed6084?quickstart=1
+
+BUILD TARGET:
+- branch: `build/sos-rc-2026-09-13-99bf95d56a1a95f6c5ad82e30883a12221ed6084`
+- exact SHA: `99bf95d56a1a95f6c5ad82e30883a12221ed6084`
+
+לפני שימוש עתידי בקישור הזה יש לקרוא מחדש את `docs/SOS_RELEASE_TRUTH_HE.md` ואת `docs/EXECUTION_PRIORITY.md`. אם הם מצביעים ל-RC חדש יותר, ה-RC החדש גובר על הקישור במסמך זה ואין לבנות RC ישן.
 
 ## מה קורה אחרי הלחיצה
 
-1. GitHub פותח Codespace ישירות על `candidate/sos-integrated-2026-09-12`.
-2. `.devcontainer/devcontainer.json` מרים סביבת Android 36 / JDK 17.
+1. GitHub פותח Codespace ישירות על ה-RC הקפוא exact-SHA, לא על `candidate` נע.
+2. `.devcontainer/devcontainer.json` מרים סביבת Android/JDK מה-image ה-immutable המאושר.
 3. `postCreateCommand` מפעיל אוטומטית `.devcontainer/sos_build.sh`.
-4. הסקריפט הדק מפעיל **רק** את `ci/android_candidate_build.sh` הקנוני.
-5. אותו build מריץ preflight, lint, APK/AAB, package/version/SDK/permissions, APK signature, 16KB zipalign, SHA-256 ו-SOURCE_COMMIT.
-6. בסיום נוצר בשורש ה-Codespace קובץ יחיד בשם `SOS_ANDROID_BUILD_<12-char-SHA>.zip` עם ה-artifacts והראיות.
+4. הסקריפט מאמת checkout נקי ו-exact source ומפעיל רק את `ci/android_candidate_build.sh` הקנוני.
+5. `SOS_VERIFY_REPRODUCIBLE=1` נדרש באותה ריצה: build ראשון + build נקי שני חייבים להפיק outputs תואמים לפי חוזה ה-build.
+6. ה-build מריץ preflight, lint, APK/AAB, package/version/SDK/permissions, APK signature state, mandatory 16KB zipalign, byte-level unsigned-candidate-AAB proof, SHA-256 ו-`SOURCE_COMMIT`.
+7. PASS תקף רק אם `REPRODUCIBILITY_PASS=1` וכל evidence שייך בדיוק ל-SHA הקפוא.
+8. אחרי PASS, publication מותרת רק לענף immutable פר-SHA: `artifacts/sos-codespaces-<FULL_SOURCE_SHA>`. אין force-push ואין branch משותף בין builds.
 
 אין צורך להקליד פקודת build ידנית.
 
-## כלל exact-SHA
+## חוזה Artifact
 
-Codespaces הוא worker בלבד. הוא **אינו commit ואינו push** של artifacts חזרה לענף. ה-ZIP נוצר מקומית בסביבה, וה-`SOURCE_COMMIT.txt` שבתוכו חייב להיות ה-HEAD שממנו נבנה.
+Artifact מתקבל רק אם:
+- `SOURCE_COMMIT.txt` שווה בדיוק ל-SHA הקפוא.
+- `status.txt` מציין PASS.
+- APK + AAB קיימים ואינם ריקים.
+- `REPRODUCIBILITY_PASS=1`.
+- `ARTIFACT_VERIFICATION.json` הוא schemaVersion 3 עם `buildToolsVersion=36.0.0`, `zipalign16k=PASS`, `aabSignatureState=UNSIGNED_VERIFIED`, `playUploadReady=false`.
+- SHA-256 ל-APK ול-AAB קיים ותואם לקבצים שפורסמו.
+- publisher בוחר רק את שמות ה-output הסופיים הקנוניים לפי SHORT_SHA; FIRST_BUILD לעולם אינו publish source.
 
 ## עלות
 
-המסלול מיועד רק למכסה הכלולה/חינמית של GitHub Codespaces. אם GitHub מציג דרישה להוסיף אמצעי תשלום, תקציב overage או שדרוג — לא ממשיכים במסלול הזה ולא מוסיפים כרטיס.
+המסלול מיועד רק למכסה הכלולה/חינמית של GitHub Codespaces. אם GitHub מציג דרישה להוסיף אמצעי תשלום, תקציב overage, paid trial או שדרוג — לא ממשיכים במסלול הזה, לא מוסיפים כרטיס ועוברים לספק ה-failover הבא.
 
-## מה ה-ZIP אינו מוכיח
+## מה Artifact כזה עדיין אינו מוכיח
 
-APK/AAB של candidate אינם תחליף ל-real-device/SIM acceptance. AAB של candidate אינו מועמד Play חתום; Google Play release עובר בנפרד דרך `ci/android_signed_release.sh` עם upload key מוגן.
+APK/AAB של candidate אינם תחליף ל-real-device/SIM acceptance. Candidate AAB הוא `UNSIGNED_TEST` ואינו מועמד Play חתום. Google Play release עובר בנפרד רק דרך `ci/android_signed_release.sh` עם release secrets מוגנים.
