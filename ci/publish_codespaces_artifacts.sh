@@ -104,10 +104,35 @@ PY
 # Immutable-per-SHA publication must also be idempotent. A second successful worker
 # for the same exact SHA must never overwrite the first artifact branch, but it also
 # must not fail merely because identical verified evidence already exists. Verify the
-# remote branch against the current reproducible local bytes, then return success.
+# remote branch against the current reproducible local bytes and the complete required
+# evidence set, then return success.
 REMOTE_TRACKING_REF="refs/remotes/origin/$ARTIFACT_BRANCH"
 if git ls-remote --exit-code --heads origin "refs/heads/$ARTIFACT_BRANCH" >/dev/null 2>&1; then
   git fetch --no-tags origin "refs/heads/$ARTIFACT_BRANCH:$REMOTE_TRACKING_REF" >/dev/null
+
+  REMOTE_REQUIRED_FILES=(
+    "SOURCE_COMMIT.txt"
+    "BUILD_STATUS.txt"
+    "ARTIFACT_VERIFICATION.json"
+    "APK_BADGING.txt"
+    "APK_SIGNATURE.txt"
+    "ARTIFACT_METADATA.txt"
+    "NATIVE_LIBS_16KB_GATE.txt"
+    "ZIPALIGN_16KB.txt"
+    "REPRODUCIBILITY.txt"
+    "BUILD_LOG.txt"
+    "SHA256SUMS.txt"
+    "ARTIFACT_MANIFEST.txt"
+    "SOS_CURRENT_TEST.apk"
+    "SOS_CURRENT_UNSIGNED_VERIFIED_TEST.aab"
+  )
+  for remote_required in "${REMOTE_REQUIRED_FILES[@]}"; do
+    REMOTE_SIZE="$(git cat-file -s "$REMOTE_TRACKING_REF:$remote_required" 2>/dev/null || true)"
+    if ! [[ "$REMOTE_SIZE" =~ ^[1-9][0-9]*$ ]]; then
+      echo "ARTIFACT_PUBLISH_COLLISION_FAIL: existing immutable branch is missing required nonempty evidence: $remote_required" >&2
+      exit 100
+    fi
+  done
 
   REMOTE_SOURCE="$(git show "$REMOTE_TRACKING_REF:SOURCE_COMMIT.txt" 2>/dev/null | tr -d '\r\n' || true)"
   REMOTE_STATUS="$(git show "$REMOTE_TRACKING_REF:BUILD_STATUS.txt" 2>/dev/null || true)"
@@ -118,7 +143,7 @@ if git ls-remote --exit-code --heads origin "refs/heads/$ARTIFACT_BRANCH" >/dev/
 import hashlib, sys
 h = hashlib.sha256()
 with open(sys.argv[1], "rb") as fh:
-    for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+    for chunk in iter(lambda: fh.read(1024*1024), b""):
         h.update(chunk)
 print(h.hexdigest())
 PY
@@ -127,7 +152,7 @@ PY
 import hashlib, sys
 h = hashlib.sha256()
 with open(sys.argv[1], "rb") as fh:
-    for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+    for chunk in iter(lambda: fh.read(1024*1024), b""):
         h.update(chunk)
 print(h.hexdigest())
 PY
@@ -143,9 +168,10 @@ PY
     && grep -Fxq "immutable_per_sha=1" <<<"$REMOTE_MANIFEST" \
     && grep -Fxq "canonical_outputs=1" <<<"$REMOTE_MANIFEST" \
     && grep -Fxq "reproducibility=PASS" <<<"$REMOTE_MANIFEST" \
+    && grep -Fxq "build_log=BUILD_LOG.txt" <<<"$REMOTE_MANIFEST" \
     && [ "$REMOTE_APK_SHA" = "$LOCAL_APK_SHA" ] \
     && [ "$REMOTE_AAB_SHA" = "$LOCAL_AAB_SHA" ]; then
-    echo "CODESPACES_ARTIFACT_ALREADY_EXISTS_VERIFIED source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH immutable_per_sha=1 idempotent=PASS"
+    echo "CODESPACES_ARTIFACT_ALREADY_EXISTS_VERIFIED source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH immutable_per_sha=1 idempotent=PASS evidence_complete=1"
     exit 0
   fi
 
