@@ -28,14 +28,29 @@ def main() -> None:
     r = RUNNER.read_text(encoding="utf-8")
     l = LAUNCHER.read_text(encoding="utf-8")
 
-    # Source-of-truth and immutable checkout: local work must never move the
-    # user's currently open project or build a moving candidate branch.
-    require(r, "docs\\EXECUTION_PRIORITY.md", "live execution truth read")
-    require(r, "docs\\SOS_RELEASE_TRUTH_HE.md", "live release truth read")
+    # Source-of-truth and immutable checkout. The local checkout may be stale, so
+    # RC selection must come from freshly fetched origin/candidate objects without
+    # moving the user's current branch/worktree.
+    require(r, "$CanonicalCandidateRef = 'candidate/sos-integrated-2026-09-12'", "canonical candidate identity")
+    require(r, "Invoke-Git @('fetch','--no-tags','origin',$CanonicalCandidateRef)", "fresh remote candidate fetch")
+    require(r, "git rev-parse FETCH_HEAD", "fresh candidate SHA resolution")
+    require(r, "git show $spec", "source-of-truth read from fetched commit object")
+    require(r, "docs/EXECUTION_PRIORITY.md", "remote execution truth path")
+    require(r, "docs/SOS_RELEASE_TRUTH_HE.md", "remote release truth path")
+    require(r, "CandidateSha=$candidateSha", "remote truth provenance handoff")
+    forbid(r, "Get-Content $path -Raw", "stale local source-of-truth selection")
     require(r, "Invoke-Git @('worktree'", "isolated worktree use")
     require(r, "worktree','add','--detach'", "detached exact-SHA worktree")
     require(r, "git ls-remote --heads origin", "remote RC verification")
     require(r, "build/sos-rc-[0-9-]+-([0-9a-f]{40})", "full-SHA RC extraction")
+
+    # Git Bash must really be Git-for-Windows/MSYS. PATH bash may be WSL and must
+    # never be accepted for cygpath/Windows SDK shims.
+    require(r, "function Test-GitBash", "Git Bash validation helper")
+    require(r, "command -v cygpath", "cygpath capability check")
+    require(r, "MINGW*|MSYS*|CYGWIN*", "MSYS-family environment check")
+    require(r, "if (Test-GitBash $bash) { return $bash }", "validated Bash selection")
+    require(r, "WSL bash is not accepted", "explicit WSL rejection")
 
     # Candidate/failover signing remains isolated and the same canonical
     # provider assertion/build entrypoint are used locally.
@@ -84,7 +99,7 @@ def main() -> None:
     forbid(l.lower(), "gradle ", "launcher direct Gradle")
     forbid(l.lower(), "git checkout", "launcher branch mutation")
 
-    print("LOCAL WINDOWS P4 PASS: Android Studio SDK reuse is exact-RC, reproducible, signing-isolated, canonical-entrypoint delegated and one-click guarded")
+    print("LOCAL WINDOWS P4 PASS: fresh origin/candidate truth selects the exact RC; Git Bash is validated; Android Studio SDK reuse is reproducible, signing-isolated and canonical-entrypoint delegated")
 
 
 if __name__ == "__main__":
