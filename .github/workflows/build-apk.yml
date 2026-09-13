@@ -2,10 +2,12 @@ name: Build Android APK + AAB
 
 on:
   workflow_dispatch:
+  # During hosted-minutes quota exhaustion the moving candidate must not create a
+  # guaranteed-fail hosted job on every commit. Main keeps normal push verification;
+  # candidate verification remains available by explicit dispatch or zero-cost failover.
   push:
     branches:
       - main
-      - 'candidate/sos-integrated-2026-09-12'
   pull_request:
     branches: [ main ]
 
