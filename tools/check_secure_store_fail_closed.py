@@ -24,6 +24,12 @@ def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def method_slice(text: str, start_marker: str, end_marker: str) -> str:
+    start = text.index(start_marker)
+    end = text.index(end_marker, start)
+    return text[start:end]
+
+
 def main() -> None:
     store = read(STORE)
     config = read(CONFIG)
@@ -36,6 +42,9 @@ def main() -> None:
     require('String load()' in store and 'lastLoadFailed = true' in store, "load failures are not tracked")
     require('boolean clear()' in store, "secure clear must return success/failure")
     require('preferences.edit().remove(VALUE_KEY).commit()' in store, "secure clear must be synchronous")
+    require('putString(VALUE_KEY, value).commit()' in store, "encrypted save must be synchronous")
+    require('if (!ok) throw new IllegalStateException("Secure preferences commit failed")' in store,
+            "encrypted save must fail closed if disk commit fails")
 
     require('private boolean personalDataLoadFailed' in config, "AppConfig load-failure lock missing")
     require('if (c.store.lastLoadFailed())' in config, "AppConfig ignores keystore/decrypt failure")
@@ -43,6 +52,35 @@ def main() -> None:
     require('boolean resetPersonalDataAfterLoadFailure()' in config, "explicit secure reset path missing")
     require('if (!store.clear()) return false;' in config, "reset must require successful ciphertext removal")
     require('personalDataLoadFailed = false;' in config, "successful explicit reset must unlock clean state")
+
+    # Destructive/reordering mutations of the private circle must be transactional.
+    clear_contacts = method_slice(config, 'boolean clearPersonalContacts()', 'SupportContact primaryContact()')
+    require('List<SupportContact> previousContacts = new ArrayList<>(contacts);' in clear_contacts,
+            "clearPersonalContacts must snapshot contacts")
+    require('String previousTargetId = oneTapContactId;' in clear_contacts,
+            "clearPersonalContacts must snapshot one-tap target")
+    require('if (save()) return true;' in clear_contacts,
+            "clearPersonalContacts must confirm encrypted persistence")
+    require('contacts.addAll(previousContacts);' in clear_contacts and 'oneTapContactId = previousTargetId;' in clear_contacts,
+            "clearPersonalContacts must roll back contacts+target after save failure")
+
+    make_primary = method_slice(config, 'boolean makePrimary(String contactId)', 'boolean removeContact(String contactId)')
+    require('List<SupportContact> previousContacts = new ArrayList<>(contacts);' in make_primary,
+            "makePrimary must snapshot ordering")
+    require('if (save()) return true;' in make_primary,
+            "makePrimary must confirm encrypted persistence")
+    require('contacts.addAll(previousContacts);' in make_primary,
+            "makePrimary must roll back ordering after save failure")
+
+    remove_contact = method_slice(config, 'boolean removeContact(String contactId)', 'SupportContact contactById(String id)')
+    require('List<SupportContact> previousContacts = new ArrayList<>(contacts);' in remove_contact,
+            "removeContact must snapshot contacts")
+    require('String previousTargetId = oneTapContactId;' in remove_contact,
+            "removeContact must snapshot one-tap target")
+    require('if (save()) return true;' in remove_contact,
+            "removeContact must confirm encrypted persistence")
+    require('contacts.addAll(previousContacts);' in remove_contact and 'oneTapContactId = previousTargetId;' in remove_contact,
+            "removeContact must roll back contacts+target after save failure")
 
     require('showPersonalDataLoadFailure()' in main_ui, "main UI has no visible load-failure state")
     require('confirmSecureReset()' in main_ui, "main UI has no second confirmation before destructive reset")
@@ -67,7 +105,7 @@ def main() -> None:
     for marker in forbidden_plaintext:
         require(marker not in store, f"possible plaintext fallback marker found: {marker}")
 
-    print("SECURE STORE FAIL-CLOSED PASS: load failure locks writes, QuickHelp sends nothing, one-tap setup is blocked, reset is explicit")
+    print("SECURE STORE FAIL-CLOSED PASS: encrypted commits are synchronous; load failure locks writes; private-circle destructive/reorder mutations roll back on save failure; reset is explicit")
 
 
 if __name__ == "__main__":
