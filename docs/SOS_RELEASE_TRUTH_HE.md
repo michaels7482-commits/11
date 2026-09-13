@@ -9,8 +9,9 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-08c1ccae072fd87ff449e0d1518439f19fd2822d` ב-SHA `08c1ccae072fd87ff449e0d1518439f19fd2822d`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-30138b81f53d64d782fffe2c4419a2f70e157712` ב-SHA `30138b81f53d64d782fffe2c4419a2f70e157712`.
 - זהו full-SHA immutable RC; artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
+- RC `08c1ccae...` נפסל לאחר Red-Team ל-RecentDispatchGuard: clock rollback (`System.currentTimeMillis()` moving backwards) טופל קודם כה-expiry רגיל ועלול היה לאפשר חלון duplicate SMS אחרי process death. ה-RC הנוכחי נכשל-סגור על clock rollback וגם כאשר ניקוי guard שפג תוקף אינו נשמר. נוסף gate שמונע regression.
 - RC `33d9379...` הוחלף לאחר שנמצא ש-Codespaces publisher עדיין אפשר `BUILD_LOG.txt` אופציונלי, בניגוד לחוזה P4 המחייב build log. ה-RC הנוכחי דורש build log לא-ריק לפני publication ונועל זאת ב-static gate. ה-runtime לא השתנה.
 - RC `99bf95d...` הוחלף כ-Build Target לאחר שנמצא שה-image הקודם לא הוכיח במפורש Build Tools 36.0.0, ובנוסף `check_toolchain_contract.py` נשאר עם חוזה artifact ישן. ה-runtime לא השתנה.
 - ה-RC הנוכחי נועל image ציבורי immutable שמקורו מתעד JDK 17 + Android SDK 36 + Build Tools 36.0.0: `ghcr.io/redmadrobot/android/android-sdk:36-ndk-26.2.11394342-20260805@sha256:5ba2f1b929d3792784c451ccf05ad48bcd2662d05110ef557d693148e570c6f7`.
@@ -37,6 +38,7 @@
 - אין channel picker, target substitution או WhatsApp UI automation.
 - callback SMS חד-פעמי; recreation/timeout אינם שולחים SMS נוסף.
 - duplicate-dispatch guard חייב להישמר fail-closed; כשל persistence מבטל direct SMS באותו ניסיון ומשאיר רק ערוצים user-mediated מוכנים.
+- clock rollback אינו נחשב expiry: guard נשאר פעיל. גם אם guard ישן עבר את חלון 45 השניות אבל `clear()` הסינכרוני נכשל, נשארים guarded ולא שולחים direct SMS נוסף אוטומטית.
 - שינויי המעגל הפרטי (`makePrimary`, `removeContact`, clear, target selection) transactional; כשל שמירה מחזיר את המצב הקודם וה-UI מודיע שהשינוי לא נשמר.
 - SecureStore/Keystore fail-closed; no-SIM/permission/transport/WhatsApp failures נשארים על אותו יעד ומפעילים fallback בטוח.
 
@@ -46,7 +48,7 @@
 - RTL, Dark Mode, TalkBack, large text/touch targets.
 - Theme/Content/Store config-first; support contacts לא-מאומתים נשארים quarantine.
 - שער יחיד לפני build: `python3 tools/preflight_all.py`.
-- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, clock-rollback fail-closed, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 - `check_failover_configs.py` ו-`check_toolchain_contract.py` אוסרים במפורש את ה-image הישן ואת artifact publisher הישן.
 - `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` שמקורו ב-`$DIST/build.log` ואוסר silent optional copy.
 - אין PASS ללא execution evidence על אותו SHA.
