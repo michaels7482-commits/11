@@ -9,8 +9,9 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-66e05b9f6335b40c543ae8148f2d99106fc83c12` ב-SHA `66e05b9f6335b40c543ae8148f2d99106fc83c12`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-8ab50a38acbe56b17c26e7d35dd02fa0a2274d87` ב-SHA `8ab50a38acbe56b17c26e7d35dd02fa0a2274d87`.
 - זהו full-SHA immutable RC; artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
+- RC `66e05b9f...` הוחלף לאחר שנמצא שה-local Windows CI הישן בנה ישירות דרך Gradle/PowerShell ולכן עקף את ה-build entrypoint הקנוני ולא היה יכול להיחשב P4 evidence. ה-RC הנוכחי מוסיף מסלול `SOS_BUILD_LOCAL_WINDOWS.cmd` → `tools/local_p4_windows.ps1`: הוא קורא את שני מסמכי מקור האמת, מאמת remote full-SHA RC, יוצר detached worktree זמני כדי לא להזיז פרויקט פתוח, משתמש ב-Android Studio SDK המקומי רק אם android-36 + Build Tools 36.0.0 קיימים, דורש Java 17, שומר candidate signing isolation, דורש `SOS_VERIFY_REPRODUCIBLE=1` + `SOS_REQUIRE_FROZEN_RC=1`, ומאציל רק ל-`bash ci/android_candidate_build.sh`. ה-shims ל-Windows זמניים ומחוץ ל-repo; אין קבלת Android SDK licenses אוטומטית; success/failure evidence נשמר ב-`%USERPROFILE%\LO_MEHAKIM_SOS_OUTPUT\<FULL_SHA>`. `check_local_windows_p4.py` כלול ב-preflight.
 - RC `bded12e6...` הוחלף לאחר Red-Team של exact-target continuity אחרי direct SMS. לפני התיקון נבחר `canonicalPhone` נכון לפני duplicate-guard persistence וה-direct SMS/WhatsApp הראשוניים קיבלו אותו, אך callback state שמר את `SupportContact` המקורי. במקרה SMS failure או uncertain timeout, ה-UI המאוחר השתמש שוב ב-`contact.phone` הגולמי והפעיל canonicalization מחדש במקום לשמר את endpoint הבחירה המקורי. ה-RC הנוכחי יוצר snapshot של `SupportContact` שבו `phone=canonicalPhone` לפני `sendTextMessage`; לכן failure/timeout WhatsApp, prepared SMS והחייגן מקבלים את אותו endpoint קפוא. `check_phone_target_canonicalization.py` מחייב snapshot זה ואוסר `directTarget = contact`.
 - RC `54fbf2ed...` הוחלף לאחר שיפור runtime safety: `canonicalPhone` נגזר לפני duplicate-guard persistence; explicit resend עובר למסלול שמחייב fresh guard ללא clear מקדים; וכשל synchronous clear אחרי confirmed failure נשאר guarded ומדווח ככשל במקום `RETRY_ARMED`. הפער של post-dispatch target snapshot התגלה ונסגר רק ב-RC הנוכחי.
 - RC `7a23c0b1...` הוחלף לאחר Red-Team של exact-target routing: direct SMS השתמש במספר השמור כפי שהוא, בעוד WhatsApp הפעיל normalization נפרד. `PhoneTargetCanonicalizer` הוסיף endpoint קנוני אחד: international חייב `+country...` או `00country...`; ישראלי מקומי 9–10 ספרות מומר ל-`+972`; bare ambiguous numbers ו-`+0...`/`00 0...` נכשלים-סגור ללא שליחה אוטומטית.
@@ -58,10 +59,11 @@
 - RTL, Dark Mode, TalkBack, large text/touch targets.
 - Theme/Content/Store config-first; support contacts לא-מאומתים נשארים quarantine.
 - שער יחיד לפני build: `python3 tools/preflight_all.py`.
-- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, canonical phone target binding + post-dispatch canonical snapshot, duplicate-dispatch persistence, clock-rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, frozen-RC-only P4 provider binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, complete nonempty + internally consistent evidence on idempotent publication, hosted frozen-RC workflow gate, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, canonical phone target binding + post-dispatch canonical snapshot, duplicate-dispatch persistence, clock-rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, frozen-RC-only P4 provider binding, guarded local Windows/Android Studio P4 delegation, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, complete nonempty + internally consistent evidence on idempotent publication, hosted frozen-RC workflow gate, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 - `check_phone_target_canonicalization.py` מחייב endpoint קנוני אחד לפני duplicate guard, snapshot של אותו endpoint בתוך direct-SMS callback state, reuse דרך post-dispatch fallbacks, ואוסר `directTarget = contact` ו-raw `sendTextMessage(contact.phone)`.
 - `check_failover_configs.py` מחייב את כל ספקי P4 הפעילים להיות frozen-RC-only בנוסף ל-exact checkout/reproducibility.
 - `check_failover_reproducibility.py` מחייב reproducibility + frozen-RC mode באותה ריצה לכל ספק P4 פעיל.
+- `check_local_windows_p4.py` מחייב local Windows P4 להיות exact-RC detached worktree, signing-isolated, Java17/Android36/BuildTools36 aware, ללא auto-license acceptance, ולהאציל רק ל-build הקנוני.
 - `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` שמקורו ב-`$DIST/build.log`, אוסר silent optional copy, ומחייב existing immutable artifact branch לעבור complete nonempty evidence verification וגם content-consistency verification לפני idempotent PASS.
 - `check_hosted_rc_workflow.py` מחייב hosted P4 להיות frozen-RC-only, reproducible, pinned-actions, JDK17, canonical-build ו-exact-SHA evidence; הוא חלק מ-`preflight_all.py`.
 - `check_recent_dispatch_guard.py` מחייב clock rollback ו-expiry-clear failure fail-closed.
@@ -76,12 +78,13 @@
 - reproducible APK + AAB אמיתיים ולא ריקים.
 - `SOURCE_COMMIT.txt`, `status.txt` עם PASS ו-build log לא-ריק.
 - `REPRODUCIBILITY_PASS=1` באותו provider run.
-- כל ספק P4 פעיל חייב `SOS_REQUIRE_FROZEN_RC=1`; moving candidate אינו build target חוקי של מסלול P4.
+- כל ספק/worker P4 פעיל חייב `SOS_REQUIRE_FROZEN_RC=1`; moving candidate אינו build target חוקי של מסלול P4.
 - Lint PASS, package/version/minSdk/targetSdk/permissions/signature evidence.
 - SHA-256 ל-APK+AAB.
 - no unexpected native `.so`; 16KB zipalign evidence חובה.
 - `ARTIFACT_VERIFICATION.json`: schemaVersion 3, `buildToolsVersion=36.0.0`, `zipalign16k=PASS`, `aabSignatureState=UNSIGNED_VERIFIED`, `playUploadReady=false`.
 - publisher בוחר רק `LO_MEHAKIM_SOS_TEST_<SHORT_SHA>.apk` ו-`LO_MEHAKIM_SOS_UNSIGNED_TEST_<SHORT_SHA>.aab`; FIRST_BUILD אינו publish source.
+- Local Windows/Android Studio worker: `SOS_BUILD_LOCAL_WINDOWS.cmd` הוא one-click wrapper בלבד; הוא אינו בונה מתוך Studio Shmidt ואינו דורש Node.js. הוא יוצר worktree מבודד של ה-full-SHA RC, reuses Android Studio SDK בלי לשנות את ה-SDK המקורי, משתמש ב-shims זמניים לצורך התאמת Git Bash ל-Windows, מעביר exact ref/SHA ל-provider gate, מפעיל reproducibility, ומעתיק גם failure evidence אם build נכשל. אין auto-license acceptance ואין release signing secrets.
 - Codespaces publisher חייב לסרב publication אם `build.log` חסר/ריק, ולפרסם אותו כ-`BUILD_LOG.txt`.
 - אם immutable artifact branch לאותו SHA כבר קיים, idempotent PASS מותר רק אם כל evidence/artifact חובה קיים ולא-ריק, manifest/status קשורים ל-SHA הנכון, verification JSON ו-SHA256SUMS עקביים עם bytes של ה-APK/AAB, build log מכיל exact source PASS marker, reproducibility PASS וה-APK/AAB המרוחקים זהים byte-for-byte ל-build המקומי המאומת.
 - Codespaces publication הוא לענף immutable `artifacts/sos-codespaces-<FULL_SOURCE_SHA>` ללא force-push.
@@ -92,7 +95,8 @@ Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build 
 
 GitHub job עם `runner_id=0/NULL`, `steps=[]/null` וללא logs = INFRASTRUCTURE/RUNNER, לא CODE FAILURE.
 
-סדר פעיל: Codespaces → GitHub-hosted-if-capacity → CircleCI → Buildkite → Codemagic → Appcircle → Semaphore.
+סדר פעיל: Local Windows/Android Studio worker אם זמין → Codespaces → GitHub-hosted-if-capacity → CircleCI → Buildkite → Codemagic → Appcircle → Semaphore.
+- Local Windows/Android Studio: zero-cost/private path; runnable רק כאשר יש גישה בפועל למכונת Windows. הוא אינו מאפשר ל-cloud automation לטעון שבוצעה בנייה מקומית בלי evidence מה-worker.
 - Codespaces: frozen-RC-only, one-click reproducible, proven immutable toolchain image, immutable per-SHA artifact branch, mandatory build log publication, complete + internally consistent evidence verification גם במסלול idempotent של branch קיים.
 - GitHub-hosted P4: frozen-RC-only, reproducible, pinned actions, canonical build; אם job נופל לפני steps/logs הוא Infrastructure/Quota ואסור retry עיוור. על RC `bded12e6...` run `34756734058` הסתיים עם `runner_id=0`, `steps=[]` ואפס artifacts; זו ראיית תשתית היסטורית בלבד ואינה code signal ל-RC הנוכחי.
 - CircleCI/Buildkite/Codemagic/Appcircle/Semaphore: frozen-RC-only; candidate auto-build הוסר/נחסם. כל ספק פעיל דורש `SOS_VERIFY_REPRODUCIBLE=1` + `SOS_REQUIRE_FROZEN_RC=1` דרך canonical source gate.
