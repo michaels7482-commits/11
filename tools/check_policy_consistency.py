@@ -52,7 +52,8 @@ def main() -> None:
 
     require('android:allowBackup="false"' in manifest, "backup must remain disabled")
     require('android:usesCleartextTraffic="false"' in manifest, "cleartext traffic must remain disabled")
-    require('android.hardware.telephony' in manifest and 'android:required="false"' in manifest, "telephony feature must remain optional")
+    require('android.hardware.telephony' in manifest and 'android:required="false"' in manifest,
+            "telephony feature must remain optional")
 
     privacy_required = (
         "אין חשבון משתמש",
@@ -61,10 +62,11 @@ def main() -> None:
         "AES/GCM",
         "SEND_SMS",
         "אינה מבטיחה שהודעה נקראה",
-        "חותמת זמן מקומית קצרה",
+        "שתי חותמות זמן טכניות מקומיות קצרות",
         "45 שניות",
-        "אינה כוללת שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
-        "אינה נשלחת לשום שרת או צד שלישי",
+        "5 דקות",
+        "החותמות אינן כוללות שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
+        "אינן נשלחות לשרת או לצד שלישי",
     )
     for phrase in privacy_required:
         require(phrase in privacy, f"privacy statement missing: {phrase}")
@@ -77,10 +79,11 @@ def main() -> None:
         "SEND_SMS",
         "אינה מבטיחה שהודעה נקראה",
         "אינה תחליף לשירותי חירום",
-        "חותמת זמן מקומית קצרה",
+        "שתי חותמות זמן טכניות מקומיות קצרות",
         "45 שניות",
-        "אינה כוללת שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
-        "אינה נשלחת לשום שרת או צד שלישי",
+        "5 דקות",
+        "החותמות אינן כוללות שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
+        "אינן נשלחות לשום שרת או צד שלישי",
     )
     for phrase in public_required:
         require(phrase in public_privacy, f"public privacy page missing: {phrase}")
@@ -103,10 +106,11 @@ def main() -> None:
         "SEND_SMS",
         "Android Keystore",
         "AES-GCM",
-        "חותמת זמן מקומית קצרה",
+        "שתי חותמות זמן טכניות מקומיות קצרות",
         "45 שניות",
-        "אינה Collection",
-        "אינה מועברת מחוץ למכשיר",
+        "5 דקות",
+        "אינן Collection",
+        "אינן מועברות מחוץ למכשיר",
     )
     for phrase in data_required:
         require(phrase in data_safety, f"Data Safety draft missing: {phrase}")
@@ -120,21 +124,37 @@ def main() -> None:
     for phrase in listing_required:
         require(phrase in listing, f"Store listing missing: {phrase}")
 
-    require("אין הרשאת אינטרנט" in privacy and "אינה מבקשת הרשאת Internet" in listing, "Internet claims are inconsistent")
-    require("READ_SMS" in privacy and "RECEIVE_SMS" in privacy, "privacy must explicitly deny SMS read/receive")
+    require("אין הרשאת אינטרנט" in privacy and "אינה מבקשת הרשאת Internet" in listing,
+            "Internet claims are inconsistent")
+    require("READ_SMS" in privacy and "RECEIVE_SMS" in privacy,
+            "privacy must explicitly deny SMS read/receive")
 
-    # The public disclosures are not free-form promises: bind them to the implementation.
+    # Public disclosures are bound to the implementation. The duplicate guard may persist
+    # exactly two non-sensitive long timing anchors and no other value types or user data.
     require("static final long WINDOW_MS = 45_000L" in recent_guard,
-            "duplicate-guard implementation no longer matches disclosed 45-second window")
+            "duplicate-guard implementation no longer matches disclosed normal window")
+    require("static final long REBOOT_GUARD_MS = 5 * 60_000L" in recent_guard,
+            "duplicate-guard implementation no longer matches disclosed reboot window")
     require('KEY_LAST_STARTED_AT = "last_started_at_epoch_ms"' in recent_guard,
-            "duplicate guard must remain timestamp-only")
-    require("putLong(KEY_LAST_STARTED_AT" in recent_guard,
-            "duplicate guard must store only the timestamp value")
-    for forbidden_storage in ("putString(", "putStringSet(", "putInt(", "putFloat("):
+            "wall timing anchor missing")
+    require('KEY_LAST_STARTED_ELAPSED = "last_started_at_elapsed_ms"' in recent_guard,
+            "monotonic timing anchor missing")
+    require("SystemClock.elapsedRealtime()" in recent_guard,
+            "monotonic timing source missing")
+    require(recent_guard.count(".putLong(") == 2,
+            "duplicate guard must persist exactly two long timing anchors")
+    require(".putLong(KEY_LAST_STARTED_AT, System.currentTimeMillis())" in recent_guard,
+            "wall timing anchor persistence missing")
+    require(".putLong(KEY_LAST_STARTED_ELAPSED, SystemClock.elapsedRealtime())" in recent_guard,
+            "monotonic timing anchor persistence missing")
+    for forbidden_storage in ("putString(", "putStringSet(", "putInt(", "putFloat(", "putBoolean("):
         require(forbidden_storage not in recent_guard,
-                f"duplicate guard began storing additional data: {forbidden_storage}")
+                f"duplicate guard began storing non-timing data: {forbidden_storage}")
+    for sensitive in ("phone", "contact", "message", "name", "oneTapContactId"):
+        require(sensitive not in recent_guard,
+                f"duplicate guard source unexpectedly references sensitive field: {sensitive}")
 
-    print("POLICY CONSISTENCY PASS: manifest, privacy, Data Safety and Store listing agree; 45s timestamp-only duplicate guard matches implementation")
+    print("POLICY CONSISTENCY PASS: manifest, privacy, Data Safety and Store listing agree; duplicate guard stores only wall + monotonic technical timing anchors with disclosed normal/reboot windows")
 
 
 if __name__ == "__main__":
