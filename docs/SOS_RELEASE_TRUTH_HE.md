@@ -73,16 +73,20 @@ Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build 
 
 GitHub job עם `runner_id=0/NULL`, `steps=[]/null` וללא logs = INFRASTRUCTURE/RUNNER, לא CODE FAILURE.
 
-סדר פעיל: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore.
+סדר פעיל: Codespaces → CircleCI → Buildkite → Codemagic → Appcircle → Semaphore.
 - Codespaces: one-click reproducible, proven immutable toolchain image, immutable per-SHA artifact branch, mandatory build log publication.
-- CircleCI/Buildkite/GitLab/Semaphore משתמשים באותו image digest מוכח; כל ספק פעיל דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה דרך canonical script.
+- CircleCI/Buildkite/Semaphore משתמשים באותו image digest מוכח; כל ספק פעיל דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה דרך canonical script.
 - Codemagic/Appcircle דורשים reproducibility באותה ריצה גם כאשר הם אינם משתמשים ב-container הזה.
-- CircleCI Free: private/no-card לפי התיעוד העדכני; config repo קיים.
-- Buildkite Free: no-card; config repo קיים.
-- GitLab Free: compute quota מוגבל אך קיים; config repo קיים.
-- Codemagic individual: free macOS M2 minutes; missing exact SDK/Build Tools → fail closed.
-- Buddy = DEFER עד שיוכח immutable image binding.
-- Floot native אינו canonical; Hugging Face Jobs rejected pay-as-you-go; Replit rejected while subscription-required; Vercel connector הנוכחי אינו חושף generic Sandbox worker ולכן REJECT כ-Android builder דרך החיבור הנוכחי.
+- CircleCI Free: private/no-card לפי התיעוד העדכני; config repo קיים, אך חיבור repo פרטי דורש authorization חיצוני אם אינו מחובר כבר.
+- Buildkite Free: no-card; config repo קיים, אך חיבור repo פרטי דורש authorization חיצוני אם אינו מחובר כבר.
+- Codemagic individual: free macOS M2 minutes; missing exact SDK/Build Tools → fail closed; private repo דורש authorization חיצוני אם אינו מחובר כבר.
+- Appcircle/Semaphore נשארים failover רק כאשר מסלול private/no-card מאומת ומחובר.
+- GitLab direct CI מול GitHub external private repo = REJECT למסלול Free הפעיל: התיעוד הרשמי העדכני מציב CI/CD for external repositories ו-GitHub integration ב-Premium/Ultimate. `.gitlab-ci.yml` נשאר dormant template בלבד ואינו חלק מהשרשרת הפעילה ללא מסלול private/free נפרד ומוכח.
+- Buddy = DEFER עד שיוכח immutable image binding והיעדר billing conflict.
+- Floot native = REJECT כ-builder קנוני: החשבון החינמי אכן מציג 2 native builds זמינים, אבל Floot בונה Capacitor wrapper של מקור Floot ולא checkout של Android/Gradle הקנוני; לפרויקט `SOS Build Worker` אין GitHub resource מחובר.
+- Floot VM = REJECT כ-builder קנוני בחיבור הנוכחי: סביבת `run_code_in_vm` היא temp filesystem מבודד ולא-מתמשך בין ריצות ואין לה credential ל-private GitHub exact-SHA.
+- Replit connector הנוכחי אינו חושף import/build גנרי של private Gradle repo; אין להשתמש בו ליצירת source-of-truth מתחרה.
+- Hugging Face Jobs rejected pay-as-you-go; Vercel connector הנוכחי אינו חושף generic Android Sandbox worker ולכן REJECT כ-Android builder דרך החיבור הנוכחי.
 
 Candidate AAB הוא `UNSIGNED_TEST` ואינו Play upload candidate.
 
@@ -105,4 +109,4 @@ Candidate AAB הוא `UNSIGNED_TEST` ואינו Play upload candidate.
 
 ## כלל עליון
 
-הוכחה לפני הכרזה. חסם של ספק אינו חסם של הפרויקט. אין להעביר למיכאל ניהול CI/Gradle/YAML/billing. אם פעולה פיזית באמת בלתי-נמנעת, מחזירים פעולה אחת בלבד.
+הוכחה לפני הכרזה. חסם של ספק אינו חסם של הפרויקט. NO-CLICK-BACK: אין להעביר למיכאל ניהול CI/Gradle/YAML/billing או בקשת לחיצה כברירת מחדל. פעולה של בעל החשבון היא מוצא אחרון בלבד אחרי שמוצו מסלולים אוטונומיים מחוברים וחינמיים; וגם אז מחזירים פעולה אחת בלבד.
