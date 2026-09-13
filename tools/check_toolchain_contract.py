@@ -53,6 +53,16 @@ def main() -> None:
         require(script, 'build-tools/$BUILD_TOOLS_VERSION/$name', f"{label} exact Build Tools executable selection")
         forbid(script, 'find "$ANDROID_HOME/build-tools"', f"{label} floating highest-installed Build Tools selection")
 
+    # The candidate path is provider-neutral and must run on Linux and Codemagic's
+    # free macOS M2 worker without relying on GNU coreutils being installed.
+    require(build, "sha256_digest()", "portable candidate SHA-256 helper")
+    require(build, 'python3 - "$1"', "Python hashlib SHA-256 engine")
+    require(build, "hashlib.sha256()", "cryptographic SHA-256 implementation")
+    require(build, 'if [ "$HOST_OS" != "Linux" ]; then', "macOS-safe Linux-only SDK bootstrap guard")
+    forbid(build, "command -v sha256sum", "GNU sha256sum prerequisite in provider-neutral candidate build")
+    forbid(build, "sha256sum \"$APK_OUT\"", "GNU-only candidate artifact hashing")
+    forbid(build, "sha256sum \"$GRADLE_ZIP\"", "GNU-only candidate Gradle checksum")
+
     require(bootstrap, 'CMDLINE_REV="15859902"', "current Android command-line tools revision")
     require(bootstrap, '"platforms;android-36"', "Android 36 platform bootstrap")
     require(bootstrap, '"build-tools;36.0.0"', "Build Tools 36 bootstrap")
@@ -115,13 +125,13 @@ def main() -> None:
     require(publish, 'ARTIFACT_BRANCH="artifacts/sos-codespaces"', "single permitted artifact branch")
     require(publish, 'grep -Fxq "result=PASS"', "publish only after build PASS")
     require(publish, '[ "$(tr -d', "exact source-SHA evidence comparison")
-    require(publish, 'sha256sum -c', "artifact hash re-verification before publish")
+    require(publish, 'sha256sum -c', "Linux Codespaces artifact hash re-verification before publish")
     require(publish, 'git switch --orphan', "artifact-only branch content")
     require(publish, 'git push --force origin "HEAD:refs/heads/$ARTIFACT_BRANCH"', "artifact-only push target")
     forbid(publish, "candidate/sos-integrated-2026-09-12", "canonical source branch in artifact publisher")
     forbid(publish, "main", "default source branch in artifact publisher")
 
-    print("TOOLCHAIN PASS: API 36 + exact Build Tools 36.0.0 verification + exact-SHA frozen-RC signed release + pinned Codespaces image + canonical Codespaces build + isolated artifact publishing locked")
+    print("TOOLCHAIN PASS: API 36 + exact Build Tools 36.0.0 verification + cross-platform candidate hashing + exact-SHA frozen-RC signed release + pinned Codespaces image + isolated artifact publishing locked")
 
 
 if __name__ == "__main__":
