@@ -46,6 +46,15 @@ def main() -> None:
     require('hashlib.sha256()' in publish, "published artifact hashing must use Python hashlib")
     require('sha256sum ' not in publish, "publisher must not depend on host sha256sum")
 
+    require('APK="$DIST/LO_MEHAKIM_SOS_TEST_${SHORT_SHA}.apk"' in publish,
+            "publisher must bind to the canonical final APK filename")
+    require('AAB="$DIST/LO_MEHAKIM_SOS_UNSIGNED_TEST_${SHORT_SHA}.aab"' in publish,
+            "publisher must bind to the canonical final AAB filename")
+    require('find "$DIST"' not in publish,
+            "publisher must not select arbitrary first-match APK/AAB files")
+    require('canonical_outputs=1' in publish,
+            "artifact manifest must declare canonical final output selection")
+
     require('ARTIFACT_BRANCH="artifacts/sos-codespaces-$SOURCE_SHA"' in publish,
             "artifact branch must be immutable and named from the full source SHA")
     require('git push origin "HEAD:refs/heads/$ARTIFACT_BRANCH"' in publish,
@@ -71,7 +80,7 @@ def main() -> None:
     require('ARTIFACT_BRANCH="artifacts/sos-codespaces-$SOURCE_SHA"' in dev,
             "Codespaces worker must report the exact immutable per-SHA artifact branch")
 
-    print("CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; full evidence; schema/build-tools/16KB/unsigned state revalidated; hashlib; immutable per-SHA no-force publication")
+    print("CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; canonical final outputs; full evidence; schema/build-tools/16KB/unsigned state revalidated; hashlib; immutable per-SHA no-force publication")
 
 
 if __name__ == "__main__":
