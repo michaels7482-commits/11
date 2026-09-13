@@ -7,6 +7,7 @@ APP_GRADLE = ROOT / "app/build.gradle"
 BUILD_SCRIPT = ROOT / "ci/android_candidate_build.sh"
 RELEASE_SCRIPT = ROOT / "ci/android_signed_release.sh"
 BOOTSTRAP = ROOT / "ci/bootstrap_android_sdk.sh"
+RELEASE_WORKFLOW = ROOT / ".github/workflows/release-product.yml"
 
 
 def require(text: str, needle: str, label: str) -> None:
@@ -25,6 +26,7 @@ def main() -> None:
     build = BUILD_SCRIPT.read_text(encoding="utf-8")
     release = RELEASE_SCRIPT.read_text(encoding="utf-8")
     bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
+    release_workflow = RELEASE_WORKFLOW.read_text(encoding="utf-8")
 
     # Canonical compatibility set verified against Android/Gradle primary docs.
     require(root_gradle, "id 'com.android.application' version '8.11.1' apply false", "AGP 8.11.1")
@@ -62,7 +64,15 @@ def main() -> None:
     require(release, 'signing_cert_match=PASS', "APK/AAB/keystore certificate identity proof")
     require(release, 'zipalign is required for 16 KB release evidence', "release 16 KB fail-closed check")
 
-    print("TOOLCHAIN PASS: AGP 8.11.1 + Gradle 8.13 + JDK 17 + API 36 + Build Tools 36.0.0 + signed-release identity locked")
+    # Release workflow third-party code is pinned to immutable commits instead of
+    # floating major-version tags. Update these only through an explicit review.
+    require(release_workflow, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803", "pinned actions/checkout v6")
+    require(release_workflow, "actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961", "pinned actions/setup-java v5")
+    require(release_workflow, "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02", "pinned actions/upload-artifact v4")
+    require(release_workflow, "environment: production-release", "protected release environment")
+    require(release_workflow, "permissions:\n  contents: read", "least-privilege release token")
+
+    print("TOOLCHAIN PASS: API 36 toolchain + verified distributions + signed-release identity + pinned release actions locked")
 
 
 if __name__ == "__main__":
