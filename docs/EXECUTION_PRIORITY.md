@@ -8,10 +8,12 @@
 **חובה לפני כל סבב.**
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-7e7295b` / `7e7295b66db94f3b40d5260eb9d5b224fe25e23d`.
 - למשוך HEAD טרי לפני שינוי/בדיקה/build.
 - לוודא שאין פיצול היסטוריה או שינוי אוטומטי שלא נכנס ל-HEAD.
 - כל ראיית build/QA חייבת לשאת exact SHA.
 - לפני build חיצוני מותר ליצור branch snapshot קפוא מ-SHA מאושר, כדי למנוע HEAD drift בזמן שה-candidate ממשיך להתפתח.
+- אין להזיז RC קפוא. אם נמצא סיכון מוצר/אבטחה/פרובננס מהותי — פוסלים אותו, מתקנים candidate ורק אז יוצרים RC חדש.
 
 ## P1 — ליבת הצלה / one-press
 **העדיפות הגבוהה ביותר במוצר.**
@@ -41,7 +43,7 @@
 
 ## P3 — Product/Policy static gates
 - `python3 tools/preflight_all.py` הוא שער יחיד לפני build.
-- כולל: org-config, theme, support verification, store listing, policy consistency, operator editability, secure store, one-press, 77 gate, Android 16 UI, Google Play readiness.
+- כולל: org-config, theme, support verification, store listing, policy consistency, operator editability, secure store, one-press, clean source tree, failover/provider config, candidate signing isolation, pinned Codespaces image, 77 gate, Android 16 UI, Google Play readiness.
 - pending/unverified support contacts נשארים quarantine.
 
 **Exit:** PREFLIGHT PASS על exact HEAD.
@@ -50,9 +52,10 @@
 **לא לעצור בגלל ספק יחיד.**
 - פקודת build אחידה: `bash ci/android_candidate_build.sh`.
 - סדר failover: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore → Buddy → builder חינמי אחר שעומד בכללים.
+- Codespaces חייב להשתמש ב-image immutable: `saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754`; ה-preflight חייב להכשיל regression חזרה ל-tag משתנה.
 - Floot native project אינו מקור ה-Android הקנוני ולכן אין לבזבז עליו native-build quota; Floot VM אינו worker מתאים ללא persistence/Java/Git/container runtime.
 - אין כרטיס, paid trial, pay-as-you-go, public repo או החלשת פרטיות.
-- GitHub Actions עם `runner_id=0/NULL`, zero steps/no logs = INFRASTRUCTURE/QUOTA.
+- GitHub hosted/self-hosted job עם `runner_id=0/NULL`, `steps=[]/null` וללא logs = INFRASTRUCTURE/RUNNER, לא CODE FAILURE.
 - Candidate build ראשון במצב מהיר.
 - לאחר APK ראשון אמיתי: להריץ שוב עם `SOS_VERIFY_REPRODUCIBLE=1` כדי להשוות שני clean builds.
 - 16KB zip alignment נבדק כאשר `zipalign` זמין; `.so` חדש מחייב gate מפורש.
