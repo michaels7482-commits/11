@@ -25,11 +25,31 @@ def require(text: str, needle: str, label: str) -> None:
 
 def main() -> None:
     data = {name: path.read_text(encoding="utf-8") for name, path in FILES.items()}
+    checkout_assert = (ROOT / "ci/assert_provider_checkout.sh").read_text(encoding="utf-8")
+    gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
 
     # Every provider must delegate to the exact same repository-owned build contract.
     for name, text in data.items():
         require(text, "ci/android_candidate_build.sh", f"{name} canonical build entrypoint")
         require(text, "ci/assert_provider_checkout.sh", f"{name} exact checkout assertion")
+
+    # Candidate workers are never allowed to see production signing material.
+    for secret in (
+        "RELEASE_STORE_FILE",
+        "RELEASE_STORE_PASSWORD",
+        "RELEASE_KEY_ALIAS",
+        "RELEASE_KEY_PASSWORD",
+    ):
+        require(checkout_assert, secret, f"candidate signing isolation for {secret}")
+    require(checkout_assert, "release signing input", "candidate signing isolation failure marker")
+    require(checkout_assert, "exit 78", "candidate signing isolation fail-closed exit")
+
+    # Gradle itself must also reject partial signing configuration so a misconfigured
+    # protected release cannot silently produce an unsigned/incorrect release artifact.
+    require(gradle, "releaseSigningInputCount", "partial-signing input counter")
+    require(gradle, "releaseSigningInputCount > 0 && releaseSigningInputCount < 4", "partial-signing rejection condition")
+    require(gradle, "RELEASE_SIGNING_FAIL: partial release signing environment", "partial-signing failure marker")
+    require(gradle, "releaseSigningReady = releaseSigningInputCount == 4", "all-or-none release signing contract")
 
     # Providers with branch filters must accept both the moving candidate and frozen RC snapshots.
     require(data["circleci"], "candidate/sos-integrated-2026-09-12", "CircleCI candidate branch")
@@ -65,7 +85,7 @@ def main() -> None:
             if token in lowered:
                 fail(f"{name}: duplicated build logic detected: {token}")
 
-    print("FAILOVER CONFIG PASS: CircleCI/Buildkite/GitLab/Codemagic/Appcircle/Semaphore/Buddy share exact-SHA assertion and one canonical Android build entrypoint; RC branches enabled where provider config is repository-owned")
+    print("FAILOVER CONFIG PASS: providers share exact-SHA assertion + canonical build; candidate signing secrets are forbidden; Gradle release signing is all-or-none; RC branches enabled")
 
 
 if __name__ == "__main__":
