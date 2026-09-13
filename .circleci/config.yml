@@ -1,40 +1,38 @@
 version: 2.1
 
 jobs:
-  android_candidate:
+  frozen_android_candidate:
     docker:
       - image: saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754
     resource_class: medium
     environment:
-      SOS_VERIFY_REPRODUCIBLE: "0"
+      SOS_VERIFY_REPRODUCIBLE: "1"
+      SOS_DIST_DIR: "dist/circleci"
+      SOS_FROZEN_SOURCE_SHA: "36340774371f33f323adca9f7aa0f19d6baa2284"
+      SOS_FROZEN_SOURCE_REF: "build/sos-rc-2026-09-13-36340774371f33f323adca9f7aa0f19d6baa2284"
     steps:
       - checkout
       - restore_cache:
           keys:
-            - v1-sos-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
-            - v1-sos-gradle-
+            - v2-sos-gradle-frozen
       - run:
-          name: Verify exact provider checkout
-          command: bash ci/assert_provider_checkout.sh
-      - run:
-          name: Build exact SOS Android candidate
-          command: bash ci/android_candidate_build.sh
+          name: Build frozen SOS twice and verify identical artifacts
+          command: bash ci/run_frozen_rc_driver.sh
       - save_cache:
-          key: v1-sos-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
+          key: v2-sos-gradle-frozen
           paths:
             - ~/.gradle/caches
             - ~/.gradle/wrapper
             - ~/.cache/sos-gradle
       - store_artifacts:
-          path: dist/ci
-          destination: sos-android-candidate
+          path: dist/circleci
+          destination: sos-frozen-android-candidate
 
 workflows:
-  sos_android_failover:
+  sos_frozen_android_failover:
     jobs:
-      - android_candidate:
+      - frozen_android_candidate:
           filters:
             branches:
               only:
-                - candidate/sos-integrated-2026-09-12
-                - /^build\/sos-rc-.*/
+                - build-driver/sos-3634077
