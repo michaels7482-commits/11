@@ -28,6 +28,7 @@ GATES = [
     [sys.executable, "tools/check_sms_receiver_evidence.py"],
     [sys.executable, "tools/check_failover_configs.py"],
     [sys.executable, "tools/check_failover_reproducibility.py"],
+    [sys.executable, "tools/check_local_windows_p4.py"],
     [sys.executable, "tools/check_full_sha_rc_binding.py"],
     [sys.executable, "tools/check_codespaces_artifact_contract.py"],
     [sys.executable, "tools/check_hosted_rc_workflow.py"],
