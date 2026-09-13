@@ -49,6 +49,9 @@ def main() -> None:
         require(script, 'GRADLE_SHA256="20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78"', f"{label} official Gradle 8.13 binary checksum")
         require(script, 'EXPECTED_TARGET_SDK="36"', f"{label} target SDK evidence")
         require(script, 'EXPECTED_MIN_SDK="26"', f"{label} min SDK evidence")
+        require(script, 'BUILD_TOOLS_VERSION="36.0.0"', f"{label} exact Build Tools 36.0.0 evidence")
+        require(script, 'build-tools/$BUILD_TOOLS_VERSION/$name', f"{label} exact Build Tools executable selection")
+        forbid(script, 'find "$ANDROID_HOME/build-tools"', f"{label} floating highest-installed Build Tools selection")
 
     require(bootstrap, 'CMDLINE_REV="15859902"', "current Android command-line tools revision")
     require(bootstrap, '"platforms;android-36"', "Android 36 platform bootstrap")
@@ -97,9 +100,10 @@ def main() -> None:
     require(release_workflow, "environment: production-release", "protected release environment")
     require(release_workflow, "permissions:\n  contents: read", "least-privilege release token")
 
-    # Codespaces is an optional build worker, not another source of truth. The
-    # wrapper may not mutate Git. A separate tightly-scoped helper may publish
-    # only verified evidence to one artifact-only branch.
+    # Codespaces is an optional build worker, not another source of truth. Its
+    # container image is immutable and the wrapper may not mutate Git. A separate
+    # tightly-scoped helper may publish only verified evidence to one artifact branch.
+    require(devcontainer, '"image": "saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754"', "pinned Codespaces Android image")
     require(devcontainer, '"postCreateCommand": "bash .devcontainer/sos_build.sh"', "automatic one-click Codespaces build")
     require(codespaces, "bash ci/android_candidate_build.sh", "canonical Codespaces build delegation")
     require(codespaces, "python3 -m zipfile -c", "single Codespaces evidence bundle")
@@ -117,7 +121,7 @@ def main() -> None:
     forbid(publish, "candidate/sos-integrated-2026-09-12", "canonical source branch in artifact publisher")
     forbid(publish, "main", "default source branch in artifact publisher")
 
-    print("TOOLCHAIN PASS: API 36 + exact-SHA frozen-RC signed release + canonical Codespaces build + isolated artifact publishing locked")
+    print("TOOLCHAIN PASS: API 36 + exact Build Tools 36.0.0 verification + exact-SHA frozen-RC signed release + pinned Codespaces image + canonical Codespaces build + isolated artifact publishing locked")
 
 
 if __name__ == "__main__":
