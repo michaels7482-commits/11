@@ -42,8 +42,11 @@
             android:name="app.lomehakim.pilot.SmsSentReceiver"
             android:exported="false" />
 
+        <!-- Sole exported launcher boundary. It never accepts a distress-level action;
+             it can only open the internal HomeActivity. This prevents another app from
+             triggering SOS merely by starting an exported Activity with a crafted action. -->
         <activity
-            android:name="app.lomehakim.pilot.HomeActivity"
+            android:name="app.lomehakim.pilot.LauncherActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -54,8 +57,14 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
-        <!-- Management/setup surface is internal-only. HomeActivity is the sole exported
-             launcher boundary; all GREEN/YELLOW/RED routing is explicit inside this app. -->
+        <!-- Distress Home is internal-only. RED dispatch happens only after an actual
+             in-app press. The home-screen widget remains one-press through an app-created
+             PendingIntent directly to the private QuickHelpActivity. -->
+        <activity
+            android:name="app.lomehakim.pilot.HomeActivity"
+            android:exported="false" />
+
+        <!-- Management/setup surface is internal-only. -->
         <activity
             android:name="app.lomehakim.pilot.MainActivity"
             android:exported="false" />
