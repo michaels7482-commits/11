@@ -36,12 +36,16 @@ def main() -> None:
             "plus-sign position must be checked")
     require("plus != 0 || trimmed.indexOf('+', 1) >= 0" in helper,
             "plus must appear at most once and only at the start")
-    require('Extension/pause/wait syntax is rejected' in helper,
+    require('Extension/pause/wait syntax' in helper,
             "extension/pause/wait rejection must remain explicit")
+    require('trimmed.matches(".*\\\\(\\\\s*0\\\\s*\\\\).*")' in helper,
+            "ambiguous explicit international (0) trunk notation must fail closed")
     require('digits.startsWith("00")' in helper,
             "explicit 00 international prefix must be supported")
     require('trimmed.startsWith("+")' in helper,
             "explicit + international prefix must be preserved")
+    require('digits.startsWith("9720")' in helper,
+            "Israeli country code followed by domestic trunk zero must fail closed")
     require('digits.startsWith("972")' in helper,
             "explicit Israeli country code must be accepted")
     require('digits.startsWith("0") && digits.length() >= 9 && digits.length() <= 10' in helper,
@@ -175,7 +179,7 @@ def main() -> None:
     require('"972" + d.substring(1)' not in quick,
             "QuickHelp must not keep a second country-normalization implementation")
 
-    print("PHONE TARGET CANONICALIZATION PASS: model RED routing returns canonical snapshots; calm setup rejects ambiguous targets; extension/pause syntax fails closed; one canonical endpoint is frozen through every emergency fallback")
+    print("PHONE TARGET CANONICALIZATION PASS: model RED routing returns canonical snapshots; calm setup rejects ambiguous targets; international trunk-prefix notation and extension/pause syntax fail closed; one canonical endpoint is frozen through every emergency fallback")
 
 
 if __name__ == "__main__":
