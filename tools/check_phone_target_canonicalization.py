@@ -68,6 +68,35 @@ def main() -> None:
     require('PhoneTargetCanonicalizer.canonicalize(phone)' in quick,
             "dialer/SMS fallbacks must use shared canonicalization")
 
+    # Once direct SMS is requested, failure/timeout callbacks can happen later. Freeze
+    # the already-selected canonical endpoint into the callback snapshot instead of
+    # retaining the original/raw contact phone and re-deriving the target later.
+    snapshot = '''directTarget = new AppConfig.SupportContact(
+                contact.id, contact.name, canonicalPhone, contact.role,
+                contact.green, contact.yellow, contact.red);'''
+    require(snapshot in quick,
+            "direct-SMS callback state must snapshot the exact canonical endpoint")
+    require('directTarget = contact;' not in quick,
+            "post-dispatch callback state must not retain the raw contact target")
+
+    failed_start = quick.find('private void showDirectSendFailed(')
+    uncertain_start = quick.find('private void showSendUncertain(')
+    recent_start = quick.find('private void showRecentDispatchGuard(')
+    require(failed_start >= 0 and uncertain_start > failed_start and recent_start > uncertain_start,
+            "post-dispatch fallback methods missing")
+    failed_body = quick[failed_start:uncertain_start]
+    uncertain_body = quick[uncertain_start:recent_start]
+    require('openWhatsApp(contact.phone, exactMessage)' in failed_body,
+            "confirmed-failure WhatsApp fallback must use the frozen callback target")
+    require('openPreparedSms(contact.phone, exactMessage)' in failed_body,
+            "confirmed-failure SMS composer must use the frozen callback target")
+    require('openDialer(contact.phone)' in failed_body,
+            "confirmed-failure dialer must use the frozen callback target")
+    require('openWhatsApp(contact.phone, exactMessage)' in uncertain_body,
+            "uncertain-timeout WhatsApp fallback must use the frozen callback target")
+    require('openDialer(contact.phone)' in uncertain_body,
+            "uncertain-timeout dialer must use the frozen callback target")
+
     require('sendTextMessage(contact.phone' not in quick,
             "direct SMS must never bypass canonical target binding")
     require('private String normalizeForWhatsApp' not in quick,
@@ -75,7 +104,7 @@ def main() -> None:
     require('"972" + d.substring(1)' not in quick,
             "QuickHelp must not keep a second country-normalization implementation")
 
-    print("PHONE TARGET CANONICALIZATION PASS: one fail-closed canonical endpoint is selected before the duplicate guard and reused by direct SMS, prepared SMS, WhatsApp and dialer")
+    print("PHONE TARGET CANONICALIZATION PASS: one fail-closed canonical endpoint is selected before the duplicate guard, frozen into direct-SMS callback state, and reused by post-dispatch fallbacks")
 
 
 if __name__ == "__main__":
