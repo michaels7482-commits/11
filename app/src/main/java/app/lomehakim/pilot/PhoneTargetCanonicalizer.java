@@ -6,6 +6,8 @@ package app.lomehakim.pilot;
  * Israel-local numbers may be entered in their familiar 0... form and are converted
  * to +972... . International numbers must be explicit (+country... or 00country...).
  * Ambiguous bare foreign/local numbers fail closed instead of guessing a country.
+ * Extension/pause/wait syntax is rejected instead of accidentally appending its digits
+ * to the emergency endpoint.
  */
 final class PhoneTargetCanonicalizer {
     private PhoneTargetCanonicalizer() { }
@@ -14,6 +16,13 @@ final class PhoneTargetCanonicalizer {
         if (raw == null) return "";
         String trimmed = raw.trim();
         if (trimmed.isEmpty()) return "";
+
+        // Only ordinary visual phone-number formatting is safe to normalize. Characters
+        // such as x/ext, #, comma or semicolon can encode extensions, pauses or waits; if
+        // their digits were silently concatenated they could produce a different endpoint.
+        if (!trimmed.matches("[0-9+().\\-\\s]+")) return "";
+        int plus = trimmed.indexOf('+');
+        if (plus >= 0 && (plus != 0 || trimmed.indexOf('+', 1) >= 0)) return "";
 
         boolean explicitInternational = trimmed.startsWith("+");
         String digits = trimmed.replaceAll("[^0-9]", "");
