@@ -4,11 +4,11 @@
 
 ## קישור ישיר ל-BUILD TARGET הקפוא הנוכחי
 
-https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-30138b81f53d64d782fffe2c4419a2f70e157712?quickstart=1
+https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-36110e5d80d062c42093d78321283cef58fadeec?quickstart=1
 
 BUILD TARGET:
-- branch: `build/sos-rc-2026-09-13-30138b81f53d64d782fffe2c4419a2f70e157712`
-- exact SHA: `30138b81f53d64d782fffe2c4419a2f70e157712`
+- branch: `build/sos-rc-2026-09-13-36110e5d80d062c42093d78321283cef58fadeec`
+- exact SHA: `36110e5d80d062c42093d78321283cef58fadeec`
 
 לפני שימוש עתידי בקישור הזה יש לקרוא מחדש את `docs/SOS_RELEASE_TRUTH_HE.md` ואת `docs/EXECUTION_PRIORITY.md`. אם הם מצביעים ל-RC חדש יותר, ה-RC החדש גובר על הקישור במסמך זה ואין לבנות RC ישן.
 
