@@ -48,10 +48,11 @@
 - build entrypoint יחיד: `bash ci/android_candidate_build.sh`.
 - כל active provider מריץ קודם `ci/assert_provider_checkout.sh`.
 - frozen provider checkout משתמש ב-full-SHA branch.
-- סדר: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore → Buddy(DEFER) → provider אחר מתאים.
+- סדר: Codespaces → CircleCI → Buildkite → Codemagic → Appcircle → Semaphore → Buddy(DEFER) → provider אחר מתאים.
+- GitLab direct CI מול GitHub external private repo אינו חלק מהמסלול Free הפעיל; התיעוד הרשמי העדכני מציב CI/CD for external repositories ב-Premium/Ultimate.
 - כל active provider דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה.
 - Linux container image קנוני: `ghcr.io/redmadrobot/android/android-sdk:36-ndk-26.2.11394342-20260805@sha256:5ba2f1b929d3792784c451ccf05ad48bcd2662d05110ef557d693148e570c6f7`.
-- מקור ה-image מתעד JDK 17 + Android SDK 36 + Build Tools 36.0.0; Codespaces/CircleCI/Buildkite/GitLab/Semaphore נעולים לאותו digest.
+- מקור ה-image מתעד JDK 17 + Android SDK 36 + Build Tools 36.0.0; Codespaces/CircleCI/Buildkite/Semaphore נעולים לאותו digest.
 - Android bootstrap נשאר fail-closed fallback בלבד; אין קבלת רישיונות שקטה.
 - Codespaces artifact branch immutable per full SHA; force-push אסור.
 - Codespaces publication נפסל אם `build.log` חסר/ריק; published branch חייב לכלול `BUILD_LOG.txt`.
@@ -62,6 +63,7 @@
 - SHA256 = Python hashlib.
 - אין כרטיס, paid trial, pay-as-you-go, public repo או privacy weakening.
 - GitHub `runner_id=0/NULL` + no steps/logs = INFRASTRUCTURE/RUNNER, לא code failure.
+- Floot native/VM ו-Replit אינם רשאים להפוך למסלול קנוני אם הם דורשים rewrite, wrapper או source-of-truth מתחרה.
 
 **Exit:** reproducible APK+AAB, exact SHA, PASS, nonempty build log, identity/sdk/perms/signature/16KB/unsigned-AAB evidence.
 
@@ -85,5 +87,5 @@
 - operator config/edit scripts; safety routing/permissions/storage אינם editable דרך Theme.
 - repo נשאר private; הרשאות עתידיות מבוקרות.
 
-## NO-STANDBY
-אם builder חסום: עוברים לספק הבא באותה ריצה או מבצעים עבודה ישירה שמקדמת P1–P4. כל provider research מסתיים APPLY/REJECT/DEFER. אין feature צדדי לפני APK/AAB אלא אם הוא פותר blocker או release risk מהותי.
+## NO-STANDBY / NO-CLICK-BACK
+אם builder חסום: עוברים לספק הבא באותה ריצה או מבצעים עבודה ישירה שמקדמת P1–P4. כל provider research מסתיים APPLY/REJECT/DEFER. אין feature צדדי לפני APK/AAB אלא אם הוא פותר blocker או release risk מהותי. אין להחזיר למיכאל בקשת לחיצה/בחירת CI/branch/tool כברירת מחדל; פעולה שלו היא מוצא אחרון בלבד אחרי שמוצו מסלולים אוטונומיים מחוברים וחינמיים.
