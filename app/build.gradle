@@ -6,7 +6,12 @@ def releaseStoreFile = System.getenv('RELEASE_STORE_FILE')
 def releaseStorePassword = System.getenv('RELEASE_STORE_PASSWORD')
 def releaseKeyAlias = System.getenv('RELEASE_KEY_ALIAS')
 def releaseKeyPassword = System.getenv('RELEASE_KEY_PASSWORD')
-def releaseSigningReady = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+def releaseSigningInputs = [releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword]
+def releaseSigningInputCount = releaseSigningInputs.count { it }
+if (releaseSigningInputCount > 0 && releaseSigningInputCount < 4) {
+    throw new GradleException('RELEASE_SIGNING_FAIL: partial release signing environment; require all 4 signing inputs or none')
+}
+def releaseSigningReady = releaseSigningInputCount == 4
 
 android {
     namespace 'app.lomehakim.pilot'
