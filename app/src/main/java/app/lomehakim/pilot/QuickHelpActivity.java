@@ -288,12 +288,16 @@ public class QuickHelpActivity extends Activity {
     }
 
     private void showDirectSendFailed(AppConfig.SupportContact contact, String message) {
-        // A platform sent-callback explicitly reported failure, so a new retry is allowed
-        // only after another deliberate user action. This differs from an uncertain timeout,
-        // where a second direct SMS could duplicate a message that actually left the device.
-        RecentDispatchGuard.clear(this);
+        // A platform sent-callback explicitly reported failure, so a new direct retry is
+        // safe only if the retry guard was actually cleared on disk. If clear fails, keep
+        // the guard and report that state truthfully; user-mediated fallbacks remain available.
+        boolean guardCleared = RecentDispatchGuard.clear(this);
         dispatchStarted = false;
-        Log.i(TAG, "ONE_PRESS_RETRY_ARMED=CONFIRMED_FAILURE");
+        if (guardCleared) {
+            Log.i(TAG, "ONE_PRESS_RETRY_ARMED=CONFIRMED_FAILURE");
+        } else {
+            Log.w(TAG, "ONE_PRESS_RETRY_GUARD_CLEAR_FAILED=CONFIRMED_FAILURE");
+        }
         if (contact == null) {
             showQuickHelp();
             return;
@@ -348,7 +352,10 @@ public class QuickHelpActivity extends Activity {
                 .setTitle("SOS הופעל לפני רגע")
                 .setMessage("לפני " + ageSeconds + " שניות כבר הופעלה פעולת SOS. כדי למנוע SMS כפול אחרי שחזור של Android, לא שולחים שוב אוטומטית. אם באמת צריך לשלוח שוב, אפשר לבחור זאת במפורש.")
                 .setPositiveButton("שלח שוב במפורש", (d, w) -> {
-                    RecentDispatchGuard.clear(this);
+                    // Do not create an unguarded gap. The deliberate resend goes directly
+                    // through launchCombinedHelp(), which must persist a fresh guard before
+                    // attempting direct SMS. If that persistence fails, direct SMS fails closed.
+                    Log.i(TAG, "ONE_PRESS_EXPLICIT_RESEND_REQUESTED=1");
                     launchCombinedHelp(contact, config.oneTapMessage);
                 })
                 .setNeutralButton("פתח WhatsApp מוכן", (d, w) -> {
