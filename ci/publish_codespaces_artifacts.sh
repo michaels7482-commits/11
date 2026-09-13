@@ -12,10 +12,28 @@ ARTIFACT_BRANCH="artifacts/sos-codespaces"
 STATUS="$DIST/status.txt"
 SOURCE_FILE="$DIST/SOURCE_COMMIT.txt"
 SHA_FILE="$DIST/SHA256SUMS.txt"
+VERIFY_JSON="$DIST/ARTIFACT_VERIFICATION.json"
+BADGING="$DIST/APK_BADGING.txt"
+APK_SIGNATURE="$DIST/APK_SIGNATURE.txt"
+METADATA="$DIST/ARTIFACT_METADATA.txt"
+NATIVE_GATE="$DIST/NATIVE_LIBS_16KB_GATE.txt"
+ZIPALIGN_EVIDENCE="$DIST/ZIPALIGN_16KB.txt"
+REPRO_EVIDENCE="$DIST/REPRODUCIBILITY.txt"
 
-test -s "$STATUS" || { echo "ARTIFACT_PUBLISH_FAIL: missing build status" >&2; exit 91; }
-test -s "$SOURCE_FILE" || { echo "ARTIFACT_PUBLISH_FAIL: missing SOURCE_COMMIT" >&2; exit 92; }
-test -s "$SHA_FILE" || { echo "ARTIFACT_PUBLISH_FAIL: missing SHA256SUMS" >&2; exit 93; }
+for required in \
+  "$STATUS" \
+  "$SOURCE_FILE" \
+  "$SHA_FILE" \
+  "$VERIFY_JSON" \
+  "$BADGING" \
+  "$APK_SIGNATURE" \
+  "$METADATA" \
+  "$NATIVE_GATE" \
+  "$ZIPALIGN_EVIDENCE" \
+  "$REPRO_EVIDENCE"; do
+  test -s "$required" || { echo "ARTIFACT_PUBLISH_FAIL: missing required evidence $(basename "$required")" >&2; exit 91; }
+done
+
 grep -Fxq "result=PASS" "$STATUS" || { echo "ARTIFACT_PUBLISH_FAIL: build did not PASS" >&2; exit 94; }
 [ "$(tr -d '\r\n' < "$SOURCE_FILE")" = "$SOURCE_SHA" ] || {
   echo "ARTIFACT_PUBLISH_FAIL: evidence SHA is not current source HEAD" >&2
@@ -27,11 +45,57 @@ AAB="$(find "$DIST" -maxdepth 1 -type f -name '*.aab' -print -quit)"
 test -s "$APK" || { echo "ARTIFACT_PUBLISH_FAIL: candidate APK missing" >&2; exit 96; }
 test -s "$AAB" || { echo "ARTIFACT_PUBLISH_FAIL: candidate AAB missing" >&2; exit 97; }
 
-# Verify hashes one more time before crossing the build-worker boundary.
-(
-  cd "$DIST"
-  sha256sum -c "$(basename "$SHA_FILE")"
-)
+python3 - "$VERIFY_JSON" "$APK" "$AAB" "$SHA_FILE" <<'PY'
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+verify_path = Path(sys.argv[1])
+apk = Path(sys.argv[2])
+aab = Path(sys.argv[3])
+sha_file = Path(sys.argv[4])
+
+with verify_path.open("r", encoding="utf-8") as fh:
+    data = json.load(fh)
+
+expected = {
+    "schemaVersion": 3,
+    "result": "PASS",
+    "buildToolsVersion": "36.0.0",
+    "zipalign16k": "PASS",
+    "aabSignatureState": "UNSIGNED_VERIFIED",
+    "playUploadReady": False,
+}
+for key, value in expected.items():
+    if data.get(key) != value:
+        raise SystemExit(f"ARTIFACT_PUBLISH_FAIL: verification field {key}={data.get(key)!r}, expected {value!r}")
+
+def digest(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+apk_sha = digest(apk)
+aab_sha = digest(aab)
+if data.get("apk", {}).get("sha256") != apk_sha:
+    raise SystemExit("ARTIFACT_PUBLISH_FAIL: APK bytes do not match ARTIFACT_VERIFICATION.json")
+if data.get("aab", {}).get("sha256") != aab_sha:
+    raise SystemExit("ARTIFACT_PUBLISH_FAIL: AAB bytes do not match ARTIFACT_VERIFICATION.json")
+
+listed = set()
+for raw in sha_file.read_text(encoding="utf-8").splitlines():
+    raw = raw.strip()
+    if not raw:
+        continue
+    listed.add(raw.split()[0])
+if apk_sha not in listed or aab_sha not in listed:
+    raise SystemExit("ARTIFACT_PUBLISH_FAIL: SHA256SUMS.txt does not bind both published artifacts")
+
+print("ARTIFACT_PUBLISH_PRECHECK_PASS schema=3 build_tools=36.0.0 zipalign16k=PASS aab_signature=UNSIGNED_VERIFIED")
+PY
 
 PUBLISH_DIR="$(mktemp -d)"
 LOCAL_BRANCH="codespaces-artifacts-${SHORT_SHA}-$$"
@@ -51,21 +115,54 @@ git worktree add --detach "$PUBLISH_DIR" "$SOURCE_SHA" >/dev/null
   git clean -fdx >/dev/null 2>&1 || true
 
   cp "$APK" SOS_CURRENT_TEST.apk
-  cp "$AAB" SOS_CURRENT_UNSIGNED_TEST.aab
+  cp "$AAB" SOS_CURRENT_UNSIGNED_VERIFIED_TEST.aab
   cp "$SOURCE_FILE" SOURCE_COMMIT.txt
-  cp "$SHA_FILE" SHA256SUMS_ORIGINAL.txt
   cp "$STATUS" BUILD_STATUS.txt
-  cp "$DIST/README.txt" BUILD_README.txt 2>/dev/null || true
+  cp "$VERIFY_JSON" ARTIFACT_VERIFICATION.json
+  cp "$BADGING" APK_BADGING.txt
+  cp "$APK_SIGNATURE" APK_SIGNATURE.txt
+  cp "$METADATA" ARTIFACT_METADATA.txt
+  cp "$NATIVE_GATE" NATIVE_LIBS_16KB_GATE.txt
+  cp "$ZIPALIGN_EVIDENCE" ZIPALIGN_16KB.txt
+  cp "$REPRO_EVIDENCE" REPRODUCIBILITY.txt
   cp "$DIST/build.log" BUILD_LOG.txt 2>/dev/null || true
 
-  sha256sum SOS_CURRENT_TEST.apk SOS_CURRENT_UNSIGNED_TEST.aab > SHA256SUMS.txt
+  python3 - SOS_CURRENT_TEST.apk SOS_CURRENT_UNSIGNED_VERIFIED_TEST.aab <<'PY' > SHA256SUMS.txt
+import hashlib
+import sys
+from pathlib import Path
+for raw in sys.argv[1:]:
+    path = Path(raw)
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    print(f"{h.hexdigest()}  {path.name}")
+PY
+
+  cat > BUILD_README.txt <<EOF
+SOS Android candidate build evidence
+source_sha=$SOURCE_SHA
+artifact_verification_schema=3
+build_tools_version=36.0.0
+zipalign_16kb=PASS
+aab_signature_state=UNSIGNED_VERIFIED
+aab_kind=UNSIGNED_STRUCTURAL_TEST
+play_upload_ready=0
+This is a verified unsigned candidate-test artifact, not a Google Play upload candidate.
+EOF
+
   cat > ARTIFACT_MANIFEST.txt <<EOF
 artifact_branch=$ARTIFACT_BRANCH
 source_sha=$SOURCE_SHA
 source_short_sha=$SHORT_SHA
 apk=SOS_CURRENT_TEST.apk
-aab=SOS_CURRENT_UNSIGNED_TEST.aab
+aab=SOS_CURRENT_UNSIGNED_VERIFIED_TEST.aab
 kind=candidate-test-evidence
+artifact_verification_schema=3
+build_tools_version=36.0.0
+zipalign_16kb=PASS
+aab_signature_state=UNSIGNED_VERIFIED
 play_upload_ready=0
 EOF
 
@@ -79,4 +176,4 @@ EOF
   git push --force origin "HEAD:refs/heads/$ARTIFACT_BRANCH"
 )
 
-echo "CODESPACES_ARTIFACT_PUBLISH_PASS source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH"
+echo "CODESPACES_ARTIFACT_PUBLISH_PASS source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH evidence_schema=3"
