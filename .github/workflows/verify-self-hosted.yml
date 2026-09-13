@@ -31,7 +31,8 @@ jobs:
     runs-on: [self-hosted, Windows, X64, sos-ci]
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v6
+      # Immutable checkout action; keep aligned with the protected release workflow.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           clean: true
           persist-credentials: false
