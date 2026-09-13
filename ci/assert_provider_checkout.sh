@@ -109,5 +109,16 @@ if [ -n "$EXPECTED_REF" ]; then
   esac
 fi
 
-printf 'PROVIDER_CHECKOUT_PASS provider=%s head=%s ref=%s signing_isolation=PASS\n' \
+# Exact-SHA means exact bytes. A tracked modification or an untracked source/resource
+# can change the resulting APK/AAB while git HEAD still reports the approved SHA.
+# Ignored local/tool outputs (for example dist/, app/build/ and local.properties)
+# are intentionally excluded by git status and cannot contaminate the source truth.
+SOURCE_TREE_STATUS="$(git status --porcelain=v1 --untracked-files=all)"
+if [ -n "$SOURCE_TREE_STATUS" ]; then
+  echo "PROVIDER_CHECKOUT_FAIL: checkout is not clean; exact-SHA artifact provenance would be invalid" >&2
+  printf '%s\n' "$SOURCE_TREE_STATUS" >&2
+  exit 79
+fi
+
+printf 'PROVIDER_CHECKOUT_PASS provider=%s head=%s ref=%s signing_isolation=PASS clean_tree=PASS\n' \
   "$PROVIDER" "$HEAD_SHA" "${EXPECTED_REF:-detached-with-explicit-sha-only}"

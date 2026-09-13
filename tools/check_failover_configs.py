@@ -27,6 +27,7 @@ def main() -> None:
     data = {name: path.read_text(encoding="utf-8") for name, path in FILES.items()}
     checkout_assert = (ROOT / "ci/assert_provider_checkout.sh").read_text(encoding="utf-8")
     gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
+    preflight = (ROOT / "tools/preflight_all.py").read_text(encoding="utf-8")
 
     # Every provider must delegate to the exact same repository-owned build contract.
     for name, text in data.items():
@@ -43,6 +44,13 @@ def main() -> None:
         require(checkout_assert, secret, f"candidate signing isolation for {secret}")
     require(checkout_assert, "release signing input", "candidate signing isolation failure marker")
     require(checkout_assert, "exit 78", "candidate signing isolation fail-closed exit")
+
+    # Exact-SHA evidence must also reject dirty/untracked source trees. This is
+    # enforced immediately on candidate providers and again in canonical preflight
+    # so protected signed releases receive the same provenance guarantee.
+    require(checkout_assert, "git status --porcelain=v1 --untracked-files=all", "candidate clean-tree assertion")
+    require(checkout_assert, "exit 79", "candidate clean-tree fail-closed exit")
+    require(preflight, "tools/check_source_tree_clean.py", "canonical preflight clean-tree gate")
 
     # Gradle itself must also reject partial signing configuration so a misconfigured
     # protected release cannot silently produce an unsigned/incorrect release artifact.
@@ -85,7 +93,7 @@ def main() -> None:
             if token in lowered:
                 fail(f"{name}: duplicated build logic detected: {token}")
 
-    print("FAILOVER CONFIG PASS: providers share exact-SHA assertion + canonical build; candidate signing secrets are forbidden; Gradle release signing is all-or-none; RC branches enabled")
+    print("FAILOVER CONFIG PASS: providers share exact-SHA + clean-tree assertion + canonical build; candidate signing secrets are forbidden; Gradle release signing is all-or-none; RC branches enabled")
 
 
 if __name__ == "__main__":

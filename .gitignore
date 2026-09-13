@@ -1,6 +1,9 @@
 # Local CI evidence and generated build output
 artifacts/local-ci/
+dist/
 .gradle/
+__pycache__/
+*.py[cod]
 app/build/
 *.apk
 *.aab
