@@ -9,9 +9,9 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-a88ab6b51f1e6c6bb11431eb0d34d2357156d8a8` ב-SHA `a88ab6b51f1e6c6bb11431eb0d34d2357156d8a8`.
-- זהו full-SHA immutable alias; ה-short alias `build/sos-rc-2026-09-13-a88ab6b` מצביע לאותו SHA אך אינו מסלול build קנוני.
-- artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-342bb692b2a567d6db262401452852b67629780c` ב-SHA `342bb692b2a567d6db262401452852b67629780c`.
+- זהו full-SHA immutable RC; artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
+- RC `a88ab6b...` נפסל מפני ש-16KB `zipalign` evidence היה best-effort ויכול היה להגיע ל-PASS כשהכלי חסר.
 - RC `7e7295b...` נפסל בגלל floating highest-installed Android verification tools.
 - RC `6fa04e9...` נפסל בגלל mutable Codespaces image.
 - RC קפוא אינו זז. סיכון מוצר/אבטחה/פרובננס מהותי פוסל RC; מתקנים candidate ורק אז יוצרים RC חדש.
@@ -26,6 +26,7 @@
 - אותה פעולה מנסה SMS ישיר ופותחת WhatsApp לאותו יעד עם אותה הודעה מוכנה.
 - אין channel picker, target substitution או WhatsApp UI automation.
 - callback SMS חד-פעמי; recreation/timeout אינם שולחים SMS נוסף.
+- duplicate-dispatch guard חייב להישמר fail-closed; כשל persistence מבטל direct SMS באותו ניסיון ומשאיר רק ערוצים user-mediated מוכנים.
 - SecureStore/Keystore fail-closed; no-SIM/permission/transport/WhatsApp failures נשארים על אותו יעד ומפעילים fallback בטוח.
 
 ## 3. P2–P3 — Home / Accessibility / Static gates
@@ -34,7 +35,7 @@
 - RTL, Dark Mode, TalkBack, large text/touch targets.
 - Theme/Content/Store config-first; support contacts לא-מאומתים נשארים quarantine.
 - שער יחיד לפני build: `python3 tools/preflight_all.py`.
-- preflight כולל generated/source cleanliness, org/theme, support, store/privacy/policy, SEND_SMS/Play, secure store, one-press, failover configs, signing isolation, pinned Codespaces image, exact Build Tools verification, Buddy fail-closed defer, 77 gate, Android 16 UI ו-Play readiness.
+- preflight כולל generated/source cleanliness, org/theme, support, store/privacy/policy, SEND_SMS/Play, secure store, one-press, recent-dispatch guard persistence, failover configs, signing isolation, pinned Codespaces image, exact Build Tools verification, mandatory 16KB zipalign, Buddy fail-closed defer, 77 gate, Android 16 UI ו-Play readiness.
 - אין PASS ללא execution evidence על אותו SHA.
 
 ## 4. P4 — Build truth
@@ -46,10 +47,10 @@
 - `SOURCE_COMMIT.txt`, `status.txt` עם PASS ו-build log.
 - Lint PASS, package/version/minSdk/targetSdk/permissions/signature evidence.
 - SHA-256 ל-APK+AAB.
-- no unexpected native `.so`; 16KB zipalign evidence.
+- no unexpected native `.so`; 16KB zipalign evidence הוא חובה ולא best-effort.
 - לאחר artifact ראשון אמיתי: `SOS_VERIFY_REPRODUCIBLE=1`.
 
-Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build Tools 36.0.0 + Android command-line tools rev 15859902. `aapt2`/`apksigner`/`zipalign` נלקחים בדיוק מ-`build-tools/36.0.0`. Candidate hashing משתמש ב-Python `hashlib` כדי להיות זהה ב-Linux וב-macOS בלי תלות ב-GNU `sha256sum`.
+Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build Tools 36.0.0 + Android command-line tools rev 15859902. `aapt2`/`apksigner`/`zipalign` נלקחים בדיוק מ-`build-tools/36.0.0`; חסרון של אחד מהם חוסם PASS. Candidate hashing משתמש ב-Python `hashlib` כדי להיות זהה ב-Linux וב-macOS בלי תלות ב-GNU `sha256sum`.
 
 ## 5. CI / Build failover
 
@@ -62,7 +63,7 @@ Codespaces:
 - artifact branch מתקבל רק עם `result=PASS`, exact `SOURCE_COMMIT` ו-SHA256 תקינים.
 
 Failover פעיל: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore.
-- Codemagic free individual משתמש ב-macOS M2; candidate build cross-platform אינו דורש GNU coreutils. אם Android SDK 36/Build Tools 36.0.0 אינם זמינים בתמונת macOS, ה-build נכשל fail-closed ולא מוריד Linux SDK בטעות.
+- Codemagic free individual משתמש ב-macOS M2; candidate build cross-platform אינו דורש GNU coreutils. אם Android SDK 36/Build Tools 36.0.0 המלאים אינם זמינים בתמונת macOS, ה-build נכשל fail-closed.
 - Buddy = **DEFER**: בסכימת BUILD שנבדקה לא הוכחה נעילת immutable Docker digest. `buddy.yml` מבצע `exit 89` לפני checkout/build, ו-`tools/check_buddy_provider_deferred.py` נועל זאת ב-preflight. לאחר Buddy עוברים לספק אחר מתאים.
 - Floot native אינו canonical; Floot VM HOLD. Hugging Face Jobs rejected pay-as-you-go; Replit rejected while subscription-required.
 
