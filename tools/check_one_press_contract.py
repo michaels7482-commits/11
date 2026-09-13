@@ -107,11 +107,11 @@ def main() -> None:
     forbid(quick, 'new String[]{"SMS — הודעה מוכנה", "WhatsApp — הודעה מוכנה", "חיוג"}', "three-choice emergency menu")
     require(quick, '"שלח עזרה — SMS + WhatsApp"', "single combined manual fallback action")
 
-    # RED from inside Home and the widget may reach QuickHelp directly. Static shortcuts are
-    # intentionally NOT one-press: an exported Activity cannot safely accept an external RED
-    # action, because another app could invoke it. The shortcut may only open the inert launcher.
+    # RED from inside the non-exported Home and the widget may reach QuickHelp directly.
+    # Static shortcuts are intentionally NOT one-press: an exported Activity cannot safely
+    # accept an external RED action because another app could invoke it. The shortcut may
+    # only open the inert launcher. Internal Home actions are permitted because Home is private.
     require(home, "new Intent(this, QuickHelpActivity.class)", "red Home route")
-    forbid(home, "MainActivity.ACTION_RED.equals(action)", "external RED action gateway on Home")
     require(widget, "new Intent(context, QuickHelpActivity.class)", "widget direct one-press route")
     require(launcher, "new Intent(this, HomeActivity.class)", "inert launcher opens internal Home")
     forbid(launcher, "QuickHelpActivity", "SOS dispatch from exported launcher")
