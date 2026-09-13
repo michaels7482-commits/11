@@ -6,7 +6,7 @@ jobs:
       - image: saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754
     resource_class: medium
     environment:
-      SOS_VERIFY_REPRODUCIBLE: "0"
+      SOS_VERIFY_REPRODUCIBLE: "1"
     steps:
       - checkout
       - restore_cache:
@@ -17,7 +17,7 @@ jobs:
           name: Verify exact provider checkout
           command: bash ci/assert_provider_checkout.sh
       - run:
-          name: Build exact SOS Android candidate
+          name: Build exact reproducible SOS Android candidate
           command: bash ci/android_candidate_build.sh
       - save_cache:
           key: v1-sos-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
