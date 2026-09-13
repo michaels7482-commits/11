@@ -24,6 +24,7 @@ final class PhoneTargetCanonicalizer {
         }
 
         if (digits.length() < 8 || digits.length() > 15) return "";
+        if (explicitInternational && digits.startsWith("0")) return "";
 
         if (explicitInternational) return "+" + digits;
         if (digits.startsWith("972")) return "+" + digits;
