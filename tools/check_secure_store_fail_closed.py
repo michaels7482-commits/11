@@ -53,6 +53,21 @@ def main() -> None:
     require('if (!store.clear()) return false;' in config, "reset must require successful ciphertext removal")
     require('personalDataLoadFailed = false;' in config, "successful explicit reset must unlock clean state")
 
+    # An exact one-tap target is keyed by opaque contact id. Duplicate ids make that
+    # target ambiguous and must lock private data instead of silently choosing first.
+    require('private void requireUniqueContactIds() throws Exception' in config,
+            "private-contact id uniqueness validator missing")
+    require('Set<String> ids = new HashSet<>()' in config,
+            "private-contact uniqueness set missing")
+    require('!ids.add(c.id)' in config,
+            "duplicate private-contact ids are not rejected")
+    if config.count('c.requireUniqueContactIds();') < 2:
+        fail("contact ids must be validated for legacy and structured encrypted payloads")
+    require('requireUniqueContactIds();\n            if (oneTapContact() == null)' in config,
+            "save must reject ambiguous ids before resolving one-tap target")
+    require('throw new Exception("Ambiguous private contact id")' in config,
+            "duplicate-id ambiguity must flow into fail-closed load/save handling")
+
     # Destructive/reordering mutations of the private circle must be transactional.
     clear_contacts = method_slice(config, 'boolean clearPersonalContacts()', 'SupportContact primaryContact()')
     require('List<SupportContact> previousContacts = new ArrayList<>(contacts);' in clear_contacts,
@@ -105,7 +120,7 @@ def main() -> None:
     for marker in forbidden_plaintext:
         require(marker not in store, f"possible plaintext fallback marker found: {marker}")
 
-    print("SECURE STORE FAIL-CLOSED PASS: encrypted commits are synchronous; load failure locks writes; private-circle destructive/reorder mutations roll back on save failure; reset is explicit")
+    print("SECURE STORE FAIL-CLOSED PASS: encrypted commits synchronous; load failure locks writes; duplicate private ids fail closed; destructive/reorder mutations roll back; reset explicit")
 
 
 if __name__ == "__main__":
