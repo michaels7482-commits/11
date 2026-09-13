@@ -9,6 +9,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$CanonicalCandidateRef = 'candidate/sos-integrated-2026-09-12'
 
 function Fail([string]$Message) { throw "SOS_LOCAL_P4_FAIL: $Message" }
 function Require-Command([string]$Name,[string]$Hint) {
@@ -20,33 +21,57 @@ function Invoke-Git([string[]]$Args) {
   return $output
 }
 function Get-LiveRc {
+  # Source of truth must come from the freshly fetched canonical candidate, not from
+  # potentially stale docs in the user's currently open checkout. This fetch never
+  # checks out or moves the working tree.
+  Invoke-Git @('fetch','--no-tags','origin',$CanonicalCandidateRef) | Out-Null
+  $candidateSha = (& git rev-parse FETCH_HEAD 2>&1 | Out-String).Trim()
+  if ($LASTEXITCODE -ne 0 -or $candidateSha -notmatch '^[0-9a-f]{40}$') {
+    Fail 'Unable to resolve freshly fetched canonical candidate SHA.'
+  }
+
   $files = @(
-    (Join-Path $RepoRoot 'docs\EXECUTION_PRIORITY.md'),
-    (Join-Path $RepoRoot 'docs\SOS_RELEASE_TRUTH_HE.md')
+    'docs/EXECUTION_PRIORITY.md',
+    'docs/SOS_RELEASE_TRUTH_HE.md'
   )
   $found = @()
   foreach ($path in $files) {
-    if (-not (Test-Path $path)) { Fail "Source-of-truth file missing: $path" }
-    $text = Get-Content $path -Raw
+    $spec = "${candidateSha}:$path"
+    $text = (& git show $spec 2>&1 | Out-String)
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($text)) {
+      Fail "Unable to read live source-of-truth file from origin candidate: $path"
+    }
     $m = [regex]::Match($text, 'build/sos-rc-[0-9-]+-([0-9a-f]{40})')
-    if (-not $m.Success) { Fail "No full-SHA frozen RC found in $path" }
+    if (-not $m.Success) { Fail "No full-SHA frozen RC found in live $path" }
     $found += [pscustomobject]@{ Ref=$m.Value; Sha=$m.Groups[1].Value }
   }
   if ($found[0].Ref -ne $found[1].Ref -or $found[0].Sha -ne $found[1].Sha) {
-    Fail 'EXECUTION_PRIORITY and SOS_RELEASE_TRUTH disagree on the live RC.'
+    Fail 'Live EXECUTION_PRIORITY and SOS_RELEASE_TRUTH disagree on the RC.'
   }
-  return $found[0]
+  return [pscustomobject]@{ Ref=$found[0].Ref; Sha=$found[0].Sha; CandidateSha=$candidateSha }
+}
+function Test-GitBash([string]$Bash) {
+  if (-not $Bash -or -not (Test-Path $Bash)) { return $false }
+  & $Bash -lc 'command -v cygpath >/dev/null 2>&1 && case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) exit 0 ;; *) exit 1 ;; esac' 2>$null
+  return $LASTEXITCODE -eq 0
 }
 function Resolve-Bash {
-  $cmd = Get-Command bash -ErrorAction SilentlyContinue
-  if ($cmd) { return $cmd.Source }
-  $candidates = @(
+  # Prefer Git for Windows explicitly. A generic PATH "bash" may be WSL and cannot
+  # safely operate the Windows SDK/cygpath shim used by this runner.
+  $candidates = New-Object System.Collections.Generic.List[string]
+  foreach ($path in @(
     "$env:ProgramFiles\Git\bin\bash.exe",
     "$env:ProgramFiles\Git\usr\bin\bash.exe",
     "${env:ProgramFiles(x86)}\Git\bin\bash.exe"
-  ) | Where-Object { $_ -and (Test-Path $_) }
-  if (-not $candidates) { Fail 'Git Bash was not found. Git for Windows is required.' }
-  return $candidates[0]
+  )) {
+    if ($path) { $candidates.Add($path) }
+  }
+  $cmd = Get-Command bash -ErrorAction SilentlyContinue
+  if ($cmd -and $cmd.Source) { $candidates.Add($cmd.Source) }
+  foreach ($bash in ($candidates | Select-Object -Unique)) {
+    if (Test-GitBash $bash) { return $bash }
+  }
+  Fail 'Git Bash with cygpath/MSYS was not found. WSL bash is not accepted for this Windows P4 path.'
 }
 function Resolve-PythonCommand {
   if (Get-Command python -ErrorAction SilentlyContinue) { return 'python' }
@@ -188,6 +213,7 @@ if (-not $Worker) {
   Set-Location $RepoRoot
   Require-Command git 'Git for Windows is required.'
   $rc = Get-LiveRc
+  Write-Host "SOS local P4 truth: $CanonicalCandidateRef @ $($rc.CandidateSha)" -ForegroundColor DarkCyan
   Write-Host "SOS local P4 target: $($rc.Ref) @ $($rc.Sha)" -ForegroundColor Cyan
   Invoke-Git @('fetch','--no-tags','origin',$rc.Ref) | Out-Null
   $remote = (& git ls-remote --heads origin "refs/heads/$($rc.Ref)" 2>&1 | Out-String).Trim()
