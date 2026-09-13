@@ -6,7 +6,7 @@ TARGET_REF="${SOS_FROZEN_SOURCE_REF:-build/sos-rc-2026-09-13-6268bff}"
 DRIVER_ROOT="$(git rev-parse --show-toplevel)"
 DRIVER_SHA="$(git rev-parse HEAD)"
 WORK="${TMPDIR:-/tmp}/sos-frozen-${TARGET_SHA:0:12}-$$"
-OUT="$DRIVER_ROOT/dist/ci"
+OUT="${SOS_DIST_DIR:-$DRIVER_ROOT/dist/codespace}"
 
 cleanup() {
   git -C "$DRIVER_ROOT" worktree remove --force "$WORK" >/dev/null 2>&1 || true
@@ -53,4 +53,4 @@ grep -Fq "result=PASS" "$OUT/status.txt" || {
   exit 84
 }
 
-echo "FROZEN_DRIVER_PASS source_sha=$TARGET_SHA driver_sha=$DRIVER_SHA"
+echo "FROZEN_DRIVER_PASS source_sha=$TARGET_SHA driver_sha=$DRIVER_SHA out=$OUT"
