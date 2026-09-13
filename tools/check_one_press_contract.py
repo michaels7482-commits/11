@@ -45,19 +45,28 @@ def main() -> None:
     require(setup, "SubscriptionManager.INVALID_SUBSCRIPTION_ID", "calm-time no-default-SIM detection")
     require(setup, "SIM ברירת מחדל לשליחת SMS", "clear calm-time dual-SIM guidance")
 
-    # One user action must attempt SMS and WhatsApp-prepared handoff together,
-    # using one canonical endpoint selected before any channel launch.
+    # One user action must attempt SMS and an installed WhatsApp handoff together,
+    # using one canonical endpoint selected before any channel launch. A generic browser
+    # is user-mediated fallback only and must never be counted as an opened WhatsApp app.
     require(quick, "launchCombinedHelp(oneTap, config.oneTapMessage)", "combined one-press entry")
     require(quick, "String canonicalPhone = PhoneTargetCanonicalizer.canonicalize(", "canonical target resolution")
     require(quick, "smsRequested = attemptDirectSms(contact, canonicalPhone, exactMessage)", "direct SMS with canonical target and exact message")
-    require(quick, "openWhatsApp(canonicalPhone, exactMessage)", "WhatsApp with exact same canonical target/message")
+    require(quick, "openInstalledWhatsApp(canonicalPhone, exactMessage)", "installed WhatsApp with exact same canonical target/message")
     require(quick, "manager.sendTextMessage(canonicalPhone, null, message", "SMS dispatch uses canonical target and caller-provided message")
     require(quick, "directMessage = message", "message retained for failure/timeout fallback")
     require(quick, "openPreparedSms(canonicalPhone, exactMessage)", "composer fallback keeps exact canonical target/message")
     require(quick, "ONE_PRESS_CHANNELS=SMS_REQUESTED+WHATSAPP_PREFILLED", "dual-channel evidence marker")
+    require(quick, "ONE_PRESS_WHATSAPP_PREFILLED=BROWSER_OR_HANDLER", "explicit browser/handler fallback evidence marker")
     forbid(quick, "sendTextMessage(contact.phone", "raw contact phone in direct SMS dispatch")
 
+    installed_start = quick.index("private boolean openInstalledWhatsApp")
+    manual_start = quick.index("private boolean openWhatsApp", installed_start)
+    installed_whatsapp = quick[installed_start:manual_start]
+    forbid(installed_whatsapp, "BROWSER_OR_HANDLER", "generic browser fallback inside automatic one-press WhatsApp path")
+
     # The SMS callback must survive Activity/process loss and remain impossible to spoof externally.
+    # The background receiver must retain the guard on every result: a delayed callback from an
+    # older dispatch must never clear the guard that may belong to a newer dispatch.
     require(quick, "new Intent(this, SmsSentReceiver.class)", "explicit process-resilient sent PendingIntent target")
     require(quick, ".setAction(SmsSentReceiver.ACTION_SMS_SENT)", "internal sent callback action")
     require(quick, ".putExtra(SmsSentReceiver.EXTRA_DISPATCH_ID, currentSentAction)", "opaque callback correlation token")
@@ -65,12 +74,8 @@ def main() -> None:
     require(sms_receiver, "PROCESS_RESILIENT=1", "process-resilient callback evidence marker")
     require(sms_receiver, "context.sendBroadcast(relay)", "same-package live-Activity result relay")
     require(sms_receiver, "new Intent(dispatchId)", "opaque per-dispatch relay action")
-    require(sms_receiver, "RecentDispatchGuard.clear(context);", "confirmed process-death failure clears retry guard")
-    require(sms_receiver, "RETRY_GUARD_CLEARED=1", "confirmed process-death retry evidence marker")
-    success_start = sms_receiver.index("if (resultCode == Activity.RESULT_OK)")
-    failure_start = sms_receiver.index("} else {", success_start)
-    success_branch = sms_receiver[success_start:failure_start]
-    forbid(success_branch, "RecentDispatchGuard.clear", "successful send clearing duplicate guard")
+    require(sms_receiver, "GUARD_RETAINED=1", "process-death callback guard retention marker")
+    forbid(sms_receiver, "RecentDispatchGuard.clear", "background receiver clearing duplicate guard")
     forbid(sms_receiver, "SmsManager", "SMS sending from result receiver")
     forbid(sms_receiver, "sendTextMessage", "automatic retry from result receiver")
     forbid(sms_receiver, "contact.phone", "phone number in result receiver")
@@ -124,6 +129,11 @@ def main() -> None:
     require(quick, "ONE_PRESS_SMS_RESULT=UNCERTAIN_TIMEOUT", "uncertain-timeout evidence marker")
     forbid(quick, "startSendTimeout();\n            manager.sendTextMessage", "second automatic SMS after timeout")
     require(quick, "שום יעד אחר לא נבחר אוטומטית", "failed-send exact-target disclosure")
+
+    # UI truth: only claim WhatsApp is open when the installed-app branch actually succeeded.
+    require(quick, "if (whatsappAlreadyOpen)", "conditional WhatsApp-success disclosure")
+    require(quick, "WhatsApp פתוח ומוכן לאותו אדם", "truthful installed-WhatsApp success message")
+    require(quick, 'Toast.makeText(QuickHelpActivity.this, "ה־SMS יצא ל־" + name + ".", Toast.LENGTH_LONG).show();', "SMS-only success message")
 
     # Every emergency RED combined send uses the short canonical oneTap copy.
     require(quick, "launchCombinedHelp(first, config.oneTapMessage)", "single-contact RED uses short SOS copy")
@@ -186,7 +196,7 @@ def main() -> None:
     require(main_window, 'android:exported="false"', "internal-only MainActivity")
     forbid(main_window, '<intent-filter>', "legacy external management intent filter")
 
-    print("ONE_PRESS PASS: exact private target is canonicalized once across emergency channels; widget one-press; confirmed failure permits deliberate retry; process-death confirmed failure clears only the non-sensitive retry guard; uncertain timeout cannot resend direct SMS; no automatic duplicate SMS")
+    print("ONE_PRESS PASS: exact private target is canonicalized once across emergency channels; automatic handoff counts only installed WhatsApp; browser fallback is user-mediated; background callbacks retain duplicate guard; confirmed failure permits deliberate retry only in the live matching Activity; uncertain timeout cannot resend direct SMS; no automatic duplicate SMS")
 
 
 if __name__ == "__main__":

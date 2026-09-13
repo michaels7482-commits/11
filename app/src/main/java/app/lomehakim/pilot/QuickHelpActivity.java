@@ -112,12 +112,13 @@ public class QuickHelpActivity extends Activity {
 
         // A direct SMS is safe only if the process-death duplicate guard is durably
         // persisted first. If that synchronous write fails, fail closed: never attempt
-        // direct SMS in this flow. Prepared WhatsApp/SMS still require the user's final send.
+        // direct SMS in this flow. An installed WhatsApp app or prepared SMS remain
+        // user-mediated fallbacks and keep the exact same canonical endpoint/message.
         if (!RecentDispatchGuard.record(this)) {
             Log.e(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=DUPLICATE_GUARD_PERSIST_FAILED");
             Toast.makeText(this, "לא ניתן להפעיל SMS ישיר בבטחה כרגע. נפתחת חלופה מוכנה.", Toast.LENGTH_LONG).show();
 
-            if (openWhatsApp(canonicalPhone, exactMessage)) {
+            if (openInstalledWhatsApp(canonicalPhone, exactMessage)) {
                 Log.i(TAG, "ONE_PRESS_CHANNELS=WHATSAPP_PREFILLED_ONLY;GUARD_PERSIST_FAILED=1");
                 finish();
                 return;
@@ -140,7 +141,10 @@ public class QuickHelpActivity extends Activity {
             Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED");
         }
 
-        boolean whatsappOpened = openWhatsApp(canonicalPhone, exactMessage);
+        // Only a real installed WhatsApp/WhatsApp Business handoff counts as "opened"
+        // in the automatic one-press path. A generic browser/handler is retained only
+        // for explicit user-mediated fallback so the UI never reports a false success.
+        boolean whatsappOpened = openInstalledWhatsApp(canonicalPhone, exactMessage);
         whatsappOpenedForDirect = whatsappOpened;
 
         if (smsRequested) {
@@ -240,7 +244,11 @@ public class QuickHelpActivity extends Activity {
                 if (result == Activity.RESULT_OK) {
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=OK");
                     String name = target == null ? "האדם שבחרת" : target.name;
-                    Toast.makeText(QuickHelpActivity.this, "ה־SMS יצא ל־" + name + ". WhatsApp מוכן לאותו אדם.", Toast.LENGTH_LONG).show();
+                    if (whatsappAlreadyOpen) {
+                        Toast.makeText(QuickHelpActivity.this, "ה־SMS יצא ל־" + name + ". WhatsApp פתוח ומוכן לאותו אדם.", Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(QuickHelpActivity.this, "ה־SMS יצא ל־" + name + ".", Toast.LENGTH_LONG).show();
+                    }
                     finish();
                 } else if (whatsappAlreadyOpen) {
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + result + ";WHATSAPP_PREFILLED=1");
@@ -487,13 +495,22 @@ public class QuickHelpActivity extends Activity {
         finish();
     }
 
-    private boolean openWhatsApp(String phone, String message) {
+    private Uri buildWhatsAppUri(String phone, String message) {
         String normalized = PhoneTargetCanonicalizer.whatsAppDigits(phone);
         if (normalized.isEmpty()) {
             Toast.makeText(this, "מספר הטלפון אינו חד־משמעי ל־WhatsApp.", Toast.LENGTH_LONG).show();
-            return false;
+            Log.i(TAG, "ONE_PRESS_WHATSAPP_PREFILLED=INVALID_PHONE");
+            return null;
         }
-        Uri uri = Uri.parse("https://wa.me/" + normalized + "?text=" + Uri.encode(message));
+        return Uri.parse("https://wa.me/" + normalized + "?text=" + Uri.encode(message));
+    }
+
+    private boolean openInstalledWhatsApp(String phone, String message) {
+        Uri uri = buildWhatsAppUri(phone, message);
+        return uri != null && openInstalledWhatsAppUri(uri);
+    }
+
+    private boolean openInstalledWhatsAppUri(Uri uri) {
         Intent direct = new Intent(Intent.ACTION_VIEW, uri);
         direct.setPackage("com.whatsapp");
         try {
@@ -510,6 +527,17 @@ public class QuickHelpActivity extends Activity {
             return true;
         } catch (ActivityNotFoundException ignored) { }
 
+        Log.i(TAG, "ONE_PRESS_WHATSAPP_APP=UNAVAILABLE");
+        return false;
+    }
+
+    private boolean openWhatsApp(String phone, String message) {
+        Uri uri = buildWhatsAppUri(phone, message);
+        if (uri == null) return false;
+        if (openInstalledWhatsAppUri(uri)) return true;
+
+        // Generic browser/handler fallback is deliberately user-mediated only. It is
+        // not counted as an installed WhatsApp handoff in the automatic one-press path.
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
             Log.i(TAG, "ONE_PRESS_WHATSAPP_PREFILLED=BROWSER_OR_HANDLER");
