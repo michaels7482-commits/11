@@ -14,6 +14,7 @@ FILES = {
     "semaphore": ROOT / ".semaphore/semaphore.yml",
     "buddy": ROOT / "buddy.yml",
 }
+ACTIVE_P4 = ("circleci", "buildkite", "codemagic", "appcircle", "semaphore")
 
 
 def fail(msg: str) -> None:
@@ -45,8 +46,9 @@ def main() -> None:
     gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
     preflight = (ROOT / "tools/preflight_all.py").read_text(encoding="utf-8")
     devcontainer = (ROOT / ".devcontainer/devcontainer.json").read_text(encoding="utf-8")
+    devbuild = (ROOT / ".devcontainer/sos_build.sh").read_text(encoding="utf-8")
 
-    # Every active/deferred external provider must delegate to repository-owned contracts.
+    # Every external provider template must delegate to repository-owned contracts.
     for name, text in data.items():
         require(text, "ci/android_candidate_build.sh", f"{name} canonical build entrypoint")
         require(text, "ci/assert_provider_checkout.sh", f"{name} exact checkout assertion")
@@ -74,7 +76,7 @@ def main() -> None:
     ):
         require(artifact_verifier, invariant, f"shared verifier invariant {invariant}")
 
-    # Self-hosted recovery stays private/trusted and does not execute PR code.
+    # Self-hosted recovery is a QA path, not the canonical P4 release-builder path.
     require(self_hosted, "candidate/sos-integrated-2026-09-12", "self-hosted candidate trigger")
     require(self_hosted, "runs-on: [self-hosted, Windows, X64, sos-ci]", "trusted self-hosted labels")
     require(self_hosted, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803", "immutable checkout action")
@@ -94,26 +96,39 @@ def main() -> None:
     require(checkout_assert, "exit 79", "dirty-tree fail-closed exit")
     require(preflight, "tools/check_source_tree_clean.py", "preflight clean-tree gate")
 
+    # P4 workers are RC-only even if a provider filter regresses or a manual build
+    # tries to select the moving candidate branch.
+    require(checkout_assert, 'REQUIRE_FROZEN_RC="${SOS_REQUIRE_FROZEN_RC:-0}"', "frozen-RC mode")
+    require(checkout_assert, "frozen-RC worker refuses non-RC ref", "frozen-RC fail closed")
+    require(checkout_assert, "moving candidate branch is not allowed for frozen-RC P4 workers", "candidate refusal")
+    require(checkout_assert, "exit 82", "frozen-RC refusal exit")
+    require(devbuild, "export SOS_REQUIRE_FROZEN_RC=1", "Codespaces frozen-RC requirement")
+    for name in ACTIVE_P4:
+        require(data[name], "SOS_REQUIRE_FROZEN_RC", f"{name} frozen-RC requirement")
+
+    # Active cloud failovers preserve free minutes for immutable full-SHA RCs only.
+    forbid(data["circleci"], "candidate/sos-integrated-2026-09-12", "CircleCI moving candidate trigger")
+    require(data["circleci"], "build\\/sos-rc-", "CircleCI RC trigger")
+    forbid(data["buildkite"], "candidate/sos-integrated-2026-09-12", "Buildkite moving candidate trigger")
+    require(data["buildkite"], 'branches: "build/sos-rc-*"', "Buildkite RC-only branches")
+    forbid(data["codemagic"], "candidate/sos-integrated-2026-09-12", "Codemagic moving candidate trigger")
+    require(data["codemagic"], "pattern: 'build/sos-rc-*'", "Codemagic RC trigger")
+    forbid(data["appcircle"], "candidate/sos-integrated-2026-09-12", "Appcircle moving candidate acceptance")
+    require(data["appcircle"], "build/sos-rc-*", "Appcircle RC-only branch")
+    require(data["semaphore"], "branch =~ '^build/sos-rc-.*-[0-9a-f]{40}$'", "Semaphore RC-only run condition")
+
+    # Dormant/deferred templates may remain broader but are not active P4 failovers.
+    require(data["gitlab"], "^build\\/sos-rc-", "GitLab RC template")
+    require(data["buddy"], "build/sos-rc-*", "Buddy RC template")
+
+    require(data["appcircle"], "AC_GIT_COMMIT", "Appcircle commit evidence")
+    require(data["appcircle"], "AC_GIT_BRANCH", "Appcircle branch evidence")
+
     # Gradle signing config is all-or-none.
     require(gradle, "releaseSigningInputCount", "release signing input counter")
     require(gradle, "releaseSigningInputCount > 0 && releaseSigningInputCount < 4", "partial-signing rejection")
     require(gradle, "RELEASE_SIGNING_FAIL: partial release signing environment", "partial-signing marker")
     require(gradle, "releaseSigningReady = releaseSigningInputCount == 4", "all-or-none signing")
-
-    # Branch filters must accept moving candidate and frozen RCs.
-    require(data["circleci"], "candidate/sos-integrated-2026-09-12", "CircleCI candidate")
-    require(data["circleci"], "build\\/sos-rc-", "CircleCI RC")
-    require(data["buildkite"], "candidate/sos-integrated-2026-09-12", "Buildkite candidate")
-    require(data["buildkite"], "build/sos-rc-*", "Buildkite RC")
-    require(data["gitlab"], 'CI_COMMIT_BRANCH == "candidate/sos-integrated-2026-09-12"', "GitLab candidate")
-    require(data["gitlab"], "^build\\/sos-rc-", "GitLab RC")
-    require(data["codemagic"], "candidate/sos-integrated-2026-09-12", "Codemagic candidate")
-    require(data["codemagic"], "build/sos-rc-*", "Codemagic RC")
-    require(data["buddy"], "candidate/sos-integrated-2026-09-12", "Buddy candidate")
-    require(data["buddy"], "build/sos-rc-*", "Buddy RC")
-
-    require(data["appcircle"], "AC_GIT_COMMIT", "Appcircle commit evidence")
-    require(data["appcircle"], "AC_GIT_BRANCH", "Appcircle branch evidence")
 
     # Digest-capable Linux container paths use one reviewed image whose public source
     # documents JDK17 + Android 36 + Build Tools 36.0.0. The old ambiguous image is banned.
@@ -126,10 +141,11 @@ def main() -> None:
     # Active providers produce reproducible P4 evidence in one run.
     require(data["circleci"], 'SOS_VERIFY_REPRODUCIBLE: "1"', "CircleCI reproducibility")
     require(data["buildkite"], "SOS_VERIFY_REPRODUCIBLE=1", "Buildkite reproducibility")
-    require(data["gitlab"], 'SOS_VERIFY_REPRODUCIBLE: "1"', "GitLab reproducibility")
     require(data["codemagic"], 'SOS_VERIFY_REPRODUCIBLE: "1"', "Codemagic reproducibility")
     require(data["appcircle"], "SOS_VERIFY_REPRODUCIBLE=1", "Appcircle reproducibility")
     require(data["semaphore"], "SOS_VERIFY_REPRODUCIBLE=1", "Semaphore reproducibility")
+    # Dormant GitLab template keeps reproducibility if it is ever re-evaluated.
+    require(data["gitlab"], 'SOS_VERIFY_REPRODUCIBLE: "1"', "GitLab reproducibility template")
 
     # No provider may fork the Gradle implementation.
     for name, text in data.items():
@@ -138,7 +154,7 @@ def main() -> None:
             if token in lowered:
                 fail(f"{name}: duplicated build logic detected: {token}")
 
-    print("FAILOVER CONFIG PASS: canonical exact-source build shared; active providers reproducible; proven immutable Android36/BuildTools36/JDK17 image pinned; signing/detached/dirty boundaries fail closed")
+    print("FAILOVER CONFIG PASS: active P4 providers are frozen-RC-only, canonical exact-source and reproducible; proven immutable Android36/BuildTools36/JDK17 image pinned; signing/detached/dirty boundaries fail closed")
 
 
 if __name__ == "__main__":
