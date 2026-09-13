@@ -1,4 +1,4 @@
-const OFFICIAL = [{"id":"natal","name":"נט״ל","phone":"*3362","whatsapp":"","note":"קו סיוע לטראומה על רקע מלחמה וטרור — 24/7"},{"id":"one_soul","name":"נפש אחת — אגף השיקום","phone":"*8944","whatsapp":"","note":"קו תמיכה 24/7 של אגף השיקום"},{"id":"eran","name":"ער״ן","phone":"1201","whatsapp":"","note":"עזרה ראשונה נפשית"}];
+const OFFICIAL = [{"id":"natal","name":"נט״ל","phone":"*3362","whatsapp":"","note":"קו סיוע לטראומה על רקע מלחמה וטרור — 24/7"},{"id":"one_soul","name":"נפש אחת — אגף השיקום","phone":"*8944","whatsapp":"","note":"קו תמיכה 24/7 של אגף השיקום"},{"id":"eran","name":"ער״ן","phone":"1201","whatsapp":"","note":"עזרה ראשונה נפשית — 24/7"}];
 
 const DEFAULTS = {
   version:3,
