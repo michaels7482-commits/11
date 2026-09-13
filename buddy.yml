@@ -1,0 +1,15 @@
+- pipeline: sos-android-candidate
+  name: SOS Android candidate
+  events:
+    - type: PUSH
+      refs:
+        - candidate/sos-integrated-2026-09-12
+        - build/sos-rc-*
+  actions:
+    - action: Build exact SOS Android candidate
+      type: BUILD
+      docker_image_name: saschpe/android-sdk
+      docker_image_tag: "36-jdk17.0.19_10"
+      execute_commands:
+        - bash ci/assert_provider_checkout.sh
+        - bash ci/android_candidate_build.sh
