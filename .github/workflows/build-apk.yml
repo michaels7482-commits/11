@@ -2,14 +2,9 @@ name: Build Android APK + AAB
 
 on:
   workflow_dispatch:
-  # During hosted-minutes quota exhaustion the moving candidate must not create a
-  # guaranteed-fail hosted job on every commit. Main keeps normal push verification;
-  # candidate verification remains available by explicit dispatch or zero-cost failover.
   push:
     branches:
-      - main
-  pull_request:
-    branches: [ main ]
+      - 'build/sos-rc-*'
 
 permissions:
   contents: read
@@ -18,44 +13,47 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    env:
+      SOS_VERIFY_REPRODUCIBLE: '1'
+      SOS_REQUIRE_FROZEN_RC: '1'
     steps:
-      - name: Checkout exact source commit
-        uses: actions/checkout@v6
+      - name: Checkout exact frozen RC
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           fetch-depth: 0
 
       - name: Setup Java 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Install verified Gradle 8.13
+      - name: Verify exact frozen RC checkout
+        shell: bash
+        run: bash ci/assert_provider_checkout.sh
+
+      - name: Canonical reproducible Android RC build
+        shell: bash
+        run: bash ci/android_candidate_build.sh
+
+      - name: Verify same-SHA reproducible evidence exists
         shell: bash
         run: |
           set -euo pipefail
-          GRADLE_ZIP="$RUNNER_TEMP/gradle-8.13-bin.zip"
-          curl -fsSL https://services.gradle.org/distributions/gradle-8.13-bin.zip -o "$GRADLE_ZIP"
-          echo '20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78  '"$GRADLE_ZIP" | sha256sum -c -
-          unzip -q "$GRADLE_ZIP" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/gradle-8.13/bin" >> "$GITHUB_PATH"
-
-      - name: Canonical Android candidate build
-        env:
-          SOS_VERIFY_REPRODUCIBLE: '0'
-        run: bash ci/android_candidate_build.sh
-
-      - name: Verify same-SHA evidence exists
-        run: |
           test -s dist/ci/SOURCE_COMMIT.txt
-          test "$(cat dist/ci/SOURCE_COMMIT.txt)" = "$GITHUB_SHA"
+          test "$(tr -d '\r\n' < dist/ci/SOURCE_COMMIT.txt)" = "$GITHUB_SHA"
           grep -Fxq 'result=PASS' dist/ci/status.txt
-          test -n "$(find dist/ci -maxdepth 1 -type f -name '*.apk' -size +0c -print -quit)"
-          test -n "$(find dist/ci -maxdepth 1 -type f -name '*.aab' -size +0c -print -quit)"
+          grep -Fxq 'reproducibility_requested=1' dist/ci/status.txt
+          grep -Fxq 'REPRODUCIBILITY_PASS=1' dist/ci/REPRODUCIBILITY.txt
+          test -s dist/ci/build.log
+          grep -Fxq "SOS_ANDROID_BUILD_PASS source_sha=$GITHUB_SHA" dist/ci/build.log
+          test -s "dist/ci/LO_MEHAKIM_SOS_TEST_${GITHUB_SHA:0:12}.apk"
+          test -s "dist/ci/LO_MEHAKIM_SOS_UNSIGNED_TEST_${GITHUB_SHA:0:12}.aab"
           test -s dist/ci/SHA256SUMS.txt
+          test -s dist/ci/ARTIFACT_VERIFICATION.json
 
       - name: Upload APK, AAB and build evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: lo-mehakim-sos-android-${{ github.sha }}
           path: dist/ci/
