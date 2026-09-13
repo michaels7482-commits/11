@@ -247,6 +247,11 @@ public class QuickHelpActivity extends Activity {
     }
 
     private void showDirectSendFailed(AppConfig.SupportContact contact, String message) {
+        // A platform sent-callback explicitly reported failure, so a new retry is allowed
+        // only after another deliberate user action. This differs from an uncertain timeout,
+        // where a second direct SMS could duplicate a message that actually left the device.
+        dispatchStarted = false;
+        Log.i(TAG, "ONE_PRESS_RETRY_ARMED=CONFIRMED_FAILURE");
         if (contact == null) {
             showQuickHelp();
             return;
@@ -254,7 +259,7 @@ public class QuickHelpActivity extends Activity {
         String exactMessage = message == null ? config.oneTapMessage : message;
         new AlertDialog.Builder(this)
                 .setTitle("ה־SMS לא נשלח")
-                .setMessage("הטלפון החזיר כשל בשליחה ל־" + contact.name + ". שום יעד אחר לא נבחר אוטומטית.")
+                .setMessage("הטלפון החזיר כשל בשליחה ל־" + contact.name + ". שום יעד אחר לא נבחר אוטומטית. ניסיון נוסף יתבצע רק אם תבחר/י בו במפורש.")
                 .setPositiveButton("פתח WhatsApp מוכן", (d, w) -> {
                     if (openWhatsApp(contact.phone, exactMessage)) finish();
                     else showQuickHelp();
@@ -272,24 +277,26 @@ public class QuickHelpActivity extends Activity {
     }
 
     private void showSendUncertain(AppConfig.SupportContact contact, String message) {
+        // Keep dispatchStarted=true. The platform did not confirm failure, so this Activity
+        // must not expose a second direct-SMS action in the same uncertain flow.
         if (contact == null) {
-            showQuickHelp();
+            finish();
             return;
         }
         String exactMessage = message == null ? config.oneTapMessage : message;
         new AlertDialog.Builder(this)
                 .setTitle("אין עדיין אישור שליחה")
-                .setMessage("כדי לא ליצור SMS כפול, האפליקציה לא שולחת אותו שוב אוטומטית. אפשר לפתוח עכשיו WhatsApp מוכן לאותו אדם.")
+                .setMessage("כדי לא ליצור SMS כפול, האפליקציה לא שולחת אותו שוב במצב הלא־ודאי הזה. אפשר לפתוח WhatsApp מוכן לאותו אדם או לחייג אליו.")
                 .setPositiveButton("פתח WhatsApp מוכן", (d, w) -> {
                     if (openWhatsApp(contact.phone, exactMessage)) finish();
-                    else showQuickHelp();
+                    else showSendUncertain(contact, exactMessage);
                 })
                 .setNeutralButton("חיוג", (d, w) -> {
                     openDialer(contact.phone);
                     finish();
                 })
-                .setNegativeButton("אפשרויות נוספות", (d, w) -> showQuickHelp())
-                .setOnCancelListener(d -> showQuickHelp())
+                .setNegativeButton("סגור", (d, w) -> finish())
+                .setOnCancelListener(d -> finish())
                 .show();
     }
 
