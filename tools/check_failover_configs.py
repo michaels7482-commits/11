@@ -33,6 +33,7 @@ def main() -> None:
     artifact_verifier = (ROOT / "tools/verify_android_candidate_artifacts.py").read_text(encoding="utf-8")
     gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
     preflight = (ROOT / "tools/preflight_all.py").read_text(encoding="utf-8")
+    devcontainer = (ROOT / ".devcontainer/devcontainer.json").read_text(encoding="utf-8")
 
     # Every external provider must delegate to the exact same repository-owned build contract.
     for name, text in data.items():
@@ -137,8 +138,10 @@ def main() -> None:
     require(data["appcircle"], "AC_GIT_COMMIT", "Appcircle commit evidence")
     require(data["appcircle"], "AC_GIT_BRANCH", "Appcircle branch evidence")
 
-    # Supply-chain hardening: containerized providers with digest-capable config use the reviewed immutable image.
+    # Supply-chain hardening: every digest-capable containerized path, including
+    # Codespaces (the first failover target), must use the same reviewed immutable image.
     digest = "saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754"
+    require(devcontainer, digest, "codespaces pinned Android SDK image")
     for name in ("circleci", "buildkite", "gitlab", "semaphore"):
         require(data[name], digest, f"{name} pinned Android SDK image")
 
@@ -150,7 +153,7 @@ def main() -> None:
             if token in lowered:
                 fail(f"{name}: duplicated build logic detected: {token}")
 
-    print("FAILOVER CONFIG PASS: external providers share canonical build; candidate auto-queues on trusted zero-cost self-hosted runner; verified Gradle 8.13 self-bootstraps; local/self-hosted shares exact-source preflight + APK/AAB verifier; detached/dirty/signing boundaries fail closed")
+    print("FAILOVER CONFIG PASS: external providers share canonical build; Codespaces + digest-capable container paths pin the reviewed immutable Android image; candidate auto-queues on trusted zero-cost self-hosted runner; verified Gradle 8.13 self-bootstraps; local/self-hosted shares exact-source preflight + APK/AAB verifier; detached/dirty/signing boundaries fail closed")
 
 
 if __name__ == "__main__":
