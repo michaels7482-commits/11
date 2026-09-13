@@ -23,6 +23,13 @@ require(GUARD, ".commit();", "synchronous disk persistence before process loss")
 for sensitive in ("phone", "contact", "message", "oneTapContactId", "name"):
     forbid(GUARD, f'putString("{sensitive}', f"sensitive {sensitive} persistence")
 
+# Wall-clock rollback and failed stale-guard cleanup must both fail closed. A clock
+# correction after process death must never be interpreted as safe expiry.
+require(GUARD, "if (age < 0L) return 0L;", "clock rollback remains guarded")
+require(GUARD, "if (age > WINDOW_MS) {", "explicit expiry branch")
+require(GUARD, "if (!clear(context)) return 0L;", "failed expiry clear remains guarded")
+forbid(GUARD, "if (age < 0L || age > WINDOW_MS)", "clock rollback treated as ordinary expiry")
+
 # Exact one-tap launch must consult the cross-process guard before auto-dispatch.
 require(QUICK, "RecentDispatchGuard.isRecent(this)", "pre-dispatch process guard check")
 require(QUICK, "ONE_PRESS_DUPLICATE_PREVENTED=RECENT_PROCESS_GUARD", "process-guard evidence marker")
@@ -58,4 +65,4 @@ uncertain = QUICK[uncertain_start:uncertain_end]
 forbid(uncertain, "RecentDispatchGuard.clear", "guard clear during uncertain timeout")
 forbid(uncertain, "dispatchStarted = false", "retry re-arm during uncertain timeout")
 
-print("RECENT DISPATCH GUARD PASS: 45s timestamp-only guard persists synchronously; persistence failure disables direct SMS and retries require explicit/confirmed-safe paths")
+print("RECENT DISPATCH GUARD PASS: 45s timestamp-only guard persists synchronously; clock rollback/failed expiry clear fail closed; persistence failure disables direct SMS and retries require explicit/confirmed-safe paths")
