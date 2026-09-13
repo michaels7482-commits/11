@@ -11,6 +11,7 @@ def read(path):
 
 
 manifest = read("app/src/main/AndroidManifest.xml")
+launcher = read("app/src/main/java/app/lomehakim/pilot/LauncherActivity.java")
 main = read("app/src/main/java/app/lomehakim/pilot/MainActivity.java")
 home = read("app/src/main/java/app/lomehakim/pilot/HomeActivity.java")
 config = read("app/src/main/java/app/lomehakim/pilot/AppConfig.java")
@@ -51,9 +52,13 @@ quick_manifest = ""
 if 'android:name="app.lomehakim.pilot.QuickHelpActivity"' in manifest:
     quick_manifest = manifest.split('android:name="app.lomehakim.pilot.QuickHelpActivity"', 1)[1].split('/>', 1)[0]
 
+launcher_manifest = ""
+if 'android:name="app.lomehakim.pilot.LauncherActivity"' in manifest:
+    launcher_manifest = manifest.split('android:name="app.lomehakim.pilot.LauncherActivity"', 1)[1].split('</activity>', 1)[0]
+
 home_manifest = ""
 if 'android:name="app.lomehakim.pilot.HomeActivity"' in manifest:
-    home_manifest = manifest.split('android:name="app.lomehakim.pilot.HomeActivity"', 1)[1].split('</activity>', 1)[0]
+    home_manifest = manifest.split('android:name="app.lomehakim.pilot.HomeActivity"', 1)[1].split('/>', 1)[0]
 
 # Android privacy / manifest
 check("01 backup disabled", has(manifest, 'android:allowBackup="false"'))
@@ -67,10 +72,10 @@ check("08 no direct-call permission", absent(manifest, "android.permission.CALL_
 check("09 no precise location permission", absent(manifest, "android.permission.ACCESS_FINE_LOCATION"))
 check("10 no coarse location permission", absent(manifest, "android.permission.ACCESS_COARSE_LOCATION"))
 check("11 no microphone permission", absent(manifest, "android.permission.RECORD_AUDIO"))
-check("12 focused Home is the exported launcher", 'android:name="app.lomehakim.pilot.HomeActivity"' in manifest and 'android:exported="true"' in home_manifest and 'android.intent.action.MAIN' in home_manifest and 'android.intent.category.LAUNCHER' in home_manifest)
+check("12 inert launcher exported while distress Home stays internal", 'android:name="app.lomehakim.pilot.LauncherActivity"' in manifest and 'android:exported="true"' in launcher_manifest and 'android.intent.action.MAIN' in launcher_manifest and 'android.intent.category.LAUNCHER' in launcher_manifest and 'android:name="app.lomehakim.pilot.HomeActivity"' in manifest and 'android:exported="false"' in home_manifest and "new Intent(this, HomeActivity.class)" in launcher and "QuickHelpActivity" not in launcher and "ACTION_RED" not in launcher)
 check("13 quick-help activity private", 'android:name="app.lomehakim.pilot.QuickHelpActivity"' in manifest and 'android:exported="false"' in quick_manifest)
 check("14 widget receiver private", 'android:name="app.lomehakim.pilot.QuickHelpWidgetProvider"' in manifest and 'android:exported="false"' in manifest)
-check("15 static shortcut metadata wired", 'android.app.shortcuts' in manifest)
+check("15 static shortcut opens inert launcher without external RED action", 'android.app.shortcuts' in launcher_manifest and 'android:targetClass="app.lomehakim.pilot.LauncherActivity"' in shortcuts and 'android:action="android.intent.action.VIEW"' in shortcuts and 'app.lomehakim.pilot.RED' not in shortcuts)
 
 # Secure local storage
 check("16 AndroidKeyStore used", "AndroidKeyStore" in secure)
