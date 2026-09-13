@@ -5,7 +5,6 @@ ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT"
 
 DIST="${SOS_DIST_DIR:-$ROOT/dist/ci}"
-mkdir -p "$DIST"
 LOG="$DIST/build.log"
 STATUS="$DIST/status.txt"
 SOURCE_SHA="$(git rev-parse HEAD)"
@@ -22,12 +21,35 @@ EXPECTED_VERSION_NAME="1.0.0"
 EXPECTED_MIN_SDK="26"
 EXPECTED_TARGET_SDK="36"
 
+# Evidence integrity: a reused worker must never expose artifacts from an older HEAD.
+# Keep caches, but clear only candidate outputs/evidence before opening the new log.
+rm -rf "$DIST"
+rm -rf "$ROOT/app/build/outputs/apk/debug" "$ROOT/app/build/outputs/bundle/release"
+mkdir -p "$DIST"
+
 exec > >(tee "$LOG") 2>&1
 
 finalize() {
   code=$?
   trap - EXIT
   set +e
+
+  # Fail closed: partial/stale APK/AAB bytes are never published as candidate evidence.
+  if [ "$code" -eq 0 ]; then
+    if [ -s "$APK_SRC" ]; then cp "$APK_SRC" "$APK_OUT"; fi
+    if [ -s "$AAB_SRC" ]; then cp "$AAB_SRC" "$AAB_OUT"; fi
+    : > "$DIST/SHA256SUMS.txt"
+    for f in "$APK_OUT" "$AAB_OUT"; do
+      [ -s "$f" ] && sha256sum "$f" >> "$DIST/SHA256SUMS.txt"
+    done
+  else
+    rm -f "$APK_OUT" "$AAB_OUT" "$DIST/SHA256SUMS.txt"
+    rm -f "$DIST/APK_BADGING.txt" "$DIST/APK_SIGNATURE.txt" "$DIST/ARTIFACT_METADATA.txt"
+    rm -f "$DIST/NATIVE_LIBS_16KB_GATE.txt" "$DIST/ZIPALIGN_16KB.txt" "$DIST/REPRODUCIBILITY.txt"
+    rm -f "$DIST/FIRST_BUILD.apk" "$DIST/FIRST_BUILD.aab"
+  fi
+
+  printf '%s\n' "$SOURCE_SHA" > "$DIST/SOURCE_COMMIT.txt"
   {
     echo "timestamp_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "source_branch=$SOURCE_BRANCH"
@@ -36,13 +58,6 @@ finalize() {
     echo "exit_code=$code"
     if [ "$code" -eq 0 ]; then echo "result=PASS"; else echo "result=FAIL"; fi
   } > "$STATUS"
-  if [ -s "$APK_SRC" ]; then cp "$APK_SRC" "$APK_OUT"; fi
-  if [ -s "$AAB_SRC" ]; then cp "$AAB_SRC" "$AAB_OUT"; fi
-  : > "$DIST/SHA256SUMS.txt"
-  for f in "$APK_OUT" "$AAB_OUT"; do
-    [ -s "$f" ] && sha256sum "$f" >> "$DIST/SHA256SUMS.txt"
-  done
-  printf '%s\n' "$SOURCE_SHA" > "$DIST/SOURCE_COMMIT.txt"
   exit "$code"
 }
 trap finalize EXIT
