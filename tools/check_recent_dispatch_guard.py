@@ -16,45 +16,46 @@ def forbid(text: str, needle: str, label: str) -> None:
         raise SystemExit(f"RECENT DISPATCH GUARD FAIL: forbidden {label}: {needle}")
 
 
-# Guard state is intentionally tiny and non-sensitive: wall + monotonic timing anchors
-# plus Android's boot counter, all committed atomically before direct SMS.
+# New guard state is intentionally tiny and non-sensitive: one monotonic timestamp
+# plus Android's boot counter. The legacy wall timestamp is read/removed only.
 require(GUARD, "static final long WINDOW_MS = 45_000L", "normal 45-second window")
 require(GUARD, "static final long REBOOT_GUARD_MS = 5 * 60_000L", "bounded reboot window")
-require(GUARD, 'KEY_LAST_STARTED_AT = "last_started_at_epoch_ms"', "wall timing anchor")
+require(GUARD, 'LEGACY_KEY_LAST_STARTED_AT = "last_started_at_epoch_ms"', "legacy wall key")
 require(GUARD, 'KEY_LAST_STARTED_ELAPSED = "last_started_at_elapsed_ms"', "monotonic timing anchor")
 require(GUARD, 'KEY_LAST_STARTED_BOOT_COUNT = "last_started_boot_count"', "boot identity anchor")
 require(GUARD, "Settings.Global.BOOT_COUNT", "Android boot counter source")
 require(GUARD, "SystemClock.elapsedRealtime()", "monotonic Android clock")
 require(GUARD, "if (bootCount < 0) return false;", "record fail-closed when boot identity unavailable")
-require(GUARD, ".putLong(KEY_LAST_STARTED_AT, System.currentTimeMillis())", "wall anchor persistence")
+require(GUARD, ".remove(LEGACY_KEY_LAST_STARTED_AT)", "legacy wall value removed on new record/clear")
 require(GUARD, ".putLong(KEY_LAST_STARTED_ELAPSED, SystemClock.elapsedRealtime())", "monotonic anchor persistence")
 require(GUARD, ".putInt(KEY_LAST_STARTED_BOOT_COUNT, bootCount)", "boot counter persistence")
-require(GUARD, ".remove(KEY_LAST_STARTED_AT)", "wall anchor clear")
 require(GUARD, ".remove(KEY_LAST_STARTED_ELAPSED)", "monotonic anchor clear")
 require(GUARD, ".remove(KEY_LAST_STARTED_BOOT_COUNT)", "boot counter clear")
 require(GUARD, ".commit();", "synchronous atomic persistence")
+require(GUARD.count(".putLong(") == 1, "exactly one persisted long timing anchor")
+require(GUARD.count(".putInt(") == 1, "exactly one persisted boot counter")
+forbid(GUARD, ".putLong(LEGACY_KEY_LAST_STARTED_AT", "new wall-clock persistence")
 for forbidden_storage in ("putString(", "putStringSet(", "putFloat(", "putBoolean("):
     forbid(GUARD, forbidden_storage, "non-timing duplicate-guard persistence")
-require(GUARD.count(".putLong(") == 2, "exactly two persisted long timing anchors")
-require(GUARD.count(".putInt(") == 1, "exactly one persisted boot counter")
 
-# Same-boot expiry must be based on monotonic elapsed time and a matching Android boot id.
+# Same-boot expiry must be based only on monotonic elapsed time and matching boot id.
 require(GUARD, "if (bootNow < 0) return 0L;", "read-time fail-closed boot identity")
 require(GUARD, "if (bootNow == bootThen)", "verified same-boot branch")
 require(GUARD, "if (elapsedNow < elapsedThen) return 0L;", "impossible monotonic rollback fail-closed")
 require(GUARD, "long elapsedAge = elapsedNow - elapsedThen;", "monotonic age calculation")
 require(GUARD, "if (elapsedAge > WINDOW_MS)", "monotonic normal expiry")
-require(GUARD, "Wall-clock jumps", "wall-clock-jump rationale")
+require(GUARD, "wall-clock changes cannot shorten or extend", "wall-clock independence rationale")
 
-# A different boot is proven by Android's boot counter. Reboot uncertainty uses a short
-# conservative wall-time grace; negative/uncertain wall time remains guarded.
-require(GUARD, "long wallAgeAfterReboot = System.currentTimeMillis() - wallThen;", "reboot fallback age")
-require(GUARD, "wallAgeAfterReboot < 0L || wallAgeAfterReboot <= REBOOT_GUARD_MS", "reboot/rollback fail-closed")
+# After a proven reboot, current-boot uptime controls the bounded conservative grace.
+# No wall-clock value may decide expiry of new guard state.
+require(GUARD, "if (elapsedNow <= REBOOT_GUARD_MS) return 0L;", "reboot grace based on current uptime")
+require(GUARD, "Ignore wall time", "reboot wall-clock independence rationale")
 require(GUARD, "if (!clear(context)) return 0L;", "failed expiry clear remains guarded")
 
-# Legacy wall-only state from old development builds stays fail-closed on rollback.
-require(GUARD, "long legacyAge = System.currentTimeMillis() - wallThen;", "legacy wall-only migration path")
-require(GUARD, "if (legacyAge < 0L) return 0L;", "legacy clock rollback remains guarded")
+# Legacy development state may still be read once for safe migration, but never rewritten.
+require(GUARD, "long legacyThen = p.getLong(LEGACY_KEY_LAST_STARTED_AT, 0L);", "legacy migration read")
+require(GUARD, "long legacyAge = System.currentTimeMillis() - legacyThen;", "legacy-only wall age")
+require(GUARD, "if (legacyAge < 0L) return 0L;", "legacy rollback fail-closed")
 require(GUARD, "if (legacyAge > WINDOW_MS)", "legacy bounded expiry")
 
 # Exact one-tap launch must consult and persist the cross-process guard before auto-dispatch.
@@ -103,4 +104,4 @@ require(resend, "ONE_PRESS_EXPLICIT_RESEND_REQUESTED=1", "explicit resend eviden
 require(resend, "launchCombinedHelp(contact, config.oneTapMessage)", "explicit resend through guarded combined path")
 forbid(resend, "RecentDispatchGuard.clear(this)", "unguarded gap before explicit resend")
 
-print("RECENT DISPATCH GUARD PASS: verified boot identity + monotonic timing resist wall-clock changes; reboot uncertainty and unavailable boot identity fail closed; explicit resend remains user-controlled")
+print("RECENT DISPATCH GUARD PASS: current guard state is wall-clock-free, boot-aware and monotonic; reboot grace and unavailable boot identity fail closed; explicit resend remains user-controlled")
