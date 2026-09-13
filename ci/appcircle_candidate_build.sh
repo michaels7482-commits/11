@@ -12,13 +12,14 @@ fi
 : "${AC_GIT_BRANCH:?APPCIRCLE_FAIL: AC_GIT_BRANCH is required}"
 
 case "$AC_GIT_BRANCH" in
-  candidate/sos-integrated-2026-09-12|build/sos-rc-*) ;;
+  build/sos-rc-*) ;;
   *)
-    echo "APPCIRCLE_FAIL: unapproved branch '$AC_GIT_BRANCH'" >&2
+    echo "APPCIRCLE_FAIL: P4 builder accepts frozen RC branches only; got '$AC_GIT_BRANCH'" >&2
     exit 82
     ;;
 esac
 
 export SOS_VERIFY_REPRODUCIBLE=1
+export SOS_REQUIRE_FROZEN_RC=1
 bash ci/assert_provider_checkout.sh
 exec bash ci/android_candidate_build.sh
