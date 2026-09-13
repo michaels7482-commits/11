@@ -2,7 +2,9 @@ name: verify-self-hosted-zero-cost
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - 'candidate/sos-integrated-2026-09-12'
   workflow_dispatch:
     inputs:
       mode:
@@ -39,6 +41,11 @@ jobs:
         shell: powershell
         run: |
           $mode = 'all'
+          if ('${{ github.event_name }}' -eq 'push' -and '${{ github.ref_name }}' -eq 'candidate/sos-integrated-2026-09-12') {
+            # Candidate pushes need fast real artifact evidence without requiring
+            # an already-running emulator on the trusted Windows machine.
+            $mode = 'build'
+          }
           if ('${{ github.event_name }}' -eq 'workflow_dispatch' -and '${{ inputs.mode }}') {
             $mode = '${{ inputs.mode }}'
           }
@@ -83,6 +90,10 @@ jobs:
           New-Item -ItemType Directory -Force -Path $archive | Out-Null
           if (Test-Path artifacts/local-ci) {
             Copy-Item artifacts/local-ci\sos-local-ci-*.json $archive -Force -ErrorAction SilentlyContinue
+            Get-ChildItem artifacts/local-ci -Directory -Filter 'artifacts-*' |
+              Sort-Object LastWriteTime -Descending |
+              Select-Object -First 1 |
+              ForEach-Object { Copy-Item $_.FullName $archive -Recurse -Force }
           }
           if (Test-Path app\build\reports\lint-results-debug.html) {
             Copy-Item app\build\reports\lint-results-debug.html $archive -Force
@@ -90,9 +101,13 @@ jobs:
           if (Test-Path app\build\outputs\apk\debug\app-debug.apk) {
             Copy-Item app\build\outputs\apk\debug\app-debug.apk $archive -Force
           }
+          if (Test-Path app\build\outputs\bundle\release\app-release.aab) {
+            Copy-Item app\build\outputs\bundle\release\app-release.aab $archive -Force
+          }
           Write-Host "Evidence preserved locally at $archive"
 
 # Deliberately no pull_request trigger: a trusted self-hosted machine must not
-# execute untrusted PR code automatically. PR/branch verification stays local/manual.
+# execute untrusted PR code automatically. Candidate pushes are owner-controlled
+# and use only the trusted self-hosted runner, so they consume zero hosted minutes.
 # Deliberately no artifact upload during quota recovery. Evidence stays on the
 # trusted runner and can be reconciled into canonical project truth after review.
