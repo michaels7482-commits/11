@@ -1,11 +1,11 @@
 workflows:
   sos-android-candidate:
-    name: SOS Android candidate
+    name: SOS Android reproducible candidate
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
       vars:
-        SOS_VERIFY_REPRODUCIBLE: "0"
+        SOS_VERIFY_REPRODUCIBLE: "1"
     triggering:
       events:
         - push
@@ -29,7 +29,7 @@ workflows:
       - name: Verify exact provider checkout
         script: |
           bash ci/assert_provider_checkout.sh
-      - name: Build exact SOS candidate
+      - name: Build exact reproducible SOS candidate
         script: |
           bash ci/android_candidate_build.sh
     artifacts:
