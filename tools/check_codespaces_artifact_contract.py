@@ -32,10 +32,20 @@ def main() -> None:
         "REPRODUCIBILITY.txt",
         "SOURCE_COMMIT.txt",
         "BUILD_STATUS.txt",
+        "BUILD_LOG.txt",
         "SHA256SUMS.txt",
     )
     for name in required_evidence:
         require(name in publish, f"artifact branch does not preserve {name}")
+
+    require('BUILD_LOG="$DIST/build.log"' in publish,
+            "publisher must bind BUILD_LOG.txt to the canonical build.log source")
+    require('cp "$BUILD_LOG" BUILD_LOG.txt' in publish,
+            "publisher must copy the required build log unconditionally")
+    require('cp "$DIST/build.log" BUILD_LOG.txt 2>/dev/null || true' not in publish,
+            "build log must not be optional or silently omitted")
+    require('build_log=BUILD_LOG.txt' in publish,
+            "artifact manifest must identify the required build log")
 
     require('"schemaVersion": 3' in publish, "publisher does not require verification schemaVersion 3")
     require('"buildToolsVersion": "36.0.0"' in publish, "publisher does not require Build Tools 36.0.0")
@@ -80,7 +90,7 @@ def main() -> None:
     require('ARTIFACT_BRANCH="artifacts/sos-codespaces-$SOURCE_SHA"' in dev,
             "Codespaces worker must report the exact immutable per-SHA artifact branch")
 
-    print("CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; canonical final outputs; full evidence; schema/build-tools/16KB/unsigned state revalidated; hashlib; immutable per-SHA no-force publication")
+    print("CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; canonical final outputs; mandatory build log; full evidence; schema/build-tools/16KB/unsigned state revalidated; hashlib; immutable per-SHA no-force publication")
 
 
 if __name__ == "__main__":
