@@ -109,6 +109,18 @@ public class OneTapSetupActivity extends Activity {
             finish();
             return;
         }
+
+        // Prove calm-time readiness before persisting one-tap. Emergency dispatch uses
+        // this same canonicalizer, so setup must never claim "active" for a target that
+        // would later fail closed because of an ambiguous number, extension, pause or wait.
+        String canonicalPhone = PhoneTargetCanonicalizer.canonicalize(contact.phone);
+        if (canonicalPhone.isEmpty()) {
+            pendingContactName = "";
+            Toast.makeText(this, "המספר של " + contact.name + " אינו חד־משמעי ל־SOS בלחיצה אחת. ערוך/י אותו למספר ישראלי רגיל או למספר בינלאומי עם קידומת מדינה, בלי שלוחה או השהיה.", Toast.LENGTH_LONG).show();
+            chooseTarget(config.contactsFor(MainActivity.Level.RED));
+            return;
+        }
+
         if (!config.setOneTapContact(contact.id)) {
             Toast.makeText(this, "לא הצלחתי לשמור את יעד ה־SOS. נסה שוב.", Toast.LENGTH_LONG).show();
             finish();
