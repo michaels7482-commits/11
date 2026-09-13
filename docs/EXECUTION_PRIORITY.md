@@ -7,12 +7,13 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-11b625c803cbc78f2af92980a35b586021311acb` / `11b625c803cbc78f2af92980a35b586021311acb`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-095ea86921828c106214b5ab177c3ce6e49e638a` / `095ea86921828c106214b5ab177c3ce6e49e638a`.
 - זהו full-SHA immutable RC.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
-- RC `36110e5d...` הוחלף כי idempotent Codespaces publication אימת source/status/reproducibility ואת bytes של APK/AAB אבל לא חייב את כל סט הראיות הלא-ריק על artifact branch קיים. ה-RC הנוכחי מחייב complete nonempty remote evidence, כולל `BUILD_LOG.txt`, manifest, hashes, badging/signature/metadata/16KB/reproducibility ושני ה-artifacts, לפני idempotent PASS, ונועל זאת ב-static gate.
+- RC `11b625c8...` הוחלף כי complete nonempty evidence לבדו לא הוכיח שהראיות הקיימות עקביות עם bytes של ה-APK/AAB. ה-RC הנוכחי מפרש מחדש remote verification JSON, בודק SHA256SUMS מול הארטיפקטים, מחייב build-log PASS marker עם exact source SHA ו-BUILD_STATUS source binding, ונכשל-סגור על כל inconsistency.
+- RC `36110e5d...` הוחלף כי idempotent Codespaces publication אימת source/status/reproducibility ואת bytes של APK/AAB אבל לא חייב את כל סט הראיות הלא-ריק על artifact branch קיים. ה-RC הבא חייב complete nonempty remote evidence לפני idempotent PASS.
 - RC `30138b81...` הוחלף כי process-resilient SMS failure callback דיווח `RETRY_GUARD_CLEARED=1` בלי לבדוק אם synchronous clear באמת נשמר. ה-RC הנוכחי בודק את תוצאת ה-clear, מדווח success/failure באופן אמין, ונועל זאת ב-gate ייעודי; אין auto-retry.
 - RC `08c1ccae...` נפסל כי clock rollback ב-RecentDispatchGuard טופל כ-expiry רגיל ועלול היה לפתוח חלון duplicate SMS אחרי process death; ה-RC הנוכחי נכשל-סגור גם על clock rollback וגם על כשל clear של guard שפג תוקף.
 - RC `33d9379...` הוחלף כי Codespaces publisher אפשר build log אופציונלי למרות חוזה P4; ה-RC הנוכחי מחייב `BUILD_LOG.txt` לא-ריק ונועל זאת ב-gate. runtime לא השתנה.
@@ -43,9 +44,9 @@
 
 ## P3 — Static gates
 - שער יחיד: `python3 tools/preflight_all.py`.
-- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence + clock rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory build-log publication, complete nonempty evidence on existing immutable artifact branch before idempotent PASS, reproducible active failovers, proven pinned Android36/BuildTools36/JDK17 image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence + clock rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory build-log publication, complete nonempty + internally consistent evidence on existing immutable artifact branch before idempotent PASS, reproducible active failovers, proven pinned Android36/BuildTools36/JDK17 image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 - `check_failover_configs.py` ו-`check_toolchain_contract.py` אוסרים את ה-image הישן, shared artifact branch, force-push ו-first-match artifacts.
-- `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` ממקור `$DIST/build.log`, אוסר silent optional copy, ומחייב complete nonempty remote evidence verification במסלול idempotent.
+- `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` ממקור `$DIST/build.log`, אוסר silent optional copy, ומחייב complete nonempty + content-consistent remote evidence verification במסלול idempotent.
 - `check_recent_dispatch_guard.py` מחייב clock rollback ו-expiry-clear failure fail-closed.
 - `check_sms_receiver_evidence.py` מחייב checked clear result, truthful clear-success/clear-failure evidence ואוסר send/retry מתוך callback receiver.
 
@@ -63,7 +64,7 @@
 - Android bootstrap נשאר fail-closed fallback בלבד; אין קבלת רישיונות שקטה.
 - Codespaces artifact branch immutable per full SHA; force-push אסור.
 - Codespaces publication נפסל אם `build.log` חסר/ריק; published branch חייב לכלול `BUILD_LOG.txt`.
-- אם artifact branch לאותו SHA כבר קיים, idempotent PASS מותר רק אחרי complete nonempty evidence check, binding ל-SHA הנכון, reproducibility PASS והשוואת APK/AAB byte-for-byte ל-build המקומי המאומת.
+- אם artifact branch לאותו SHA כבר קיים, idempotent PASS מותר רק אחרי complete nonempty evidence check, binding ל-SHA הנכון, remote verification JSON + SHA256SUMS + build-log content consistency, reproducibility PASS והשוואת APK/AAB byte-for-byte ל-build המקומי המאומת.
 - Build + shared verifier: Build Tools 36.0.0 exact; aapt2/apksigner/zipalign חובה.
 - `ARTIFACT_VERIFICATION.json`: schemaVersion 3, buildToolsVersion=36.0.0, zipalign16k=PASS, aabSignatureState=UNSIGNED_VERIFIED, playUploadReady=false.
 - Candidate AAB נפסל אם קיימים JAR signature entries תחת `META-INF`.
