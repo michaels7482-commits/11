@@ -8,6 +8,7 @@ SOURCE_SHA="$(git rev-parse HEAD)"
 SHORT_SHA="${SOURCE_SHA:0:12}"
 DIST="$ROOT/dist/codespace"
 BUNDLE="$ROOT/SOS_ANDROID_BUILD_${SHORT_SHA}.zip"
+ARTIFACT_BRANCH="artifacts/sos-codespaces-$SOURCE_SHA"
 
 # Codespaces is a build worker only. It must never commit or push generated
 # evidence back to the canonical candidate branch, because that would change
@@ -20,6 +21,7 @@ export SOS_VERIFY_REPRODUCIBLE="${SOS_VERIFY_REPRODUCIBLE:-0}"
 
 printf '\n===== Codespaces exact-SHA candidate =====\n'
 printf 'source_sha=%s\n' "$SOURCE_SHA"
+printf 'artifact_branch=%s\n' "$ARTIFACT_BRANCH"
 
 bash ci/android_candidate_build.sh
 
@@ -28,11 +30,11 @@ bash ci/android_candidate_build.sh
 python3 -m zipfile -c "$BUNDLE" "$DIST"
 test -s "$BUNDLE"
 
-# Publish only verified candidate evidence to an isolated artifact-only branch.
-# The helper is fail-closed and may push only to artifacts/sos-codespaces.
+# Publish only verified candidate evidence to an immutable artifact-only branch
+# named from the complete source SHA. A stale worker cannot overwrite a newer build.
 bash ci/publish_codespaces_artifacts.sh
 
 printf '\nCODESPACES_BUILD_PASS source_sha=%s\n' "$SOURCE_SHA"
 printf 'bundle=%s\n' "$BUNDLE"
-printf 'artifact_branch=artifacts/sos-codespaces\n'
+printf 'artifact_branch=%s\n' "$ARTIFACT_BRANCH"
 printf 'Canonical source branch was not mutated by the build.\n'
