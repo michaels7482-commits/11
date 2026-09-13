@@ -15,8 +15,8 @@
 - מהם בלבד נגזר ה-BUILD TARGET/RC הקפוא החי. אין להעדיף SHA ישן מהשיחה או מהמסמך הזה.
 
 ## BUILD TARGET בזמן עדכון המסמך
-- Branch: `build/sos-rc-2026-09-13-99bf95d56a1a95f6c5ad82e30883a12221ed6084`
-- SHA: `99bf95d56a1a95f6c5ad82e30883a12221ed6084`
+- Branch: `build/sos-rc-2026-09-13-08c1ccae072fd87ff449e0d1518439f19fd2822d`
+- SHA: `08c1ccae072fd87ff449e0d1518439f19fd2822d`
 
 אם Release Truth עבר ל-RC חדש יותר — החדש גובר אוטומטית.
 
@@ -29,7 +29,7 @@
 ## מסלול ראשון ב-WORK — Codespaces
 השתמש בקישור החי שב-`docs/CODESPACES_ONE_CLICK_HE.md`. בזמן עדכון מסמך זה:
 
-`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-99bf95d56a1a95f6c5ad82e30883a12221ed6084?quickstart=1`
+`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-08c1ccae072fd87ff449e0d1518439f19fd2822d?quickstart=1`
 
 אם מופיע Create codespace ללא דרישת כרטיס/תשלום:
 1. לחץ Create codespace.
@@ -53,6 +53,7 @@ Codespaces דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה. אחרי PA
 - APK אמיתי ולא ריק
 - AAB אמיתי ולא ריק
 - `REPRODUCIBILITY_PASS=1`
+- `BUILD_LOG.txt` קיים ולא-ריק ומקורו ב-`build.log`; publisher מסרב publication אם הוא חסר
 - SHA256 לשניהם
 - package `app.lomehakim.sos`
 - versionCode `10000`
