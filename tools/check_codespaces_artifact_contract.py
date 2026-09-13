@@ -74,6 +74,26 @@ def main() -> None:
     require('immutable_per_sha=1' in publish,
             "artifact manifest must declare immutable per-SHA publication")
 
+    # Repeat builds for the same exact SHA must be safe. If the immutable branch
+    # already exists, it is accepted only after source/status/reproducibility and
+    # the remote APK/AAB bytes are re-verified against the current local outputs.
+    require('git ls-remote --exit-code --heads origin "refs/heads/$ARTIFACT_BRANCH"' in publish,
+            "publisher must detect an already-published immutable SHA branch")
+    require('git fetch --no-tags origin "refs/heads/$ARTIFACT_BRANCH:$REMOTE_TRACKING_REF"' in publish,
+            "publisher must fetch existing immutable evidence for verification")
+    require('REMOTE_APK_SHA=' in publish and 'REMOTE_AAB_SHA=' in publish,
+            "publisher must hash the already-published APK/AAB bytes")
+    require('[ "$REMOTE_APK_SHA" = "$LOCAL_APK_SHA" ]' in publish,
+            "existing remote APK must equal the current reproducible APK bytes")
+    require('[ "$REMOTE_AAB_SHA" = "$LOCAL_AAB_SHA" ]' in publish,
+            "existing remote AAB must equal the current reproducible AAB bytes")
+    require('CODESPACES_ARTIFACT_ALREADY_EXISTS_VERIFIED' in publish,
+            "verified duplicate publication must terminate successfully and explicitly")
+    require('ARTIFACT_PUBLISH_COLLISION_FAIL' in publish,
+            "mismatched existing immutable evidence must fail closed")
+    require('idempotent_publication=1' in publish,
+            "artifact manifest must declare idempotent publication semantics")
+
     require('SOS_VERIFY_REPRODUCIBLE="${SOS_VERIFY_REPRODUCIBLE:-1}"' in dev,
             "Codespaces must request reproducibility in its one-click default path")
     require('reproducibility_requested=1' in publish,
@@ -90,7 +110,7 @@ def main() -> None:
     require('ARTIFACT_BRANCH="artifacts/sos-codespaces-$SOURCE_SHA"' in dev,
             "Codespaces worker must report the exact immutable per-SHA artifact branch")
 
-    print("CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; canonical final outputs; mandatory build log; full evidence; schema/build-tools/16KB/unsigned state revalidated; hashlib; immutable per-SHA no-force publication")
+    print("CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; canonical final outputs; mandatory build log; full evidence; immutable per-SHA no-force publication; duplicate same-SHA runs are byte-verified idempotently")
 
 
 if __name__ == "__main__":
