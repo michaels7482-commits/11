@@ -26,6 +26,14 @@ def main() -> None:
 
     require('static String canonicalize(String raw)' in helper,
             "canonicalizer entrypoint missing")
+    require('trimmed.matches("[0-9+().\\\\-\\\\s]+")' in helper,
+            "phone canonicalizer must allow only ordinary visual phone formatting")
+    require("int plus = trimmed.indexOf('+');" in helper,
+            "plus-sign position must be checked")
+    require("plus != 0 || trimmed.indexOf('+', 1) >= 0" in helper,
+            "plus must appear at most once and only at the start")
+    require('Extension/pause/wait syntax is rejected' in helper,
+            "extension/pause/wait rejection must remain explicit")
     require('digits.startsWith("00")' in helper,
             "explicit 00 international prefix must be supported")
     require('trimmed.startsWith("+")' in helper,
@@ -104,7 +112,7 @@ def main() -> None:
     require('"972" + d.substring(1)' not in quick,
             "QuickHelp must not keep a second country-normalization implementation")
 
-    print("PHONE TARGET CANONICALIZATION PASS: one fail-closed canonical endpoint is selected before the duplicate guard, frozen into direct-SMS callback state, and reused by post-dispatch fallbacks")
+    print("PHONE TARGET CANONICALIZATION PASS: extension/pause syntax fails closed; one canonical endpoint is selected before the guard, frozen into callback state, and reused by all fallbacks")
 
 
 if __name__ == "__main__":
