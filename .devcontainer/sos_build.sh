@@ -5,8 +5,8 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
 DRIVER_SHA="$(git rev-parse HEAD)"
-TARGET_SHA="6268bffef46153f6d8f4009362098e48e9ff97bd"
-TARGET_REF="build/sos-rc-2026-09-13-6268bff"
+TARGET_SHA="81af875c04ef0e4342820c6f9415ee8ec52c1f3b"
+TARGET_REF="build/sos-rc-2026-09-13-81af875"
 SHORT_SHA="${TARGET_SHA:0:12}"
 DIST="$ROOT/dist/codespace"
 BUNDLE="$ROOT/SOS_ANDROID_BUILD_${SHORT_SHA}.zip"
@@ -27,8 +27,6 @@ printf 'artifact_dir=%s\n' "$DIST"
 
 bash ci/run_frozen_rc_driver.sh
 
-# Fail closed if the canonical build did not place its complete evidence in the
-# exact directory that the bundler/publisher will consume.
 test -s "$DIST/status.txt" || { echo "CODESPACES_BUILD_FAIL: missing status.txt in $DIST" >&2; exit 101; }
 test -s "$DIST/SOURCE_COMMIT.txt" || { echo "CODESPACES_BUILD_FAIL: missing SOURCE_COMMIT.txt in $DIST" >&2; exit 102; }
 test -s "$DIST/SHA256SUMS.txt" || { echo "CODESPACES_BUILD_FAIL: missing SHA256SUMS.txt in $DIST" >&2; exit 103; }
@@ -43,7 +41,6 @@ test -s "$AAB" || { echo "CODESPACES_BUILD_FAIL: AAB missing from canonical arti
   sha256sum -c SHA256SUMS.txt
 )
 
-# Bundle only the verified evidence directory; publisher consumes the same DIST.
 python3 -m zipfile -c "$BUNDLE" "$DIST"
 test -s "$BUNDLE" || { echo "CODESPACES_BUILD_FAIL: evidence bundle was not created" >&2; exit 108; }
 
