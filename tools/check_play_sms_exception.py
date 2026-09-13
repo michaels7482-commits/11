@@ -65,16 +65,25 @@ def main() -> None:
     require(privacy, "האפליקציה אינה שולחת WhatsApp אוטומטית בשם המשתמש", "privacy no-auto-WhatsApp truth")
     require(privacy, "האפליקציה אינה בוחרת נמען אחר", "privacy exact-recipient fallback")
 
-    # Submission packet must identify the official physical-safety/emergency-alert exception
-    # and give reviewers the exact behavior they will see in the submitted build.
+    # The current Play policy permits an exception for physical-safety/emergency SMS only
+    # when the restricted permission is critical core functionality and no alternative
+    # provides the same core capability. Our fallback channels are intentionally weaker:
+    # SMS Intent/WhatsApp require extra user interaction and therefore do not reproduce
+    # the one-press direct emergency SMS capability.
     require(decl, "Physical safety / emergency alerts to send SMS", "official exception category")
+    require(decl, "פונקציונליות ליבה של האפליקציה ואין חלופה שנותנת את אותה יכולת בזמן חירום", "no-equivalent-alternative policy rationale")
+    require(decl, "without requiring the user to complete additional SMS UI steps at the moment of distress", "why direct SMS is core")
+    require(decl, "therefore does not provide the same direct-SMS one-press capability", "SMS Intent is not equivalent")
+    require(decl, "does not replace the direct SMS capability because WhatsApp still requires the user’s final send action", "WhatsApp is not equivalent")
     require(decl, "Permissions Declaration Form", "Play permissions declaration workflow")
     require(decl, "in the same user action, opens WhatsApp to the same contact with the same message prefilled", "English reviewer one-press truth")
     require(decl, "WhatsApp retains the final send action under the user’s control", "English reviewer WhatsApp user control")
     require(decl, "סרטון חובה לבודק Google Play", "reviewer demo evidence")
     require(decl, "WhatsApp עדיין משאיר את פעולת \"שלח\" בידי המשתמש", "review script WhatsApp user control")
+    require(decl, "https://support.google.com/googleplay/android-developer/answer/10208820", "official SMS policy source")
+    require(decl, "https://support.google.com/googleplay/android-developer/answer/9214102", "official declaration-process source")
 
-    print("PLAY SMS GATE PASS: SEND_SMS and same-target WhatsApp prefill are narrow, exact-target, consistently disclosed, and reviewer-ready")
+    print("PLAY SMS GATE PASS: SEND_SMS is narrow exact-target emergency core functionality; fallback channels are explicitly non-equivalent; declaration/video evidence is reviewer-ready")
 
 
 if __name__ == "__main__":
