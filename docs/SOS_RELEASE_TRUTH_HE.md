@@ -10,7 +10,8 @@
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-2f7488a33ceea6a96c7137765b267ee82b5de3b7`
 - exact SHA: `2f7488a33ceea6a96c7137765b267ee82b5de3b7`
-- זהו full-SHA immutable RC. אין להזיז RC קפוא; סיכון מוצר/אבטחה/פרובננס מהותי → מתקנים candidate → יוצרים RC חדש.
+- זהו full-SHA immutable RC. אין להזיז RC קפוא; סיכון מוצר/אבטחה/פרובננס מהותי בתוך bytes/חוזה הבנייה של ה-RC → מתקנים candidate → יוצרים RC חדש.
+- שינוי controller חיצוני שמבצע fresh resolution ובונה את ה-RC ב-worktree מבודד אינו נכנס ל-bytes של המוצר ואינו מזיז את ה-RC.
 - artifact תקף רק אם `SOURCE_COMMIT.txt` והראיות קושרים בדיוק ל-SHA הקפוא שנבנה בפועל.
 - לפני כל עבודה יש למשוך HEAD/refs טריים; אין להסתמך על SHA ישן מהשיחה.
 
@@ -104,13 +105,15 @@ PASS דורש באותה ריצה ובאותו SHA:
 
 - אין עדיין APK/AAB מאומתים ל-RC הנוכחי ולכן אסור להכריז P4 PASS.
 - GitHub-hosted על `2f7488a3...` הסתיים לפני הקצאת runner: `steps=[]`, `runner_id=0`, ללא artifact. סיווג: Infrastructure/Quota בלבד, לא code failure.
-- self-hosted verification על אותו SHA נותר queued ללא runner בזמן הסנכרון; הוא אינו נחשב execution evidence עד שהוקצה runner ובוצעו steps.
+- ה-self-hosted workflow הישן נפסל כ-P4 controller: הוא היה מפעיל `tools/local_ci.ps1` על ה-candidate, ללא reproducibility קנוני וללא artifact ניתן לאחזור.
+- ה-controller תוקן כך שהוא קורא fresh source of truth, בונה את ה-full-SHA RC ב-worktree מבודד דרך `tools/local_p4_windows.ps1` → `ci/android_candidate_build.sh`, מאמת PASS/reproducibility/schema 3 ומעלה artifact immutable ששמו כולל `SOURCE_COMMIT`. הריצה החדשה `34768817570` נוצרה בהצלחה אך עדיין queued ללא runner/steps ולכן אינה execution evidence.
 - אין retry עיוור של אותו hosted path.
 
 ### מסלולי P4 מאושרים
 
 - Codespaces / CircleCI / Buildkite / Codemagic / Appcircle / Semaphore: frozen-RC-only, exact SHA, same-run reproducibility, canonical build entrypoint.
 - Local Windows: `SOS_BUILD_LOCAL_WINDOWS.cmd` → `tools/local_p4_windows.ps1`; exact remote RC, detached exact-SHA worktree, Java 17, SDK 36 + Build Tools 36.0.0, signing isolation וה-build הקנוני בלבד.
+- GitHub self-hosted Windows הוא controller בלבד לאותו Local P4: candidate משמש להפעלה, אך ה-build עצמו מתבצע רק מה-RC הקפוא; artifact upload נעול ל-action SHA מלא, `if-no-files-found=error` ו-`overwrite=false`.
 - `tools/arm64_cloud_build.sh` הוא diagnostic only / NOT P4.
 - GitLab direct external private GitHub אינו במסלול Free הפעיל; Floot/Replit אינם P4 קנוניים כאשר נדרש wrapper/rewrite מתחרה.
 - אין כרטיס אשראי, אין repo ציבורי ואין החלשת gates כדי להשיג build.
