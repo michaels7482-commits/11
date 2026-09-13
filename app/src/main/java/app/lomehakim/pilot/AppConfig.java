@@ -242,7 +242,8 @@ final class AppConfig {
     SupportContact oneTapContact() {
         if (oneTapContactId == null || oneTapContactId.trim().isEmpty()) return null;
         SupportContact selected = contactById(oneTapContactId);
-        return selected != null && selected.red && emergencyTargetReady(selected) ? selected : null;
+        SupportContact redSelected = selected != null && selected.red ? selected : null;
+        return emergencyTargetReady(redSelected) ? redSelected : null;
     }
 
     boolean setOneTapContact(String contactId) {
