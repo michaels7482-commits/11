@@ -66,6 +66,16 @@ def main() -> None:
             "validated widget wrapper must delegate to internal SOS setup")
     require("QuickHelpActivity" not in WIDGET_SETUP,
             "exported widget setup must never dispatch emergency help")
+    require('STATE_INTERNAL_SETUP_STARTED = "state_internal_setup_started"' in WIDGET_SETUP,
+            "widget wrapper must persist whether internal setup already launched")
+    require("savedInstanceState.getBoolean(" in WIDGET_SETUP and "STATE_INTERNAL_SETUP_STARTED" in WIDGET_SETUP,
+            "widget wrapper must restore duplicate-prevention state")
+    require("outState.putBoolean(STATE_INTERNAL_SETUP_STARTED, internalSetupStarted)" in WIDGET_SETUP,
+            "widget wrapper must save duplicate-prevention state")
+    require("if (internalSetupStarted) return;" in WIDGET_SETUP,
+            "widget wrapper must never relaunch setup after recreation")
+    require("internalSetupStarted = true;" in WIDGET_SETUP,
+            "widget wrapper must latch before launching private setup")
 
     require("new Intent(this, HomeActivity.class)" in LAUNCHER, "launcher must only open Home")
     require("QuickHelpActivity" not in LAUNCHER, "exported launcher must never dispatch QuickHelp")
@@ -90,7 +100,7 @@ def main() -> None:
     require("launchCombinedHelp" in QUICK and "sendTextMessage" in QUICK,
             "QuickHelp remains the one-press dispatch owner")
 
-    print("ENTRYPOINT SECURITY PASS: ordinary launcher inert; SOS target setup internal; exported widget wrapper validates action+provider id; RED dispatch stays private/PendingIntent-only")
+    print("ENTRYPOINT SECURITY PASS: launcher inert; SOS setup internal; exported widget wrapper validates action+provider id and is recreation-safe; RED dispatch stays private/PendingIntent-only")
 
 
 if __name__ == "__main__":
