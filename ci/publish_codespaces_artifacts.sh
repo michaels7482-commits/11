@@ -101,6 +101,58 @@ if apk_sha not in listed or aab_sha not in listed:
 print("ARTIFACT_PUBLISH_PRECHECK_PASS schema=3 build_tools=36.0.0 zipalign16k=PASS aab_signature=UNSIGNED_VERIFIED reproducible=PASS canonical_outputs=PASS build_log=REQUIRED")
 PY
 
+# Immutable-per-SHA publication must also be idempotent. A second successful worker
+# for the same exact SHA must never overwrite the first artifact branch, but it also
+# must not fail merely because identical verified evidence already exists. Verify the
+# remote branch against the current reproducible local bytes, then return success.
+REMOTE_TRACKING_REF="refs/remotes/origin/$ARTIFACT_BRANCH"
+if git ls-remote --exit-code --heads origin "refs/heads/$ARTIFACT_BRANCH" >/dev/null 2>&1; then
+  git fetch --no-tags origin "refs/heads/$ARTIFACT_BRANCH:$REMOTE_TRACKING_REF" >/dev/null
+
+  REMOTE_SOURCE="$(git show "$REMOTE_TRACKING_REF:SOURCE_COMMIT.txt" 2>/dev/null | tr -d '\r\n' || true)"
+  REMOTE_STATUS="$(git show "$REMOTE_TRACKING_REF:BUILD_STATUS.txt" 2>/dev/null || true)"
+  REMOTE_REPRO="$(git show "$REMOTE_TRACKING_REF:REPRODUCIBILITY.txt" 2>/dev/null || true)"
+  REMOTE_MANIFEST="$(git show "$REMOTE_TRACKING_REF:ARTIFACT_MANIFEST.txt" 2>/dev/null || true)"
+
+  LOCAL_APK_SHA="$(python3 - "$APK" <<'PY'
+import hashlib, sys
+h = hashlib.sha256()
+with open(sys.argv[1], "rb") as fh:
+    for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+        h.update(chunk)
+print(h.hexdigest())
+PY
+)"
+  LOCAL_AAB_SHA="$(python3 - "$AAB" <<'PY'
+import hashlib, sys
+h = hashlib.sha256()
+with open(sys.argv[1], "rb") as fh:
+    for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+        h.update(chunk)
+print(h.hexdigest())
+PY
+)"
+  REMOTE_APK_SHA="$(git show "$REMOTE_TRACKING_REF:SOS_CURRENT_TEST.apk" 2>/dev/null | python3 -c 'import hashlib,sys; h=hashlib.sha256(); [h.update(c) for c in iter(lambda: sys.stdin.buffer.read(1024*1024), b"")]; print(h.hexdigest())' || true)"
+  REMOTE_AAB_SHA="$(git show "$REMOTE_TRACKING_REF:SOS_CURRENT_UNSIGNED_VERIFIED_TEST.aab" 2>/dev/null | python3 -c 'import hashlib,sys; h=hashlib.sha256(); [h.update(c) for c in iter(lambda: sys.stdin.buffer.read(1024*1024), b"")]; print(h.hexdigest())' || true)"
+
+  if [ "$REMOTE_SOURCE" = "$SOURCE_SHA" ] \
+    && grep -Fxq "result=PASS" <<<"$REMOTE_STATUS" \
+    && grep -Fxq "reproducibility_requested=1" <<<"$REMOTE_STATUS" \
+    && grep -Fxq "REPRODUCIBILITY_PASS=1" <<<"$REMOTE_REPRO" \
+    && grep -Fxq "source_sha=$SOURCE_SHA" <<<"$REMOTE_MANIFEST" \
+    && grep -Fxq "immutable_per_sha=1" <<<"$REMOTE_MANIFEST" \
+    && grep -Fxq "canonical_outputs=1" <<<"$REMOTE_MANIFEST" \
+    && grep -Fxq "reproducibility=PASS" <<<"$REMOTE_MANIFEST" \
+    && [ "$REMOTE_APK_SHA" = "$LOCAL_APK_SHA" ] \
+    && [ "$REMOTE_AAB_SHA" = "$LOCAL_AAB_SHA" ]; then
+    echo "CODESPACES_ARTIFACT_ALREADY_EXISTS_VERIFIED source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH immutable_per_sha=1 idempotent=PASS"
+    exit 0
+  fi
+
+  echo "ARTIFACT_PUBLISH_COLLISION_FAIL: immutable per-SHA branch already exists but does not match current verified evidence" >&2
+  exit 100
+fi
+
 PUBLISH_DIR="$(mktemp -d)"
 LOCAL_BRANCH="codespaces-artifacts-${SHORT_SHA}-$$"
 cleanup() {
@@ -175,6 +227,7 @@ reproducibility=PASS
 play_upload_ready=0
 immutable_per_sha=1
 canonical_outputs=1
+idempotent_publication=1
 EOF
 
   git add -A
@@ -187,4 +240,4 @@ EOF
   git push origin "HEAD:refs/heads/$ARTIFACT_BRANCH"
 )
 
-echo "CODESPACES_ARTIFACT_PUBLISH_PASS source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH evidence_schema=3 reproducible=1 immutable_per_sha=1 canonical_outputs=1 build_log=required"
+echo "CODESPACES_ARTIFACT_PUBLISH_PASS source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH evidence_schema=3 reproducible=1 immutable_per_sha=1 canonical_outputs=1 build_log=required idempotent=1"
