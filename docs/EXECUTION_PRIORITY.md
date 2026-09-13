@@ -7,11 +7,12 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-66e05b9f6335b40c543ae8148f2d99106fc83c12` / `66e05b9f6335b40c543ae8148f2d99106fc83c12`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-8ab50a38acbe56b17c26e7d35dd02fa0a2274d87` / `8ab50a38acbe56b17c26e7d35dd02fa0a2274d87`.
 - זהו full-SHA immutable RC.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
+- RC `66e05b9f...` הוחלף כי מסלול Windows המקומי הקיים עקף את `ci/android_candidate_build.sh` ולכן לא יכול היה לספק P4 canonical evidence. ה-RC הנוכחי מוסיף `SOS_BUILD_LOCAL_WINDOWS.cmd` + `tools/local_p4_windows.ps1`: הם קוראים את שני מקורות האמת, מאמתים remote full-SHA RC, יוצרים detached worktree מבודד, משתמשים ב-Android Studio SDK המקומי רק אם android-36 + Build Tools 36.0.0 קיימים, דורשים Java 17, מפעילים `SOS_VERIFY_REPRODUCIBLE=1` + `SOS_REQUIRE_FROZEN_RC=1`, ומאצילים לבסוף רק ל-`bash ci/android_candidate_build.sh`. אין קבלת Android SDK licenses אוטומטית; signing isolation נשמר; failure evidence נשמר מחוץ ל-worktree. `check_local_windows_p4.py` נועל את החוזה.
 - RC `bded12e6...` הוחלף לאחר Red-Team של post-dispatch fallback: ה-endpoint הקנוני נבחר לפני ה-dispatch, אך callback של SMS failure/timeout שמר את אובייקט איש הקשר הגולמי וה-fallback יכול היה לגזור מחדש יעד מ-`contact.phone`. ה-RC הנוכחי מקפיא snapshot של אותו `canonicalPhone` בתוך callback state לפני שליחת SMS; failure/timeout WhatsApp/SMS/dialer משתמשים רק ב-snapshot הקנוני. `check_phone_target_canonicalization.py` נועל זאת.
 - RC `54fbf2ed...` הוחלף כי ה-candidate השלים runtime safety מהותי: endpoint קנוני נגזר לפני duplicate-guard persistence; explicit resend אינו פותח פער לא-מוגן; וכשל synchronous clear אינו מדווח עוד כ-retry armed. הפער המאוחר יותר של post-dispatch snapshot נסגר רק ב-RC הנוכחי.
 - RC `7a23c0b1...` הוחלף כי direct SMS ו-WhatsApp לא היו קשורים לאותו endpoint קנוני: SMS השתמש במספר השמור ו-WhatsApp הפעיל normalization נפרד. מספר ישראלי מקומי 9–10 ספרות מומר ל-`+972`; international חייב `+`/`00`; bare ambiguous ו-international zero-prefix נכשלים-סגור.
@@ -49,10 +50,11 @@
 
 ## P3 — Static gates
 - שער יחיד: `python3 tools/preflight_all.py`.
-- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, canonical phone target binding + frozen post-dispatch callback endpoint, duplicate-dispatch persistence + clock rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, frozen-RC-only P4 provider binding, one-click reproducible + complete + immutable Codespaces publication, mandatory build-log publication, complete nonempty + internally consistent evidence on existing immutable artifact branch before idempotent PASS, hosted frozen-RC workflow gate, reproducible active failovers, proven pinned Android36/BuildTools36/JDK17 image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, canonical phone target binding + frozen post-dispatch callback endpoint, duplicate-dispatch persistence + clock rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, frozen-RC-only P4 provider binding, guarded local Windows/Android Studio P4 delegation, one-click reproducible + complete + immutable Codespaces publication, mandatory build-log publication, complete nonempty + internally consistent evidence on existing immutable artifact branch before idempotent PASS, hosted frozen-RC workflow gate, reproducible active failovers, proven pinned Android36/BuildTools36/JDK17 image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 - `check_phone_target_canonicalization.py` מחייב target קנוני אחד, direct-SMS callback snapshot עם אותו endpoint, ואוסר שמירת raw contact target ל-callback state.
 - `check_failover_configs.py` מחייב active P4 providers להיות frozen-RC-only.
 - `check_failover_reproducibility.py` מחייב frozen-RC mode + one-run reproducibility לכל active P4 provider.
+- `check_local_windows_p4.py` מחייב local Windows build להיות exact-RC detached worktree, signing-isolated, Java17/Android36/BuildTools36 aware, ללא auto-license acceptance, ולהאציל רק ל-build entrypoint הקנוני.
 - `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` ממקור `$DIST/build.log`, אוסר silent optional copy, ומחייב complete nonempty + content-consistent remote evidence verification במסלול idempotent.
 - `check_hosted_rc_workflow.py` מחייב hosted P4 frozen-RC-only, pinned actions, same-run reproducibility, JDK17, canonical build ו-exact-SHA evidence, והוא חלק מ-`preflight_all.py`.
 - `check_recent_dispatch_guard.py` מחייב clock rollback ו-expiry-clear failure fail-closed.
@@ -65,7 +67,8 @@
 - כל active provider מריץ קודם `ci/assert_provider_checkout.sh`.
 - כל active P4 provider חייב `SOS_REQUIRE_FROZEN_RC=1`; moving candidate branch אסור במסלול P4.
 - frozen provider checkout משתמש ב-full-SHA branch ששמו עצמו קושר ל-SHA.
-- סדר: Codespaces → GitHub-hosted-if-capacity → CircleCI → Buildkite → Codemagic → Appcircle → Semaphore → Buddy(DEFER) → provider אחר מתאים.
+- סדר: Local Windows/Android Studio worker אם זמין → Codespaces → GitHub-hosted-if-capacity → CircleCI → Buildkite → Codemagic → Appcircle → Semaphore → Buddy(DEFER) → provider אחר מתאים.
+- Local Windows/Android Studio: `SOS_BUILD_LOCAL_WINDOWS.cmd` הוא one-click wrapper בלבד. הוא אינו בונה מתוך Studio Shmidt ואינו מזיז פרויקט פתוח; הוא יוצר worktree זמני של ה-RC המדויק, משתמש ב-SDK הקיים מ-Android Studio, יוצר shims זמניים בלבד כדי לשמר את ה-build הקנוני cross-platform, ומעתיק success/failure evidence ל-`%USERPROFILE%\LO_MEHAKIM_SOS_OUTPUT\<FULL_SHA>`. אין Node.js dependency במסלול SOS זה.
 - GitLab direct CI מול GitHub external private repo אינו חלק מהמסלול Free הפעיל.
 - כל active provider דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה.
 - Linux container image קנוני: `ghcr.io/redmadrobot/android/android-sdk:36-ndk-26.2.11394342-20260805@sha256:5ba2f1b929d3792784c451ccf05ad48bcd2662d05110ef557d693148e570c6f7`.
