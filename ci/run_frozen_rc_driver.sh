@@ -16,8 +16,18 @@ trap cleanup EXIT
 rm -rf "$OUT" "$WORK"
 mkdir -p "$OUT"
 
+# Codespaces/provider clones may not contain the frozen RC object locally.
+# Fetch exactly the approved RC ref, then verify it still resolves to TARGET_SHA
+# before creating the detached build worktree.
+git -C "$DRIVER_ROOT" fetch --no-tags origin "+refs/heads/${TARGET_REF}:refs/remotes/origin/${TARGET_REF}"
+FETCHED_SHA="$(git -C "$DRIVER_ROOT" rev-parse "refs/remotes/origin/${TARGET_REF}")"
+[ "$FETCHED_SHA" = "$TARGET_SHA" ] || {
+  echo "FROZEN_DRIVER_FAIL: fetched RC $TARGET_REF resolves to $FETCHED_SHA, expected $TARGET_SHA" >&2
+  exit 80
+}
+
 git -C "$DRIVER_ROOT" cat-file -e "${TARGET_SHA}^{commit}" || {
-  echo "FROZEN_DRIVER_FAIL: target commit $TARGET_SHA is not available in checkout" >&2
+  echo "FROZEN_DRIVER_FAIL: target commit $TARGET_SHA is not available after exact RC fetch" >&2
   exit 81
 }
 
