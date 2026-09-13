@@ -12,9 +12,12 @@ $EvidenceDir = Join-Path $RepoRoot 'artifacts\local-ci'
 New-Item -ItemType Directory -Force -Path $EvidenceDir | Out-Null
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $EvidencePath = Join-Path $EvidenceDir "sos-local-ci-$Stamp.json"
+$ArtifactEvidenceDir = Join-Path $EvidenceDir "artifacts-$Stamp"
+New-Item -ItemType Directory -Force -Path $ArtifactEvidenceDir | Out-Null
 $script:Steps = @()
 $script:Status = 'PASS'
 $script:Failure = $null
+$script:ArtifactContractPassed = $false
 
 function Add-Step([string]$Name,[string]$Status,[double]$Seconds,[string]$Detail='') {
   $script:Steps += [ordered]@{ name=$Name; status=$Status; seconds=[math]::Round($Seconds,2); detail=$Detail }
@@ -56,38 +59,40 @@ function Resolve-AndroidHome {
   if (Test-Path $default) { return $default }
   return $null
 }
+function Read-ArtifactVerification {
+  $path = Join-Path $ArtifactEvidenceDir 'ARTIFACT_VERIFICATION.json'
+  if (-not (Test-Path $path)) { return $null }
+  try { return Get-Content $path -Raw | ConvertFrom-Json } catch { return $null }
+}
 function Write-Evidence {
   $head=$null; try { $head=(& git rev-parse HEAD).Trim() } catch {}
-  $apk='app\build\outputs\apk\debug\app-debug.apk'
-  $apkHash=$null; $apkSize=$null
-  if (Test-Path $apk) {
-    $apkHash=(Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant()
-    $apkSize=(Get-Item $apk).Length
-  }
+  $artifact=Read-ArtifactVerification
   $obj=[ordered]@{
-    schemaVersion=1
+    schemaVersion=2
     generatedAt=(Get-Date).ToUniversalTime().ToString('o')
     source='SOS local zero-cost CI'
     mode=$Mode
     status=$script:Status
     failure=$script:Failure
     repositoryHead=$head
-    apk=[ordered]@{ path=if(Test-Path $apk){$apk}else{$null}; sha256=$apkHash; bytes=$apkSize }
+    artifactContractPassed=$script:ArtifactContractPassed
+    artifacts=if($artifact){$artifact}else{$null}
     steps=$script:Steps
     truthBoundary=[ordered]@{
       githubHostedUsed=$false
       githubHostedMinutesUsed=0
       physicalSimPassClaimed=$false
       physicalDevicePassClaimed=$false
-      note='Local build/QA/emulator evidence does not replace real-device SIM testing.'
+      playUploadReady=$false
+      note='Local build/QA/emulator evidence does not replace real-device SIM testing or the protected signed-release path.'
     }
   }
-  $obj | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 $EvidencePath
+  $obj | ConvertTo-Json -Depth 12 | Set-Content -Encoding UTF8 $EvidencePath
   Write-Host "Evidence: $EvidencePath" -ForegroundColor Yellow
 }
 
 try {
-  Invoke-Step 'Preflight' {
+  Invoke-Step 'Toolchain preflight' {
     Require-Command git 'Install Git for Windows.'
     Ensure-GitBashPath
     Require-Command bash 'Git Bash must be installed with Git for Windows.'
@@ -108,30 +113,34 @@ try {
     $env:PYTHON_BIN='python'
   }
 
-  if ($Mode -in @('all','build','qa','emulator')) {
-    Invoke-Step 'Apply organization content' { & python tools/apply_org_config.py }
+  Invoke-Step 'Exact provider/source checkout' {
+    & bash ci/assert_provider_checkout.sh
+  }
+
+  Invoke-Step 'Canonical static product/release preflight' {
+    & python tools/preflight_all.py
   }
 
   if ($Mode -in @('all','build','qa','emulator')) {
-    Invoke-Step 'Build debug APK' { & gradle :app:assembleDebug --stacktrace }
-    Invoke-Step 'Android 16 / 16KB Java-only boundary' {
-      $apk='app\build\outputs\apk\debug\app-debug.apk'
-      if (-not (Test-Path $apk)) { throw 'Debug APK was not produced.' }
-      $gradle=Get-Content 'app\build.gradle' -Raw
-      if ($gradle -notmatch 'compileSdk\s+36') { throw 'compileSdk 36 missing.' }
-      if ($gradle -notmatch 'targetSdk\s+36') { throw 'targetSdk 36 missing.' }
-      Add-Type -AssemblyName System.IO.Compression.FileSystem
-      $zip=[IO.Compression.ZipFile]::OpenRead((Resolve-Path $apk))
-      try {
-        $native=@($zip.Entries | Where-Object { $_.FullName -match '(^|/)lib/.+\.so$' })
-        if ($native.Count -gt 0) { throw 'Native .so library detected: explicit 16KB ELF alignment review is required.' }
-      } finally { $zip.Dispose() }
+    Invoke-Step 'Build debug APK + structural release AAB' {
+      & gradle :app:assembleDebug :app:bundleRelease --stacktrace
+    }
+
+    Invoke-Step 'Shared APK/AAB artifact contract' {
+      & python tools/verify_android_candidate_artifacts.py `
+        --apk 'app\build\outputs\apk\debug\app-debug.apk' `
+        --aab 'app\build\outputs\bundle\release\app-release.aab' `
+        --evidence-dir $ArtifactEvidenceDir
+      if ($LASTEXITCODE -eq 0) { $script:ArtifactContractPassed=$true }
+    }
+
+    Invoke-Step 'Android lint debug + release' {
+      & gradle :app:lintDebug :app:lintRelease --stacktrace
     }
   }
 
   if ($Mode -in @('all','qa')) {
-    Invoke-Step 'Release/privacy/PWA gates' { & bash tools/local_qa_gates.sh }
-    Invoke-Step 'Android lint' { & gradle :app:lintDebug --stacktrace }
+    Invoke-Step 'Canonical PWA/runtime-adjacent QA' { & bash tools/local_qa_gates.sh }
   }
 
   if ($Mode -in @('all','emulator')) {
@@ -147,5 +156,9 @@ try {
 }
 
 if ($script:Status -ne 'PASS') { exit 1 }
-Write-Host "`nSOS LOCAL CI PASS ($Mode) — GitHub-hosted minutes used: 0" -ForegroundColor Green
+if ($Mode -in @('all','build','qa','emulator') -and -not $script:ArtifactContractPassed) {
+  Write-Error 'SOS LOCAL CI FAIL: artifact contract did not pass.'
+  exit 1
+}
+Write-Host "`nSOS LOCAL CI PASS ($Mode) — canonical preflight + shared artifact contract; GitHub-hosted minutes used: 0" -ForegroundColor Green
 exit 0
