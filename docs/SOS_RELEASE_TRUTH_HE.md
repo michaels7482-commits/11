@@ -9,8 +9,9 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-342bb692b2a567d6db262401452852b67629780c` ב-SHA `342bb692b2a567d6db262401452852b67629780c`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-95532d0872a8682c08361580665e1be93c2096e6` ב-SHA `95532d0872a8682c08361580665e1be93c2096e6`.
 - זהו full-SHA immutable RC; artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
+- RC `342bb692...` נפסל מפני שה-shared artifact verifier עדיין יכול היה להשתמש ב-highest-installed Android Build Tools וב-zipalign אופציונלי, ולכן evidence לא היה כבול לאותו toolchain קנוני.
 - RC `a88ab6b...` נפסל מפני ש-16KB `zipalign` evidence היה best-effort ויכול היה להגיע ל-PASS כשהכלי חסר.
 - RC `7e7295b...` נפסל בגלל floating highest-installed Android verification tools.
 - RC `6fa04e9...` נפסל בגלל mutable Codespaces image.
@@ -35,7 +36,7 @@
 - RTL, Dark Mode, TalkBack, large text/touch targets.
 - Theme/Content/Store config-first; support contacts לא-מאומתים נשארים quarantine.
 - שער יחיד לפני build: `python3 tools/preflight_all.py`.
-- preflight כולל generated/source cleanliness, org/theme, support, store/privacy/policy, SEND_SMS/Play, secure store, one-press, recent-dispatch guard persistence, failover configs, signing isolation, pinned Codespaces image, exact Build Tools verification, mandatory 16KB zipalign, Buddy fail-closed defer, 77 gate, Android 16 UI ו-Play readiness.
+- preflight כולל generated/source cleanliness, org/theme, support, store/privacy/policy, SEND_SMS/Play, secure store, one-press, recent-dispatch guard persistence, failover configs, signing isolation, pinned Codespaces image, exact Build Tools verification גם ב-build וגם ב-shared artifact verifier, mandatory 16KB zipalign, Buddy fail-closed defer, 77 gate, Android 16 UI ו-Play readiness.
 - אין PASS ללא execution evidence על אותו SHA.
 
 ## 4. P4 — Build truth
@@ -48,9 +49,10 @@
 - Lint PASS, package/version/minSdk/targetSdk/permissions/signature evidence.
 - SHA-256 ל-APK+AAB.
 - no unexpected native `.so`; 16KB zipalign evidence הוא חובה ולא best-effort.
+- `ARTIFACT_VERIFICATION.json` חייב להיות schemaVersion 2, `buildToolsVersion=36.0.0`, `zipalign16k=PASS`.
 - לאחר artifact ראשון אמיתי: `SOS_VERIFY_REPRODUCIBLE=1`.
 
-Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build Tools 36.0.0 + Android command-line tools rev 15859902. `aapt2`/`apksigner`/`zipalign` נלקחים בדיוק מ-`build-tools/36.0.0`; חסרון של אחד מהם חוסם PASS. Candidate hashing משתמש ב-Python `hashlib` כדי להיות זהה ב-Linux וב-macOS בלי תלות ב-GNU `sha256sum`.
+Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build Tools 36.0.0 + Android command-line tools rev 15859902. `aapt2`/`apksigner`/`zipalign` נלקחים בדיוק מ-`build-tools/36.0.0` הן ב-build והן ב-shared verifier; חסרון של אחד מהם חוסם PASS. אין PATH/highest-installed fallback. Candidate hashing משתמש ב-Python `hashlib` כדי להיות זהה ב-Linux וב-macOS בלי תלות ב-GNU `sha256sum`.
 
 ## 5. CI / Build failover
 
