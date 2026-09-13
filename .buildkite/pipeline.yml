@@ -3,10 +3,12 @@ steps:
     command: |
       set -euo pipefail
       docker run --rm \
+        -e BUILDKITE_COMMIT \
+        -e BUILDKITE_BRANCH \
         -v "$PWD:/workspace" \
         -w /workspace \
         saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754 \
-        bash ci/android_candidate_build.sh
+        bash -lc 'bash ci/assert_provider_checkout.sh && bash ci/android_candidate_build.sh'
     artifact_paths:
       - "dist/ci/*"
-    branches: "candidate/sos-integrated-2026-09-12"
+    branches: "candidate/sos-integrated-2026-09-12 build/sos-rc-*"
