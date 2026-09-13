@@ -13,7 +13,11 @@ import android.os.Bundle;
  */
 public class WidgetSetupActivity extends Activity {
     private static final int REQUEST_INTERNAL_SETUP = 7010;
+    private static final String STATE_WIDGET_ID = "state_widget_id";
+    private static final String STATE_INTERNAL_SETUP_STARTED = "state_internal_setup_started";
+
     private int appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+    private boolean internalSetupStarted = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,18 +30,42 @@ public class WidgetSetupActivity extends Activity {
             return;
         }
 
-        appWidgetId = incoming.getIntExtra(
-                AppWidgetManager.EXTRA_APPWIDGET_ID,
-                AppWidgetManager.INVALID_APPWIDGET_ID
-        );
+        if (savedInstanceState != null) {
+            appWidgetId = savedInstanceState.getInt(
+                    STATE_WIDGET_ID,
+                    AppWidgetManager.INVALID_APPWIDGET_ID
+            );
+            internalSetupStarted = savedInstanceState.getBoolean(
+                    STATE_INTERNAL_SETUP_STARTED,
+                    false
+            );
+        } else {
+            appWidgetId = incoming.getIntExtra(
+                    AppWidgetManager.EXTRA_APPWIDGET_ID,
+                    AppWidgetManager.INVALID_APPWIDGET_ID
+            );
+        }
+
         if (!isOwnWidget(appWidgetId)) {
             finish();
             return;
         }
 
+        // Android may recreate this exported wrapper while the private setup Activity
+        // is still on top. Never launch a second target/permission flow automatically.
+        if (internalSetupStarted) return;
+        internalSetupStarted = true;
+
         Intent setup = new Intent(this, OneTapSetupActivity.class);
         setup.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
         startActivityForResult(setup, REQUEST_INTERNAL_SETUP);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putInt(STATE_WIDGET_ID, appWidgetId);
+        outState.putBoolean(STATE_INTERNAL_SETUP_STARTED, internalSetupStarted);
+        super.onSaveInstanceState(outState);
     }
 
     private boolean isOwnWidget(int widgetId) {
