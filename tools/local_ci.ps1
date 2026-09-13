@@ -96,7 +96,6 @@ try {
     Require-Command git 'Install Git for Windows.'
     Ensure-GitBashPath
     Require-Command bash 'Git Bash must be installed with Git for Windows.'
-    Require-Command node 'Install Node.js 22+.'
     Require-Command python 'Install Python 3.'
     Require-Command java 'Install Java 17 JDK.'
     Require-Command gradle 'Install pinned Gradle 8.13 using tools/setup_gradle_8_13.ps1.'
