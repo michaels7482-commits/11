@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET_SHA="${SOS_FROZEN_SOURCE_SHA:-6268bffef46153f6d8f4009362098e48e9ff97bd}"
-TARGET_REF="${SOS_FROZEN_SOURCE_REF:-build/sos-rc-2026-09-13-6268bff}"
+TARGET_SHA="${SOS_FROZEN_SOURCE_SHA:-81af875c04ef0e4342820c6f9415ee8ec52c1f3b}"
+TARGET_REF="${SOS_FROZEN_SOURCE_REF:-build/sos-rc-2026-09-13-81af875}"
 DRIVER_ROOT="$(git rev-parse --show-toplevel)"
 DRIVER_SHA="$(git rev-parse HEAD)"
 WORK="${TMPDIR:-/tmp}/sos-frozen-${TARGET_SHA:0:12}-$$"
