@@ -3,7 +3,7 @@
 עודכן: 13.09.2026
 
 ## מטרה
-להוציא APK/AAB אמיתיים ומאומתים של אפליקציית Android „לא מחכים לקצה”, בלי להפוך את מיכאל למנהל הטכני, בלי כרטיס אשראי, בלי repo ציבורי ובלי להכריז PASS ללא ראיה.
+להוציא APK/AAB אמיתיים ומאומתים של אפליקציית Android „לא מחכים לקצה”, בלי להפוך את מיכאל למנהל טכני, בלי כרטיס אשראי, בלי repo ציבורי ובלי להכריז PASS ללא ראיה.
 
 ## מקור אמת
 - Repo פרטי: `michaels7482-commits/11`
@@ -15,29 +15,24 @@
 - מהם בלבד נגזר ה-BUILD TARGET/RC הקפוא החי. אין להעדיף SHA ישן מהשיחה או מהמסמך הזה.
 
 ## BUILD TARGET בזמן עדכון המסמך
-- Branch: `build/sos-rc-2026-09-13-08c1ccae072fd87ff449e0d1518439f19fd2822d`
-- SHA: `08c1ccae072fd87ff449e0d1518439f19fd2822d`
+- Branch: `build/sos-rc-2026-09-13-30138b81f53d64d782fffe2c4419a2f70e157712`
+- SHA: `30138b81f53d64d782fffe2c4419a2f70e157712`
 
 אם Release Truth עבר ל-RC חדש יותר — החדש גובר אוטומטית.
 
 ## מצב מאומת
 - ה-RC הנוכחי הוא full-SHA immutable.
-- אין עדיין artifact מאומת על ה-RC הזה.
+- RC `08c1ccae...` נפסל בגלל duplicate-guard clock rollback risk; ה-RC הנוכחי fail-closed גם ב-clock rollback וגם בכשל clear של guard שפג תוקף.
+- אין עדיין artifact מאומת על ה-RC הנוכחי.
 - GitHub hosted/self-hosted run ללא runner/steps/logs הוא INFRASTRUCTURE/RUNNER ולא CODE FAILURE.
 - אין להכריז APK/AAB מוכנים עד שיש artifact אמיתי עם `SOURCE_COMMIT` זהה ל-BUILD TARGET החי.
 
 ## מסלול ראשון ב-WORK — Codespaces
 השתמש בקישור החי שב-`docs/CODESPACES_ONE_CLICK_HE.md`. בזמן עדכון מסמך זה:
 
-`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-08c1ccae072fd87ff449e0d1518439f19fd2822d?quickstart=1`
+`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-30138b81f53d64d782fffe2c4419a2f70e157712?quickstart=1`
 
-אם מופיע Create codespace ללא דרישת כרטיס/תשלום:
-1. לחץ Create codespace.
-2. אל תשנה machine, branch או devcontainer.
-3. אל תוסיף כרטיס אשראי.
-4. אל תהפוך repo לציבורי.
-5. אל תעבור ל-paid trial/pay-as-you-go.
-6. אם נדרשת הסכמה כספית/כרטיס/שדרוג — עצור את המסלול הזה ועבור מיד ל-failover ללא תשלום.
+אין להפוך owner-only UI לעצירה: אם יצירת Codespace אינה אוטונומית במשטח הפעיל, עוברים מיד ל-provider הבא או לעבודה ממשית P1–P4. אין להחזיר למיכאל בקשת לחיצה כברירת מחדל.
 
 `.devcontainer/devcontainer.json` משתמש ב-image immutable pinned by digest. `postCreateCommand` מפעיל `bash .devcontainer/sos_build.sh`, והוא מפעיל רק את `bash ci/android_candidate_build.sh` הקנוני.
 
@@ -100,6 +95,7 @@ Codespaces דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה. אחרי PA
 - `HomeActivity` / `QuickHelpActivity` / `MainActivity` / `SmsSentReceiver` הם `exported=false`
 - static shortcut אינו מפעיל SOS ישירות
 - RecentDispatchGuard fail-closed; recreation/process death אינם גורמים SMS כפול
+- clock rollback (`age < 0`) נשאר guarded; guard שפג תוקף נחשב expired רק אם clear סינכרוני הצליח
 - `makePrimary` / `removeContact` / clear / target changes transactional; כשל שמירה מחזיר מצב קודם וה-UI מודיע שהשינוי לא נשמר
 - SecureStore fail-closed
 - confirmed SMS failure יכול לנקות רק retry guard לא-רגיש; לעולם לא auto-retry
@@ -107,17 +103,18 @@ Codespaces דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה. אחרי PA
 ## Failover אם Codespaces חסום
 1. CircleCI
 2. Buildkite
-3. GitLab
-4. Codemagic
-5. Appcircle
-6. Semaphore
-7. Buddy רק אם provider gate הקנוני מתיר
-8. ספק חינמי/private/no-card אחר שעומד ב-contract
+3. Codemagic
+4. Appcircle
+5. Semaphore
+6. Buddy רק אם provider gate הקנוני מתיר
+7. ספק חינמי/private/no-card אחר שעומד ב-contract
+
+GitLab direct CI מול private GitHub external repo אינו במסלול Free הפעיל. Floot/Replit אינם קנוניים אם הם דורשים wrapper/rewrite/source tree אחר.
 
 כל ספק פעיל חייב exact RC/SHA checkout + `SOS_VERIFY_REPRODUCIBLE=1` + `ci/android_candidate_build.sh` + ללא החלשת gates + ללא release secrets + ללא תשלום + ללא public repo.
 
-## NO-STANDBY
-אם ספק חסום — עבור מיד לספק הבא או בצע עבודה ממשית שמקדמת APK/Release. אין לסיים רק ב„מחכה”.
+## NO-STANDBY / NO-CLICK-BACK
+אם ספק חסום — עבור מיד לספק הבא או בצע עבודה ממשית שמקדמת APK/Release. אין לסיים רק ב„מחכה”, ואין להחזיר למיכאל בקשת לחיצה/בחירת CI/branch/tool כברירת מחדל. פעולה שלו היא מוצא אחרון בלבד אחרי שמוצו המסלולים האוטונומיים המחוברים והחינמיים.
 
 ## Google Play
 - signed release נפרד מ-candidate.
@@ -133,6 +130,6 @@ Codespaces דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה. אחרי PA
 - תיקון משמעותי שיושם
 - provider transition שבוצע
 - release decision
-- פעולה אחת שבאמת רק מיכאל יכול לבצע
+- פעולה אחת שבאמת רק מיכאל יכול לבצע ורק אחרי מיצוי המסלולים האוטונומיים
 
 אין לבקש ממנו לבחור branch/tool/Gradle/CI/YAML.
