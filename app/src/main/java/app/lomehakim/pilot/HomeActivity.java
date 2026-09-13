@@ -84,7 +84,7 @@ public class HomeActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         root.addView(title);
 
-        TextView subtitle = label("הרמזור שלך לאנשים שאתה בוחר וסומך עליהם", 16, sub, Typeface.NORMAL);
+        TextView subtitle = label("הרמזור שלך לאנשים שאתה בוחר וסומך עליהם.", 16, sub, Typeface.NORMAL);
         subtitle.setGravity(Gravity.CENTER);
         subtitle.setPadding(dp(12), 0, dp(12), dp(16));
         root.addView(subtitle);
