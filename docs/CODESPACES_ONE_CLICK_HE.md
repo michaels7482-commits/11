@@ -4,11 +4,11 @@
 
 ## קישור ישיר ל-BUILD TARGET הקפוא הנוכחי
 
-https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-095ea86921828c106214b5ab177c3ce6e49e638a?quickstart=1
+https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-e8edab9c662e30dbd98945e33bac0d003f63a02f?quickstart=1
 
 BUILD TARGET:
-- branch: `build/sos-rc-2026-09-13-095ea86921828c106214b5ab177c3ce6e49e638a`
-- exact SHA: `095ea86921828c106214b5ab177c3ce6e49e638a`
+- branch: `build/sos-rc-2026-09-13-e8edab9c662e30dbd98945e33bac0d003f63a02f`
+- exact SHA: `e8edab9c662e30dbd98945e33bac0d003f63a02f`
 
 לפני שימוש עתידי בקישור הזה יש לקרוא מחדש את `docs/SOS_RELEASE_TRUTH_HE.md` ואת `docs/EXECUTION_PRIORITY.md`. אם הם מצביעים ל-RC חדש יותר, ה-RC החדש גובר על הקישור במסמך זה ואין לבנות RC ישן.
 
@@ -17,12 +17,13 @@ BUILD TARGET:
 1. GitHub פותח Codespace ישירות על ה-RC הקפוא exact-SHA, לא על `candidate` נע.
 2. `.devcontainer/devcontainer.json` מרים סביבת Android/JDK מה-image ה-immutable המאושר.
 3. `postCreateCommand` מפעיל אוטומטית `.devcontainer/sos_build.sh`.
-4. הסקריפט מאמת checkout נקי ו-exact source ומפעיל רק את `ci/android_candidate_build.sh` הקנוני.
-5. `SOS_VERIFY_REPRODUCIBLE=1` נדרש באותה ריצה: build ראשון + build נקי שני חייבים להפיק outputs תואמים לפי חוזה ה-build.
-6. ה-build מריץ preflight, lint, APK/AAB, package/version/SDK/permissions, APK signature state, mandatory 16KB zipalign, byte-level unsigned-candidate-AAB proof, SHA-256, build log ו-`SOURCE_COMMIT`.
-7. PASS תקף רק אם `REPRODUCIBILITY_PASS=1`, `build.log` קיים ולא-ריק, וכל evidence שייך בדיוק ל-SHA הקפוא.
-8. אחרי PASS, publication מותרת רק לענף immutable פר-SHA: `artifacts/sos-codespaces-<FULL_SOURCE_SHA>`. אין force-push ואין branch משותף בין builds.
-9. אם ענף artifact לאותו SHA כבר קיים, idempotent PASS מותר רק אם כל evidence וה-artifacts החובה קיימים ולא-ריקים, status/manifest קשורים ל-SHA הנכון, verification JSON ו-SHA256SUMS עקביים עם bytes של ה-APK/AAB, build log מכיל exact source PASS marker, reproducibility הוא PASS וה-APK/AAB המרוחקים זהים byte-for-byte ל-build המקומי המאומת.
+4. Codespaces מגדיר `SOS_REQUIRE_FROZEN_RC=1`; build של moving candidate נכשל לפני Gradle.
+5. הסקריפט מאמת checkout נקי ו-exact source ומפעיל רק את `ci/android_candidate_build.sh` הקנוני.
+6. `SOS_VERIFY_REPRODUCIBLE=1` נדרש באותה ריצה: build ראשון + build נקי שני חייבים להפיק outputs תואמים לפי חוזה ה-build.
+7. ה-build מריץ preflight, lint, APK/AAB, package/version/SDK/permissions, APK signature state, mandatory 16KB zipalign, byte-level unsigned-candidate-AAB proof, SHA-256, build log ו-`SOURCE_COMMIT`.
+8. PASS תקף רק אם `REPRODUCIBILITY_PASS=1`, `build.log` קיים ולא-ריק, וכל evidence שייך בדיוק ל-SHA הקפוא.
+9. אחרי PASS, publication מותרת רק לענף immutable פר-SHA: `artifacts/sos-codespaces-<FULL_SOURCE_SHA>`. אין force-push ואין branch משותף בין builds.
+10. אם ענף artifact לאותו SHA כבר קיים, idempotent PASS מותר רק אם כל evidence וה-artifacts החובה קיימים ולא-ריקים, status/manifest קשורים ל-SHA הנכון, verification JSON ו-SHA256SUMS עקביים עם bytes של ה-APK/AAB, build log מכיל exact source PASS marker, reproducibility הוא PASS וה-APK/AAB המרוחקים זהים byte-for-byte ל-build המקומי המאומת.
 
 אין צורך להקליד פקודת build ידנית.
 
