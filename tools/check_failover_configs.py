@@ -76,11 +76,22 @@ def main() -> None:
     ):
         require(artifact_verifier, invariant, f"shared verifier invariant {invariant}")
 
-    # Self-hosted recovery is a QA path, not the canonical P4 release-builder path.
-    require(self_hosted, "candidate/sos-integrated-2026-09-12", "self-hosted candidate trigger")
+    # The self-hosted workflow is a controller only: it must freshly resolve and
+    # build the full-SHA RC through the canonical Windows P4 wrapper, then persist
+    # immutable, retrievable PASS evidence. It may never build the moving candidate.
+    require(self_hosted, "candidate/sos-integrated-2026-09-12", "self-hosted controller trigger")
     require(self_hosted, "runs-on: [self-hosted, Windows, X64, sos-ci]", "trusted self-hosted labels")
     require(self_hosted, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803", "immutable checkout action")
-    require(self_hosted, "tools/local_ci.ps1", "self-hosted local CI entrypoint")
+    require(self_hosted, "tools/local_p4_windows.ps1", "self-hosted frozen-RC P4 entrypoint")
+    forbid(self_hosted, "tools/local_ci.ps1", "moving-candidate QA entrypoint in P4 workflow")
+    require(self_hosted, "SOURCE_COMMIT.txt", "self-hosted source evidence")
+    require(self_hosted, "result=PASS", "self-hosted PASS evidence")
+    require(self_hosted, "REPRODUCIBILITY_PASS=1", "self-hosted reproducibility evidence")
+    require(self_hosted, "ARTIFACT_VERIFICATION.json", "self-hosted artifact evidence")
+    require(self_hosted, "build.log", "self-hosted non-empty build log")
+    require(self_hosted, "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02", "immutable upload action")
+    require(self_hosted, "if-no-files-found: error", "self-hosted missing-artifact rejection")
+    require(self_hosted, "overwrite: false", "self-hosted immutable artifact")
     forbid(self_hosted, "pull_request:", "untrusted PR trigger")
 
     # Candidate workers never receive production signing inputs.
