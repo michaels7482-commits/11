@@ -45,16 +45,24 @@ def main() -> None:
     require('"playUploadReady": False' in publish, "publisher does not lock candidate AAB as not Play-ready")
     require('hashlib.sha256()' in publish, "published artifact hashing must use Python hashlib")
     require('sha256sum ' not in publish, "publisher must not depend on host sha256sum")
-    require('git push --force origin "HEAD:refs/heads/$ARTIFACT_BRANCH"' in publish,
-            "publisher push must remain isolated to the artifact branch")
-    require('ARTIFACT_BRANCH="artifacts/sos-codespaces"' in publish,
-            "unexpected Codespaces artifact branch")
+
+    require('ARTIFACT_BRANCH="artifacts/sos-codespaces-$SOURCE_SHA"' in publish,
+            "artifact branch must be immutable and named from the full source SHA")
+    require('git push origin "HEAD:refs/heads/$ARTIFACT_BRANCH"' in publish,
+            "publisher must push only to the exact per-SHA artifact branch")
+    require('git push --force' not in publish and 'git push -f' not in publish,
+            "artifact publication must never force-push; stale workers must not overwrite evidence")
+    require('immutable_per_sha=1' in publish,
+            "artifact manifest must declare immutable per-SHA publication")
+
     require('bash ci/android_candidate_build.sh' in dev,
             "Codespaces worker must call the canonical Android build entrypoint")
     require('bash ci/publish_codespaces_artifacts.sh' in dev,
             "Codespaces worker must publish only after canonical build")
+    require('ARTIFACT_BRANCH="artifacts/sos-codespaces-$SOURCE_SHA"' in dev,
+            "Codespaces worker must report the exact immutable per-SHA artifact branch")
 
-    print("CODESPACES ARTIFACT CONTRACT PASS: full evidence preserved; schema/build-tools/16KB/unsigned state revalidated; hashlib; isolated artifact branch")
+    print("CODESPACES ARTIFACT CONTRACT PASS: full evidence preserved; schema/build-tools/16KB/unsigned state revalidated; hashlib; immutable per-SHA no-force publication")
 
 
 if __name__ == "__main__":
