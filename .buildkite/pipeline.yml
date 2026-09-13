@@ -1,8 +1,9 @@
 steps:
-  - label: ":android: SOS Android candidate"
+  - label: ":android: SOS Android reproducible candidate"
     command: |
       set -euo pipefail
       docker run --rm \
+        -e SOS_VERIFY_REPRODUCIBLE=1 \
         -e BUILDKITE_COMMIT \
         -e BUILDKITE_BRANCH \
         -v "$PWD:/workspace" \
