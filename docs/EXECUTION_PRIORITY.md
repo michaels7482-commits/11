@@ -7,18 +7,18 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-095ea86921828c106214b5ab177c3ce6e49e638a` / `095ea86921828c106214b5ab177c3ce6e49e638a`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-e8edab9c662e30dbd98945e33bac0d003f63a02f` / `e8edab9c662e30dbd98945e33bac0d003f63a02f`.
 - זהו full-SHA immutable RC.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
-- RC `11b625c8...` הוחלף כי complete nonempty evidence לבדו לא הוכיח שהראיות הקיימות עקביות עם bytes של ה-APK/AAB. ה-RC הנוכחי מפרש מחדש remote verification JSON, בודק SHA256SUMS מול הארטיפקטים, מחייב build-log PASS marker עם exact source SHA ו-BUILD_STATUS source binding, ונכשל-סגור על כל inconsistency.
-- RC `36110e5d...` הוחלף כי idempotent Codespaces publication אימת source/status/reproducibility ואת bytes של APK/AAB אבל לא חייב את כל סט הראיות הלא-ריק על artifact branch קיים. ה-RC הבא חייב complete nonempty remote evidence לפני idempotent PASS.
-- RC `30138b81...` הוחלף כי process-resilient SMS failure callback דיווח `RETRY_GUARD_CLEARED=1` בלי לבדוק אם synchronous clear באמת נשמר. ה-RC הנוכחי בודק את תוצאת ה-clear, מדווח success/failure באופן אמין, ונועל זאת ב-gate ייעודי; אין auto-retry.
-- RC `08c1ccae...` נפסל כי clock rollback ב-RecentDispatchGuard טופל כ-expiry רגיל ועלול היה לפתוח חלון duplicate SMS אחרי process death; ה-RC הנוכחי נכשל-סגור גם על clock rollback וגם על כשל clear של guard שפג תוקף.
-- RC `33d9379...` הוחלף כי Codespaces publisher אפשר build log אופציונלי למרות חוזה P4; ה-RC הנוכחי מחייב `BUILD_LOG.txt` לא-ריק ונועל זאת ב-gate. runtime לא השתנה.
-- RC `99bf95d...` הוחלף כי image הבנייה הקודם לא הוכיח במפורש Build Tools 36.0.0 ובגלל toolchain gate ישן; runtime לא השתנה.
-- RC `bd9a08a...` הוחלף כדי לאחד את כל ספקי ה-failover הפעילים ל-one-run reproducible; RC `908b5a6b...` fast-build/first-match artifacts; RC `6697ca89...` shared artifact branch + force-push; RC `8adc447f...` evidence-publication gap; RC `931b2d5...` persistence success illusion; RC `95532d0...` unsigned claim ללא proof; RC `342bb692...` floating tools/optional zipalign; RC `a88ab6b...` best-effort zipalign; RC `7e7295b...` floating verification tools; RC `6fa04e9...` mutable image.
+- RC `095ea869...` הוחלף כי active failovers עדיין יכלו לבנות moving candidate ולבזבז free minutes/ליצור artifacts שאינם Build Target. ה-RC הנוכחי מחייב `SOS_REQUIRE_FROZEN_RC=1` בשער הקנוני ובכל P4 provider פעיל, מסיר candidate triggers מספקים פעילים, ומחייב Semaphore full-SHA RC regex. Codespaces frozen-RC-only. שני gates נועלים זאת.
+- RC `11b625c8...` הוחלף כי complete nonempty evidence לבדו לא הוכיח שהראיות הקיימות עקביות עם bytes של ה-APK/AAB. ה-RC הבא מפרש מחדש remote verification JSON, בודק SHA256SUMS מול הארטיפקטים, מחייב build-log PASS marker עם exact source SHA ו-BUILD_STATUS source binding, ונכשל-סגור על כל inconsistency.
+- RC `36110e5d...` הוחלף כי idempotent Codespaces publication לא חייב את כל סט הראיות הלא-ריק על artifact branch קיים.
+- RC `30138b81...` הוחלף כי process-resilient SMS failure callback דיווח retry-guard clear בלי לבדוק אם synchronous clear נשמר.
+- RC `08c1ccae...` נפסל בגלל duplicate-guard clock rollback risk.
+- RC `33d9379...` הוחלף כי Codespaces publisher אפשר build log אופציונלי.
+- RC `99bf95d...` הוחלף כי image הבנייה הקודם לא הוכיח במפורש Build Tools 36.0.0 ובגלל toolchain gate ישן.
 
 ## P1 — ליבת הצלה / one-press
 - 🔴 מתוך Home + widget → `QuickHelpActivity`.
@@ -44,8 +44,9 @@
 
 ## P3 — Static gates
 - שער יחיד: `python3 tools/preflight_all.py`.
-- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence + clock rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory build-log publication, complete nonempty + internally consistent evidence on existing immutable artifact branch before idempotent PASS, reproducible active failovers, proven pinned Android36/BuildTools36/JDK17 image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
-- `check_failover_configs.py` ו-`check_toolchain_contract.py` אוסרים את ה-image הישן, shared artifact branch, force-push ו-first-match artifacts.
+- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence + clock rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, frozen-RC-only P4 provider binding, one-click reproducible + complete + immutable Codespaces publication, mandatory build-log publication, complete nonempty + internally consistent evidence on existing immutable artifact branch before idempotent PASS, reproducible active failovers, proven pinned Android36/BuildTools36/JDK17 image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- `check_failover_configs.py` מחייב active P4 providers להיות frozen-RC-only.
+- `check_failover_reproducibility.py` מחייב frozen-RC mode + one-run reproducibility לכל active P4 provider.
 - `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` ממקור `$DIST/build.log`, אוסר silent optional copy, ומחייב complete nonempty + content-consistent remote evidence verification במסלול idempotent.
 - `check_recent_dispatch_guard.py` מחייב clock rollback ו-expiry-clear failure fail-closed.
 - `check_sms_receiver_evidence.py` מחייב checked clear result, truthful clear-success/clear-failure evidence ואוסר send/retry מתוך callback receiver.
@@ -55,9 +56,10 @@
 ## P4 — APK + AAB
 - build entrypoint יחיד: `bash ci/android_candidate_build.sh`.
 - כל active provider מריץ קודם `ci/assert_provider_checkout.sh`.
-- frozen provider checkout משתמש ב-full-SHA branch.
+- כל active P4 provider חייב `SOS_REQUIRE_FROZEN_RC=1`; moving candidate branch אסור במסלול P4.
+- frozen provider checkout משתמש ב-full-SHA branch ששמו עצמו קושר ל-SHA.
 - סדר: Codespaces → CircleCI → Buildkite → Codemagic → Appcircle → Semaphore → Buddy(DEFER) → provider אחר מתאים.
-- GitLab direct CI מול GitHub external private repo אינו חלק מהמסלול Free הפעיל; התיעוד הרשמי העדכני מציב CI/CD for external repositories ב-Premium/Ultimate.
+- GitLab direct CI מול GitHub external private repo אינו חלק מהמסלול Free הפעיל.
 - כל active provider דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה.
 - Linux container image קנוני: `ghcr.io/redmadrobot/android/android-sdk:36-ndk-26.2.11394342-20260805@sha256:5ba2f1b929d3792784c451ccf05ad48bcd2662d05110ef557d693148e570c6f7`.
 - מקור ה-image מתעד JDK 17 + Android SDK 36 + Build Tools 36.0.0; Codespaces/CircleCI/Buildkite/Semaphore נעולים לאותו digest.
