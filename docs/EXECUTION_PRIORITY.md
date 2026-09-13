@@ -85,18 +85,21 @@ PASS דורש exact same SHA + same-run reproducibility + APK + AAB + lint + bui
 - self-hosted P4 controller תוקן: המסלול הישן שבנה candidate דרך `tools/local_ci.ps1` נפסל; המסלול החדש fresh-resolves את ה-RC, מפעיל `tools/local_p4_windows.ps1` ואת `ci/android_candidate_build.sh`, ודורש artifact immutable עם PASS/reproducibility/schema 3/build log. הריצה `34768817570` נוצרה אך עדיין queued ללא runner/steps ולכן אינה execution evidence.
 - אין לבצע retry עיוור של אותו hosted path.
 
+### Value Gate לפני כל זרוע חדשה
+
+ספק/מקור/כלי חינמי אינו נכנס לעבודה רק משום שהוא זמין. לפני פתיחת זרוע חדשה חייב להיות gap קונקרטי ב-build/evidence/acceptance והסתברות סבירה שהזרוע תשנה את ההחלטה, תסגור P4, תחשוף root cause, תמנע false PASS או תחזק provenance/reproducibility/artifact retrieval. אם config/adapter/decision כבר קיים ותלות רלוונטית לא השתנתה — REUSE/DUPLICATE במקום בנייה מחדש. כל זרוע מסתיימת ב-ADOPT+APPLY, VERIFY/BENCHMARK, REJECT, DEFER עם trigger לחזרה, או DUPLICATE/REUSE.
+
 ### סדר failover פעיל
 
 1. Codespaces — exact frozen RC, same-run reproducibility, immutable artifact branch.
 2. CircleCI.
-3. Buildkite.
-4. Codemagic.
-5. Appcircle.
-6. Semaphore.
-7. Local Windows P4 / GitHub self-hosted Windows controller — כאשר worker עם Android Studio SDK זמין; build מן ה-RC הקפוא בלבד ו-artifact ניתן לאחזור.
-8. provider חינמי/private/no-card אחר שעומד באותו contract.
+3. Buildkite — מסלול Free/no-card מאומת; hosted Linux כולל Docker, וה-config הקנוני כבר קיים.
+4. Codemagic — config קיים למסלול האישי החינמי; כפוף למכסה החיה.
+5. Appcircle — CONDITIONAL: adapter קיים; authorization נדרש ומגבלת build time מחייבת fail-fast אם אינה מספיקה.
+6. Local Windows P4 / GitHub self-hosted Windows controller — כאשר worker עם Android Studio SDK זמין; build מן ה-RC הקפוא בלבד ו-artifact ניתן לאחזור.
+7. provider חינמי/private/no-card/non-PAYG אחר שעומד באותו contract.
 
-Buddy נשאר DEFER עד שה-provider gate מתיר. GitLab direct private-GitHub external אינו Free active path. Floot/Replit אינם קנוניים אם הם דורשים wrapper/rewrite. ARM64 cloud script הוא diagnostic בלבד ואינו P4.
+Semaphore עובר ל-DEFER תחת NO-PAYG: המודל הרשמי הנוכחי כולל free credits אך cloud usage ממשיך pay-as-you-go מעבר להם. אין לנסות שוב אלא אם התנאים הרשמיים משתנים למסלול strictly-free עם hard billing block. Buddy נשאר DEFER עד שה-provider gate מתיר. GitLab direct private-GitHub external אינו Free active path. Floot/Replit אינם קנוניים אם הם דורשים wrapper/rewrite. ARM64 cloud script הוא diagnostic בלבד ואינו P4.
 
 ### Local Windows P4
 
