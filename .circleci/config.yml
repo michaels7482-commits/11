@@ -1,12 +1,14 @@
 version: 2.1
 
 jobs:
-  android_candidate:
+  android_frozen_candidate:
     docker:
       - image: saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754
     resource_class: medium
     environment:
       SOS_VERIFY_REPRODUCIBLE: "0"
+      SOS_FROZEN_SOURCE_SHA: "897bfc2e698333cce649ca35eee3652434c64faa"
+      SOS_FROZEN_SOURCE_REF: "build/sos-rc-2026-09-13-897bfc2"
     steps:
       - checkout
       - restore_cache:
@@ -14,11 +16,8 @@ jobs:
             - v1-sos-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
             - v1-sos-gradle-
       - run:
-          name: Verify exact provider checkout
-          command: bash ci/assert_provider_checkout.sh
-      - run:
-          name: Build exact SOS Android candidate
-          command: bash ci/android_candidate_build.sh
+          name: Build frozen SOS RC through canonical entrypoint
+          command: bash ci/run_frozen_rc_driver.sh
       - save_cache:
           key: v1-sos-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
           paths:
@@ -27,14 +26,13 @@ jobs:
             - ~/.cache/sos-gradle
       - store_artifacts:
           path: dist/ci
-          destination: sos-android-candidate
+          destination: sos-android-frozen-897bfc2
 
 workflows:
-  sos_android_failover:
+  sos_android_frozen_driver:
     jobs:
-      - android_candidate:
+      - android_frozen_candidate:
           filters:
             branches:
               only:
-                - candidate/sos-integrated-2026-09-12
-                - /^build\/sos-rc-.*/
+                - build-driver/sos-897bfc2
