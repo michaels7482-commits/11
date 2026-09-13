@@ -9,9 +9,10 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-e8edab9c662e30dbd98945e33bac0d003f63a02f` ב-SHA `e8edab9c662e30dbd98945e33bac0d003f63a02f`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-7a23c0b1461bbde5e663c4278cc31cf89b715435` ב-SHA `7a23c0b1461bbde5e663c4278cc31cf89b715435`.
 - זהו full-SHA immutable RC; artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
-- RC `095ea869...` הוחלף לאחר Red-Team של failover usage/provenance: CircleCI, Buildkite, Codemagic ו-Appcircle עדיין אפשרו build אוטומטי של `candidate`, ו-Semaphore לא סינן branch. זה עלול לבזבז free build minutes וליצור artifacts שאינם ה-BUILD TARGET. ה-RC הנוכחי מוסיף `SOS_REQUIRE_FROZEN_RC=1` לשער הקנוני ולכל ספק P4 פעיל, מסיר candidate triggers מהספקים שתומכים בסינון, מוסיף Semaphore `run.when` ל-full-SHA RC בלבד, ונועל את החוזה בשני gates. Codespaces גם דורש frozen RC. runtime לא השתנה.
+- RC `e8edab9c...` הוחלף לאחר שנוסף מסלול GitHub-hosted P4 חדש וננעל ב-gate קנוני: hosted build הוא frozen-RC-only, דורש `SOS_VERIFY_REPRODUCIBLE=1` + `SOS_REQUIRE_FROZEN_RC=1`, JDK 17, actions מקובעים ל-commit SHA, canonical build entrypoint ו-exact-SHA evidence. `tools/check_hosted_rc_workflow.py` מחובר כעת ל-`tools/preflight_all.py`. יצירת ה-RC הנוכחי הפעילה את hosted workflow בפועל, אך ה-job נכשל לפני הקצאת runner עם `steps=null` ו-`logs=null`; זה INFRASTRUCTURE/QUOTA ולא code failure. אין retry עיוור.
+- RC `095ea869...` הוחלף לאחר Red-Team של failover usage/provenance: CircleCI, Buildkite, Codemagic ו-Appcircle עדיין אפשרו build אוטומטי של `candidate`, ו-Semaphore לא סינן branch. זה עלול לבזבז free build minutes וליצור artifacts שאינם ה-BUILD TARGET. ה-RC הבא הוסיף `SOS_REQUIRE_FROZEN_RC=1` לשער הקנוני ולכל ספק P4 פעיל, הסיר candidate triggers מהספקים שתומכים בסינון, הוסיף Semaphore `run.when` ל-full-SHA RC בלבד, ונעל את החוזה בשני gates. Codespaces גם דורש frozen RC. runtime לא השתנה.
 - RC `11b625c8...` הוחלף לאחר Red-Team נוסף ל-idempotent Codespaces publication: הוא כבר חייב complete nonempty evidence על artifact branch קיים, אך לא פירש מחדש את תוכן `ARTIFACT_VERIFICATION.json`, `SHA256SUMS.txt` ו-`BUILD_LOG.txt`. ה-RC הבא חייב consistency אמיתי: verification JSON חייב לקשור את hashes של ה-APK/AAB המרוחקים, SHA256SUMS חייב לקשור את אותם קבצים, build log חייב להכיל `SOS_ANDROID_BUILD_PASS` עם exact source SHA, ו-BUILD_STATUS חייב לקשור את אותו SHA. evidence לא-עקבי נכשל-סגור. runtime לא השתנה.
 - RC `36110e5d...` הוחלף לאחר Red-Team ל-idempotent Codespaces publication: המסלול של artifact branch שכבר קיים אימת source/status/reproducibility ואת bytes של APK/AAB, אבל לא חייב את כל סט הראיות הלא-ריק לפני PASS. ה-RC הבא חייב כל remote evidence file החיוני — כולל `BUILD_LOG.txt`, manifest, hashes, badging/signature/metadata/16KB/reproducibility וגם שני ה-artifacts — להיות קיים ולא-ריק לפני `CODESPACES_ARTIFACT_ALREADY_EXISTS_VERIFIED`, ונעל זאת ב-static gate. runtime לא השתנה.
 - RC `30138b81...` הוחלף לאחר שנמצא שה-SmsSentReceiver דיווח `RETRY_GUARD_CLEARED=1` גם בלי לבדוק אם `SharedPreferences.commit()` הצליח. ה-RC הנוכחי מדווח clear success רק על commit אמיתי, מדווח `RETRY_GUARD_CLEAR_FAILED=1` אחרת, ונועל זאת ב-gate חדש. אין auto-retry בשני המצבים.
@@ -53,10 +54,11 @@
 - RTL, Dark Mode, TalkBack, large text/touch targets.
 - Theme/Content/Store config-first; support contacts לא-מאומתים נשארים quarantine.
 - שער יחיד לפני build: `python3 tools/preflight_all.py`.
-- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, clock-rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, frozen-RC-only P4 provider binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, complete nonempty + internally consistent evidence on idempotent publication, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, clock-rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, frozen-RC-only P4 provider binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, complete nonempty + internally consistent evidence on idempotent publication, hosted frozen-RC workflow gate, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 - `check_failover_configs.py` מחייב את כל ספקי P4 הפעילים להיות frozen-RC-only בנוסף ל-exact checkout/reproducibility.
 - `check_failover_reproducibility.py` מחייב reproducibility + frozen-RC mode באותה ריצה לכל ספק P4 פעיל.
 - `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` שמקורו ב-`$DIST/build.log`, אוסר silent optional copy, ומחייב existing immutable artifact branch לעבור complete nonempty evidence verification וגם content-consistency verification לפני idempotent PASS.
+- `check_hosted_rc_workflow.py` מחייב hosted P4 להיות frozen-RC-only, reproducible, pinned-actions, JDK17, canonical-build ו-exact-SHA evidence; הוא חלק מ-`preflight_all.py`.
 - `check_recent_dispatch_guard.py` מחייב clock rollback ו-expiry-clear failure fail-closed.
 - `check_sms_receiver_evidence.py` מחייב checked clear result, truthful success/failure markers ואוסר SMS send/retry מתוך callback receiver.
 - אין PASS ללא execution evidence על אותו SHA.
@@ -85,8 +87,9 @@ Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build 
 
 GitHub job עם `runner_id=0/NULL`, `steps=[]/null` וללא logs = INFRASTRUCTURE/RUNNER, לא CODE FAILURE.
 
-סדר פעיל: Codespaces → CircleCI → Buildkite → Codemagic → Appcircle → Semaphore.
+סדר פעיל: Codespaces → GitHub-hosted-if-capacity → CircleCI → Buildkite → Codemagic → Appcircle → Semaphore.
 - Codespaces: frozen-RC-only, one-click reproducible, proven immutable toolchain image, immutable per-SHA artifact branch, mandatory build log publication, complete + internally consistent evidence verification גם במסלול idempotent של branch קיים.
+- GitHub-hosted P4: frozen-RC-only, reproducible, pinned actions, canonical build; אם job נופל לפני steps/logs הוא Infrastructure/Quota ואסור retry עיוור.
 - CircleCI/Buildkite/Codemagic/Appcircle/Semaphore: frozen-RC-only; candidate auto-build הוסר/נחסם. כל ספק פעיל דורש `SOS_VERIFY_REPRODUCIBLE=1` + `SOS_REQUIRE_FROZEN_RC=1` דרך canonical source gate.
 - CircleCI/Buildkite/Semaphore משתמשים באותו image digest מוכח.
 - Codemagic/Appcircle דורשים reproducibility באותה ריצה גם כאשר הם אינם משתמשים ב-container הזה.
