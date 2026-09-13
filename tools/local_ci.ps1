@@ -52,6 +52,22 @@ function Ensure-GitBashPath {
     $env:Path="$($candidates[0]);$env:Path"
   }
 }
+function Ensure-Gradle813 {
+  $needsBootstrap=$true
+  if (Get-Command gradle -ErrorAction SilentlyContinue) {
+    $text=(& gradle --version | Out-String)
+    if ($LASTEXITCODE -eq 0 -and $text -match 'Gradle 8\.13') { $needsBootstrap=$false }
+  }
+  if ($needsBootstrap) {
+    Write-Host 'Gradle 8.13 not available; running verified repository bootstrap.' -ForegroundColor Yellow
+    . (Join-Path $RepoRoot 'tools\setup_gradle_8_13.ps1')
+  }
+  Require-Command gradle 'Verified Gradle bootstrap failed.'
+  $gradleText=(& gradle --version | Out-String)
+  if ($LASTEXITCODE -ne 0 -or $gradleText -notmatch 'Gradle 8\.13') {
+    throw 'Gradle 8.13 is required to match the canonical workflow.'
+  }
+}
 function Resolve-AndroidHome {
   if ($env:ANDROID_HOME) { return $env:ANDROID_HOME }
   if ($env:ANDROID_SDK_ROOT) { return $env:ANDROID_SDK_ROOT }
@@ -98,15 +114,13 @@ try {
     Require-Command bash 'Git Bash must be installed with Git for Windows.'
     Require-Command python 'Install Python 3.'
     Require-Command java 'Install Java 17 JDK.'
-    Require-Command gradle 'Install pinned Gradle 8.13 using tools/setup_gradle_8_13.ps1.'
+    Ensure-Gradle813
     $inside=(& git rev-parse --is-inside-work-tree).Trim()
     if ($inside -ne 'true') { throw 'Run local CI from a Git checkout.' }
-    $gradleText=(& gradle --version | Out-String)
-    if ($gradleText -notmatch 'Gradle 8\.13') { throw 'Gradle 8.13 is required to match the canonical workflow.' }
     $javaText=((& java -version 2>&1) | Select-Object -First 1).ToString()
     if ($javaText -notmatch 'version "17(\.|\")') { throw "Java 17 is required; found: $javaText" }
     $androidHome=Resolve-AndroidHome
-    if (-not $androidHome) { throw 'Android SDK not found. Run tools/setup_android_ci.ps1.' }
+    if (-not $androidHome) { throw 'Android SDK not found. Run tools/setup_android_ci.ps1 after explicit Android SDK license acceptance.' }
     $env:ANDROID_HOME=$androidHome; $env:ANDROID_SDK_ROOT=$androidHome
     $env:Path="$(Join-Path $androidHome 'platform-tools');$env:Path"
     $env:PYTHON_BIN='python'
