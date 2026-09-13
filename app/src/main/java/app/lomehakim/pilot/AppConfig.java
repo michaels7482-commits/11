@@ -210,10 +210,17 @@ final class AppConfig {
 
     boolean clearPersonalContacts() {
         if (personalDataLoadFailed) return false;
+        List<SupportContact> previousContacts = new ArrayList<>(contacts);
+        String previousTargetId = oneTapContactId;
         contacts.clear();
         oneTapSmsEnabled = false;
         oneTapContactId = "";
-        return save();
+        if (save()) return true;
+        contacts.clear();
+        contacts.addAll(previousContacts);
+        oneTapContactId = previousTargetId;
+        oneTapSmsEnabled = false;
+        return false;
     }
 
     SupportContact primaryContact() {
@@ -237,26 +244,42 @@ final class AppConfig {
         return false;
     }
 
-    void makePrimary(String contactId) {
-        if (personalDataLoadFailed) return;
+    boolean makePrimary(String contactId) {
+        if (personalDataLoadFailed) return false;
+        List<SupportContact> previousContacts = new ArrayList<>(contacts);
         for (int i = 0; i < contacts.size(); i++) {
             if (contacts.get(i).id.equals(contactId)) {
                 SupportContact c = contacts.remove(i);
                 contacts.add(0, c);
-                save();
-                return;
+                if (save()) return true;
+                contacts.clear();
+                contacts.addAll(previousContacts);
+                return false;
             }
         }
+        return false;
     }
 
-    void removeContact(String contactId) {
-        if (personalDataLoadFailed) return;
+    boolean removeContact(String contactId) {
+        if (personalDataLoadFailed) return false;
+        List<SupportContact> previousContacts = new ArrayList<>(contacts);
+        String previousTargetId = oneTapContactId;
+        boolean removed = false;
         for (int i = contacts.size() - 1; i >= 0; i--) {
-            if (contacts.get(i).id.equals(contactId)) contacts.remove(i);
+            if (contacts.get(i).id.equals(contactId)) {
+                contacts.remove(i);
+                removed = true;
+            }
         }
+        if (!removed) return false;
         if (contactId != null && contactId.equals(oneTapContactId)) oneTapContactId = "";
         oneTapSmsEnabled = false;
-        save();
+        if (save()) return true;
+        contacts.clear();
+        contacts.addAll(previousContacts);
+        oneTapContactId = previousTargetId;
+        oneTapSmsEnabled = false;
+        return false;
     }
 
     SupportContact contactById(String id) {
