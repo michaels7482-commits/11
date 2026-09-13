@@ -6,7 +6,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 final class AppConfig {
@@ -120,6 +122,7 @@ final class AppConfig {
                                 "אדם קרוב", true, true, true));
                     }
                 }
+                c.requireUniqueContactIds();
                 if (!c.save()) c.personalDataLoadFailed = true;
                 return c;
             }
@@ -134,6 +137,9 @@ final class AppConfig {
                     if (!sc.phone.isEmpty()) c.contacts.add(sc);
                 }
             }
+            // An SOS target is an opaque exact id. Duplicate ids make that target ambiguous,
+            // so never choose the first match silently even when the encrypted payload decrypts.
+            c.requireUniqueContactIds();
             c.greenMessage = root.optString("greenMessage", c.greenMessage);
             c.yellowMessage = root.optString("yellowMessage", c.yellowMessage);
             c.redMessage = root.optString("redMessage", c.redMessage);
@@ -170,6 +176,7 @@ final class AppConfig {
         if (personalDataLoadFailed) return false;
         String previousTargetId = oneTapContactId;
         try {
+            requireUniqueContactIds();
             if (oneTapContact() == null) oneTapContactId = "";
             oneTapSmsEnabled = false;
 
@@ -309,6 +316,15 @@ final class AppConfig {
         if (level == MainActivity.Level.GREEN) return greenMessage;
         if (level == MainActivity.Level.YELLOW) return yellowMessage;
         return redMessage;
+    }
+
+    private void requireUniqueContactIds() throws Exception {
+        Set<String> ids = new HashSet<>();
+        for (SupportContact c : contacts) {
+            if (c.id == null || c.id.trim().isEmpty() || !ids.add(c.id)) {
+                throw new Exception("Ambiguous private contact id");
+            }
+        }
     }
 
     private void addOfficialDefaults() {
