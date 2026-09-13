@@ -8,6 +8,20 @@ HEAD_SHA="$(git rev-parse HEAD)"
 ACTUAL_REF="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
 CANONICAL_BRANCH="candidate/sos-integrated-2026-09-12"
 
+# Candidate-build isolation: production signing material must never be present in
+# any ordinary/failover build worker. The protected signed-release path does not
+# call this assertion script and is the only path allowed to receive these vars.
+for secret_name in \
+  RELEASE_STORE_FILE \
+  RELEASE_STORE_PASSWORD \
+  RELEASE_KEY_ALIAS \
+  RELEASE_KEY_PASSWORD; do
+  if [ -n "${!secret_name:-}" ]; then
+    echo "PROVIDER_CHECKOUT_FAIL: release signing input '$secret_name' is present in a candidate build environment" >&2
+    exit 78
+  fi
+done
+
 # Optional explicit values win when a provider/workflow supplies them.
 EXPECTED_SHA="${SOS_EXPECTED_SOURCE_SHA:-}"
 EXPECTED_REF="${SOS_EXPECTED_SOURCE_REF:-}"
@@ -95,5 +109,5 @@ if [ -n "$EXPECTED_REF" ]; then
   esac
 fi
 
-printf 'PROVIDER_CHECKOUT_PASS provider=%s head=%s ref=%s\n' \
+printf 'PROVIDER_CHECKOUT_PASS provider=%s head=%s ref=%s signing_isolation=PASS\n' \
   "$PROVIDER" "$HEAD_SHA" "${EXPECTED_REF:-detached-with-explicit-sha-only}"
