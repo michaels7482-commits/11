@@ -63,8 +63,6 @@ pick_sha "appcircle" "${AC_GIT_COMMIT:-}"
 pick_ref "${AC_GIT_BRANCH:-}"
 pick_sha "semaphore" "${SEMAPHORE_GIT_SHA:-}"
 pick_ref "${SEMAPHORE_GIT_BRANCH:-}"
-# Buddy renamed BUDDY_EXECUTION_* variables to BUDDY_RUN_*; prefer the current
-# names while retaining the legacy values as a compatibility fallback.
 pick_sha "buddy" "${BUDDY_RUN_COMMIT:-${BUDDY_EXECUTION_REVISION:-}}"
 pick_ref "${BUDDY_RUN_BRANCH:-${BUDDY_EXECUTION_BRANCH:-}}"
 
@@ -96,16 +94,17 @@ if [ -n "$EXPECTED_REF" ]; then
   case "$EXPECTED_REF" in
     "$CANONICAL_BRANCH") ;;
     build/sos-rc-*)
-      # Frozen RC names end with the source SHA prefix used when the branch was cut.
-      # This catches a moved/mutated RC ref even when a provider does not supply its own SHA variable.
-      if [[ "$EXPECTED_REF" =~ ^build/sos-rc-.*-([0-9a-f]{7,40})$ ]]; then
-        RC_PREFIX="${BASH_REMATCH[1]}"
-        if [[ "$HEAD_SHA" != "$RC_PREFIX"* ]]; then
-          echo "PROVIDER_CHECKOUT_FAIL: frozen RC name encodes $RC_PREFIX but HEAD is $HEAD_SHA" >&2
+      # Frozen RC names must end with the complete 40-character source SHA.
+      # This makes the branch identity itself an exact immutable binding even on
+      # workers such as Codespaces that may not expose a provider SHA variable.
+      if [[ "$EXPECTED_REF" =~ ^build/sos-rc-.*-([0-9a-f]{40})$ ]]; then
+        RC_SHA="${BASH_REMATCH[1]}"
+        if [ "$HEAD_SHA" != "$RC_SHA" ]; then
+          echo "PROVIDER_CHECKOUT_FAIL: frozen RC name encodes full SHA $RC_SHA but HEAD is $HEAD_SHA" >&2
           exit 76
         fi
       else
-        echo "PROVIDER_CHECKOUT_FAIL: frozen RC branch must end with a 7-40 char SHA prefix: $EXPECTED_REF" >&2
+        echo "PROVIDER_CHECKOUT_FAIL: frozen RC branch must end with the full 40-character source SHA: $EXPECTED_REF" >&2
         exit 77
       fi
       ;;
@@ -118,8 +117,6 @@ fi
 
 # Exact-SHA means exact bytes. A tracked modification or an untracked source/resource
 # can change the resulting APK/AAB while git HEAD still reports the approved SHA.
-# Ignored local/tool outputs (for example dist/, app/build/ and local.properties)
-# are intentionally excluded by git status and cannot contaminate the source truth.
 SOURCE_TREE_STATUS="$(git status --porcelain=v1 --untracked-files=all)"
 if [ -n "$SOURCE_TREE_STATUS" ]; then
   echo "PROVIDER_CHECKOUT_FAIL: checkout is not clean; exact-SHA artifact provenance would be invalid" >&2
@@ -127,5 +124,5 @@ if [ -n "$SOURCE_TREE_STATUS" ]; then
   exit 79
 fi
 
-printf 'PROVIDER_CHECKOUT_PASS provider=%s head=%s ref=%s signing_isolation=PASS clean_tree=PASS\n' \
+printf 'PROVIDER_CHECKOUT_PASS provider=%s head=%s ref=%s signing_isolation=PASS clean_tree=PASS full_sha_rc_binding=PASS\n' \
   "$PROVIDER" "$HEAD_SHA" "${EXPECTED_REF:-detached-with-explicit-sha-only}"
