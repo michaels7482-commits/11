@@ -7,12 +7,13 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-99bf95d56a1a95f6c5ad82e30883a12221ed6084` / `99bf95d56a1a95f6c5ad82e30883a12221ed6084`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-33d937968f548397ce514a5f0983053eefa03897` / `33d937968f548397ce514a5f0983053eefa03897`.
 - זהו full-SHA immutable RC.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
-- RC `bd9a08a...` הוחלף כדי לאחד גם את כל ספקי ה-failover הפעילים ל-one-run reproducible; RC `908b5a6b...` fast-build/first-match artifacts; RC `6697ca89...` shared artifact branch + force-push; RC `8adc447f...` evidence-publication gap; RC `931b2d5...` persistence success illusion; RC `95532d0...` unsigned claim ללא proof; RC `342bb692...` floating tools/optional zipalign; RC `a88ab6b...` best-effort zipalign; RC `7e7295b...` floating verification tools; RC `6fa04e9...` mutable image.
+- RC `99bf95d...` הוחלף כי image הבנייה הקודם לא הוכיח במפורש Build Tools 36.0.0 ובגלל toolchain gate ישן; runtime לא השתנה.
+- RC `bd9a08a...` הוחלף כדי לאחד את כל ספקי ה-failover הפעילים ל-one-run reproducible; RC `908b5a6b...` fast-build/first-match artifacts; RC `6697ca89...` shared artifact branch + force-push; RC `8adc447f...` evidence-publication gap; RC `931b2d5...` persistence success illusion; RC `95532d0...` unsigned claim ללא proof; RC `342bb692...` floating tools/optional zipalign; RC `a88ab6b...` best-effort zipalign; RC `7e7295b...` floating verification tools; RC `6fa04e9...` mutable image.
 
 ## P1 — ליבת הצלה / one-press
 - 🔴 מתוך Home + widget → `QuickHelpActivity`.
@@ -36,7 +37,8 @@
 
 ## P3 — Static gates
 - שער יחיד: `python3 tools/preflight_all.py`.
-- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, reproducible active failovers, pinned images, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, reproducible active failovers, proven pinned Android36/BuildTools36/JDK17 image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- `check_failover_configs.py` ו-`check_toolchain_contract.py` אוסרים את ה-image הישן, shared artifact branch, force-push ו-first-match artifacts.
 
 **Exit:** PREFLIGHT PASS על exact source.
 
@@ -46,7 +48,10 @@
 - frozen provider checkout משתמש ב-full-SHA branch.
 - סדר: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore → Buddy(DEFER) → provider אחר מתאים.
 - כל active provider דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה.
-- Codespaces image immutable; artifact branch immutable per full SHA; force-push אסור.
+- Linux container image קנוני: `ghcr.io/redmadrobot/android/android-sdk:36-ndk-26.2.11394342-20260805@sha256:5ba2f1b929d3792784c451ccf05ad48bcd2662d05110ef557d693148e570c6f7`.
+- מקור ה-image מתעד JDK 17 + Android SDK 36 + Build Tools 36.0.0; Codespaces/CircleCI/Buildkite/GitLab/Semaphore נעולים לאותו digest.
+- Android bootstrap נשאר fail-closed fallback בלבד; אין קבלת רישיונות שקטה.
+- Codespaces artifact branch immutable per full SHA; force-push אסור.
 - Build + shared verifier: Build Tools 36.0.0 exact; aapt2/apksigner/zipalign חובה.
 - `ARTIFACT_VERIFICATION.json`: schemaVersion 3, buildToolsVersion=36.0.0, zipalign16k=PASS, aabSignatureState=UNSIGNED_VERIFIED, playUploadReady=false.
 - Candidate AAB נפסל אם קיימים JAR signature entries תחת `META-INF`.
