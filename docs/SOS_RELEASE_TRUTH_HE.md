@@ -8,15 +8,16 @@
 
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-fc8f1018ca2c5aa3b4d3878f897206c6ac3c8e75`
-- exact SHA: `fc8f1018ca2c5aa3b4d3878f897206c6ac3c8e75`
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-2f7488a33ceea6a96c7137765b267ee82b5de3b7`
+- exact SHA: `2f7488a33ceea6a96c7137765b267ee82b5de3b7`
 - זהו full-SHA immutable RC. אין להזיז RC קפוא; סיכון מוצר/אבטחה/פרובננס מהותי → מתקנים candidate → יוצרים RC חדש.
 - artifact תקף רק אם `SOURCE_COMMIT.txt` והראיות קושרים בדיוק ל-SHA הקפוא שנבנה בפועל.
 - לפני כל עבודה יש למשוך HEAD/refs טריים; אין להסתמך על SHA ישן מהשיחה.
 
 ### למה RC זה החליף את הקודמים האחרונים
 
-- `1fafe8b1...` הוחלף לאחר Red-Team של duplicate guard אחרי reboot. הקוד החדש עבר ל-`elapsedRealtime + BOOT_COUNT` כדי לא להיות תלוי בשעון הקיר, אך grace של 5 דקות היה עלול לפגוע ב-one-press מיד אחרי אתחול. ב-RC הנוכחי grace לאחר reboot שווה לחלון הכפילות הרגיל, 45 שניות: עדיין fail-closed נגד duplicate SMS, בלי חסם חירום רב-דקות.
+- `fc8f1018...` הוחלף לאחר Red-Team של false-success UI + gate drift: המסלול האוטומטי יכול היה להתייחס לפתיחת `wa.me` בדפדפן כאילו WhatsApp עצמו פתוח, ובמקביל gate ישן עדיין דרש מ-`SmsSentReceiver` לנקות duplicate guard למרות שה-runtime הבטוח כבר אוסר זאת. ב-RC הנוכחי רק WhatsApp/Business מותקנים נספרים כהצלחת handoff אוטומטי; browser/handler נשאר fallback user-mediated בלבד; הודעת הצלחת SMS מציינת WhatsApp רק אם הוא באמת נפתח; וה-gate דורש `GUARD_RETAINED=1` ואוסר `RecentDispatchGuard.clear` במקלט הרקע.
+- `1fafe8b1...` הוחלף לאחר Red-Team של duplicate guard אחרי reboot. הקוד החדש עבר ל-`elapsedRealtime + BOOT_COUNT` כדי לא להיות תלוי בשעון הקיר, אך grace של 5 דקות היה עלול לפגוע ב-one-press מיד אחרי אתחול. ה-grace לאחר reboot הוגבל לחלון הכפילות הרגיל, 45 שניות.
 - `5677d639...` הוחלף לאחר Red-Team של callback מאוחר: `SmsSentReceiver` ברקע אינו מנקה עוד `RecentDispatchGuard`; רק Activity חיה שמחזיקה את אותו opaque dispatch id רשאית לנקות guard לאחר failure מאומת.
 - `1c2247ab...` הוחלף לאחר שנמצא notation בינלאומי עמום כגון `+972 (0) ...` / `9720...`. ה-canonicalizer נכשל-סגור ואינו מנחש endpoint.
 - `ff426f46...` הוחלף לאחר שהמודל הוקשח כך ש-RED routing מחזיר canonical snapshot ולא raw endpoint.
@@ -34,6 +35,7 @@
 - `AppConfig.contactsFor(RED)` מחזיר canonical snapshots בלבד; יעד לא-כשיר מסונן.
 - לפני direct SMS נבחר endpoint קנוני אחד; אותו endpoint משמש direct SMS, prepared SMS, WhatsApp והחייגן.
 - callback state של direct SMS שומר canonical snapshot, ולכן failure/timeout fallbacks אינם גוזרים מחדש מספר raw.
+- במסלול האוטומטי רק WhatsApp/Business מותקנים נספרים כ-WhatsApp opened. Browser/handler ל-`wa.me` הוא fallback מפורש בלבד ואינו יוצר false-success UI.
 - אין picker בזמן חירום, אין target substitution, אין WhatsApp UI automation ואין auto-retry.
 
 ### Duplicate guard / callback
@@ -65,9 +67,10 @@
 - entrypoint/exported security;
 - SecureStore fail-closed + transactional feedback;
 - one-press exact target;
+- installed-WhatsApp-only automatic success truth + browser fallback user-mediated;
 - phone canonicalization + RED canonical snapshots + trunk-prefix fail-closed;
 - duplicate guard monotonic/boot-aware + reboot grace bounded to the normal duplicate window;
-- background SMS receiver guard-retention + no retry/send;
+- background SMS receiver guard-retention + no retry/send + no guard clear;
 - provider/signing isolation;
 - frozen full-SHA RC binding;
 - reproducible provider contracts;
@@ -100,7 +103,9 @@ PASS דורש באותה ריצה ובאותו SHA:
 ### מצב execution כרגע
 
 - אין עדיין APK/AAB מאומתים ל-RC הנוכחי ולכן אסור להכריז P4 PASS.
-- GitHub-hosted שסיים לפני runner/steps/logs מסווג Infrastructure/Quota, לא code failure; אין retry עיוור.
+- GitHub-hosted על `2f7488a3...` הסתיים לפני הקצאת runner: `steps=[]`, `runner_id=0`, ללא artifact. סיווג: Infrastructure/Quota בלבד, לא code failure.
+- self-hosted verification על אותו SHA נותר queued ללא runner בזמן הסנכרון; הוא אינו נחשב execution evidence עד שהוקצה runner ובוצעו steps.
+- אין retry עיוור של אותו hosted path.
 
 ### מסלולי P4 מאושרים
 

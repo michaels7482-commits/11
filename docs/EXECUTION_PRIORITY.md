@@ -8,13 +8,14 @@
 
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא: `build/sos-rc-2026-09-13-fc8f1018ca2c5aa3b4d3878f897206c6ac3c8e75`
-- exact SHA: `fc8f1018ca2c5aa3b4d3878f897206c6ac3c8e75`
+- BUILD TARGET קפוא: `build/sos-rc-2026-09-13-2f7488a33ceea6a96c7137765b267ee82b5de3b7`
+- exact SHA: `2f7488a33ceea6a96c7137765b267ee82b5de3b7`
 - `docs/SOS_RELEASE_TRUTH_HE.md` חייב להצביע לאותו RC בדיוק.
 - לפני כל שינוי/build: fresh fetch של candidate, Release Truth וה-RC ref.
 - RC קפוא אינו זז. סיכון מהותי → fix candidate → RC חדש.
 - docs-only commits אחרי RC אינם מחייבים RC חדש אם runtime/build contract לא השתנה.
-- `1fafe8b1...` הוחלף כי wall-clock-free reboot guard השתמש ב-grace של 5 דקות. ה-RC הנוכחי משמר fail-closed duplicate protection אך מגביל reboot grace לאותו חלון 45 שניות של guard רגיל כדי לא לפגוע ב-one-press לאורך דקות אחרי reboot.
+- `fc8f1018...` הוחלף לאחר Red-Team של false-success UI + gate drift: רק WhatsApp/Business מותקנים נספרים כהצלחת handoff אוטומטי; browser/handler נשאר fallback user-mediated; SMS success אינו טוען ש-WhatsApp פתוח אם הוא לא נפתח; ו-gate ה-one-press אוסר ניקוי duplicate guard ב-`SmsSentReceiver` ודורש `GUARD_RETAINED=1`.
+- `1fafe8b1...` הוחלף כי wall-clock-free reboot guard השתמש ב-grace של 5 דקות. ה-RC הבא הגביל reboot grace לאותו חלון 45 שניות של guard רגיל כדי לא לפגוע ב-one-press לאורך דקות אחרי reboot.
 
 ## P1 — ליבת הצלה / one-press
 
@@ -30,6 +31,7 @@
 - callback failure/timeout fallbacks נשארים על canonical snapshot של אותו dispatch;
 - background `SmsSentReceiver` לעולם אינו מנקה guard, אינו שולח ואינו מנסה SMS; stale callback אינו יכול לפגוע ב-dispatch חדש;
 - explicit resend עובר שוב במסלול guarded;
+- automatic WhatsApp success means installed WhatsApp/Business only; generic browser/handler is user-mediated fallback and must not create false-success UI;
 - ambiguous phone / extension / pause / wait / international trunk-zero notation נכשל-סגור בזמן רגוע ובזמן dispatch;
 - `contactsFor(RED)` מחזיר canonical snapshots בלבד; יעד RED לא-כשיר מסונן;
 - SecureStore / private-circle mutations transactional + fail-closed.
@@ -56,9 +58,10 @@
 - entrypoint security;
 - secure store fail-closed;
 - one-press contract;
+- automatic WhatsApp handoff counts installed app only; browser fallback is explicit/user-mediated;
 - phone target canonicalization + RED snapshots + trunk-prefix rejection;
 - RecentDispatchGuard monotonic/boot-aware + reboot grace == normal duplicate window;
-- SMS receiver evidence: guard retained in background callbacks;
+- SMS receiver evidence: guard retained in background callbacks + no guard clear;
 - provider/frozen-RC/reproducibility contracts;
 - local Windows P4 contract;
 - Codespaces artifact completeness + consistency;
@@ -77,7 +80,8 @@ PASS דורש exact same SHA + same-run reproducibility + APK + AAB + lint + bui
 ### מצב עכשיו
 
 - אין עדיין APK/AAB מאומתים ל-RC הנוכחי.
-- GitHub-hosted path שסיים לפני runner/steps/logs מסווג Infrastructure/Quota בלבד, לא code failure.
+- GitHub-hosted על exact SHA `2f7488a33ceea6a96c7137765b267ee82b5de3b7` הסתיים לפני runner/steps/logs (`runner_id=0`, `steps=[]`) ולכן מסווג Infrastructure/Quota בלבד, לא code failure.
+- self-hosted verification על אותו SHA נותר queued ללא runner בזמן הסנכרון ואינו execution evidence.
 - אין לבצע retry עיוור של אותו hosted path.
 
 ### סדר failover פעיל
