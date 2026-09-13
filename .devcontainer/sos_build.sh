@@ -17,24 +17,29 @@ rm -rf "$DIST"
 rm -f "$ROOT"/SOS_ANDROID_BUILD_*.zip
 
 export SOS_DIST_DIR="$DIST"
-export SOS_VERIFY_REPRODUCIBLE="${SOS_VERIFY_REPRODUCIBLE:-0}"
+# One owner click must be enough: Codespaces performs the reproducibility build
+# in the same run by default. An explicit caller may still override this for
+# diagnostics, but publish will refuse non-reproducible evidence.
+export SOS_VERIFY_REPRODUCIBLE="${SOS_VERIFY_REPRODUCIBLE:-1}"
 
-printf '\n===== Codespaces exact-SHA candidate =====\n'
+printf '\n===== Codespaces exact-SHA reproducible candidate =====\n'
 printf 'source_sha=%s\n' "$SOURCE_SHA"
 printf 'artifact_branch=%s\n' "$ARTIFACT_BRANCH"
+printf 'reproducibility_requested=%s\n' "$SOS_VERIFY_REPRODUCIBLE"
 
 bash ci/android_candidate_build.sh
 
-# The canonical build script already verifies preflight, artifact identity,
-# permissions, signature, 16 KB zip alignment, lint, SHA-256 and source SHA.
+# The canonical build script verifies preflight, artifact identity, permissions,
+# signature, 16 KB zip alignment, lint, SHA-256, exact source SHA and, on the
+# Codespaces path, byte-for-byte reproducibility across a second clean build.
 python3 -m zipfile -c "$BUNDLE" "$DIST"
 test -s "$BUNDLE"
 
-# Publish only verified candidate evidence to an immutable artifact-only branch
-# named from the complete source SHA. A stale worker cannot overwrite a newer build.
+# Publish only verified reproducible candidate evidence to an immutable
+# artifact-only branch named from the complete source SHA.
 bash ci/publish_codespaces_artifacts.sh
 
-printf '\nCODESPACES_BUILD_PASS source_sha=%s\n' "$SOURCE_SHA"
+printf '\nCODESPACES_BUILD_PASS source_sha=%s reproducible=1\n' "$SOURCE_SHA"
 printf 'bundle=%s\n' "$BUNDLE"
 printf 'artifact_branch=%s\n' "$ARTIFACT_BRANCH"
 printf 'Canonical source branch was not mutated by the build.\n'
