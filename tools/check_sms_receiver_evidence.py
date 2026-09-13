@@ -24,30 +24,35 @@ def main() -> None:
         fail(f"missing {RECEIVER}")
     text = RECEIVER.read_text(encoding="utf-8")
 
-    require(text, "boolean guardCleared = RecentDispatchGuard.clear(context);",
-            "checked synchronous retry-guard clear result")
-    require(text, "if (guardCleared) {", "truthful success branch")
-    require(text, "RETRY_GUARD_CLEARED=1", "successful clear evidence")
-    require(text, "RETRY_GUARD_CLEAR_FAILED=1", "failed clear evidence")
+    # A process-resilient callback may arrive long after its original dispatch. It must
+    # never clear the single timestamp guard because that guard may already belong to a
+    # newer dispatch. The live Activity owns the opaque action and may clear only after
+    # receiving its matching relay; otherwise the guard remains fail-closed.
+    require(text, "GUARD_RETAINED=1", "fail-closed retained-guard evidence")
+    require(text, "a delayed callback from an older dispatch must not be able", "stale-callback rationale")
+    require(text, "Intent relay = new Intent(dispatchId)", "opaque dispatch relay")
+    require(text, ".setPackage(context.getPackageName())", "package-scoped relay")
+    require(text, ".putExtra(EXTRA_RESULT_CODE, resultCode)", "platform result relay")
+    forbid(text, "RecentDispatchGuard.clear", "background retry-guard clear")
+    forbid(text, "RETRY_GUARD_CLEARED=1", "obsolete background clear-success evidence")
+    forbid(text, "RETRY_GUARD_CLEAR_FAILED=1", "obsolete background clear-failure evidence")
 
     success_start = text.index("if (resultCode == Activity.RESULT_OK)")
     failure_start = text.index("} else {", success_start)
     confirmed_success = text[success_start:failure_start]
-    forbid(confirmed_success, "RecentDispatchGuard.clear", "guard clear after confirmed SMS success")
+    require(confirmed_success, "GUARD_RETAINED=1", "guard retained after confirmed SMS success")
 
-    clear_start = text.index("boolean guardCleared = RecentDispatchGuard.clear(context);")
-    relay_start = text.index("// Relay only", clear_start)
-    failure_block = text[clear_start:relay_start]
-    require(failure_block, "if (guardCleared)", "clear result controls success evidence")
-    require(failure_block, "RETRY_GUARD_CLEARED=1", "clear success marker inside failure handling")
-    require(failure_block, "RETRY_GUARD_CLEAR_FAILED=1", "clear failure marker inside failure handling")
+    failure_end = text.index("// Relay only", failure_start)
+    failure_block = text[failure_start:failure_end]
+    require(failure_block, "GUARD_RETAINED=1", "guard retained after background confirmed failure")
+    forbid(failure_block, "RecentDispatchGuard", "background mutation of duplicate guard")
 
     forbid(text, "SmsManager", "SMS dispatch from callback receiver")
     forbid(text, "sendTextMessage", "automatic SMS retry from callback receiver")
     forbid(text, "contact.phone", "recipient data in callback receiver")
     forbid(text, "directMessage", "message content in callback receiver")
 
-    print("SMS RECEIVER EVIDENCE PASS: confirmed failure clears retry guard only when commit succeeds; failed clear is reported truthfully; receiver never sends/retries SMS")
+    print("SMS RECEIVER EVIDENCE PASS: process-resilient callbacks retain the duplicate guard so stale callbacks cannot clear a newer dispatch; only opaque result relay is emitted; receiver never sends/retries SMS")
 
 
 if __name__ == "__main__":
