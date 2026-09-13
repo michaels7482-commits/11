@@ -28,6 +28,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Install verified Gradle 8.13
+        shell: bash
+        run: |
+          set -euo pipefail
+          GRADLE_ZIP="$RUNNER_TEMP/gradle-8.13-bin.zip"
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.13-bin.zip -o "$GRADLE_ZIP"
+          echo '20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78  '"$GRADLE_ZIP" | sha256sum -c -
+          unzip -q "$GRADLE_ZIP" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.13/bin" >> "$GITHUB_PATH"
+
       - name: Canonical Android candidate build
         env:
           SOS_VERIFY_REPRODUCIBLE: '0'
