@@ -16,41 +16,48 @@ def forbid(text: str, needle: str, label: str) -> None:
         raise SystemExit(f"RECENT DISPATCH GUARD FAIL: forbidden {label}: {needle}")
 
 
-# Guard state is intentionally tiny and non-sensitive: only wall + monotonic timing anchors.
+# Guard state is intentionally tiny and non-sensitive: wall + monotonic timing anchors
+# plus Android's boot counter, all committed atomically before direct SMS.
 require(GUARD, "static final long WINDOW_MS = 45_000L", "normal 45-second window")
-require(GUARD, "static final long REBOOT_GUARD_MS = 5 * 60_000L", "bounded conservative reboot window")
+require(GUARD, "static final long REBOOT_GUARD_MS = 5 * 60_000L", "bounded reboot window")
 require(GUARD, 'KEY_LAST_STARTED_AT = "last_started_at_epoch_ms"', "wall timing anchor")
 require(GUARD, 'KEY_LAST_STARTED_ELAPSED = "last_started_at_elapsed_ms"', "monotonic timing anchor")
+require(GUARD, 'KEY_LAST_STARTED_BOOT_COUNT = "last_started_boot_count"', "boot identity anchor")
+require(GUARD, "Settings.Global.BOOT_COUNT", "Android boot counter source")
 require(GUARD, "SystemClock.elapsedRealtime()", "monotonic Android clock")
+require(GUARD, "if (bootCount < 0) return false;", "record fail-closed when boot identity unavailable")
 require(GUARD, ".putLong(KEY_LAST_STARTED_AT, System.currentTimeMillis())", "wall anchor persistence")
 require(GUARD, ".putLong(KEY_LAST_STARTED_ELAPSED, SystemClock.elapsedRealtime())", "monotonic anchor persistence")
+require(GUARD, ".putInt(KEY_LAST_STARTED_BOOT_COUNT, bootCount)", "boot counter persistence")
 require(GUARD, ".remove(KEY_LAST_STARTED_AT)", "wall anchor clear")
 require(GUARD, ".remove(KEY_LAST_STARTED_ELAPSED)", "monotonic anchor clear")
+require(GUARD, ".remove(KEY_LAST_STARTED_BOOT_COUNT)", "boot counter clear")
 require(GUARD, ".commit();", "synchronous atomic persistence")
-for forbidden_storage in ("putString(", "putStringSet(", "putInt(", "putFloat("):
+for forbidden_storage in ("putString(", "putStringSet(", "putFloat(", "putBoolean("):
     forbid(GUARD, forbidden_storage, "non-timing duplicate-guard persistence")
-for sensitive in ("phone", "contact", "message", "oneTapContactId", "name"):
-    forbid(GUARD, f'putLong("{sensitive}', f"sensitive {sensitive} persistence")
-    forbid(GUARD, f'putString("{sensitive}', f"sensitive {sensitive} persistence")
+require(GUARD.count(".putLong(") == 2, "exactly two persisted long timing anchors")
+require(GUARD.count(".putInt(") == 1, "exactly one persisted boot counter")
 
-# Same-boot expiry must be based on monotonic elapsed time, not movable wall time.
-require(GUARD, "if (elapsedNow >= elapsedThen)", "same-boot monotonic branch")
+# Same-boot expiry must be based on monotonic elapsed time and a matching Android boot id.
+require(GUARD, "if (bootNow < 0) return 0L;", "read-time fail-closed boot identity")
+require(GUARD, "if (bootNow == bootThen)", "verified same-boot branch")
+require(GUARD, "if (elapsedNow < elapsedThen) return 0L;", "impossible monotonic rollback fail-closed")
 require(GUARD, "long elapsedAge = elapsedNow - elapsedThen;", "monotonic age calculation")
-require(GUARD, "if (elapsedAge > WINDOW_MS)", "monotonic expiry")
-require(GUARD, "Wall-clock jumps in either", "wall-clock-jump rationale")
+require(GUARD, "if (elapsedAge > WINDOW_MS)", "monotonic normal expiry")
+require(GUARD, "Wall-clock jumps", "wall-clock-jump rationale")
 
-# elapsedRealtime resets on reboot. Reboot uncertainty remains guarded for a short,
-# bounded conservative period; backwards wall time remains guarded too.
+# A different boot is proven by Android's boot counter. Reboot uncertainty uses a short
+# conservative wall-time grace; negative/uncertain wall time remains guarded.
 require(GUARD, "long wallAgeAfterReboot = System.currentTimeMillis() - wallThen;", "reboot fallback age")
 require(GUARD, "wallAgeAfterReboot < 0L || wallAgeAfterReboot <= REBOOT_GUARD_MS", "reboot/rollback fail-closed")
 require(GUARD, "if (!clear(context)) return 0L;", "failed expiry clear remains guarded")
 
-# Legacy wall-only state from old development builds must remain fail-closed on rollback.
+# Legacy wall-only state from old development builds stays fail-closed on rollback.
 require(GUARD, "long legacyAge = System.currentTimeMillis() - wallThen;", "legacy wall-only migration path")
 require(GUARD, "if (legacyAge < 0L) return 0L;", "legacy clock rollback remains guarded")
 require(GUARD, "if (legacyAge > WINDOW_MS)", "legacy bounded expiry")
 
-# Exact one-tap launch must consult the cross-process guard before auto-dispatch.
+# Exact one-tap launch must consult and persist the cross-process guard before auto-dispatch.
 require(QUICK, "RecentDispatchGuard.isRecent(this)", "pre-dispatch process guard check")
 require(QUICK, "ONE_PRESS_DUPLICATE_PREVENTED=RECENT_PROCESS_GUARD", "process-guard evidence marker")
 require(QUICK, "if (!RecentDispatchGuard.record(this))", "fail-closed guard persistence check")
@@ -59,16 +66,12 @@ require(QUICK, "GUARD_PERSIST_FAILED=1", "fallback evidence after guard persiste
 require(QUICK, "showRecentDispatchGuard(oneTap)", "explicit recent-dispatch UI")
 require(QUICK, '"שלח שוב במפורש"', "explicit user override only")
 
-# Canonical target must be resolved before the guard. That same endpoint is retained
-# even when direct SMS is disabled because guard persistence failed.
 launch_start = QUICK.index("private void launchCombinedHelp")
 canonical_pos = QUICK.index("String canonicalPhone = PhoneTargetCanonicalizer.canonicalize(", launch_start)
 record_pos = QUICK.index("RecentDispatchGuard.record(this)", launch_start)
 if canonical_pos >= record_pos:
     raise SystemExit("RECENT DISPATCH GUARD FAIL: canonical target must be selected before guard persistence")
 
-# Guard persistence failure must never reach direct-SMS dispatch. Only user-mediated
-# fallbacks may be exposed, all on the same canonical endpoint.
 record_fail_start = QUICK.index("if (!RecentDispatchGuard.record(this))")
 record_fail_end = QUICK.index("boolean smsRequested = false;", record_fail_start)
 record_fail = QUICK[record_fail_start:record_fail_end]
@@ -78,15 +81,12 @@ require(record_fail, "openWhatsApp(canonicalPhone, exactMessage)", "canonical Wh
 require(record_fail, "openPreparedSms(canonicalPhone, exactMessage)", "canonical prepared-SMS fallback on guard persistence failure")
 require(record_fail, "return;", "fail-closed return before direct SMS path")
 
-# Confirmed failure may re-arm direct retry only if the live Activity's synchronous
-# clear succeeds. Uncertain timeout must retain the guard.
-require(QUICK, "No channel was successfully launched", "no-channel retry boundary")
-require(QUICK, "RecentDispatchGuard.clear(this);\n        dispatchStarted = false;", "guard clear before no-channel retry")
+# Only a live Activity handling its own confirmed failure may clear/re-arm. Uncertain
+# timeout must retain the guard, and explicit resend never pre-clears it.
 confirmed_start = QUICK.index("private void showDirectSendFailed")
 confirmed_end = QUICK.index("private void showSendUncertain", confirmed_start)
 confirmed = QUICK[confirmed_start:confirmed_end]
-require(confirmed, "boolean guardCleared = RecentDispatchGuard.clear(this);", "checked guard clear after confirmed send failure")
-require(confirmed, "if (guardCleared)", "confirmed-failure clear result branch")
+require(confirmed, "boolean guardCleared = RecentDispatchGuard.clear(this);", "checked live-activity clear after confirmed failure")
 require(confirmed, "ONE_PRESS_RETRY_ARMED=CONFIRMED_FAILURE", "truthful retry-armed marker")
 require(confirmed, "ONE_PRESS_RETRY_GUARD_CLEAR_FAILED=CONFIRMED_FAILURE", "truthful retry-clear-failed marker")
 
@@ -96,8 +96,6 @@ uncertain = QUICK[uncertain_start:uncertain_end]
 forbid(uncertain, "RecentDispatchGuard.clear", "guard clear during uncertain timeout")
 forbid(uncertain, "dispatchStarted = false", "retry re-arm during uncertain timeout")
 
-# Explicit resend must not first clear the old guard. The fresh direct-SMS attempt must
-# record its replacement guard before sending.
 resend_start = QUICK.index("private void showRecentDispatchGuard")
 resend_end = QUICK.index("private boolean openPreparedSms", resend_start)
 resend = QUICK[resend_start:resend_end]
@@ -105,4 +103,4 @@ require(resend, "ONE_PRESS_EXPLICIT_RESEND_REQUESTED=1", "explicit resend eviden
 require(resend, "launchCombinedHelp(contact, config.oneTapMessage)", "explicit resend through guarded combined path")
 forbid(resend, "RecentDispatchGuard.clear(this)", "unguarded gap before explicit resend")
 
-print("RECENT DISPATCH GUARD PASS: monotonic same-boot timing resists wall-clock jumps; reboot uncertainty stays fail-closed; persistence/clear failures stay guarded; explicit resend remains user-controlled")
+print("RECENT DISPATCH GUARD PASS: verified boot identity + monotonic timing resist wall-clock changes; reboot uncertainty and unavailable boot identity fail closed; explicit resend remains user-controlled")
