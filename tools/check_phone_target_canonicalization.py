@@ -59,19 +59,42 @@ def main() -> None:
 
     # Model-level routing is the final calm-time boundary: an old/legacy contact may
     # remain stored for editing, but an ambiguous number must never be returned as RED
-    # or retained as an active one-tap target.
+    # or retained as an active one-tap target. RED routing returns a frozen canonical
+    # snapshot so downstream emergency UI never sees the raw endpoint again.
     require('private boolean emergencyTargetReady(SupportContact contact)' in config,
             "model emergency-target readiness helper missing")
     require('PhoneTargetCanonicalizer.canonicalize(contact.phone)' in config,
             "model readiness must reuse the canonicalizer")
+    require('private SupportContact emergencySnapshot(SupportContact contact)' in config,
+            "model canonical snapshot helper missing")
+    require('return new SupportContact(contact.id, contact.name, canonicalPhone, contact.role,' in config,
+            "canonical snapshot must preserve identity while replacing only the phone endpoint")
     require('SupportContact redSelected = selected != null && selected.red ? selected : null;' in config,
             "one-tap lookup must preserve explicit RED check")
     require('return emergencyTargetReady(redSelected) ? redSelected : null;' in config,
             "one-tap lookup must reject ambiguous persisted targets")
     require('if (c == null || !c.red || !emergencyTargetReady(c)) return false;' in config,
             "one-tap persistence must reject ambiguous targets")
-    require('if (level == MainActivity.Level.RED && !emergencyTargetReady(c)) continue;' in config,
-            "RED routing list must filter ambiguous targets")
+
+    contacts_start = config.find('List<SupportContact> contactsFor(MainActivity.Level level)')
+    contacts_end = config.find('List<OfficialService> enabledServices()', contacts_start)
+    contacts_body = config[contacts_start:contacts_end]
+    require(contacts_start >= 0 and contacts_end > contacts_start,
+            "contactsFor routing method missing")
+    require('if (!c.allowed(level)) continue;' in contacts_body,
+            "routing must preserve per-level permission filtering")
+    require('if (level == MainActivity.Level.RED)' in contacts_body,
+            "RED routing branch missing")
+    require('SupportContact snapshot = emergencySnapshot(c);' in contacts_body,
+            "RED routing must freeze a canonical snapshot")
+    require('if (snapshot == null) continue;' in contacts_body,
+            "ambiguous RED endpoint must be filtered fail-closed")
+    require('out.add(snapshot);' in contacts_body,
+            "RED routing must return the canonical snapshot")
+    require('out.add(c);' in contacts_body,
+            "GREEN/YELLOW routing must preserve the stored contact representation")
+    require('if (level == MainActivity.Level.RED && !emergencyTargetReady(c)) continue;' not in contacts_body,
+            "legacy filter-only RED routing must not replace canonical snapshot routing")
     require('if (c.oneTapContact() == null) c.oneTapContactId = "";' in config,
             "load must clear no-longer-ready one-tap target without guessing replacement")
 
@@ -152,7 +175,7 @@ def main() -> None:
     require('"972" + d.substring(1)' not in quick,
             "QuickHelp must not keep a second country-normalization implementation")
 
-    print("PHONE TARGET CANONICALIZATION PASS: model RED routing and calm setup reject ambiguous targets; extension/pause syntax fails closed; one canonical endpoint is frozen through every emergency fallback")
+    print("PHONE TARGET CANONICALIZATION PASS: model RED routing returns canonical snapshots; calm setup rejects ambiguous targets; extension/pause syntax fails closed; one canonical endpoint is frozen through every emergency fallback")
 
 
 if __name__ == "__main__":
