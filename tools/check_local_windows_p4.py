@@ -32,7 +32,7 @@ def main() -> None:
     # user's currently open project or build a moving candidate branch.
     require(r, "docs\\EXECUTION_PRIORITY.md", "live execution truth read")
     require(r, "docs\\SOS_RELEASE_TRUTH_HE.md", "live release truth read")
-    require(r, "git worktree", "isolated worktree use")
+    require(r, "Invoke-Git @('worktree'", "isolated worktree use")
     require(r, "worktree','add','--detach'", "detached exact-SHA worktree")
     require(r, "git ls-remote --heads origin", "remote RC verification")
     require(r, "build/sos-rc-[0-9-]+-([0-9a-f]{40})", "full-SHA RC extraction")
@@ -64,6 +64,7 @@ def main() -> None:
     require(r, "No license is accepted automatically", "license fail-closed marker")
     forbid(r, "--licenses", "silent SDK license acceptance")
     require(r, "sos-p4-shim-", "ephemeral Windows shim")
+    require(r, "Copy-Item -Recurse -Force (Join-Path $Sdk 'build-tools\\36.0.0\\*')", "copy-on-write build-tools shim")
     require(r, "Remove-Item -Recurse -Force $shimRoot", "shim cleanup")
 
     # JDK/toolchain and final evidence must be explicit and truth-bound.
@@ -75,6 +76,7 @@ def main() -> None:
     require(r, "schemaVersion -ne 3", "artifact schema v3 verification")
     require(r, "zipalign16k -ne 'PASS'", "16KB read-back")
     require(r, "aabSignatureState -ne 'UNSIGNED_VERIFIED'", "unsigned AAB read-back")
+    require(r, "Copy-EvidenceIfPresent", "failure/success evidence preservation")
     require(r, "LO_MEHAKIM_SOS_OUTPUT", "stable local output")
 
     # One-click launcher must delegate only to the guarded PowerShell runner.
