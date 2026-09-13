@@ -25,10 +25,14 @@ bash ci/android_candidate_build.sh
 
 # The canonical build script already verifies preflight, artifact identity,
 # permissions, signature, 16 KB zip alignment, lint, SHA-256 and source SHA.
-# Package its evidence into one easy-to-download file without mutating Git.
 python3 -m zipfile -c "$BUNDLE" "$DIST"
 test -s "$BUNDLE"
 
+# Publish only verified candidate evidence to an isolated artifact-only branch.
+# The helper is fail-closed and may push only to artifacts/sos-codespaces.
+bash ci/publish_codespaces_artifacts.sh
+
 printf '\nCODESPACES_BUILD_PASS source_sha=%s\n' "$SOURCE_SHA"
 printf 'bundle=%s\n' "$BUNDLE"
-printf 'No generated artifact was committed or pushed to the source branch.\n'
+printf 'artifact_branch=artifacts/sos-codespaces\n'
+printf 'Canonical source branch was not mutated by the build.\n'
