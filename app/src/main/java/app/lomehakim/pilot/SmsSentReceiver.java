@@ -34,9 +34,15 @@ public final class SmsSentReceiver extends BroadcastReceiver {
 
         int resultCode = getResultCode();
         if (resultCode == Activity.RESULT_OK) {
+            // Keep the short duplicate guard after a confirmed successful dispatch.
             Log.i(TAG, "ONE_PRESS_SMS_RESULT=OK;PROCESS_RESILIENT=1");
         } else {
-            Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + resultCode + ";PROCESS_RESILIENT=1");
+            // A platform callback has explicitly confirmed failure. Even if the Activity
+            // died, a later deliberate press may safely try again; do not keep a stale
+            // process-death guard blocking it. This stores/uses no recipient data.
+            RecentDispatchGuard.clear(context);
+            Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + resultCode
+                    + ";PROCESS_RESILIENT=1;RETRY_GUARD_CLEARED=1");
         }
 
         // Relay only the opaque random dispatch action + platform result inside this package.
