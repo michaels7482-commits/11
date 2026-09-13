@@ -8,7 +8,7 @@
 
 - מאגר: `michaels7482-commits/11`
 - ענף פעיל: `candidate/sos-integrated-2026-09-12`
-- HEAD שנמשך ואומת בתחילת reconciliation זה: `321c5fa0d4c8270e8f379470b00a853d43edeedb`.
+- HEAD שנמשך ואומת בתחילת reconciliation זה: `b9129ba9f506a6db83bfe2ebb2ae2b03e92746ad`.
 - כלל מחייב: הערך לעיל הוא snapshot תיעודי בלבד. בכל ריצה יש למשוך HEAD טרי מהענף; אם נוצר SHA חדש הוא גובר מיד על snapshot זה.
 - בסיס Release Readiness היסטורי: `759deb9b5c274284e6cdb5b2ced5712cec942289` (PR #4). הוא אינו המועמד הפעיל.
 
@@ -22,13 +22,14 @@
 - ריבוי אנשים ללא תקרת 8.
 - canonical preflight, 77 gate, Android 16/Play readiness, contact/secure-store/one-press gates.
 - `ci/android_candidate_build.sh` כ-entrypoint provider-neutral ל-APK+AAB ולבדיקות artifact.
+- ניקוי fail-closed של artifacts ישנים/חלקיים כך ש-run כושל אינו משאיר APK/AAB שניתן לטעות ולייחס ל-HEAD החדש.
 
 אין למזג ל-`main` ואין לקרוא למועמד Release עד evidence טרי במסלול שעובד בפועל.
 
 ## 2. מצב P0–P4 נכון ל-13.09.2026
 
 ### P0 — Source of Truth / Reconciliation
-PASS תיעודי: הענף הקנוני ו-HEAD נמשכו מחדש. מסמך זה תוקן כדי שלא יציג reference היסטורי כמועמד הפעיל.
+PASS תיעודי: הענף הקנוני ו-HEAD נמשכו מחדש בתחילת הסבב. snapshot זה עודכן ל-`b9129ba9f506a6db83bfe2ebb2ae2b03e92746ad`; בכל סבב עתידי יש למשוך שוב HEAD ולא להסתמך על הערך הכתוב כאן.
 
 ### P1 — one-press safety
 הקוד הנוכחי מיישם exact RED target + SMS attempt + WhatsApp prepared לאותו יעד/מסר, SecureStore fail-closed, no-default-SIM detection, timeout ללא SMS כפול, ו-PendingIntent callback חד-פעמי. `tools/check_one_press_contract.py` הוא gate מחייב לפני build.
@@ -40,9 +41,11 @@ PASS תיעודי: הענף הקנוני ו-HEAD נמשכו מחדש. מסמך �
 `python3 tools/preflight_all.py` נשאר שער יחיד לפני build. אין PASS חדש לרשום ללא execution evidence על אותו SHA.
 
 ### P4 — current-head APK + AAB
-GitHub Actions run `34718046809` הופעל על `321c5fa0d4c8270e8f379470b00a853d43edeedb` והסתיים failure לפני הקצאת execution steps: job `103618701103`, `steps=null`. סיווג: `INFRASTRUCTURE/QUOTA`, לא CODE ולא BUILD-TOOLCHAIN.
+GitHub Actions run `34732988139` הופעל על `b9129ba9f506a6db83bfe2ebb2ae2b03e92746ad` והסתיים failure לפני הקצאת execution steps. סיווג: `INFRASTRUCTURE/QUOTA`, לא CODE ולא BUILD-TOOLCHAIN. אין artifact current-head תקף מהריצה הזאת.
 
-Floot נבדק מחדש ב-13.09.2026: plan `free`, native builds used `0`, remaining `2`, reset חודשי `2026-10-01T00:00:00Z`. זמינות allowance אינה ראיית build; יש להפעיל build רק דרך יכולת שמסוגלת checkout לאותו SHA ולהריץ את entrypoint הקנוני, בלי לפצל מוצר ובלי תשלום.
+Floot נבדק מחדש ב-13.09.2026: plan `free`, native builds used `0`, remaining `2`, reset חודשי `2026-10-01T00:00:00Z`. הפרויקט המחובר אינו checkout של repo SOS הקנוני ולכן נשאר HOLD; אין לצרוך build allowance על מוצר/package אחר. זמינות allowance אינה ראיית build.
+
+בדיקת connectors/builders בסבב זה לא מצאה חיבור ישיר ל-CircleCI/Buildkite/GitLab/Codemagic שמסוגל לקחת את ה-private repo באותו SHA דרך הסביבה הנוכחית. לכן אין להעמיד פנים שמסלול failover הופעל; ממשיכים לחפש מסלול חינמי שמוכיח checkout לאותו SHA ומריץ את `ci/android_candidate_build.sh` ללא כרטיס/תשלום/public repo.
 
 ## 3. הראיה ההיסטורית האחרונה לפני חסם GitHub Actions
 
@@ -78,7 +81,7 @@ Floot נבדק מחדש ב-13.09.2026: plan `free`, native builds used `0`, rema
 פקודת build אחידה: `bash ci/android_candidate_build.sh`.
 
 לפני build חובה same-HEAD:
-`apply_org_config → apply_home_config → apply_theme_config → check_org_sync → support verification → theme/focused-home/operator-editability/store/policy → Google Play SEND_SMS gate → contact/secure-store/one-press → release_gate_77 → Android16 UI → Play readiness`.
+`apply_org_config → apply_home_config → apply_theme_config → check_generated_sources_clean → check_org_sync → support verification → theme/focused-home/operator-editability/store/policy → Google Play SEND_SMS gate → contact/secure-store/one-press → release_gate_77 → Android16 UI → Play readiness`.
 
 Exit P4 דורש על exact current HEAD:
 - APK אמיתי ולא ריק.
