@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET_SHA="${SOS_FROZEN_SOURCE_SHA:-81af875c04ef0e4342820c6f9415ee8ec52c1f3b}"
-TARGET_REF="${SOS_FROZEN_SOURCE_REF:-build/sos-rc-2026-09-13-81af875}"
+TARGET_SHA="${SOS_FROZEN_SOURCE_SHA:-36340774371f33f323adca9f7aa0f19d6baa2284}"
+TARGET_REF="${SOS_FROZEN_SOURCE_REF:-build/sos-rc-2026-09-13-36340774371f33f323adca9f7aa0f19d6baa2284}"
 DRIVER_ROOT="$(git rev-parse --show-toplevel)"
 DRIVER_SHA="$(git rev-parse HEAD)"
 WORK="${TMPDIR:-/tmp}/sos-frozen-${TARGET_SHA:0:12}-$$"
@@ -16,9 +16,6 @@ trap cleanup EXIT
 rm -rf "$OUT" "$WORK"
 mkdir -p "$OUT"
 
-# Codespaces/provider clones may not contain the frozen RC object locally.
-# Fetch exactly the approved RC ref, then verify it still resolves to TARGET_SHA
-# before creating the detached build worktree.
 git -C "$DRIVER_ROOT" fetch --no-tags origin "+refs/heads/${TARGET_REF}:refs/remotes/origin/${TARGET_REF}"
 FETCHED_SHA="$(git -C "$DRIVER_ROOT" rev-parse "refs/remotes/origin/${TARGET_REF}")"
 [ "$FETCHED_SHA" = "$TARGET_SHA" ] || {
@@ -46,6 +43,7 @@ export SOS_EXPECTED_SOURCE_SHA="$TARGET_SHA"
 export SOS_EXPECTED_SOURCE_REF="$TARGET_REF"
 export SOS_PROVIDER_ASSERT_SCRIPT="$DRIVER_ROOT/ci/assert_provider_checkout.sh"
 export SOS_DIST_DIR="$OUT"
+export SOS_VERIFY_REPRODUCIBLE="${SOS_VERIFY_REPRODUCIBLE:-1}"
 
 cd "$WORK"
 bash "$DRIVER_ROOT/ci/android_candidate_build.sh"
@@ -62,5 +60,9 @@ grep -Fq "result=PASS" "$OUT/status.txt" || {
   echo "FROZEN_DRIVER_FAIL: canonical build did not record PASS" >&2
   exit 84
 }
+grep -Fq "REPRODUCIBILITY_PASS=1" "$OUT/REPRODUCIBILITY.txt" || {
+  echo "FROZEN_DRIVER_FAIL: reproducibility proof missing" >&2
+  exit 85
+}
 
-echo "FROZEN_DRIVER_PASS source_sha=$TARGET_SHA driver_sha=$DRIVER_SHA out=$OUT"
+echo "FROZEN_DRIVER_PASS source_sha=$TARGET_SHA driver_sha=$DRIVER_SHA out=$OUT reproducibility=PASS"
