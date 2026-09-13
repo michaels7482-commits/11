@@ -1,6 +1,6 @@
 {
   "name": "SOS Android Free Build",
-  "image": "saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754",
+  "image": "ghcr.io/redmadrobot/android/android-sdk:36-ndk-26.2.11394342-20260805@sha256:5ba2f1b929d3792784c451ccf05ad48bcd2662d05110ef557d693148e570c6f7",
   "containerUser": "root",
   "remoteUser": "root",
   "hostRequirements": {
