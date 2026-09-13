@@ -102,6 +102,12 @@ def main() -> None:
     require('resetPersonalDataAfterLoadFailure()' in main_ui, "main UI does not use explicit reset method")
     require('פרטיות ואבטחת מידע' in main_ui, "offline in-app privacy view is missing")
     require('if (config.personalDataLoadFailed())' in main_ui, "main UI does not guard private actions")
+    require('if (!config.makePrimary(c.id))' in main_ui,
+            "main UI must not present a failed primary-contact persistence as success")
+    require('if (!config.removeContact(c.id))' in main_ui,
+            "main UI must not present a failed contact removal as success")
+    require('ההגדרה הקודמת נשארה' in main_ui and 'איש הקשר נשאר במעגל' in main_ui,
+            "main UI must explicitly disclose rollback after private-circle save failure")
 
     require('ONE_PRESS_DIRECT_UNAVAILABLE=PRIVATE_DATA_LOCKED' in quick, "QuickHelp lacks locked-data evidence marker")
     require('showPrivateDataLocked()' in quick, "QuickHelp does not fail closed visibly")
@@ -120,7 +126,7 @@ def main() -> None:
     for marker in forbidden_plaintext:
         require(marker not in store, f"possible plaintext fallback marker found: {marker}")
 
-    print("SECURE STORE FAIL-CLOSED PASS: encrypted commits synchronous; load failure locks writes; duplicate private ids fail closed; destructive/reorder mutations roll back; reset explicit")
+    print("SECURE STORE FAIL-CLOSED PASS: encrypted commits synchronous; load failure locks writes; duplicate private ids fail closed; destructive/reorder mutations roll back; UI reports rollback; reset explicit")
 
 
 if __name__ == "__main__":
