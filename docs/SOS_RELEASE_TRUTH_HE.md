@@ -4,110 +4,128 @@
 
 מסמך זה הוא מקור האמת התפעולי לפרויקט „לא מחכים לקצה”. קוד וראיות Build קודמות לכל ניסוח במסמך.
 
-## 1. מועמד הבנייה הפעיל
+## 1. מקור אמת ומועמד Build
 
-- מאגר: `michaels7482-commits/11`
-- ענף פעיל: `candidate/sos-integrated-2026-09-12`
-- HEAD שנמשך ואומת בתחילת reconciliation זה: `b9129ba9f506a6db83bfe2ebb2ae2b03e92746ad`.
-- כלל מחייב: הערך לעיל הוא snapshot תיעודי בלבד. בכל ריצה יש למשוך HEAD טרי מהענף; אם נוצר SHA חדש הוא גובר מיד על snapshot זה.
-- בסיס Release Readiness היסטורי: `759deb9b5c274284e6cdb5b2ced5712cec942289` (PR #4). הוא אינו המועמד הפעיל.
+- מאגר פרטי: `michaels7482-commits/11`
+- ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
+- בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
+- כדי למנוע HEAD drift בזמן Build חיצוני, מותר ליצור **frozen build snapshot** מ-SHA שכבר עבר review. ה-artifact שייך ל-SHA הקפוא שנבנה בפועל, ולא ל-HEAD עתידי שנוצר אחריו.
+- snapshots קודמים נפסלים אם נמצא בהם סיכון מוצר/אבטחה מהותי לפני build. בפרט snapshot `build/sos-rc-2026-09-13-d1a4bd4` אינו מועמד לאחר שנמצא external shortcut RED attack surface.
 
-המועמד הנוכחי כולל, בין היתר:
-- one-press RED עם יעד פרטי מדויק שנבחר מראש.
-- `QuickHelpActivity`: אותה פעולה מנסה SMS ישיר כאשר התנאים מאפשרים ופותחת WhatsApp מוכן לאותו יעד/מסר; אין החלפת יעד אוטומטית.
-- callback SMS חד-פעמי ו-immutable.
-- fail-closed לכשל קריאת SecureStore/Keystore.
-- Home ממוקד ונגיש, Theme/Content/Store config-first.
-- quarantine לקווי תמיכה שלא אומתו ישירות.
-- ריבוי אנשים ללא תקרת 8.
-- canonical preflight, 77 gate, Android 16/Play readiness, contact/secure-store/one-press gates.
-- `ci/android_candidate_build.sh` כ-entrypoint provider-neutral ל-APK+AAB ולבדיקות artifact.
-- ניקוי fail-closed של artifacts ישנים/חלקיים כך ש-run כושל אינו משאיר APK/AAB שניתן לטעות ולייחס ל-HEAD החדש.
+## 2. P1 — one-press safety truth
 
-אין למזג ל-`main` ואין לקרוא למועמד Release עד evidence טרי במסלול שעובד בפועל.
+המסלול הקנוני כעת:
+- לחיצה 🔴 **מתוך Home הפנימי** → `QuickHelpActivity`.
+- home-screen SOS widget → `QuickHelpActivity` ישירות באמצעות `PendingIntent` שנוצר בידי האפליקציה; זהו fast path one-press מאושר.
+- Android static shortcut **אינו** מפעיל SOS ישירות. הוא פותח רק `LauncherActivity` אינרטית ומיוצאת, שמעבירה ל-`HomeActivity` הפנימית; משם נדרשת לחיצה 🔴 של המשתמש.
+- `HomeActivity`, `QuickHelpActivity`, `MainActivity` ו-`SmsSentReceiver` הם `exported=false`.
+- אסור להוסיף ל-`LauncherActivity` או ל-static shortcut action חיצוני שמפעיל RED/SMS/QuickHelp; אפליקציה אחרת יכולה להפעיל Activity מיוצאת ולכן זו boundary אבטחה מחייבת.
 
-## 2. מצב P0–P4 נכון ל-13.09.2026
+בתוך one-press:
+- יעד RED פרטי מדויק נבחר מראש בזמן רגוע.
+- אותה פעולה מנסה SMS ישיר כאשר התנאים מאפשרים ופותחת WhatsApp לאותו יעד עם אותה הודעה מוכנה.
+- אין החלפת יעד אוטומטית.
+- callback SMS חד-פעמי ו-immutable; Activity recreation אינה שולחת SMS נוסף.
+- SecureStore/Keystore fail-closed.
+- no-SIM / no-default-SIM / permission denied / transport failure / timeout / WhatsApp missing נשארים על אותו יעד ומפעילים fallback בטוח.
 
-### P0 — Source of Truth / Reconciliation
-PASS תיעודי: הענף הקנוני ו-HEAD נמשכו מחדש בתחילת הסבב. snapshot זה עודכן ל-`b9129ba9f506a6db83bfe2ebb2ae2b03e92746ad`; בכל סבב עתידי יש למשוך שוב HEAD ולא להסתמך על הערך הכתוב כאן.
+`tools/check_one_press_contract.py` ו-`tools/release_gate_77.py` נועלים את גבול ה-Launcher/shortcut החדש.
 
-### P1 — one-press safety
-הקוד הנוכחי מיישם exact RED target + SMS attempt + WhatsApp prepared לאותו יעד/מסר, SecureStore fail-closed, no-default-SIM detection, timeout ללא SMS כפול, ו-PendingIntent callback חד-פעמי. `tools/check_one_press_contract.py` הוא gate מחייב לפני build.
+## 3. P2–P3 — Home / Accessibility / Static gates
 
-### P2 — Home/accessibility
-נשאר כפוף ל-theme/focused-home/org-sync gates על exact HEAD.
+- Home ממוקד: רמזור פיזי כהה, 3 נורות עגולות גדולות, צ'קלקת SOS אדום/כחול סטטית, פעולה משנית אחת.
+- ללא flashing/pulse/auto-animation.
+- RTL, Dark Mode, TalkBack, large text/touch targets.
+- Theme/Content/Store הם config-first.
+- support contacts שלא אומתו ישירות נשארים quarantine.
 
-### P3 — static gates
-`python3 tools/preflight_all.py` נשאר שער יחיד לפני build. אין PASS חדש לרשום ללא execution evidence על אותו SHA.
+שער יחיד לפני build: `python3 tools/preflight_all.py`.
+הוא כולל generated-source cleanliness, org/theme sync, support verification, operator editability, Store/Privacy/Policy, SEND_SMS/Play, contact scaling, SecureStore, one-press, 77 gate, toolchain contract, Android 16 UI ו-Play readiness.
 
-### P4 — current-head APK + AAB
-GitHub Actions run `34732988139` הופעל על `b9129ba9f506a6db83bfe2ebb2ae2b03e92746ad` והסתיים failure לפני הקצאת execution steps. סיווג: `INFRASTRUCTURE/QUOTA`, לא CODE ולא BUILD-TOOLCHAIN. אין artifact current-head תקף מהריצה הזאת.
+אין לרשום PASS ללא execution evidence על אותו SHA.
 
-Floot נבדק מחדש ב-13.09.2026: plan `free`, native builds used `0`, remaining `2`, reset חודשי `2026-10-01T00:00:00Z`. הפרויקט המחובר אינו checkout של repo SOS הקנוני ולכן נשאר HOLD; אין לצרוך build allowance על מוצר/package אחר. זמינות allowance אינה ראיית build.
+## 4. P4 — Build truth
 
-בדיקת connectors/builders בסבב זה לא מצאה חיבור ישיר ל-CircleCI/Buildkite/GitLab/Codemagic שמסוגל לקחת את ה-private repo באותו SHA דרך הסביבה הנוכחית. לכן אין להעמיד פנים שמסלול failover הופעל; ממשיכים לחפש מסלול חינמי שמוכיח checkout לאותו SHA ומריץ את `ci/android_candidate_build.sh` ללא כרטיס/תשלום/public repo.
+פקודת build provider-neutral יחידה:
 
-## 3. הראיה ההיסטורית האחרונה לפני חסם GitHub Actions
+`bash ci/android_candidate_build.sh`
 
-על `33305fdaac7c100cceed3a5fde667fa74200766a`:
-- `Build Android APK` עבר.
-- `Android Emulator Smoke` עבר.
-- 77/77 וכל שערי הבטיחות לפני Lint עברו.
-- Android Lint עצר על שתי שגיאות `windowLightNavigationBar` עבור `minSdk=26`.
+היא חייבת להפיק על אותו SHA:
+- APK אמיתי ולא ריק.
+- AAB אמיתי ולא ריק.
+- `SOURCE_COMMIT.txt`.
+- `status.txt` עם PASS.
+- build log.
+- Android Lint PASS.
+- package/version/minSdk/targetSdk/permissions/signature evidence.
+- SHA-256 ל-APK+AAB.
+- no unexpected native `.so`; 16 KB zipalign gate.
+- לאחר artifact ראשון אמיתי: reproducibility run עם `SOS_VERIFY_REPRODUCIBLE=1` כאשר toolchain דטרמיניסטי.
 
-ב-`759deb9...` תוקנו קבצי styles כך שהמאפיין קיים ב-`values-v27` / `values-night-v27` בלבד. ראיות אלה היסטוריות בלבד ואינן מחליפות current-head evidence.
+Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build Tools 36.0.0 + Android command-line tools rev 15859902. Gradle distribution checksum מאומת.
 
-## 4. סיווג חסם התשתית
+## 5. CI / Build failover
 
-`runner_id=0/NULL` / אפס Steps / `steps=null` / no logs / no runner = `GITHUB INFRASTRUCTURE/QUOTA`, לא `CODE FAILURE`.
+GitHub-hosted Actions עדיין מסווגים INFRASTRUCTURE/QUOTA כאשר מתקבל `runner_id=0/NULL`, zero steps/no logs. זה אינו CODE FAILURE ואין לבצע retries עיוורים.
 
-כלל קבוע:
-1. לא לבצע retries עיוורים.
-2. לא לתקן קוד בלי evidence שהקוד נכשל.
-3. לעבור לפי `docs/FREE_ANDROID_BUILD_FAILOVER.md` למסלול חינמי שמסוגל checkout לאותו SHA ולהריץ `bash ci/android_candidate_build.sh`.
-4. להמשיך עבודה שאינה תלויה ב-runner רק אם היא פותרת blocker P0–P4 או סיכון release מהותי.
+מסלול ראשון: GitHub Codespaces על frozen approved snapshot. `.devcontainer/sos_build.sh` הוא wrapper דק בלבד: הוא קורא ל-`ci/android_candidate_build.sh`, אינו משנה את source branch, ואחרי PASS רשאי לפרסם evidence רק לענף `artifacts/sos-codespaces` דרך `ci/publish_codespaces_artifacts.sh`.
 
-## 5. ניהול תוכן ומראה
+Artifact branch מותר רק אחרי:
+- `result=PASS`.
+- `SOURCE_COMMIT == HEAD` של ה-snapshot שנבנה.
+- SHA-256 verification.
 
-מקורות הניהול:
+הוא מכיל candidate evidence בלבד (`SOS_CURRENT_TEST.apk`, unsigned structural AAB, hashes/status/log/manifest). ה-AAB במסלול candidate **אינו** Play upload candidate.
+
+Failover נוסף: CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore → Buddy, ורק אם private repo + free/no-card + exact-SHA checkout + אותה פקודת build.
+
+Floot native project אינו checkout של Android source הקנוני ולכן אין לצרוך עליו native-build allowance. Floot VM נבדק ואינו Android worker מתאים: אין persistence, Docker/Podman, Java או Git. Hugging Face Jobs נדחה כ-pay-as-you-go; Replit נדחה כל עוד דורש subscription.
+
+## 6. Signed Release / Google Play
+
+`ci/android_signed_release.sh` הוא מסלול Release נפרד מ-candidate build:
+- secrets מגיעים רק דרך protected release environment.
+- stale release artifacts נמחקים fail-closed.
+- Gradle checksum מאומת.
+- APK/AAB חייבים להיות חתומים באותו certificate SHA-256 של release keystore.
+- AAB JAR verification משתמש ב-non-strict verification + `jar verified.` מפורש, משום Android upload certificate יכול להיות self-signed; certificate identity נבדקת בנפרד.
+- zipalign 16 KB evidence חובה.
+- `.github/workflows/release-product.yml` משתמש ב-`contents: read`, environment `production-release` ו-actions pinned ל-immutable commit SHAs.
+
+Google Play:
+- applicationId: `app.lomehakim.sos`.
+- compile/target SDK 36.
+- `SEND_SMS` רק תחת use case `Physical safety/emergency alerts to send SMS` ובהתאמה מלאה בין behavior, disclosure, Store Listing, Privacy, Data Safety ו-Permissions Declaration.
+- אין READ_SMS/RECEIVE_SMS/READ_CONTACTS/location/microphone/CALL_PHONE/INTERNET בלי review עתידי מפורש.
+- אם Play דוחה חריג SEND_SMS: אין עקיפה; עוברים למסלול Play-safe עם prepared SMS.
+
+## 7. Runtime / physical acceptance
+
+Release ציבורי אסור עד evidence אמיתי על אותו build/source:
+1. Launcher → Home.
+2. לחיצה 🔴 בתוך Home → QuickHelp.
+3. widget one-press → QuickHelp.
+4. static shortcut → Launcher/Home בלבד; אסור direct SOS dispatch.
+5. permission allow/deny.
+6. SIM יחיד, dual-SIM, no-default subscription.
+7. SMS success/failure/timeout.
+8. WhatsApp standard/business/absent.
+9. restart/widget persistence.
+10. RTL, Dark Mode, 130% font, TalkBack.
+11. Samsung/Pixel אמיתי ככל שנגיש; emulator אינו תחליף ל-SIM/carrier acceptance.
+
+## 8. ניהול ומסירה
+
+מקורות ניהול בסיסיים:
 - `org-config/content-he.json`
 - `org-config/theme-he.json`
 - `org-config/store-listing-he.json`
+- `org-config/EDIT_ME_FIRST_HE.md`
+- `APPLY_BASIC_CHANGES.cmd`
+- `python tools/apply_operator_config.py`
 
-מנהל עתידי רשאי לשנות תוכן, מיתוג, צבעים ופרטי הפצה במסגרת Gates. Theme אינו רשאי לשנות אנשי קשר פרטיים, יעד SOS, ניתוב 🟢/🟡/🔴, SEND_SMS, fallback, הצפנה או מספרי חירום.
-
-## 6. Build / artifact truth
-
-פקודת build אחידה: `bash ci/android_candidate_build.sh`.
-
-לפני build חובה same-HEAD:
-`apply_org_config → apply_home_config → apply_theme_config → check_generated_sources_clean → check_org_sync → support verification → theme/focused-home/operator-editability/store/policy → Google Play SEND_SMS gate → contact/secure-store/one-press → release_gate_77 → Android16 UI → Play readiness`.
-
-Exit P4 דורש על exact current HEAD:
-- APK אמיתי ולא ריק.
-- AAB אמיתי ולא ריק.
-- `SOURCE_COMMIT=HEAD`.
-- build status PASS + log.
-- Android Lint PASS.
-- APK identity/SDK/permissions/signature verification.
-- SHA256 ל-APK+AAB.
-- `.so` חדש = review מפורש; 16KB zipalign כאשר הכלי זמין.
-- אחרי APK ראשון: reproducibility run עם `SOS_VERIFY_REPRODUCIBLE=1` כאשר toolchain דטרמיניסטי.
-
-## 7. תנאי Release מחייבים
-
-Release ציבורי אסור עד:
-1. Build טרי PASS על המועמד המאוחד.
-2. canonical preflight PASS כולל one-press/contact/fail-closed/Privacy/Store/Theme/Policy.
-3. Android Lint PASS.
-4. Emulator/Smoke PASS על אותו source commit/artifact.
-5. Samsung/Pixel אמיתי עם SIM, כולל SEND_SMS allow/deny, no service/failure/timeout, dual-SIM/no-default, WhatsApp standard/business/absent ו-restart/widget.
-6. אין החלפת יעד שקטה.
-7. אימות מחדש של מספרי הסיוע לפני הפצה.
-8. התאמה בין Manifest, Privacy, Data Safety, Store Listing והצהרת SEND_SMS.
-9. compile/target SDK 36 וחתימת Release יציבה; AAB חתום ומוכן ל-Play.
-10. אם Google Play דוחה חריג SEND_SMS: אין עקיפה; עוברים למסלול Play-safe עם prepared message.
+מנהל עתידי רשאי לשנות תוכן, מיתוג, צבעים ופרטי הפצה במסגרת Gates. Theme/content אינם רשאים לשנות יעד SOS, ניתוב בטיחותי, SEND_SMS, fallback, הצפנה, SecureStore או מספרי חירום.
 
 ## כלל עליון
 
-הוכחה לפני הכרזה. חסם של ספק אינו חסם של הפרויקט. אין להעביר למיכאל ניהול CI/Gradle/YAML/billing; אם פעולה פיזית שלו באמת בלתי נמנעת, מחזירים פעולה אחת בלבד.
+הוכחה לפני הכרזה. חסם של ספק אינו חסם של הפרויקט. אין להעביר למיכאל ניהול CI/Gradle/YAML/billing. אם פעולה פיזית באמת בלתי-נמנעת, מחזירים פעולה אחת בלבד.
