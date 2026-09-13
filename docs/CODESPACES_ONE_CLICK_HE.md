@@ -4,11 +4,11 @@
 
 ## קישור ישיר ל-BUILD TARGET הקפוא הנוכחי
 
-https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-99bf95d56a1a95f6c5ad82e30883a12221ed6084?quickstart=1
+https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-08c1ccae072fd87ff449e0d1518439f19fd2822d?quickstart=1
 
 BUILD TARGET:
-- branch: `build/sos-rc-2026-09-13-99bf95d56a1a95f6c5ad82e30883a12221ed6084`
-- exact SHA: `99bf95d56a1a95f6c5ad82e30883a12221ed6084`
+- branch: `build/sos-rc-2026-09-13-08c1ccae072fd87ff449e0d1518439f19fd2822d`
+- exact SHA: `08c1ccae072fd87ff449e0d1518439f19fd2822d`
 
 לפני שימוש עתידי בקישור הזה יש לקרוא מחדש את `docs/SOS_RELEASE_TRUTH_HE.md` ואת `docs/EXECUTION_PRIORITY.md`. אם הם מצביעים ל-RC חדש יותר, ה-RC החדש גובר על הקישור במסמך זה ואין לבנות RC ישן.
 
@@ -19,8 +19,8 @@ BUILD TARGET:
 3. `postCreateCommand` מפעיל אוטומטית `.devcontainer/sos_build.sh`.
 4. הסקריפט מאמת checkout נקי ו-exact source ומפעיל רק את `ci/android_candidate_build.sh` הקנוני.
 5. `SOS_VERIFY_REPRODUCIBLE=1` נדרש באותה ריצה: build ראשון + build נקי שני חייבים להפיק outputs תואמים לפי חוזה ה-build.
-6. ה-build מריץ preflight, lint, APK/AAB, package/version/SDK/permissions, APK signature state, mandatory 16KB zipalign, byte-level unsigned-candidate-AAB proof, SHA-256 ו-`SOURCE_COMMIT`.
-7. PASS תקף רק אם `REPRODUCIBILITY_PASS=1` וכל evidence שייך בדיוק ל-SHA הקפוא.
+6. ה-build מריץ preflight, lint, APK/AAB, package/version/SDK/permissions, APK signature state, mandatory 16KB zipalign, byte-level unsigned-candidate-AAB proof, SHA-256, build log ו-`SOURCE_COMMIT`.
+7. PASS תקף רק אם `REPRODUCIBILITY_PASS=1`, `build.log` קיים ולא-ריק, וכל evidence שייך בדיוק ל-SHA הקפוא.
 8. אחרי PASS, publication מותרת רק לענף immutable פר-SHA: `artifacts/sos-codespaces-<FULL_SOURCE_SHA>`. אין force-push ואין branch משותף בין builds.
 
 אין צורך להקליד פקודת build ידנית.
@@ -32,6 +32,7 @@ Artifact מתקבל רק אם:
 - `status.txt` מציין PASS.
 - APK + AAB קיימים ואינם ריקים.
 - `REPRODUCIBILITY_PASS=1`.
+- `BUILD_LOG.txt` קיים ולא-ריק ומקורו ב-`$DIST/build.log`; publisher מסרב לפרסם אם הלוג חסר.
 - `ARTIFACT_VERIFICATION.json` הוא schemaVersion 3 עם `buildToolsVersion=36.0.0`, `zipalign16k=PASS`, `aabSignatureState=UNSIGNED_VERIFIED`, `playUploadReady=false`.
 - SHA-256 ל-APK ול-AAB קיים ותואם לקבצים שפורסמו.
 - publisher בוחר רק את שמות ה-output הסופיים הקנוניים לפי SHORT_SHA; FIRST_BUILD לעולם אינו publish source.
