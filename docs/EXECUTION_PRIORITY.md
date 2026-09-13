@@ -14,6 +14,7 @@
 - לפני כל שינוי/build: fresh fetch של candidate, Release Truth וה-RC ref.
 - RC קפוא אינו זז. סיכון מהותי → fix candidate → RC חדש.
 - docs-only commits אחרי RC אינם מחייבים RC חדש אם runtime/build contract לא השתנה.
+- controller חיצוני רשאי להתקדם ללא RC חדש רק כשהוא fresh-resolves את מסמכי האמת ובונה את ה-RC הקפוא ב-detached worktree; אסור לו לבנות את ה-candidate עצמו.
 - `fc8f1018...` הוחלף לאחר Red-Team של false-success UI + gate drift: רק WhatsApp/Business מותקנים נספרים כהצלחת handoff אוטומטי; browser/handler נשאר fallback user-mediated; SMS success אינו טוען ש-WhatsApp פתוח אם הוא לא נפתח; ו-gate ה-one-press אוסר ניקוי duplicate guard ב-`SmsSentReceiver` ודורש `GUARD_RETAINED=1`.
 - `1fafe8b1...` הוחלף כי wall-clock-free reboot guard השתמש ב-grace של 5 דקות. ה-RC הבא הגביל reboot grace לאותו חלון 45 שניות של guard רגיל כדי לא לפגוע ב-one-press לאורך דקות אחרי reboot.
 
@@ -81,7 +82,7 @@ PASS דורש exact same SHA + same-run reproducibility + APK + AAB + lint + bui
 
 - אין עדיין APK/AAB מאומתים ל-RC הנוכחי.
 - GitHub-hosted על exact SHA `2f7488a33ceea6a96c7137765b267ee82b5de3b7` הסתיים לפני runner/steps/logs (`runner_id=0`, `steps=[]`) ולכן מסווג Infrastructure/Quota בלבד, לא code failure.
-- self-hosted verification על אותו SHA נותר queued ללא runner בזמן הסנכרון ואינו execution evidence.
+- self-hosted P4 controller תוקן: המסלול הישן שבנה candidate דרך `tools/local_ci.ps1` נפסל; המסלול החדש fresh-resolves את ה-RC, מפעיל `tools/local_p4_windows.ps1` ואת `ci/android_candidate_build.sh`, ודורש artifact immutable עם PASS/reproducibility/schema 3/build log. הריצה `34768817570` נוצרה אך עדיין queued ללא runner/steps ולכן אינה execution evidence.
 - אין לבצע retry עיוור של אותו hosted path.
 
 ### סדר failover פעיל
@@ -92,7 +93,7 @@ PASS דורש exact same SHA + same-run reproducibility + APK + AAB + lint + bui
 4. Codemagic.
 5. Appcircle.
 6. Semaphore.
-7. Local Windows P4 — כאשר סביבת Windows עם Android Studio SDK זמינה.
+7. Local Windows P4 / GitHub self-hosted Windows controller — כאשר worker עם Android Studio SDK זמין; build מן ה-RC הקפוא בלבד ו-artifact ניתן לאחזור.
 8. provider חינמי/private/no-card אחר שעומד באותו contract.
 
 Buddy נשאר DEFER עד שה-provider gate מתיר. GitLab direct private-GitHub external אינו Free active path. Floot/Replit אינם קנוניים אם הם דורשים wrapper/rewrite. ARM64 cloud script הוא diagnostic בלבד ואינו P4.
@@ -112,7 +113,7 @@ Buddy נשאר DEFER עד שה-provider gate מתיר. GitLab direct private-Git
 - release signing vars אסורים;
 - `SOS_VERIFY_REPRODUCIBLE=1` + `SOS_REQUIRE_FROZEN_RC=1`;
 - delegation only to `ci/android_candidate_build.sh`;
-- success/failure evidence נשמר ב-`%USERPROFILE%\\LO_MEHAKIM_SOS_OUTPUT\\<SHA>`.
+- success/failure evidence נשמר ב-`%USERPROFILE%\\LO_MEHAKIM_SOS_OUTPUT\\<SHA>` במסלול ידני; controller מחובר שומר אותו גם כ-GitHub artifact immutable בשם source SHA.
 
 ## P5 — emulator / UI acceptance
 
