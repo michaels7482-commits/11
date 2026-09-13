@@ -28,6 +28,7 @@ def main() -> None:
     checkout_assert = (ROOT / "ci/assert_provider_checkout.sh").read_text(encoding="utf-8")
     candidate_build = (ROOT / "ci/android_candidate_build.sh").read_text(encoding="utf-8")
     local_ci = (ROOT / "tools/local_ci.ps1").read_text(encoding="utf-8")
+    self_hosted = (ROOT / ".github/workflows/verify-self-hosted.yml").read_text(encoding="utf-8")
     artifact_verifier = (ROOT / "tools/verify_android_candidate_artifacts.py").read_text(encoding="utf-8")
     gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
     preflight = (ROOT / "tools/preflight_all.py").read_text(encoding="utf-8")
@@ -60,6 +61,19 @@ def main() -> None:
         "playUploadReady",
     ):
         require(artifact_verifier, invariant, f"shared artifact verifier invariant {invariant}")
+
+    # Quota recovery must be autonomous: trusted candidate pushes queue on the private
+    # Windows runner, not on GitHub-hosted infrastructure, and use build mode so an
+    # emulator is not required just to produce verified APK/AAB evidence.
+    require(self_hosted, "candidate/sos-integrated-2026-09-12", "self-hosted candidate push trigger")
+    require(self_hosted, "runs-on: [self-hosted, Windows, X64, sos-ci]", "trusted self-hosted runner labels")
+    require(self_hosted, "github.ref_name", "candidate mode resolution")
+    require(self_hosted, "$mode = 'build'", "candidate fast build mode")
+    require(self_hosted, "tools/local_ci.ps1", "self-hosted canonical local CI entrypoint")
+    require(self_hosted, "app-debug.apk", "self-hosted APK evidence preservation")
+    require(self_hosted, "app-release.aab", "self-hosted AAB evidence preservation")
+    if "pull_request:" in self_hosted:
+        fail("self-hosted workflow must never execute untrusted pull_request code automatically")
 
     # Candidate workers are never allowed to see production signing material.
     for secret in (
@@ -125,7 +139,7 @@ def main() -> None:
             if token in lowered:
                 fail(f"{name}: duplicated build logic detected: {token}")
 
-    print("FAILOVER CONFIG PASS: external providers share canonical build; zero-cost local/self-hosted shares exact-source preflight + APK/AAB artifact verifier; detached/dirty/signing boundaries fail closed")
+    print("FAILOVER CONFIG PASS: external providers share canonical build; candidate auto-queues on trusted zero-cost self-hosted runner; local/self-hosted shares exact-source preflight + APK/AAB verifier; detached/dirty/signing boundaries fail closed")
 
 
 if __name__ == "__main__":
