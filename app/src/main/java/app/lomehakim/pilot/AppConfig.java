@@ -149,7 +149,8 @@ final class AppConfig {
             c.oneTapSmsEnabled = false;
 
             // Never migrate or infer a new SOS target. The exact previously selected private
-            // contact must still exist and still be enabled for RED.
+            // contact must still exist, still be RED, and still resolve to one unambiguous
+            // emergency endpoint under the same canonicalizer used at dispatch time.
             if (c.oneTapContact() == null) c.oneTapContactId = "";
 
             JSONObject enabled = root.optJSONObject("officialEnabled");
@@ -234,15 +235,19 @@ final class AppConfig {
         return contacts.isEmpty() ? null : contacts.get(0);
     }
 
+    private boolean emergencyTargetReady(SupportContact contact) {
+        return contact != null && !PhoneTargetCanonicalizer.canonicalize(contact.phone).isEmpty();
+    }
+
     SupportContact oneTapContact() {
         if (oneTapContactId == null || oneTapContactId.trim().isEmpty()) return null;
         SupportContact selected = contactById(oneTapContactId);
-        return selected != null && selected.red ? selected : null;
+        return selected != null && selected.red && emergencyTargetReady(selected) ? selected : null;
     }
 
     boolean setOneTapContact(String contactId) {
         SupportContact c = contactById(contactId);
-        if (c == null || !c.red) return false;
+        if (c == null || !c.red || !emergencyTargetReady(c)) return false;
         String previousTargetId = oneTapContactId;
         oneTapContactId = c.id;
         oneTapSmsEnabled = false;
@@ -302,7 +307,11 @@ final class AppConfig {
 
     List<SupportContact> contactsFor(MainActivity.Level level) {
         List<SupportContact> out = new ArrayList<>();
-        for (SupportContact c : contacts) if (c.allowed(level)) out.add(c);
+        for (SupportContact c : contacts) {
+            if (!c.allowed(level)) continue;
+            if (level == MainActivity.Level.RED && !emergencyTargetReady(c)) continue;
+            out.add(c);
+        }
         return out;
     }
 
