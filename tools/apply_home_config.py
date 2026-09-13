@@ -92,10 +92,12 @@ peer_message = (
       "\n\nפתיחת הלינק היא מעבר לשירות חיצוני עם תנאי פרטיות משלו; SOS אינו מעביר אליו אוטומטית אנשי קשר, מיקום או מידע אישי."
 )
 home = replace_once(home, r'\.setTitle\("אנשים שמבינים / עזרת עמיתים"\)\s*\.setMessage\(".*?"\)', f'.setTitle({jstr(community["title"])})\n                .setMessage({jstr(peer_message)})', "peer-support dialog", flags=re.S)
-home = replace_once(home, r'\.setPositiveButton\("פתח הלום בולנס", \(d, w\) -> openExternal\(PEER_SERVICE_URL\)\)', f'.setPositiveButton({jstr("פתח " + peer["name"])}, (d, w) -> openExternal(PEER_SERVICE_URL))', "peer-support open button")
+# The external landing-page button label stays reviewed Java copy. The pending
+# service name is not allowed to silently rewrite a user-facing action label.
 
 access_message = (
-    access["publicBenefitLabel"]
+    "האפליקציה "
+    + access["publicBenefitLabel"]
     + " — לכל מי שצריך דרך פשוטה לבקש קשר כשקשה לדבר. "
     + access["helpText"]
     + "\n\nהמטרה היא נגישות: כפתורים גדולים, עברית פשוטה, תמיכה בקורא מסך, ללא הבהוב, ללא פרסומות וללא מעקב."
