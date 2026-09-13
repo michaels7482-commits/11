@@ -29,6 +29,7 @@ GATES = [
     [sys.executable, "tools/check_failover_reproducibility.py"],
     [sys.executable, "tools/check_full_sha_rc_binding.py"],
     [sys.executable, "tools/check_codespaces_artifact_contract.py"],
+    [sys.executable, "tools/check_hosted_rc_workflow.py"],
     [sys.executable, "tools/check_buddy_provider_deferred.py"],
     [sys.executable, "tools/release_gate_77.py"],
     [sys.executable, "tools/check_toolchain_contract.py"],
