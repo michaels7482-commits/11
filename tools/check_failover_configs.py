@@ -79,6 +79,9 @@ def main() -> None:
     # emulator is not required just to produce verified APK/AAB evidence.
     require(self_hosted, "candidate/sos-integrated-2026-09-12", "self-hosted candidate push trigger")
     require(self_hosted, "runs-on: [self-hosted, Windows, X64, sos-ci]", "trusted self-hosted runner labels")
+    require(self_hosted, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803", "self-hosted immutable checkout action")
+    if "actions/checkout@v6" in self_hosted:
+        fail("self-hosted workflow must pin checkout to a reviewed full commit SHA")
     require(self_hosted, "github.ref_name", "candidate mode resolution")
     require(self_hosted, "$mode = 'build'", "candidate fast build mode")
     require(self_hosted, "tools/local_ci.ps1", "self-hosted canonical local CI entrypoint")
@@ -153,7 +156,7 @@ def main() -> None:
             if token in lowered:
                 fail(f"{name}: duplicated build logic detected: {token}")
 
-    print("FAILOVER CONFIG PASS: external providers share canonical build; Codespaces + digest-capable container paths pin the reviewed immutable Android image; candidate auto-queues on trusted zero-cost self-hosted runner; verified Gradle 8.13 self-bootstraps; local/self-hosted shares exact-source preflight + APK/AAB verifier; detached/dirty/signing boundaries fail closed")
+    print("FAILOVER CONFIG PASS: external providers share canonical build; Codespaces + digest-capable container paths pin the reviewed immutable Android image; self-hosted checkout action is pinned by full SHA; candidate auto-queues on trusted zero-cost self-hosted runner; verified Gradle 8.13 self-bootstraps; local/self-hosted shares exact-source preflight + APK/AAB verifier; detached/dirty/signing boundaries fail closed")
 
 
 if __name__ == "__main__":
