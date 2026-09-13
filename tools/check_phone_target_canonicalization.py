@@ -38,6 +38,8 @@ def main() -> None:
             "Israel-local canonicalization must produce one +972 endpoint")
     require('digits.length() < 8 || digits.length() > 15' in helper,
             "canonical target must enforce bounded international length")
+    require('explicitInternational && digits.startsWith("0")' in helper,
+            "explicit international target with zero-leading country code must fail closed")
     require('A bare number with no explicit country code is ambiguous; never guess.' in helper,
             "ambiguous foreign/local bare numbers must fail closed")
     require('static String whatsAppDigits(String raw)' in helper,
