@@ -9,8 +9,9 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-33d937968f548397ce514a5f0983053eefa03897` ב-SHA `33d937968f548397ce514a5f0983053eefa03897`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-08c1ccae072fd87ff449e0d1518439f19fd2822d` ב-SHA `08c1ccae072fd87ff449e0d1518439f19fd2822d`.
 - זהו full-SHA immutable RC; artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
+- RC `33d9379...` הוחלף לאחר שנמצא ש-Codespaces publisher עדיין אפשר `BUILD_LOG.txt` אופציונלי, בניגוד לחוזה P4 המחייב build log. ה-RC הנוכחי דורש build log לא-ריק לפני publication ונועל זאת ב-static gate. ה-runtime לא השתנה.
 - RC `99bf95d...` הוחלף כ-Build Target לאחר שנמצא שה-image הקודם לא הוכיח במפורש Build Tools 36.0.0, ובנוסף `check_toolchain_contract.py` נשאר עם חוזה artifact ישן. ה-runtime לא השתנה.
 - ה-RC הנוכחי נועל image ציבורי immutable שמקורו מתעד JDK 17 + Android SDK 36 + Build Tools 36.0.0: `ghcr.io/redmadrobot/android/android-sdk:36-ndk-26.2.11394342-20260805@sha256:5ba2f1b929d3792784c451ccf05ad48bcd2662d05110ef557d693148e570c6f7`.
 - RC `bd9a08a...` הוחלף כדי לאחד את כל ספקי ה-failover הפעילים ל-one-run reproducible.
@@ -45,8 +46,9 @@
 - RTL, Dark Mode, TalkBack, large text/touch targets.
 - Theme/Content/Store config-first; support contacts לא-מאומתים נשארים quarantine.
 - שער יחיד לפני build: `python3 tools/preflight_all.py`.
-- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
 - `check_failover_configs.py` ו-`check_toolchain_contract.py` אוסרים במפורש את ה-image הישן ואת artifact publisher הישן.
+- `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` שמקורו ב-`$DIST/build.log` ואוסר silent optional copy.
 - אין PASS ללא execution evidence על אותו SHA.
 
 ## 4. P4 — Build truth
@@ -55,13 +57,14 @@
 
 חובה להפיק על אותו SHA:
 - reproducible APK + AAB אמיתיים ולא ריקים.
-- `SOURCE_COMMIT.txt`, `status.txt` עם PASS ו-build log.
+- `SOURCE_COMMIT.txt`, `status.txt` עם PASS ו-build log לא-ריק.
 - `REPRODUCIBILITY_PASS=1` באותו provider run.
 - Lint PASS, package/version/minSdk/targetSdk/permissions/signature evidence.
 - SHA-256 ל-APK+AAB.
 - no unexpected native `.so`; 16KB zipalign evidence חובה.
 - `ARTIFACT_VERIFICATION.json`: schemaVersion 3, `buildToolsVersion=36.0.0`, `zipalign16k=PASS`, `aabSignatureState=UNSIGNED_VERIFIED`, `playUploadReady=false`.
 - publisher בוחר רק `LO_MEHAKIM_SOS_TEST_<SHORT_SHA>.apk` ו-`LO_MEHAKIM_SOS_UNSIGNED_TEST_<SHORT_SHA>.aab`; FIRST_BUILD אינו publish source.
+- Codespaces publisher חייב לסרב publication אם `build.log` חסר/ריק, ולפרסם אותו כ-`BUILD_LOG.txt`.
 - Codespaces publication הוא לענף immutable `artifacts/sos-codespaces-<FULL_SOURCE_SHA>` ללא force-push.
 
 Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build Tools 36.0.0. Linux container paths משתמשים ב-image המוכח והקפוא לעיל. Android bootstrap נשאר fail-closed בלבד למקרה שרכיב באמת חסר ואינו מקבל רישיונות בשקט. `aapt2`/`apksigner`/`zipalign` exact; hashing ב-Python `hashlib`.
@@ -71,7 +74,7 @@ Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build 
 GitHub job עם `runner_id=0/NULL`, `steps=[]/null` וללא logs = INFRASTRUCTURE/RUNNER, לא CODE FAILURE.
 
 סדר פעיל: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore.
-- Codespaces: one-click reproducible, proven immutable toolchain image, immutable per-SHA artifact branch.
+- Codespaces: one-click reproducible, proven immutable toolchain image, immutable per-SHA artifact branch, mandatory build log publication.
 - CircleCI/Buildkite/GitLab/Semaphore משתמשים באותו image digest מוכח; כל ספק פעיל דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה דרך canonical script.
 - Codemagic/Appcircle דורשים reproducibility באותה ריצה גם כאשר הם אינם משתמשים ב-container הזה.
 - CircleCI Free: private/no-card לפי התיעוד העדכני; config repo קיים.
