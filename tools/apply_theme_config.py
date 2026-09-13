@@ -6,7 +6,6 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 THEME = ROOT / "org-config/theme-he.json"
 HOME = ROOT / "app/src/main/java/app/lomehakim/pilot/HomeActivity.java"
-MAIN = ROOT / "app/src/main/java/app/lomehakim/pilot/MainActivity.java"
 
 
 def die(message: str) -> None:
@@ -53,7 +52,9 @@ if lamp_dp < 80 or button_dp < 96:
 if gap_dp < 8 or gap_dp > 32:
     die("traffic-light gap must stay between 8dp and 32dp")
 
-# Focused Home
+# Theme application is intentionally scoped to the focused distress Home.
+# MainActivity is a management/setup surface; its layout and palette are reviewed
+# as normal Java source so a config apply step cannot silently rewrite that screen.
 home = HOME.read_text(encoding="utf-8")
 home = replace_once(home, r'bg = dark \? Color\.rgb\([^;]+;', f'bg = dark ? {rgb(palette["darkSurface"])} : {rgb(palette["surface"])};', "Home background")
 home = replace_once(home, r'text = dark \? Color\.rgb\([^;]+;', f'text = dark ? {rgb(palette["darkTextPrimary"])} : {rgb(palette["textPrimary"])};', "Home primary text")
@@ -69,22 +70,4 @@ home = replace_once(home, r'new LinearLayout\.LayoutParams\(dp\(\d+\), dp\(\d+\)
 home = replace_exact(home, r'shell\.addView\(space\(\d+\)\);', f'shell.addView(space({gap_dp}));', 3, "traffic-light gap")
 HOME.write_text(home, encoding="utf-8")
 
-# Management/setup screen uses the same semantic traffic-light palette.
-main = MAIN.read_text(encoding="utf-8")
-for enum_name, key in (("GREEN", "green"), ("YELLOW", "yellow"), ("RED", "red")):
-    main = replace_once(
-        main,
-        rf'{enum_name}\(("[^\n]+?",\s*"[^\n]+?",\s*)Color\.rgb\(\d+,\s*\d+,\s*\d+\)\)',
-        rf'{enum_name}(\1{rgb(palette[key])})',
-        f"MainActivity {key} semantic color",
-    )
-main = replace_once(main, r'bgColor = dark \? Color\.rgb\([^;]+;', f'bgColor = dark ? {rgb(palette["darkSurface"])} : {rgb(palette["surface"])};', "Main background")
-main = replace_once(main, r'cardColor = dark \? (?:Color\.rgb\([^;]+|Color\.WHITE);', f'cardColor = dark ? {rgb(palette["darkSurfaceElevated"])} : {rgb(palette["surfaceElevated"])};', "Main cards")
-main = replace_once(main, r'textColor = dark \? Color\.rgb\([^;]+;', f'textColor = dark ? {rgb(palette["darkTextPrimary"])} : {rgb(palette["textPrimary"])};', "Main primary text")
-main = replace_once(main, r'subTextColor = dark \? Color\.rgb\([^;]+;', f'subTextColor = dark ? {rgb(palette["darkTextSecondary"])} : {rgb(palette["textSecondary"])};', "Main secondary text")
-main = replace_once(main, r'titleColor = dark \? Color\.rgb\([^;]+;', f'titleColor = dark ? {rgb(palette["darkFocus"])} : {rgb(palette["focus"])};', "Main title")
-main = replace_once(main, r'housingColor = dark \? Color\.rgb\([^;]+;', f'housingColor = dark ? {rgb(palette["darkSurfaceElevated"])} : {rgb(palette["trafficHousing"])};', "Main housing")
-main = replace_once(main, r'getWindow\(\)\.setStatusBarColor\(dark \? Color\.rgb\([^;]+;', f'getWindow().setStatusBarColor(dark ? {rgb(palette["darkSurface"])} : {rgb(palette["focus"])});', "Main status bar")
-MAIN.write_text(main, encoding="utf-8")
-
-print(f"THEME APPLY PASS: Android Home/Main synced; lamp={lamp_dp}dp, touch={button_dp}dp, gap={gap_dp}dp, beacon=static-red-blue")
+print(f"THEME APPLY PASS: focused Home synced; lamp={lamp_dp}dp, touch={button_dp}dp, gap={gap_dp}dp, beacon=static-red-blue; management palette remains reviewed source")
