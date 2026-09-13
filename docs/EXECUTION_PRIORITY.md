@@ -8,18 +8,19 @@
 **חובה לפני כל סבב.**
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-7e7295b` / `7e7295b66db94f3b40d5260eb9d5b224fe25e23d`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-fed2adf` / `fed2adfcad75fee71b1cc75a69ecabc574d9bb84`.
 - למשוך HEAD טרי לפני שינוי/בדיקה/build.
 - לוודא שאין פיצול היסטוריה או שינוי אוטומטי שלא נכנס ל-HEAD.
 - כל ראיית build/QA חייבת לשאת exact SHA.
 - לפני build חיצוני מותר ליצור branch snapshot קפוא מ-SHA מאושר, כדי למנוע HEAD drift בזמן שה-candidate ממשיך להתפתח.
 - אין להזיז RC קפוא. אם נמצא סיכון מוצר/אבטחה/פרובננס מהותי — פוסלים אותו, מתקנים candidate ורק אז יוצרים RC חדש.
+- RC `7e7295b...` נפסל משום שכלי אימות ה-artifact נבחרו כגרסה הגבוהה ביותר שהותקנה במקום Build Tools 36.0.0 המדויק.
 
 ## P1 — ליבת הצלה / one-press
 **העדיפות הגבוהה ביותר במוצר.**
 - 🔴 מתוך Home + widget מתכנסים ישירות ל-`QuickHelpActivity`.
 - ה-widget הוא fast path one-press אמיתי דרך `PendingIntent` שנוצר בידי האפליקציה.
-- Android static shortcut **אינו** רשאי להפעיל RED/SOS אוטומטית: הוא פותח רק `LauncherActivity` אינרטית → `HomeActivity`, ואז המשתמש לוחץ 🔴. הסיבה: target Activity של shortcut חייב להיות נקודת כניסה חיצונית, ולכן אסור לה לתת action חיצוני שמפעיל SOS.
+- Android static shortcut **אינו** רשאי להפעיל RED/SOS אוטומטית: הוא פותח רק `LauncherActivity` אינרטית → `HomeActivity`, ואז המשתמש לוחץ 🔴.
 - `LauncherActivity` היא boundary מיוצאת מינימלית בלבד; `HomeActivity`, `QuickHelpActivity`, `MainActivity` ו-`SmsSentReceiver` נשארים `exported=false`.
 - יעד RED פרטי אחד נבחר מראש בזמן רגוע.
 - לחיצה אחת מתוך Home/Widget: ניסיון SMS ישיר + פתיחת WhatsApp לאותו אדם עם אותה הודעה מוכנה.
@@ -43,7 +44,7 @@
 
 ## P3 — Product/Policy static gates
 - `python3 tools/preflight_all.py` הוא שער יחיד לפני build.
-- כולל: org-config, theme, support verification, store listing, policy consistency, operator editability, secure store, one-press, clean source tree, failover/provider config, candidate signing isolation, pinned Codespaces image, 77 gate, Android 16 UI, Google Play readiness.
+- כולל: org-config, theme, support verification, store listing, policy consistency, operator editability, secure store, one-press, clean source tree, failover/provider config, candidate signing isolation, pinned Codespaces image, exact Build Tools 36.0.0 verification, 77 gate, Android 16 UI, Google Play readiness.
 - pending/unverified support contacts נשארים quarantine.
 
 **Exit:** PREFLIGHT PASS על exact HEAD.
@@ -53,12 +54,13 @@
 - פקודת build אחידה: `bash ci/android_candidate_build.sh`.
 - סדר failover: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore → Buddy → builder חינמי אחר שעומד בכללים.
 - Codespaces חייב להשתמש ב-image immutable: `saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754`; ה-preflight חייב להכשיל regression חזרה ל-tag משתנה.
-- Floot native project אינו מקור ה-Android הקנוני ולכן אין לבזבז עליו native-build quota; Floot VM אינו worker מתאים ללא persistence/Java/Git/container runtime.
+- build ואימות ה-artifacts חייבים להשתמש ב-Build Tools `36.0.0` בדיוק; `aapt2`, `apksigner` ו-`zipalign` אינם נבחרים לפי "highest installed".
+- Floot native project אינו מקור ה-Android הקנוני ולכן אין לבזבז עליו native-build quota; Floot VM HOLD.
 - אין כרטיס, paid trial, pay-as-you-go, public repo או החלשת פרטיות.
 - GitHub hosted/self-hosted job עם `runner_id=0/NULL`, `steps=[]/null` וללא logs = INFRASTRUCTURE/RUNNER, לא CODE FAILURE.
 - Candidate build ראשון במצב מהיר.
 - לאחר APK ראשון אמיתי: להריץ שוב עם `SOS_VERIFY_REPRODUCIBLE=1` כדי להשוות שני clean builds.
-- 16KB zip alignment נבדק כאשר `zipalign` זמין; `.so` חדש מחייב gate מפורש.
+- 16KB zip alignment נבדק; `.so` חדש מחייב gate מפורש.
 
 **Exit:** APK + AAB לא ריקים, SHA256, SOURCE_COMMIT=SHA שנבנה בפועל, status PASS, build log.
 
