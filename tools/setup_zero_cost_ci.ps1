@@ -60,6 +60,19 @@ function Select-TemurinJava([int]$Major) {
   if ($first -notmatch "version \"$Major(\.|\")") { throw "Failed to select Java $Major. Found: $first" }
   Write-Host "Selected Java $Major: $($candidate.FullName)" -ForegroundColor Green
 }
+function Get-RunnerRegistrationToken {
+  Ensure-Package 'gh' 'GitHub.cli' 'GitHub CLI'
+  & gh auth status --hostname github.com 1>$null 2>$null
+  if ($LASTEXITCODE -ne 0) { return $null }
+  try {
+    $token=(& gh api --method POST 'repos/michaels7482-commits/11/actions/runners/registration-token' --jq '.token' 2>$null | Select-Object -First 1).Trim()
+    if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($token)) {
+      Write-Host 'Acquired one-time runner registration token through authenticated GitHub CLI.' -ForegroundColor Green
+      return $token
+    }
+  } catch { }
+  return $null
+}
 
 Write-Host 'Step 1/5 — Windows prerequisites' -ForegroundColor Cyan
 Ensure-Package 'git' 'Git.Git' 'Git for Windows'
@@ -92,26 +105,32 @@ Write-Host 'Step 4/5 — local build + QA before runner registration' -Foregroun
 if ($LASTEXITCODE -ne 0) { throw 'Local SOS build/QA failed. Runner registration is intentionally blocked until QA passes.' }
 
 Write-Host 'Step 5/5 — repository self-hosted runner' -ForegroundColor Cyan
-Write-Host 'Copy the short-lived token from GitHub: Settings → Actions → Runners → New self-hosted runner.'
-Write-Host 'The token is used only for the registration call and is not written to project files.'
-$secure=Read-Host 'Paste the one-time runner token' -AsSecureString
-$ptr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
-try {
-  $token=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
-  if ([string]::IsNullOrWhiteSpace($token)) { throw 'Runner token was empty.' }
-  $runnerScript=Join-Path $PSScriptRoot 'setup_self_hosted_runner.ps1'
-  if ($InstallAsService) {
-    & $runnerScript -RunnerToken $token -InstallAsService
-  } else {
-    & $runnerScript -RunnerToken $token
+$runnerScript=Join-Path $PSScriptRoot 'setup_self_hosted_runner.ps1'
+$runnerDir=Join-Path $env:USERPROFILE 'sos-ci-runner'
+if (Test-Path (Join-Path $runnerDir '.runner')) {
+  Write-Host 'Existing SOS runner registration found; starting it without requesting a new token.' -ForegroundColor Cyan
+  if ($InstallAsService) { & $runnerScript -InstallAsService } else { & $runnerScript }
+  if ($LASTEXITCODE -ne 0) { throw 'Existing SOS runner could not be started.' }
+} else {
+  $token=Get-RunnerRegistrationToken
+  if ([string]::IsNullOrWhiteSpace($token)) {
+    Write-Host 'Automatic token acquisition unavailable; falling back to one-time secure prompt.' -ForegroundColor Yellow
+    Write-Host 'GitHub: Settings → Actions → Runners → New self-hosted runner.'
+    $secure=Read-Host 'Paste the one-time runner token' -AsSecureString
+    $ptr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+    try { $token=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+    finally { if ($ptr -ne [IntPtr]::Zero) { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }; $secure=$null }
   }
-  if ($LASTEXITCODE -ne 0) { throw 'SOS self-hosted runner setup failed.' }
-} finally {
-  if ($ptr -ne [IntPtr]::Zero) { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
-  $token=$null; $secure=$null
+  if ([string]::IsNullOrWhiteSpace($token)) { throw 'Runner token was unavailable.' }
+  try {
+    if ($InstallAsService) { & $runnerScript -RunnerToken $token -InstallAsService } else { & $runnerScript -RunnerToken $token }
+    if ($LASTEXITCODE -ne 0) { throw 'SOS self-hosted runner setup failed.' }
+  } finally {
+    $token=$null
+  }
 }
 
 Write-Host ''
 Write-Host 'SOS zero-cost CI setup completed.' -ForegroundColor Green
 Write-Host 'Java 17 was selected explicitly for SOS; Studio Shmidt may keep Java 21 on the same machine.'
-Write-Host 'Next: start the runner/service and execute the self-hosted workflow. Emulator PASS still requires an actual local emulator run; real SIM/device PASS remains separate.'
+Write-Host 'The SOS runner is now started automatically when possible. Emulator PASS still requires an actual local emulator run; real SIM/device PASS remains separate.'
