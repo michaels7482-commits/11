@@ -1,6 +1,6 @@
 # SOS — סדר ביצוע קנוני עד מוצר Android מקצועי
 
-עודכן: 12.09.2026
+עודכן: 13.09.2026
 
 המטרה: להגיע מהר ככל האפשר ל-Android APK/AAB מקצועיים, בלי להקריב בטיחות, נגישות, פרטיות או יכולת תחזוקה עתידית. המסמך קובע סדר עבודה; הוא אינו רשימת רעיונות.
 
@@ -11,12 +11,16 @@
 - למשוך HEAD טרי לפני שינוי/בדיקה/build.
 - לוודא שאין פיצול היסטוריה או שינוי אוטומטי שלא נכנס ל-HEAD.
 - כל ראיית build/QA חייבת לשאת exact SHA.
+- לפני build חיצוני מותר ליצור branch snapshot קפוא מ-SHA מאושר, כדי למנוע HEAD drift בזמן שה-candidate ממשיך להתפתח.
 
 ## P1 — ליבת הצלה / one-press
 **העדיפות הגבוהה ביותר במוצר.**
-- 🔴 / widget / Android shortcut מתכנסים ל-`QuickHelpActivity`.
+- 🔴 מתוך Home + widget מתכנסים ישירות ל-`QuickHelpActivity`.
+- ה-widget הוא fast path one-press אמיתי דרך `PendingIntent` שנוצר בידי האפליקציה.
+- Android static shortcut **אינו** רשאי להפעיל RED/SOS אוטומטית: הוא פותח רק `LauncherActivity` אינרטית → `HomeActivity`, ואז המשתמש לוחץ 🔴. הסיבה: target Activity של shortcut חייב להיות נקודת כניסה חיצונית, ולכן אסור לה לתת action חיצוני שמפעיל SOS.
+- `LauncherActivity` היא boundary מיוצאת מינימלית בלבד; `HomeActivity`, `QuickHelpActivity`, `MainActivity` ו-`SmsSentReceiver` נשארים `exported=false`.
 - יעד RED פרטי אחד נבחר מראש בזמן רגוע.
-- לחיצה אחת: ניסיון SMS ישיר + פתיחת WhatsApp לאותו אדם עם אותה הודעה מוכנה.
+- לחיצה אחת מתוך Home/Widget: ניסיון SMS ישיר + פתיחת WhatsApp לאותו אדם עם אותה הודעה מוכנה.
 - אין מסך בחירת ערוץ במסלול החירום.
 - אין החלפת נמען אוטומטית.
 - SecureStore/fail-closed: אם המידע הפרטי לא נקרא, אין infer/overwrite/send.
@@ -42,23 +46,25 @@
 
 **Exit:** PREFLIGHT PASS על exact HEAD.
 
-## P4 — Build current HEAD: APK + AAB
+## P4 — Build current HEAD / frozen approved snapshot: APK + AAB
 **לא לעצור בגלל ספק יחיד.**
 - פקודת build אחידה: `bash ci/android_candidate_build.sh`.
-- סדר failover: Codespaces → Floot → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore → Buddy → builder חינמי אחר שעומד בכללים.
+- סדר failover: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore → Buddy → builder חינמי אחר שעומד בכללים.
+- Floot native project אינו מקור ה-Android הקנוני ולכן אין לבזבז עליו native-build quota; Floot VM אינו worker מתאים ללא persistence/Java/Git/container runtime.
 - אין כרטיס, paid trial, pay-as-you-go, public repo או החלשת פרטיות.
 - GitHub Actions עם `runner_id=0/NULL`, zero steps/no logs = INFRASTRUCTURE/QUOTA.
 - Candidate build ראשון במצב מהיר.
 - לאחר APK ראשון אמיתי: להריץ שוב עם `SOS_VERIFY_REPRODUCIBLE=1` כדי להשוות שני clean builds.
 - 16KB zip alignment נבדק כאשר `zipalign` זמין; `.so` חדש מחייב gate מפורש.
 
-**Exit:** APK + AAB לא ריקים, SHA256, SOURCE_COMMIT=HEAD, status PASS, build log.
+**Exit:** APK + AAB לא ריקים, SHA256, SOURCE_COMMIT=SHA שנבנה בפועל, status PASS, build log.
 
 ## P5 — Emulator / runtime smoke
-- launch Home.
+- launch דרך `LauncherActivity` ולוודא מעבר ל-Home.
 - RTL/Dark/130%/TalkBack בסיסי.
-- red route → QuickHelpActivity.
-- widget/shortcut → אותו מסלול.
+- לחיצה 🔴 בתוך Home → `QuickHelpActivity`.
+- widget → `QuickHelpActivity` ישירות דרך app-created PendingIntent.
+- static shortcut → `LauncherActivity`/Home בלבד; אסור שיפעיל SMS/QuickHelp ללא לחיצת 🔴 נוספת.
 - permission denied/no SMS handler/WhatsApp missing fallbacks.
 - אין טענה על SIM/carrier מתוך emulator.
 
@@ -72,6 +78,7 @@
 - SMS success/failure/timeout.
 - WhatsApp standard / Business / absent.
 - widget אחרי reboot.
+- static shortcut safety + Home launch.
 - Android 15/16 ככל שנגיש.
 - אין claim של PASS לפני בדיקה פיזית.
 
@@ -103,4 +110,4 @@
 מותר להעביר דו-כיוונית רק מנגנונים כלליים: CI/failover, build evidence, reproducibility, 16KB, artifact hashing, privacy/release gates, operator handoff patterns. אסור להעביר אוטומטית UX, product copy, אנשי קשר, policies ספציפיים, קבצי משתמש או דרישות מוצר.
 
 ## Stop rule
-אין להוסיף פיצ'ר צדדי חדש לפני שיש current-head APK/AAB, אלא אם הוא פותר blocker של P1-P4 או סיכון release מהותי.
+אין להוסיף פיצ'ר צדדי חדש לפני שיש current-head או frozen-approved-snapshot APK/AAB, אלא אם הוא פותר blocker של P1-P4 או סיכון release מהותי.
