@@ -37,8 +37,17 @@ final class RecentDispatchGuard {
         if (then <= 0L) return -1L;
         long now = System.currentTimeMillis();
         long age = now - then;
-        if (age < 0L || age > WINDOW_MS) {
-            clear(context);
+
+        // Wall-clock time can move backwards after process death (manual clock change,
+        // network time correction, etc.). Never interpret that uncertainty as expiry:
+        // fail closed and keep the duplicate guard active until an explicit user action.
+        if (age < 0L) return 0L;
+
+        if (age > WINDOW_MS) {
+            // Expiry is accepted only if the persisted guard can actually be removed.
+            // If storage refuses the synchronous clear, remain guarded rather than risk
+            // a second direct SMS from an ambiguous persisted state.
+            if (!clear(context)) return 0L;
             return -1L;
         }
         return age;
