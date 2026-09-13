@@ -39,25 +39,37 @@ require(QUICK, "GUARD_PERSIST_FAILED=1", "fallback evidence after guard persiste
 require(QUICK, "showRecentDispatchGuard(oneTap)", "explicit recent-dispatch UI")
 require(QUICK, '"שלח שוב במפורש"', "explicit user override only")
 
+# Canonical target must be resolved before the guard. That same endpoint is retained
+# even when direct SMS is disabled because guard persistence failed.
+launch_start = QUICK.index("private void launchCombinedHelp")
+canonical_pos = QUICK.index("String canonicalPhone = PhoneTargetCanonicalizer.canonicalize(", launch_start)
+record_pos = QUICK.index("RecentDispatchGuard.record(this)", launch_start)
+if canonical_pos >= record_pos:
+    raise SystemExit("RECENT DISPATCH GUARD FAIL: canonical target must be selected before guard persistence")
+
 # Guard persistence failure must never reach direct-SMS dispatch. The failure branch must
-# expose only prepared user-mediated channels before returning.
+# expose only prepared user-mediated channels before returning, all on the same canonical target.
 record_fail_start = QUICK.index("if (!RecentDispatchGuard.record(this))")
 record_fail_end = QUICK.index("boolean smsRequested = false;", record_fail_start)
 record_fail = QUICK[record_fail_start:record_fail_end]
 forbid(record_fail, "attemptDirectSms(", "direct SMS after duplicate-guard persistence failure")
 forbid(record_fail, "sendTextMessage(", "raw SMS send after duplicate-guard persistence failure")
-require(record_fail, "openWhatsApp(contact.phone, exactMessage)", "WhatsApp fallback on guard persistence failure")
-require(record_fail, "openPreparedSms(contact, exactMessage)", "prepared SMS fallback on guard persistence failure")
+require(record_fail, "openWhatsApp(canonicalPhone, exactMessage)", "canonical WhatsApp fallback on guard persistence failure")
+require(record_fail, "openPreparedSms(canonicalPhone, exactMessage)", "canonical prepared-SMS fallback on guard persistence failure")
 require(record_fail, "return;", "fail-closed return before direct SMS path")
 
-# If absolutely no channel launches or the platform explicitly confirms failure,
-# retry may be re-armed. Uncertain timeout must retain the guard.
+# If absolutely no channel launches, a deliberate retry may return to the UI. A confirmed
+# platform failure may mark direct retry armed only if the synchronous guard clear succeeds.
+# Uncertain timeout must retain the guard.
 require(QUICK, "No channel was successfully launched", "no-channel retry boundary")
-require(QUICK, "RecentDispatchGuard.clear(this);\n        dispatchStarted = false;", "guard clear only before no-channel retry")
+require(QUICK, "RecentDispatchGuard.clear(this);\n        dispatchStarted = false;", "guard clear before no-channel retry")
 confirmed_start = QUICK.index("private void showDirectSendFailed")
 confirmed_end = QUICK.index("private void showSendUncertain", confirmed_start)
 confirmed = QUICK[confirmed_start:confirmed_end]
-require(confirmed, "RecentDispatchGuard.clear(this);", "guard clear after confirmed send failure")
+require(confirmed, "boolean guardCleared = RecentDispatchGuard.clear(this);", "checked guard clear after confirmed send failure")
+require(confirmed, "if (guardCleared)", "confirmed-failure clear result branch")
+require(confirmed, "ONE_PRESS_RETRY_ARMED=CONFIRMED_FAILURE", "truthful retry-armed marker")
+require(confirmed, "ONE_PRESS_RETRY_GUARD_CLEAR_FAILED=CONFIRMED_FAILURE", "truthful retry-clear-failed marker")
 
 uncertain_start = QUICK.index("private void showSendUncertain")
 uncertain_end = QUICK.index("private void showRecentDispatchGuard", uncertain_start)
@@ -65,4 +77,13 @@ uncertain = QUICK[uncertain_start:uncertain_end]
 forbid(uncertain, "RecentDispatchGuard.clear", "guard clear during uncertain timeout")
 forbid(uncertain, "dispatchStarted = false", "retry re-arm during uncertain timeout")
 
-print("RECENT DISPATCH GUARD PASS: 45s timestamp-only guard persists synchronously; clock rollback/failed expiry clear fail closed; persistence failure disables direct SMS and retries require explicit/confirmed-safe paths")
+# Explicit resend must not first clear the old guard. It keeps the old guard in place and
+# launchCombinedHelp must persist a fresh guard before any direct SMS attempt.
+resend_start = QUICK.index("private void showRecentDispatchGuard")
+resend_end = QUICK.index("private boolean openPreparedSms", resend_start)
+resend = QUICK[resend_start:resend_end]
+require(resend, "ONE_PRESS_EXPLICIT_RESEND_REQUESTED=1", "explicit resend evidence")
+require(resend, "launchCombinedHelp(contact, config.oneTapMessage)", "explicit resend through guarded combined path")
+forbid(resend, "RecentDispatchGuard.clear(this)", "unguarded gap before explicit resend")
+
+print("RECENT DISPATCH GUARD PASS: 45s timestamp-only guard persists synchronously; canonical target precedes guard; clock rollback/failed expiry clear fail closed; persistence failure disables direct SMS; confirmed-failure retry evidence is truthful; explicit resend preserves guard until a fresh guard is persisted")
