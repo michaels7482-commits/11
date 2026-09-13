@@ -35,6 +35,8 @@ for required in \
 done
 
 grep -Fxq "result=PASS" "$STATUS" || { echo "ARTIFACT_PUBLISH_FAIL: build did not PASS" >&2; exit 94; }
+grep -Fxq "reproducibility_requested=1" "$STATUS" || { echo "ARTIFACT_PUBLISH_FAIL: Codespaces artifact must come from reproducibility mode" >&2; exit 98; }
+grep -Fxq "REPRODUCIBILITY_PASS=1" "$REPRO_EVIDENCE" || { echo "ARTIFACT_PUBLISH_FAIL: reproducibility evidence is not PASS" >&2; exit 99; }
 [ "$(tr -d '\r\n' < "$SOURCE_FILE")" = "$SOURCE_SHA" ] || {
   echo "ARTIFACT_PUBLISH_FAIL: evidence SHA is not current source HEAD" >&2
   exit 95
@@ -94,7 +96,7 @@ for raw in sha_file.read_text(encoding="utf-8").splitlines():
 if apk_sha not in listed or aab_sha not in listed:
     raise SystemExit("ARTIFACT_PUBLISH_FAIL: SHA256SUMS.txt does not bind both published artifacts")
 
-print("ARTIFACT_PUBLISH_PRECHECK_PASS schema=3 build_tools=36.0.0 zipalign16k=PASS aab_signature=UNSIGNED_VERIFIED")
+print("ARTIFACT_PUBLISH_PRECHECK_PASS schema=3 build_tools=36.0.0 zipalign16k=PASS aab_signature=UNSIGNED_VERIFIED reproducible=PASS")
 PY
 
 PUBLISH_DIR="$(mktemp -d)"
@@ -148,9 +150,10 @@ artifact_verification_schema=3
 build_tools_version=36.0.0
 zipalign_16kb=PASS
 aab_signature_state=UNSIGNED_VERIFIED
+reproducibility=PASS
 aab_kind=UNSIGNED_STRUCTURAL_TEST
 play_upload_ready=0
-This is a verified unsigned candidate-test artifact, not a Google Play upload candidate.
+This is a reproducible, verified unsigned candidate-test artifact, not a Google Play upload candidate.
 EOF
 
   cat > ARTIFACT_MANIFEST.txt <<EOF
@@ -164,6 +167,7 @@ artifact_verification_schema=3
 build_tools_version=36.0.0
 zipalign_16kb=PASS
 aab_signature_state=UNSIGNED_VERIFIED
+reproducibility=PASS
 play_upload_ready=0
 immutable_per_sha=1
 EOF
@@ -178,4 +182,4 @@ EOF
   git push origin "HEAD:refs/heads/$ARTIFACT_BRANCH"
 )
 
-echo "CODESPACES_ARTIFACT_PUBLISH_PASS source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH evidence_schema=3 immutable_per_sha=1"
+echo "CODESPACES_ARTIFACT_PUBLISH_PASS source_sha=$SOURCE_SHA branch=$ARTIFACT_BRANCH evidence_schema=3 reproducible=1 immutable_per_sha=1"
