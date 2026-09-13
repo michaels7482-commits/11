@@ -444,13 +444,26 @@ public class MainActivity extends Activity {
                 d.dismiss();
                 rebuild();
             });
-            primary.setOnClickListener(v -> { config.makePrimary(c.id); d.dismiss(); rebuild(); });
+            primary.setOnClickListener(v -> {
+                if (!config.makePrimary(c.id)) {
+                    Toast.makeText(this, "לא הצלחתי לשמור את האדם הראשי. ההגדרה הקודמת נשארה.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                d.dismiss();
+                rebuild();
+            });
             coordinate.setOnClickListener(v -> openWhatsApp(c.phone, coordinationMessage()));
             remove.setOnClickListener(v -> {
                 d.dismiss();
                 new AlertDialog.Builder(this)
                         .setTitle("להסיר את " + c.name + "?")
-                        .setPositiveButton("הסר", (a, b) -> { config.removeContact(c.id); rebuild(); })
+                        .setPositiveButton("הסר", (a, b) -> {
+                            if (!config.removeContact(c.id)) {
+                                Toast.makeText(this, "לא הצלחתי לשמור את ההסרה. איש הקשר נשאר במעגל.", Toast.LENGTH_LONG).show();
+                                return;
+                            }
+                            rebuild();
+                        })
                         .setNegativeButton("ביטול", null)
                         .show();
             });
