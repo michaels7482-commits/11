@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import zipfile
@@ -15,6 +14,7 @@ EXPECTED_VERSION_CODE = "10000"
 EXPECTED_VERSION_NAME = "1.0.0"
 EXPECTED_MIN_SDK = "26"
 EXPECTED_TARGET_SDK = "36"
+BUILD_TOOLS_VERSION = "36.0.0"
 REQUIRED_PERMISSION = "android.permission.SEND_SMS"
 FORBIDDEN_PERMISSIONS = (
     "android.permission.READ_SMS",
@@ -41,11 +41,6 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def version_key(path: Path):
-    parts = re.findall(r"\d+", path.name)
-    return tuple(int(p) for p in parts) if parts else (0,)
-
-
 def resolve_android_home() -> Path:
     raw = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
     if not raw:
@@ -56,26 +51,13 @@ def resolve_android_home() -> Path:
     return root
 
 
-def find_build_tool(root: Path, stem: str, required: bool = True):
-    build_tools = root / "build-tools"
-    candidates = []
-    if build_tools.is_dir():
-        for version_dir in build_tools.iterdir():
-            if not version_dir.is_dir():
-                continue
-            for name in (stem, stem + ".exe", stem + ".bat", stem + ".cmd"):
-                p = version_dir / name
-                if p.is_file():
-                    candidates.append((version_key(version_dir), p))
-    if candidates:
-        candidates.sort(key=lambda x: x[0])
-        return candidates[-1][1]
-    from_path = shutil.which(stem)
-    if from_path:
-        return Path(from_path)
-    if required:
-        fail(f"required Android build tool not found: {stem}")
-    return None
+def exact_build_tool(root: Path, stem: str) -> Path:
+    version_dir = root / "build-tools" / BUILD_TOOLS_VERSION
+    for name in (stem, stem + ".exe", stem + ".bat", stem + ".cmd"):
+        path = version_dir / name
+        if path.is_file():
+            return path
+    fail(f"required Build Tools {BUILD_TOOLS_VERSION} executable not found: {stem}")
 
 
 def run_tool(path: Path, args, check=True) -> subprocess.CompletedProcess:
@@ -148,15 +130,15 @@ def main() -> None:
         if not path.is_file() or path.stat().st_size <= 0:
             fail(f"{label} missing or empty: {path}")
 
-    apk_names = verify_zip(apk, "APK")
+    verify_zip(apk, "APK")
     aab_names = verify_zip(aab, "AAB")
     if "base/manifest/AndroidManifest.xml" not in aab_names:
         fail("AAB missing base/manifest/AndroidManifest.xml")
 
     android_home = resolve_android_home()
-    aapt2 = find_build_tool(android_home, "aapt2", required=True)
-    apksigner = find_build_tool(android_home, "apksigner", required=True)
-    zipalign = find_build_tool(android_home, "zipalign", required=False)
+    aapt2 = exact_build_tool(android_home, "aapt2")
+    apksigner = exact_build_tool(android_home, "apksigner")
+    zipalign = exact_build_tool(android_home, "zipalign")
 
     badging_result = run_tool(aapt2, ["dump", "badging", str(apk)])
     badging = badging_result.stdout
@@ -167,16 +149,11 @@ def main() -> None:
     signature_text = signature_result.stdout + signature_result.stderr
     (evidence / "APK_SIGNATURE.txt").write_text(signature_text, encoding="utf-8")
 
-    zipalign_status = "NOT_RUN_TOOL_MISSING"
-    if zipalign:
-        aligned = run_tool(zipalign, ["-c", "-P", "16", "-v", "4", str(apk)], check=False)
-        alignment_text = aligned.stdout + aligned.stderr
-        (evidence / "ZIPALIGN_16KB.txt").write_text(alignment_text, encoding="utf-8")
-        if aligned.returncode != 0:
-            fail(f"APK failed 16 KB zip alignment check: {alignment_text[-2000:]}")
-        zipalign_status = "PASS"
-    else:
-        (evidence / "ZIPALIGN_16KB.txt").write_text("ZIPALIGN_16KB=NOT_RUN_TOOL_MISSING\n", encoding="utf-8")
+    aligned = run_tool(zipalign, ["-c", "-P", "16", "-v", "4", str(apk)], check=False)
+    alignment_text = aligned.stdout + aligned.stderr
+    (evidence / "ZIPALIGN_16KB.txt").write_text(alignment_text, encoding="utf-8")
+    if aligned.returncode != 0:
+        fail(f"APK failed mandatory 16 KB zip alignment check: {alignment_text[-2000:]}")
 
     apk_sha = sha256(apk)
     aab_sha = sha256(aab)
@@ -184,8 +161,9 @@ def main() -> None:
     (evidence / "SHA256SUMS.txt").write_text(f"{apk_sha}  {apk.name}\n{aab_sha}  {aab.name}\n", encoding="utf-8")
 
     metadata = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "result": "PASS",
+        "buildToolsVersion": BUILD_TOOLS_VERSION,
         "applicationId": EXPECTED_APP_ID,
         "versionCode": int(EXPECTED_VERSION_CODE),
         "versionName": EXPECTED_VERSION_NAME,
@@ -197,7 +175,7 @@ def main() -> None:
         "apkNativeSo": 0,
         "aabNativeSo": 0,
         "apkSignatureVerified": True,
-        "zipalign16k": zipalign_status,
+        "zipalign16k": "PASS",
         "apk": {"path": str(apk), "sha256": apk_sha, "bytes": apk.stat().st_size},
         "aab": {"path": str(aab), "sha256": aab_sha, "bytes": aab.stat().st_size},
         "aabKind": "UNSIGNED_STRUCTURAL_TEST",
@@ -206,6 +184,7 @@ def main() -> None:
     (evidence / "ARTIFACT_VERIFICATION.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (evidence / "ARTIFACT_METADATA.txt").write_text(
         "\n".join([
+            f"build_tools_version={BUILD_TOOLS_VERSION}",
             f"application_id={EXPECTED_APP_ID}",
             f"version_code={EXPECTED_VERSION_CODE}",
             f"version_name={EXPECTED_VERSION_NAME}",
@@ -216,12 +195,12 @@ def main() -> None:
             "apk_native_so=0",
             "aab_native_so=0",
             "aab_play_upload_ready=0",
-            f"zipalign_16kb={zipalign_status}",
+            "zipalign_16kb=PASS",
             "",
         ]),
         encoding="utf-8",
     )
-    print(f"ANDROID ARTIFACT VERIFY PASS: {apk.name} + {aab.name}; identity/SDK/permissions/signature/native-libs/16KB checked")
+    print(f"ANDROID ARTIFACT VERIFY PASS: {apk.name} + {aab.name}; Build Tools {BUILD_TOOLS_VERSION}; identity/SDK/permissions/signature/native-libs/16KB checked")
 
 
 if __name__ == "__main__":
