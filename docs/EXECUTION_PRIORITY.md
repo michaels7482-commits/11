@@ -7,7 +7,8 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-a88ab6b` / `a88ab6b51f1e6c6bb11431eb0d34d2357156d8a8`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-a88ab6b51f1e6c6bb11431eb0d34d2357156d8a8` / `a88ab6b51f1e6c6bb11431eb0d34d2357156d8a8`.
+- זהו full-SHA immutable alias; ה-short alias `build/sos-rc-2026-09-13-a88ab6b` מצביע לאותו SHA אך אינו מסלול build קנוני.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
@@ -40,6 +41,7 @@
 ## P4 — APK + AAB
 - build entrypoint יחיד: `bash ci/android_candidate_build.sh`.
 - כל active provider מריץ קודם `ci/assert_provider_checkout.sh`.
+- frozen provider checkout משתמש ב-full-SHA branch alias כדי לקשור גם את שם ה-ref ל-exact SHA המלא.
 - סדר: Codespaces → CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore → Buddy(DEFER) → provider אחר מתאים.
 - Codespaces image immutable: `saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754`.
 - Build/verification tools: Build Tools `36.0.0` בדיוק; אין highest-installed selection.
