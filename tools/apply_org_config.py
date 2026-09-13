@@ -120,7 +120,8 @@ new_method = "    private void addOfficialDefaults() {\n" + "\n".join(service_li
 app = regex_once(app, r'    private void addOfficialDefaults\(\) \{.*?\n    \}', new_method, "official services", flags=re.S)
 APP_CONFIG.write_text(app, encoding="utf-8")
 
-# MainActivity: product copy and traffic-light wording.
+# MainActivity: product copy and traffic-light wording only. Layout semantics belong
+# to reviewed Java source changes, not to an organization-content generator.
 main = MAIN.read_text(encoding="utf-8")
 main = regex_once(main, r'private static final String PRODUCT_NAME = ".*?";', f'private static final String PRODUCT_NAME = {jstr(product_name)};', "product name")
 main = regex_once(main, r'private static final String PRODUCT_SUBTITLE = ".*?";', f'private static final String PRODUCT_SUBTITLE = {jstr(subtitle)};', "subtitle")
@@ -141,8 +142,6 @@ main = regex_once(main, r'Button mda = primaryButton\(".*?", Level\.RED\.color\)
 main = regex_once(main, r'Button police = secondaryButton\(".*?"\);', f'Button police = secondaryButton({jstr(second["name"] + " — " + second["phone"]) });', "emergency secondary label")
 main = regex_once(main, r'mda\.setOnClickListener\(v -> \{ d\.dismiss\(\); openDialer\(".*?"\); \}\);', f'mda.setOnClickListener(v -> {{ d.dismiss(); openDialer({jstr(first["phone"])}); }});', "emergency primary number")
 main = regex_once(main, r'police\.setOnClickListener\(v -> \{ d\.dismiss\(\); openDialer\(".*?"\); \}\);', f'police.setOnClickListener(v -> {{ d.dismiss(); openDialer({jstr(second["phone"])}); }});', "emergency secondary number")
-# RTL correctness. START/END are supported throughout this app's minSdk range.
-main = main.replace("Gravity.TOP | Gravity.RIGHT", "Gravity.TOP | Gravity.END")
 MAIN.write_text(main, encoding="utf-8")
 
 # Quick red widget: wording only. Routing remains personal-only by design.
