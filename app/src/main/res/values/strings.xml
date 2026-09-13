@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">לא מחכים לקצה</string>
-    <string name="shortcut_red">עזרה עכשיו</string>
-    <string name="shortcut_red_long">צריך עזרה עכשיו — פתיחת מסלול מהיר</string>
+    <string name="shortcut_red">SOS — פתח רמזור</string>
+    <string name="shortcut_red_long">פתח את הרמזור ולחץ אדום כדי להתחיל פנייה</string>
     <string name="widget_sos_label">SOS\nלחיצה אחת</string>
     <string name="widget_sos_description">SOS. לחיצה אחת מתחילה פנייה לאדם הפרטי שבחרת מראש; אם שליחה ישירה אינה זמינה, נפתחת חלופה בטוחה</string>
 </resources>
