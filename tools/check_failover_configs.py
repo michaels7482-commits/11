@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+FILES = {
+    "circleci": ROOT / ".circleci/config.yml",
+    "buildkite": ROOT / ".buildkite/pipeline.yml",
+    "gitlab": ROOT / ".gitlab-ci.yml",
+    "codemagic": ROOT / "codemagic.yaml",
+    "semaphore": ROOT / ".semaphore/semaphore.yml",
+}
+
+
+def fail(msg: str) -> None:
+    raise SystemExit("FAILOVER CONFIG FAIL: " + msg)
+
+
+def require(text: str, needle: str, label: str) -> None:
+    if needle not in text:
+        fail(f"{label}: missing {needle}")
+
+
+def main() -> None:
+    data = {name: path.read_text(encoding="utf-8") for name, path in FILES.items()}
+
+    # Every provider must delegate to the exact same repository-owned build contract.
+    for name, text in data.items():
+        require(text, "ci/android_candidate_build.sh", f"{name} canonical build entrypoint")
+        require(text, "ci/assert_provider_checkout.sh", f"{name} exact checkout assertion")
+
+    # Providers with branch filters must accept both the moving candidate and frozen RC snapshots.
+    require(data["circleci"], "candidate/sos-integrated-2026-09-12", "CircleCI candidate branch")
+    require(data["circleci"], "build\\/sos-rc-", "CircleCI frozen RC regex")
+
+    require(data["buildkite"], "candidate/sos-integrated-2026-09-12", "Buildkite candidate branch")
+    require(data["buildkite"], "build/sos-rc-*", "Buildkite frozen RC pattern")
+
+    require(data["gitlab"], 'CI_COMMIT_BRANCH == "candidate/sos-integrated-2026-09-12"', "GitLab candidate rule")
+    require(data["gitlab"], "^build\\/sos-rc-", "GitLab frozen RC regex")
+
+    require(data["codemagic"], "candidate/sos-integrated-2026-09-12", "Codemagic candidate branch")
+    require(data["codemagic"], "build/sos-rc-*", "Codemagic frozen RC pattern")
+
+    # Supply-chain hardening: containerized providers use the reviewed immutable Android SDK image digest.
+    digest = "saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754"
+    for name in ("circleci", "buildkite", "gitlab", "semaphore"):
+        require(data[name], digest, f"{name} pinned Android SDK image")
+
+    # No provider may introduce a second Gradle/build implementation.
+    forbidden = ("gradle assemble", "./gradlew assemble", "gradle bundle", "./gradlew bundle")
+    for name, text in data.items():
+        lowered = text.lower()
+        for token in forbidden:
+            if token in lowered:
+                fail(f"{name}: duplicated build logic detected: {token}")
+
+    print("FAILOVER CONFIG PASS: CircleCI/Buildkite/GitLab/Codemagic/Semaphore share exact-SHA assertion and one canonical Android build entrypoint; RC branches enabled")
+
+
+if __name__ == "__main__":
+    main()
