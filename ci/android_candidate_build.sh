@@ -37,7 +37,7 @@ finalize() {
     for f in "$APK_OUT" "$AAB_OUT"; do [ -s "$f" ] && sha256sum "$f" >> "$DIST/SHA256SUMS.txt"; done
   else
     rm -f "$APK_OUT" "$AAB_OUT" "$DIST/SHA256SUMS.txt"
-    rm -f "$DIST/APK_BADGING.txt" "$DIST/APK_SIGNATURE.txt" "$DIST/ARTIFACT_METADATA.txt"
+    rm -f "$DIST/APK_BADGING.txt" "$DIST/APK_SIGNATURE.txt" "$DIST/ARTIFACT_METADATA.txt" "$DIST/ARTIFACT_VERIFICATION.json"
     rm -f "$DIST/NATIVE_LIBS_16KB_GATE.txt" "$DIST/ZIPALIGN_16KB.txt" "$DIST/REPRODUCIBILITY.txt"
     rm -f "$DIST/FIRST_BUILD.apk" "$DIST/FIRST_BUILD.aab"
   fi
@@ -130,6 +130,9 @@ step "Android debug APK + unsigned structural test AAB"
 test -s "$APK_SRC"
 test -s "$AAB_SRC"
 
+step "Shared cross-platform APK/AAB artifact contract"
+python3 tools/verify_android_candidate_artifacts.py --apk "$APK_SRC" --aab "$AAB_SRC" --evidence-dir "$DIST"
+
 step "Android lint"
 "$GRADLE_BIN" :app:lintDebug :app:lintRelease --stacktrace
 
@@ -221,6 +224,7 @@ reproducibility_requested=$VERIFY_REPRO
 artifact_identity_verified=1
 apk_signature_verified=1
 merged_sensitive_permissions_verified=1
+shared_artifact_verifier=1
 aab_kind=UNSIGNED_STRUCTURAL_TEST
 play_upload_ready=0
 NOTE: This AAB is an unsigned/unverified build-test artifact. It is NOT a Google Play upload candidate. Use only the protected signed-release path for Play.
