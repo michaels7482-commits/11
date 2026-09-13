@@ -45,14 +45,17 @@ def main() -> None:
     require(setup, "SubscriptionManager.INVALID_SUBSCRIPTION_ID", "calm-time no-default-SIM detection")
     require(setup, "SIM ברירת מחדל לשליחת SMS", "clear calm-time dual-SIM guidance")
 
-    # One user action must attempt SMS and WhatsApp-prepared handoff together.
+    # One user action must attempt SMS and WhatsApp-prepared handoff together,
+    # using one canonical endpoint selected before any channel launch.
     require(quick, "launchCombinedHelp(oneTap, config.oneTapMessage)", "combined one-press entry")
-    require(quick, "smsRequested = attemptDirectSms(contact, exactMessage)", "direct SMS with exact message")
-    require(quick, "openWhatsApp(contact.phone, exactMessage)", "WhatsApp with exact same message")
-    require(quick, "manager.sendTextMessage(contact.phone, null, message", "SMS dispatch uses caller-provided message")
+    require(quick, "String canonicalPhone = PhoneTargetCanonicalizer.canonicalize(", "canonical target resolution")
+    require(quick, "smsRequested = attemptDirectSms(contact, canonicalPhone, exactMessage)", "direct SMS with canonical target and exact message")
+    require(quick, "openWhatsApp(canonicalPhone, exactMessage)", "WhatsApp with exact same canonical target/message")
+    require(quick, "manager.sendTextMessage(canonicalPhone, null, message", "SMS dispatch uses canonical target and caller-provided message")
     require(quick, "directMessage = message", "message retained for failure/timeout fallback")
-    require(quick, "openPreparedSms(contact, exactMessage)", "composer fallback keeps exact message")
+    require(quick, "openPreparedSms(canonicalPhone, exactMessage)", "composer fallback keeps exact canonical target/message")
     require(quick, "ONE_PRESS_CHANNELS=SMS_REQUESTED+WHATSAPP_PREFILLED", "dual-channel evidence marker")
+    forbid(quick, "sendTextMessage(contact.phone", "raw contact phone in direct SMS dispatch")
 
     # The SMS callback must survive Activity/process loss and remain impossible to spoof externally.
     require(quick, "new Intent(this, SmsSentReceiver.class)", "explicit process-resilient sent PendingIntent target")
@@ -84,7 +87,7 @@ def main() -> None:
     require(quick, "ONE_PRESS_DUPLICATE_PREVENTED=ACTIVITY_RECREATED", "recreation duplicate-prevention evidence")
     require(quick, "ONE_PRESS_DUPLICATE_PREVENTED=REENTRY", "same-instance duplicate-prevention evidence")
     require(quick, "dispatchStarted = true", "dispatch latch before channel launch")
-    require(quick, "dispatchStarted = false;\n        showQuickHelp();", "retry only after every channel failed to launch")
+    require(quick, "dispatchStarted = false;\n            showQuickHelp();", "retry only after every channel failed to launch")
 
     # Dual-SIM / missing permission / missing transport branches must fail safely and never guess.
     require(quick, "SubscriptionManager.getDefaultSmsSubscriptionId()", "default SMS subscription lookup")
@@ -183,7 +186,7 @@ def main() -> None:
     require(main_window, 'android:exported="false"', "internal-only MainActivity")
     forbid(main_window, '<intent-filter>', "legacy external management intent filter")
 
-    print("ONE_PRESS PASS: exact private target; widget one-press; confirmed failure permits deliberate retry; process-death confirmed failure clears only the non-sensitive retry guard; uncertain timeout cannot resend direct SMS; no automatic duplicate SMS")
+    print("ONE_PRESS PASS: exact private target is canonicalized once across emergency channels; widget one-press; confirmed failure permits deliberate retry; process-death confirmed failure clears only the non-sensitive retry guard; uncertain timeout cannot resend direct SMS; no automatic duplicate SMS")
 
 
 if __name__ == "__main__":
