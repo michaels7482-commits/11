@@ -15,25 +15,34 @@
 - מהם בלבד נגזר ה-BUILD TARGET/RC הקפוא החי. אין להעדיף SHA ישן מהשיחה או מהמסמך הזה.
 
 ## BUILD TARGET בזמן עדכון המסמך
-- Branch: `build/sos-rc-2026-09-13-bded12e6c65b1ad3b22dcd004d4a78ca026e28c7`
-- SHA: `bded12e6c65b1ad3b22dcd004d4a78ca026e28c7`
+- Branch: `build/sos-rc-2026-09-13-ff426f46020fadafbd9d9a1c669b15dcb0007596`
+- SHA: `ff426f46020fadafbd9d9a1c669b15dcb0007596`
 
 אם Release Truth עבר ל-RC חדש יותר — החדש גובר אוטומטית.
 
 ## מצב מאומת
 - ה-RC הנוכחי הוא full-SHA immutable.
-- exact private RED target עובר canonicalization לפני duplicate guard; אותו endpoint משמש direct SMS, prepared SMS, WhatsApp והחייגן. מספר עמום נכשל-סגור.
+- exact private RED target עובר canonicalization בטוחה; extension/pause/wait syntax אינה “מנוקה” אלא נכשלת-סגור.
+- model-level `contactsFor(RED)` מסנן יעד שאינו canonicalizable; oneTap persisted ישן כזה נפסל בלי למחוק את איש הקשר.
+- calm one-tap setup מריץ canonical validation לפני persistence, כך שאין readiness שקרית בזמן רגוע.
+- אותו canonical endpoint משמש direct SMS, prepared SMS, WhatsApp והחייגן ומוקפא גם ל-post-dispatch callback state.
 - explicit resend אינו מוחק את guard הישן לפני שמירת guard חדש; confirmed-failure retry מדווח armed רק אם clear סינכרוני באמת הצליח.
 - `check_phone_target_canonicalization.py`, `check_one_press_contract.py` ו-`check_recent_dispatch_guard.py` נועלים את החוזה.
+- Local Windows P4 הוא exact-RC/canonical-build בלבד: fresh origin candidate truth, detached worktree, Git-for-Windows/MSYS בלבד, executable Python3 אמיתי, Java17, Android36/BuildTools36.0.0, signing isolation, no auto-license acceptance.
 - Codespaces/active failovers הם frozen-RC-only ו-reproducible.
-- GitHub-hosted workflow על `bded12e6...` הופעל אוטומטית (run `34756734058`) אך הסתיים לפני runner עם `steps=null`/`logs=null`; זה INFRASTRUCTURE/QUOTA ולא CODE FAILURE. אין retry עיוור.
+- GitHub-hosted workflow על `ff426f46...` הופעל אוטומטית (run `34758981642`, job `103728271902`) אך הסתיים לפני runner עם `steps=null`/`logs=null`; זה INFRASTRUCTURE/QUOTA ולא CODE FAILURE. אין retry עיוור.
 - אין עדיין artifact מאומת על ה-RC הנוכחי.
 - אין להכריז APK/AAB מוכנים עד שיש artifact אמיתי עם `SOURCE_COMMIT` זהה ל-BUILD TARGET החי.
 
-## מסלול ראשון ב-WORK — Codespaces
+## מסלול ראשון כשיש גישה למכונת Windows — Local P4
+`SOS_BUILD_LOCAL_WINDOWS.cmd` הוא wrapper אחד בלבד. הוא fresh-fetches את candidate כדי לקרוא את ה-live RC, מאמת remote full-SHA branch, יוצר detached worktree של ה-RC בלי להזיז פרויקט פתוח, דורש Git Bash/MSYS ולא WSL, executable Python3, Java17 ו-Android Studio SDK עם android-36 + Build Tools 36.0.0, ומאציל רק ל-`bash ci/android_candidate_build.sh`.
+
+אין לטעון שבוצע local build בלי evidence מתוך `%USERPROFILE%\LO_MEHAKIM_SOS_OUTPUT\<FULL_SHA>`.
+
+## מסלול Codespaces
 השתמש בקישור החי שב-`docs/CODESPACES_ONE_CLICK_HE.md`. בזמן עדכון מסמך זה:
 
-`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-bded12e6c65b1ad3b22dcd004d4a78ca026e28c7?quickstart=1`
+`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-ff426f46020fadafbd9d9a1c669b15dcb0007596?quickstart=1`
 
 אין להפוך owner-only UI לעצירה: אם יצירת Codespace אינה אוטונומית במשטח הפעיל, עוברים מיד ל-provider הבא או לעבודה ממשית P1–P4. אין להחזיר למיכאל בקשת לחיצה כברירת מחדל.
 
@@ -93,6 +102,9 @@ Codespaces דורש `SOS_VERIFY_REPRODUCIBLE=1` + `SOS_REQUIRE_FROZEN_RC=1` בא
 
 ## ONE-PRESS SAFETY — אסור לשנות
 - exact private RED target שנבחר מראש
+- model-level RED routing מחזירה רק emergency-ready targets
+- calm setup בודק canonical target לפני persistence
+- extension/pause/wait syntax נכשלת-סגור
 - canonical phone endpoint אחד לפני dispatch; כל ערוצי החירום משתמשים באותו endpoint
 - direct SMS attempt + prepared WhatsApp לאותו יעד ולאותה הודעה
 - אין picker בזמן חירום
@@ -108,15 +120,17 @@ Codespaces דורש `SOS_VERIFY_REPRODUCIBLE=1` + `SOS_REQUIRE_FROZEN_RC=1` בא
 - `makePrimary` / `removeContact` / clear / target changes transactional; כשל שמירה מחזיר מצב קודם וה-UI מודיע שהשינוי לא נשמר
 - SecureStore fail-closed
 
-## Failover אם Codespaces חסום
-1. GitHub-hosted רק אם capacity זמינה; no-runner/no-steps/no-logs = infrastructure, ללא retry עיוור
-2. CircleCI
-3. Buildkite
-4. Codemagic
-5. Appcircle
-6. Semaphore
-7. Buddy רק אם provider gate הקנוני מתיר
-8. ספק חינמי/private/no-card אחר שעומד ב-contract
+## Failover אם המסלול הראשון חסום
+1. Local Windows/Android Studio אם קיימת גישה אוטונומית בפועל למכונה
+2. Codespaces
+3. GitHub-hosted רק אם capacity זמינה; no-runner/no-steps/no-logs = infrastructure, ללא retry עיוור
+4. CircleCI
+5. Buildkite
+6. Codemagic
+7. Appcircle
+8. Semaphore
+9. Buddy רק אם provider gate הקנוני מתיר
+10. ספק חינמי/private/no-card אחר שעומד ב-contract
 
 GitLab direct CI מול private GitHub external repo אינו במסלול Free הפעיל. Floot/Replit אינם קנוניים אם הם דורשים wrapper/rewrite/source tree אחר.
 
