@@ -25,11 +25,13 @@
 - מקור: https://docs.github.com/en/billing/concepts/product-billing/github-codespaces
 - מקור: https://docs.github.com/en/codespaces/about-codespaces/what-are-codespaces
 
-### A2 — Floot native / Linux worker
+### A2 — Floot native / Linux worker — HOLD במצב הנוכחי
 - Project קיים: `SOS Build Worker` (`c314bbfa-0ccf-4912-ab66-f9cf16120261`).
-- נכון לבדיקה האחרונה: 2 native builds חודשיים חינמיים זמינים.
-- daily action quota מתאפס ב-2026-09-13T00:00:00Z; לאחר האיפוס יש לבדוק טרי ולנסות `run_code_in_vm` תחילה כ-Linux worker לפני צריכת native build.
-- אין לשדרג בתשלום ואין להעביר token פרטי בצ׳אט.
+- בדיקה טרייה אחרי איפוס 13.09.2026: plan `free`, native builds used `0`, remaining `2`, reset חודשי `2026-10-01T00:00:00Z`.
+- בדיקת עץ הפרויקט הראתה שזה פרויקט Floot נפרד עם `mobileAppId` = `app.floot.uc314bbfa0ccf4912ab66f9cf16120261`, ולא checkout של `michaels7482-commits/11` ולא source tree של Android SOS הקנוני.
+- לכן **אסור לצרוך native build** מהפרויקט הזה כמועמד SOS: זה היה בונה מוצר/Package אחר ומפר את same-SHA/source-of-truth rule.
+- `run_code_in_vm` של Floot רץ ב-temp isolated ללא גישה לקבצי הפרויקט וללא GitHub private credentials, ולכן אינו מסלול checkout אוטונומי ל-repo הפרטי דרך החיבור הנוכחי.
+- אפשר להחזיר Floot למסלול רק אם בעתיד תהיה יכולת מוכחת לבצע checkout ל-private repo באותו SHA ולהריץ את `ci/android_candidate_build.sh` בלי token בצ׳אט ובלי פיצול מוצר.
 
 ### A3 — CircleCI Free
 - Free: ללא כרטיס; עד 6,000 דקות build על small Docker לפי עמוד התמחור.
@@ -68,6 +70,13 @@
 - להשתמש רק אם מסלולי A לא זמינים; אין לפצל Source of Truth.
 
 ## TESTED HOLD / REJECT
+
+### GitHub-hosted Actions — INFRASTRUCTURE/QUOTA (confirmed after 00:00 UTC on 13.09.2026)
+- run `34727531809` על SHA `599aef910ff3449b0aa08686ead35085e3e05460` התחיל ב-`2026-09-13T00:16:06Z` ונכשל לפני כל Step.
+- job: `runner_id=0`, `steps=[]`, ללא runner/log execution.
+- run `34727575987` על SHA `e83dcec5d2b891aeaf605dad05d74824a764a228` חזר באותו מצב ב-`2026-09-13T00:17:10Z`.
+- לכן החסם אינו רק daily reset שטרם קרה. אין retries עיוורים נוספים עד evidence שהמכסה/runner חזרו.
+- workflow הוקשח כך ש-docs-only pushes אינם מפעילים Android build, כדי לא לבזבז מכסה עתידית.
 
 ### Local ChatGPT container — HOLD (confirmed 13.09.2026)
 - Java 21 קיים, אבל Android SDK/Gradle/Docker/Podman/`gh` אינם מותקנים.
