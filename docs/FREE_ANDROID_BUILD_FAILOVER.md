@@ -78,6 +78,13 @@
 - לכן החסם אינו רק daily reset שטרם קרה. אין retries עיוורים נוספים עד evidence שהמכסה/runner חזרו.
 - workflow הוקשח כך ש-docs-only pushes אינם מפעילים Android build, כדי לא לבזבז מכסה עתידית.
 
+### Base44 built-in/free route — REJECT for canonical Android build (confirmed 13.09.2026)
+- האפליקציה המחוברת קיימת, אבל ניסיון להשתמש ב-sandbox shell כדי לבצע checkout/build של המקור הקנוני נחסם עם `PREMIUM_REQUIRED`: direct shell/file sandbox bridge דורש Builder plan ומעלה.
+- הכלל בפרויקט אוסר upgrade, paid trial או card-required route, ולכן sandbox shell אינו מסלול מותר.
+- ה-free built-in AI builder (`edit_base44_app`) מיועד לעריכת אפליקציית Base44 עצמה; הוא אינו מספק evidence של checkout ל-private repo `michaels7482-commits/11` באותו SHA והרצת `ci/android_candidate_build.sh`.
+- לכן אין להשתמש בו כדי לייצר "SOS APK" חלופי: זה היה מפצל Source of Truth ולא עומד ב-same-SHA artifact contract.
+- אפשר לבחון מחדש רק אם Base44 יחשוף במסלול חינמי יכולת מוכחת checkout ל-private canonical repo + shell/build של אותו SHA בלי billing.
+
 ### Local ChatGPT container — HOLD (confirmed 13.09.2026)
 - Java 21 קיים, אבל Android SDK/Gradle/Docker/Podman/`gh` אינם מותקנים.
 - Python/shell internet ו-download של Android command-line tools נבדקו ונחסמו.
