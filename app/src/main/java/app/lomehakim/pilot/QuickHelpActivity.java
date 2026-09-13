@@ -95,8 +95,20 @@ public class QuickHelpActivity extends Activity {
             finish();
             return;
         }
+
+        // Resolve one canonical endpoint before any channel is opened or the duplicate
+        // guard is persisted. Every emergency channel below receives this same endpoint.
+        String canonicalPhone = PhoneTargetCanonicalizer.canonicalize(contact == null ? null : contact.phone);
+        if (canonicalPhone.isEmpty()) {
+            Log.e(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PHONE_NOT_CANONICALIZABLE");
+            Toast.makeText(this, "מספר ה־SOS שנשמר אינו חד־משמעי. לא נשלחת הודעה אוטומטית.", Toast.LENGTH_LONG).show();
+            showQuickHelp();
+            return;
+        }
+
         dispatchStarted = true;
         String exactMessage = message == null ? "" : message;
+        Log.i(TAG, "ONE_PRESS_TARGET_CANONICALIZED=1");
 
         // A direct SMS is safe only if the process-death duplicate guard is durably
         // persisted first. If that synchronous write fails, fail closed: never attempt
@@ -105,12 +117,12 @@ public class QuickHelpActivity extends Activity {
             Log.e(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=DUPLICATE_GUARD_PERSIST_FAILED");
             Toast.makeText(this, "לא ניתן להפעיל SMS ישיר בבטחה כרגע. נפתחת חלופה מוכנה.", Toast.LENGTH_LONG).show();
 
-            if (openWhatsApp(contact.phone, exactMessage)) {
+            if (openWhatsApp(canonicalPhone, exactMessage)) {
                 Log.i(TAG, "ONE_PRESS_CHANNELS=WHATSAPP_PREFILLED_ONLY;GUARD_PERSIST_FAILED=1");
                 finish();
                 return;
             }
-            if (openPreparedSms(contact, exactMessage)) {
+            if (openPreparedSms(canonicalPhone, exactMessage)) {
                 Log.i(TAG, "ONE_PRESS_CHANNELS=SMS_COMPOSER_ONLY;GUARD_PERSIST_FAILED=1");
                 finish();
                 return;
@@ -123,12 +135,12 @@ public class QuickHelpActivity extends Activity {
 
         boolean smsRequested = false;
         if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-            smsRequested = attemptDirectSms(contact, exactMessage);
+            smsRequested = attemptDirectSms(contact, canonicalPhone, exactMessage);
         } else {
             Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED");
         }
 
-        boolean whatsappOpened = openWhatsApp(contact.phone, exactMessage);
+        boolean whatsappOpened = openWhatsApp(canonicalPhone, exactMessage);
         whatsappOpenedForDirect = whatsappOpened;
 
         if (smsRequested) {
@@ -144,7 +156,7 @@ public class QuickHelpActivity extends Activity {
             return;
         }
 
-        if (openPreparedSms(contact, exactMessage)) {
+        if (openPreparedSms(canonicalPhone, exactMessage)) {
             finish();
             return;
         }
@@ -155,7 +167,7 @@ public class QuickHelpActivity extends Activity {
         showQuickHelp();
     }
 
-    private boolean attemptDirectSms(AppConfig.SupportContact contact, String message) {
+    private boolean attemptDirectSms(AppConfig.SupportContact contact, String canonicalPhone, String message) {
         if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY_MESSAGING)) {
             Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=NO_TELEPHONY_MESSAGING");
             return false;
@@ -190,7 +202,7 @@ public class QuickHelpActivity extends Activity {
 
         try {
             SmsManager manager = SmsManager.getSmsManagerForSubscriptionId(subscriptionId);
-            manager.sendTextMessage(contact.phone, null, message, sentIntent, null);
+            manager.sendTextMessage(canonicalPhone, null, message, sentIntent, null);
             Log.i(TAG, "ONE_PRESS_SMS_DISPATCH_REQUESTED");
             Toast.makeText(this, "שולח SOS ל־" + contact.name + "…", Toast.LENGTH_SHORT).show();
             startSendTimeout();
@@ -295,7 +307,7 @@ public class QuickHelpActivity extends Activity {
                     else showQuickHelp();
                 })
                 .setNeutralButton("פתח SMS מוכן", (d, w) -> {
-                    if (openPreparedSms(contact, exactMessage)) finish();
+                    if (openPreparedSms(contact.phone, exactMessage)) finish();
                     else showQuickHelp();
                 })
                 .setNegativeButton("חיוג", (d, w) -> {
@@ -348,9 +360,15 @@ public class QuickHelpActivity extends Activity {
                 .show();
     }
 
-    private boolean openPreparedSms(AppConfig.SupportContact contact, String message) {
+    private boolean openPreparedSms(String phone, String message) {
+        String canonicalPhone = PhoneTargetCanonicalizer.canonicalize(phone);
+        if (canonicalPhone.isEmpty()) {
+            Log.i(TAG, "ONE_PRESS_FALLBACK=INVALID_PHONE_FOR_SMS_COMPOSER");
+            Toast.makeText(this, "מספר הטלפון אינו חד־משמעי לשליחת SMS.", Toast.LENGTH_LONG).show();
+            return false;
+        }
         Intent i = new Intent(Intent.ACTION_SENDTO);
-        i.setData(Uri.parse("smsto:" + Uri.encode(contact.phone)));
+        i.setData(Uri.parse("smsto:" + Uri.encode(canonicalPhone)));
         i.putExtra("sms_body", message);
         try {
             startActivity(i);
@@ -458,9 +476,9 @@ public class QuickHelpActivity extends Activity {
     }
 
     private boolean openWhatsApp(String phone, String message) {
-        String normalized = normalizeForWhatsApp(phone);
+        String normalized = PhoneTargetCanonicalizer.whatsAppDigits(phone);
         if (normalized.isEmpty()) {
-            Toast.makeText(this, "מספר הטלפון אינו תקין ל־WhatsApp.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "מספר הטלפון אינו חד־משמעי ל־WhatsApp.", Toast.LENGTH_LONG).show();
             return false;
         }
         Uri uri = Uri.parse("https://wa.me/" + normalized + "?text=" + Uri.encode(message));
@@ -492,15 +510,13 @@ public class QuickHelpActivity extends Activity {
     }
 
     private void openDialer(String phone) {
-        try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(phone)))); }
+        String canonicalPhone = PhoneTargetCanonicalizer.canonicalize(phone);
+        if (canonicalPhone.isEmpty()) {
+            Toast.makeText(this, "מספר הטלפון אינו חד־משמעי לחיוג.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(canonicalPhone)))); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, "לא נמצאה אפליקציית חיוג.", Toast.LENGTH_LONG).show(); }
-    }
-
-    private String normalizeForWhatsApp(String phone) {
-        String d = phone == null ? "" : phone.replaceAll("[^0-9]", "");
-        if (d.startsWith("00")) d = d.substring(2);
-        if (d.startsWith("0") && d.length() >= 9) d = "972" + d.substring(1);
-        return d;
     }
 
     @Override
