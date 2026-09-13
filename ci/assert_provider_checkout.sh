@@ -49,8 +49,10 @@ pick_sha "appcircle" "${AC_GIT_COMMIT:-}"
 pick_ref "${AC_GIT_BRANCH:-}"
 pick_sha "semaphore" "${SEMAPHORE_GIT_SHA:-}"
 pick_ref "${SEMAPHORE_GIT_BRANCH:-}"
-pick_sha "buddy" "${BUDDY_EXECUTION_REVISION:-}"
-pick_ref "${BUDDY_EXECUTION_BRANCH:-}"
+# Buddy renamed BUDDY_EXECUTION_* variables to BUDDY_RUN_*; prefer the current
+# names while retaining the legacy values as a compatibility fallback.
+pick_sha "buddy" "${BUDDY_RUN_COMMIT:-${BUDDY_EXECUTION_REVISION:-}}"
+pick_ref "${BUDDY_RUN_BRANCH:-${BUDDY_EXECUTION_BRANCH:-}}"
 
 # Workers such as Codespaces may not expose provider ref variables. In that case,
 # bind the contract to the checked-out Git ref itself instead of silently skipping it.
