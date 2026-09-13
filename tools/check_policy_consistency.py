@@ -62,11 +62,13 @@ def main() -> None:
         "AES/GCM",
         "SEND_SMS",
         "אינה מבטיחה שהודעה נקראה",
-        "שתי חותמות זמן טכניות מקומיות קצרות",
+        "שלושה ערכים טכניים לא־אישיים",
+        "שתי חותמות זמן מקומיות קצרות",
+        "מונה האתחולים של Android",
         "45 שניות",
         "5 דקות",
-        "החותמות אינן כוללות שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
-        "אינן נשלחות לשרת או לצד שלישי",
+        "הערכים אינם כוללים שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
+        "אינם נשלחים לשרת או לצד שלישי",
     )
     for phrase in privacy_required:
         require(phrase in privacy, f"privacy statement missing: {phrase}")
@@ -79,11 +81,13 @@ def main() -> None:
         "SEND_SMS",
         "אינה מבטיחה שהודעה נקראה",
         "אינה תחליף לשירותי חירום",
-        "שתי חותמות זמן טכניות מקומיות קצרות",
+        "שלושה ערכים טכניים לא־אישיים",
+        "שתי חותמות זמן מקומיות קצרות",
+        "מונה האתחולים של Android",
         "45 שניות",
         "5 דקות",
-        "החותמות אינן כוללות שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
-        "אינן נשלחות לשום שרת או צד שלישי",
+        "הערכים אינם כוללים שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
+        "אינם נשלחים לשום שרת או צד שלישי",
     )
     for phrase in public_required:
         require(phrase in public_privacy, f"public privacy page missing: {phrase}")
@@ -106,11 +110,13 @@ def main() -> None:
         "SEND_SMS",
         "Android Keystore",
         "AES-GCM",
-        "שתי חותמות זמן טכניות מקומיות קצרות",
+        "שלושה ערכים טכניים לא־אישיים",
+        "שתי חותמות זמן מקומיות קצרות",
+        "מונה האתחולים של Android",
         "45 שניות",
         "5 דקות",
-        "אינן Collection",
-        "אינן מועברות מחוץ למכשיר",
+        "אינם Collection",
+        "אינם מועברים מחוץ למכשיר",
     )
     for phrase in data_required:
         require(phrase in data_safety, f"Data Safety draft missing: {phrase}")
@@ -129,9 +135,8 @@ def main() -> None:
     require("READ_SMS" in privacy and "RECEIVE_SMS" in privacy,
             "privacy must explicitly deny SMS read/receive")
 
-    # Public disclosures are bound to the actual persisted state. Comments may discuss
-    # sensitive data explicitly to document what is NOT stored; only persistence calls
-    # determine the storage contract.
+    # Public disclosures are bound to the actual persisted state: two long timing anchors
+    # plus one Android boot counter, and no other value types or user data.
     require("static final long WINDOW_MS = 45_000L" in recent_guard,
             "duplicate-guard implementation no longer matches disclosed normal window")
     require("static final long REBOOT_GUARD_MS = 5 * 60_000L" in recent_guard,
@@ -140,19 +145,27 @@ def main() -> None:
             "wall timing anchor missing")
     require('KEY_LAST_STARTED_ELAPSED = "last_started_at_elapsed_ms"' in recent_guard,
             "monotonic timing anchor missing")
+    require('KEY_LAST_STARTED_BOOT_COUNT = "last_started_boot_count"' in recent_guard,
+            "boot counter anchor missing")
     require("SystemClock.elapsedRealtime()" in recent_guard,
             "monotonic timing source missing")
+    require("Settings.Global.BOOT_COUNT" in recent_guard,
+            "Android boot-count source missing")
     require(recent_guard.count(".putLong(") == 2,
             "duplicate guard must persist exactly two long timing anchors")
+    require(recent_guard.count(".putInt(") == 1,
+            "duplicate guard must persist exactly one boot counter")
     require(".putLong(KEY_LAST_STARTED_AT, System.currentTimeMillis())" in recent_guard,
             "wall timing anchor persistence missing")
     require(".putLong(KEY_LAST_STARTED_ELAPSED, SystemClock.elapsedRealtime())" in recent_guard,
             "monotonic timing anchor persistence missing")
-    for forbidden_storage in ("putString(", "putStringSet(", "putInt(", "putFloat(", "putBoolean("):
+    require(".putInt(KEY_LAST_STARTED_BOOT_COUNT, bootCount)" in recent_guard,
+            "boot counter persistence missing")
+    for forbidden_storage in ("putString(", "putStringSet(", "putFloat(", "putBoolean("):
         require(forbidden_storage not in recent_guard,
                 f"duplicate guard began storing non-timing data: {forbidden_storage}")
 
-    print("POLICY CONSISTENCY PASS: manifest, privacy, Data Safety and Store listing agree; duplicate guard persists exactly two non-sensitive timing anchors with disclosed normal/reboot windows")
+    print("POLICY CONSISTENCY PASS: manifest, privacy, Data Safety and Store listing agree; duplicate guard persists two timing anchors + one Android boot counter with disclosed windows")
 
 
 if __name__ == "__main__":
