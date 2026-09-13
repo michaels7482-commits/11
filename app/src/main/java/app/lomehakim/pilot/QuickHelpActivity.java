@@ -96,9 +96,31 @@ public class QuickHelpActivity extends Activity {
             return;
         }
         dispatchStarted = true;
-        RecentDispatchGuard.record(this);
-
         String exactMessage = message == null ? "" : message;
+
+        // A direct SMS is safe only if the process-death duplicate guard is durably
+        // persisted first. If that synchronous write fails, fail closed: never attempt
+        // direct SMS in this flow. Prepared WhatsApp/SMS still require the user's final send.
+        if (!RecentDispatchGuard.record(this)) {
+            Log.e(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=DUPLICATE_GUARD_PERSIST_FAILED");
+            Toast.makeText(this, "לא ניתן להפעיל SMS ישיר בבטחה כרגע. נפתחת חלופה מוכנה.", Toast.LENGTH_LONG).show();
+
+            if (openWhatsApp(contact.phone, exactMessage)) {
+                Log.i(TAG, "ONE_PRESS_CHANNELS=WHATSAPP_PREFILLED_ONLY;GUARD_PERSIST_FAILED=1");
+                finish();
+                return;
+            }
+            if (openPreparedSms(contact, exactMessage)) {
+                Log.i(TAG, "ONE_PRESS_CHANNELS=SMS_COMPOSER_ONLY;GUARD_PERSIST_FAILED=1");
+                finish();
+                return;
+            }
+
+            dispatchStarted = false;
+            showQuickHelp();
+            return;
+        }
+
         boolean smsRequested = false;
         if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
             smsRequested = attemptDirectSms(contact, exactMessage);
