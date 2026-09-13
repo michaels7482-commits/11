@@ -9,10 +9,11 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-7e7295b` ב-SHA `7e7295b66db94f3b40d5260eb9d5b224fe25e23d`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-fed2adf` ב-SHA `fed2adfcad75fee71b1cc75a69ecabc574d9bb84`.
 - כדי למנוע HEAD drift בזמן Build חיצוני, מותר ליצור **frozen build snapshot** מ-SHA שכבר עבר review. ה-artifact שייך ל-SHA הקפוא שנבנה בפועל, ולא ל-HEAD עתידי שנוצר אחריו.
-- snapshot `build/sos-rc-2026-09-13-6fa04e9` נפסל: Codespaces השתמש ב-Docker tag משתנה וה-preflight לא אכף את devcontainer, ולכן provenance של build ראשון לא היה נעול מספיק.
-- snapshots קודמים נפסלים אם נמצא בהם סיכון מוצר/אבטחה/פרובננס מהותי לפני build. בפרט snapshot `build/sos-rc-2026-09-13-d1a4bd4` אינו מועמד לאחר שנמצא external shortcut RED attack surface.
+- snapshot `build/sos-rc-2026-09-13-7e7295b` נפסל: האפליקציה אמנם נבנתה עם Build Tools 36.0.0, אבל כלי אימות ה-artifact נבחרו כגרסה הגבוהה ביותר שהייתה מותקנת. ה-RC הנוכחי נועל גם `aapt2`/`apksigner`/`zipalign` בדיוק ל-36.0.0 ומוסיף gate נגד regression.
+- snapshot `build/sos-rc-2026-09-13-6fa04e9` נפסל: Codespaces השתמש ב-Docker tag משתנה וה-preflight לא אכף את devcontainer.
+- snapshots קודמים נפסלים אם נמצא בהם סיכון מוצר/אבטחה/פרובננס מהותי לפני build.
 
 ## 2. P1 — one-press safety truth
 
@@ -21,7 +22,7 @@
 - home-screen SOS widget → `QuickHelpActivity` ישירות באמצעות `PendingIntent` שנוצר בידי האפליקציה; זהו fast path one-press מאושר.
 - Android static shortcut **אינו** מפעיל SOS ישירות. הוא פותח רק `LauncherActivity` אינרטית ומיוצאת, שמעבירה ל-`HomeActivity` הפנימית; משם נדרשת לחיצה 🔴 של המשתמש.
 - `HomeActivity`, `QuickHelpActivity`, `MainActivity` ו-`SmsSentReceiver` הם `exported=false`.
-- אסור להוסיף ל-`LauncherActivity` או ל-static shortcut action חיצוני שמפעיל RED/SMS/QuickHelp; אפליקציה אחרת יכולה להפעיל Activity מיוצאת ולכן זו boundary אבטחה מחייבת.
+- אסור להוסיף ל-`LauncherActivity` או ל-static shortcut action חיצוני שמפעיל RED/SMS/QuickHelp.
 
 בתוך one-press:
 - יעד RED פרטי מדויק נבחר מראש בזמן רגוע.
@@ -31,7 +32,7 @@
 - SecureStore/Keystore fail-closed.
 - no-SIM / no-default-SIM / permission denied / transport failure / timeout / WhatsApp missing נשארים על אותו יעד ומפעילים fallback בטוח.
 
-`tools/check_one_press_contract.py` ו-`tools/release_gate_77.py` נועלים את גבול ה-Launcher/shortcut החדש.
+`tools/check_one_press_contract.py` ו-`tools/release_gate_77.py` נועלים את גבול ה-Launcher/shortcut.
 
 ## 3. P2–P3 — Home / Accessibility / Static gates
 
@@ -42,7 +43,7 @@
 - support contacts שלא אומתו ישירות נשארים quarantine.
 
 שער יחיד לפני build: `python3 tools/preflight_all.py`.
-הוא כולל generated-source cleanliness, source-tree cleanliness, org/theme sync, support verification, operator editability, Store/Privacy/Policy, SEND_SMS/Play, contact scaling, SecureStore, one-press, failover/provider config, signing isolation, pinned Codespaces image, 77 gate, toolchain contract, Android 16 UI ו-Play readiness.
+הוא כולל generated-source cleanliness, source-tree cleanliness, org/theme sync, support verification, operator editability, Store/Privacy/Policy, SEND_SMS/Play, contact scaling, SecureStore, one-press, failover/provider config, signing isolation, pinned Codespaces image, exact Build Tools verification, 77 gate, toolchain contract, Android 16 UI ו-Play readiness.
 
 אין לרשום PASS ללא execution evidence על אותו SHA.
 
@@ -62,17 +63,17 @@
 - package/version/minSdk/targetSdk/permissions/signature evidence.
 - SHA-256 ל-APK+AAB.
 - no unexpected native `.so`; 16 KB zipalign gate.
-- לאחר artifact ראשון אמיתי: reproducibility run עם `SOS_VERIFY_REPRODUCIBLE=1` כאשר toolchain דטרמיניסטי.
+- לאחר artifact ראשון אמיתי: reproducibility run עם `SOS_VERIFY_REPRODUCIBLE=1`.
 
-Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build Tools 36.0.0 + Android command-line tools rev 15859902. Gradle distribution checksum מאומת.
+Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build Tools 36.0.0 + Android command-line tools rev 15859902. גם כלי האימות `aapt2`/`apksigner`/`zipalign` חייבים להגיע בדיוק מ-`build-tools/36.0.0`.
 
 ## 5. CI / Build failover
 
 GitHub-hosted או self-hosted job נשאר INFRASTRUCTURE/RUNNER כאשר מתקבל `runner_id=0/NULL`, `steps=[]/null` וללא logs. זה אינו CODE FAILURE ואין לבצע retries עיוורים.
 
-מסלול ראשון: GitHub Codespaces על frozen approved snapshot. `.devcontainer/sos_build.sh` הוא wrapper דק בלבד: הוא קורא ל-`ci/android_candidate_build.sh`, אינו משנה את source branch, ואחרי PASS רשאי לפרסם evidence רק לענף `artifacts/sos-codespaces` דרך `ci/publish_codespaces_artifacts.sh`.
+מסלול ראשון: GitHub Codespaces על frozen approved snapshot. `.devcontainer/sos_build.sh` קורא ל-`ci/android_candidate_build.sh`, אינו משנה את source branch, ואחרי PASS רשאי לפרסם evidence רק לענף `artifacts/sos-codespaces` דרך `ci/publish_codespaces_artifacts.sh`.
 
-Codespaces חייב להשתמש ב-image immutable זהה למסלולי container שנבדקו:
+Codespaces חייב להשתמש ב-image immutable:
 `saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754`.
 `tools/check_failover_configs.py` חייב להכשיל preflight אם ה-devcontainer חוזר ל-tag משתנה או מאבד את ה-digest המאושר.
 
@@ -85,7 +86,7 @@ Artifact branch מותר רק אחרי:
 
 Failover נוסף: CircleCI → Buildkite → GitLab → Codemagic → Appcircle → Semaphore → Buddy, ורק אם private repo + free/no-card + exact-SHA checkout + אותה פקודת build.
 
-Floot native project אינו checkout של Android source הקנוני ולכן אין לצרוך עליו native-build allowance. Floot VM נבדק ואינו Android worker מתאים: אין persistence, Docker/Podman, Java או Git. Hugging Face Jobs נדחה כ-pay-as-you-go; Replit נדחה כל עוד דורש subscription.
+Floot native project אינו checkout של Android source הקנוני ולכן אין לצרוך עליו native-build allowance. Floot VM HOLD. Hugging Face Jobs נדחה כ-pay-as-you-go; Replit נדחה כל עוד דורש subscription.
 
 ## 6. Signed Release / Google Play
 
@@ -94,7 +95,8 @@ Floot native project אינו checkout של Android source הקנוני ולכן
 - stale release artifacts נמחקים fail-closed.
 - Gradle checksum מאומת.
 - APK/AAB חייבים להיות חתומים באותו certificate SHA-256 של release keystore.
-- AAB JAR verification משתמש ב-non-strict verification + `jar verified.` מפורש, משום Android upload certificate יכול להיות self-signed; certificate identity נבדקת בנפרד.
+- כלי האימות נעולים ל-Build Tools 36.0.0.
+- AAB JAR verification משתמש ב-non-strict verification + `jar verified.` מפורש; certificate identity נבדקת בנפרד.
 - zipalign 16 KB evidence חובה.
 - `.github/workflows/release-product.yml` משתמש ב-`contents: read`, environment `production-release` ו-actions pinned ל-immutable commit SHAs.
 
