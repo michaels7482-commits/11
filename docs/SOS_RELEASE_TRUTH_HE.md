@@ -9,8 +9,9 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-931b2d5d66c49e3ed06a61af235ab130d93e1fe4` ב-SHA `931b2d5d66c49e3ed06a61af235ab130d93e1fe4`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-8adc447f1457b1e6cb85efcdb332ea496a8e47f1` ב-SHA `8adc447f1457b1e6cb85efcdb332ea496a8e47f1`.
 - זהו full-SHA immutable RC; artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
+- RC `931b2d5...` נפסל כי כשל persistence ב-`makePrimary`/`removeContact` יכול היה להיסגר ב-UI בלי הודעת כשל מפורשת, ולכן המשתמש עלול היה לחשוב ששינוי במעגל הפרטי נשמר למרות rollback תקין. ה-RC הנוכחי מציג כשל מפורש ונועל זאת ב-`check_secure_store_fail_closed.py`.
 - RC `95532d0...` נפסל כי Candidate AAB סומן `UNSIGNED_STRUCTURAL_TEST` בלי הוכחה מתוך bytes שאין JAR signature entries.
 - RC `342bb692...` נפסל מפני שה-shared artifact verifier עדיין יכול היה להשתמש ב-highest-installed Android Build Tools וב-zipalign אופציונלי.
 - RC `a88ab6b...` נפסל מפני ש-16KB `zipalign` evidence היה best-effort.
@@ -29,6 +30,7 @@
 - אין channel picker, target substitution או WhatsApp UI automation.
 - callback SMS חד-פעמי; recreation/timeout אינם שולחים SMS נוסף.
 - duplicate-dispatch guard חייב להישמר fail-closed; כשל persistence מבטל direct SMS באותו ניסיון ומשאיר רק ערוצים user-mediated מוכנים.
+- שינויי המעגל הפרטי (`makePrimary`, `removeContact`, clear, target selection) חייבים להישמר transactionally; כשל שמירה מחזיר את המצב הקודם וה-UI חייב להודיע שהשינוי לא נשמר.
 - SecureStore/Keystore fail-closed; no-SIM/permission/transport/WhatsApp failures נשארים על אותו יעד ומפעילים fallback בטוח.
 
 ## 3. P2–P3 — Home / Accessibility / Static gates
