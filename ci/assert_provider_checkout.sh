@@ -75,6 +75,13 @@ if [ -z "$EXPECTED_REF" ] && [ -n "$ACTUAL_REF" ]; then
   PROVIDER="${PROVIDER}+git-ref"
 fi
 
+# A detached checkout has no branch identity to authorize. It is allowed only when
+# a CI provider or an explicit caller supplied the exact SHA to be verified.
+if [ -z "$ACTUAL_REF" ] && [ -z "$EXPECTED_REF" ] && [ -z "$EXPECTED_SHA" ]; then
+  echo "PROVIDER_CHECKOUT_FAIL: detached checkout requires explicit expected SHA" >&2
+  exit 80
+fi
+
 if [ -n "$EXPECTED_SHA" ] && [ "$HEAD_SHA" != "$EXPECTED_SHA" ]; then
   echo "PROVIDER_CHECKOUT_FAIL: git HEAD $HEAD_SHA != provider SHA $EXPECTED_SHA ($PROVIDER)" >&2
   exit 73
