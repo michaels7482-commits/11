@@ -1,6 +1,6 @@
 {
   "name": "SOS Android Free Build",
-  "image": "saschpe/android-sdk:36-jdk17.0.19_10",
+  "image": "saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754",
   "containerUser": "root",
   "remoteUser": "root",
   "hostRequirements": {
