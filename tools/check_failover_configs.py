@@ -26,13 +26,40 @@ def require(text: str, needle: str, label: str) -> None:
 def main() -> None:
     data = {name: path.read_text(encoding="utf-8") for name, path in FILES.items()}
     checkout_assert = (ROOT / "ci/assert_provider_checkout.sh").read_text(encoding="utf-8")
+    candidate_build = (ROOT / "ci/android_candidate_build.sh").read_text(encoding="utf-8")
+    local_ci = (ROOT / "tools/local_ci.ps1").read_text(encoding="utf-8")
+    artifact_verifier = (ROOT / "tools/verify_android_candidate_artifacts.py").read_text(encoding="utf-8")
     gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
     preflight = (ROOT / "tools/preflight_all.py").read_text(encoding="utf-8")
 
-    # Every provider must delegate to the exact same repository-owned build contract.
+    # Every external provider must delegate to the exact same repository-owned build contract.
     for name, text in data.items():
         require(text, "ci/android_candidate_build.sh", f"{name} canonical build entrypoint")
         require(text, "ci/assert_provider_checkout.sh", f"{name} exact checkout assertion")
+
+    # Canonical hosted/failover and zero-cost Windows local/self-hosted routes must share
+    # the same static preflight and the same post-build APK/AAB verifier. A local PASS is
+    # not allowed to mean less than a provider PASS.
+    require(candidate_build, "tools/preflight_all.py", "canonical static preflight")
+    require(local_ci, "tools/preflight_all.py", "zero-cost static preflight")
+    require(candidate_build, "tools/verify_android_candidate_artifacts.py", "canonical shared artifact verifier")
+    require(local_ci, "tools/verify_android_candidate_artifacts.py", "zero-cost shared artifact verifier")
+    require(local_ci, "ci/assert_provider_checkout.sh", "zero-cost exact checkout assertion")
+    require(local_ci, ":app:assembleDebug :app:bundleRelease", "zero-cost APK+AAB build pair")
+    require(local_ci, ":app:lintDebug :app:lintRelease", "zero-cost debug+release lint")
+    for invariant in (
+        "EXPECTED_APP_ID",
+        "EXPECTED_VERSION_CODE",
+        "EXPECTED_VERSION_NAME",
+        "EXPECTED_MIN_SDK",
+        "EXPECTED_TARGET_SDK",
+        "REQUIRED_PERMISSION",
+        "FORBIDDEN_PERMISSIONS",
+        "base/manifest/AndroidManifest.xml",
+        "apkSignatureVerified",
+        "playUploadReady",
+    ):
+        require(artifact_verifier, invariant, f"shared artifact verifier invariant {invariant}")
 
     # Candidate workers are never allowed to see production signing material.
     for secret in (
@@ -98,7 +125,7 @@ def main() -> None:
             if token in lowered:
                 fail(f"{name}: duplicated build logic detected: {token}")
 
-    print("FAILOVER CONFIG PASS: providers share exact-SHA + detached-SHA binding + clean-tree assertion + canonical build; candidate signing secrets forbidden; Gradle release signing all-or-none; RC branches enabled")
+    print("FAILOVER CONFIG PASS: external providers share canonical build; zero-cost local/self-hosted shares exact-source preflight + APK/AAB artifact verifier; detached/dirty/signing boundaries fail closed")
 
 
 if __name__ == "__main__":
