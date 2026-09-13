@@ -19,6 +19,7 @@ EXPECTED_VERSION_CODE="10000"
 EXPECTED_VERSION_NAME="1.0.0"
 EXPECTED_MIN_SDK="26"
 EXPECTED_TARGET_SDK="36"
+BUILD_TOOLS_VERSION="36.0.0"
 
 # Evidence integrity: a reused worker must never expose a signed artifact from an older HEAD.
 rm -rf "$DIST"
@@ -51,9 +52,10 @@ finalize() {
 trap finalize EXIT
 
 step() { printf '\n===== %s =====\n' "$1"; }
-latest_build_tool() {
+exact_build_tool() {
   local name="$1"
-  find "$ANDROID_HOME/build-tools" -type f -name "$name" 2>/dev/null | sort -V | tail -n 1 || true
+  local tool="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/$name"
+  if [ -x "$tool" ]; then printf '%s\n' "$tool"; fi
 }
 normalize_cert_sha256() {
   tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]'
@@ -81,7 +83,7 @@ if [ -z "${ANDROID_SDK_ROOT:-}" ] && [ -n "${ANDROID_HOME:-}" ]; then export AND
 NEED_ANDROID_BOOTSTRAP=0
 if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "${ANDROID_HOME:-/nonexistent}" ]; then NEED_ANDROID_BOOTSTRAP=1
 elif [ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" ]; then NEED_ANDROID_BOOTSTRAP=1
-elif ! find "$ANDROID_HOME/build-tools" -type f -name aapt2 -print -quit 2>/dev/null | grep -q .; then NEED_ANDROID_BOOTSTRAP=1
+elif [ ! -x "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" ]; then NEED_ANDROID_BOOTSTRAP=1
 fi
 if [ "$NEED_ANDROID_BOOTSTRAP" = "1" ]; then
   step "Portable Android SDK 36 bootstrap"
@@ -135,11 +137,11 @@ step "Build signed release APK + AAB"
 test -s "$APK_SRC"
 test -s "$AAB_SRC"
 
-AAPT2="$(latest_build_tool aapt2)"
-APKSIGNER="$(latest_build_tool apksigner)"
-ZIPALIGN="$(latest_build_tool zipalign)"
-test -x "$AAPT2" || { echo "BUILD_TOOLCHAIN_FAIL: aapt2 missing" >&2; exit 63; }
-test -x "$APKSIGNER" || { echo "BUILD_TOOLCHAIN_FAIL: apksigner missing" >&2; exit 64; }
+AAPT2="$(exact_build_tool aapt2)"
+APKSIGNER="$(exact_build_tool apksigner)"
+ZIPALIGN="$(exact_build_tool zipalign)"
+test -x "$AAPT2" || { echo "BUILD_TOOLCHAIN_FAIL: Build Tools $BUILD_TOOLS_VERSION aapt2 missing" >&2; exit 63; }
+test -x "$APKSIGNER" || { echo "BUILD_TOOLCHAIN_FAIL: Build Tools $BUILD_TOOLS_VERSION apksigner missing" >&2; exit 64; }
 
 step "Release APK identity + permission verification"
 "$AAPT2" dump badging "$APK_SRC" | tee "$DIST/APK_BADGING.txt"
@@ -192,6 +194,7 @@ fi
   echo "apk_signer_cert_sha256=$APK_CERT_SHA256"
   echo "aab_signer_cert_sha256=$AAB_CERT_SHA256"
   echo "signing_cert_match=PASS"
+  echo "build_tools_version=$BUILD_TOOLS_VERSION"
 } | tee "$DIST/SIGNING_CERT_MATCH.txt"
 
 step "Native/16 KB readiness"
@@ -202,7 +205,7 @@ if unzip -Z1 "$AAB_SRC" | grep -Eq '(^|/)lib/.+\.so$'; then echo "RELEASE_VERIFY
 if [ -n "$ZIPALIGN" ] && [ -x "$ZIPALIGN" ]; then
   "$ZIPALIGN" -c -P 16 -v 4 "$APK_SRC" | tee "$DIST/ZIPALIGN_16KB.txt"
 else
-  echo "RELEASE_VERIFY_FAIL: zipalign is required for 16 KB release evidence." >&2
+  echo "RELEASE_VERIFY_FAIL: Build Tools $BUILD_TOOLS_VERSION zipalign is required for 16 KB release evidence." >&2
   exit 81
 fi
 
@@ -224,6 +227,7 @@ SOS signed Android release evidence
 source_sha=$SOURCE_SHA
 apk=$(basename "$APK_OUT")
 aab=$(basename "$AAB_OUT")
+build_tools_version=$BUILD_TOOLS_VERSION
 apk_signature_verified=1
 aab_signature_verified=1
 signing_certificate_matches_release_keystore=1
