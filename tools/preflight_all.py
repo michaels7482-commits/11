@@ -21,6 +21,7 @@ GATES = [
     [sys.executable, "tools/check_secure_store_fail_closed.py"],
     [sys.executable, "tools/check_one_press_contract.py"],
     [sys.executable, "tools/release_gate_77.py"],
+    [sys.executable, "tools/check_toolchain_contract.py"],
     [sys.executable, "tools/check_android16_ui_readiness.py"],
     [sys.executable, "tools/check_play_future_readiness.py"],
 ]
