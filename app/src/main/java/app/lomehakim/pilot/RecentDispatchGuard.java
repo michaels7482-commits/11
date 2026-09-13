@@ -15,14 +15,17 @@ final class RecentDispatchGuard {
 
     private RecentDispatchGuard() { }
 
-    static void record(Context context) {
-        prefs(context).edit()
+    static boolean record(Context context) {
+        // commit() is intentional here: the guard must reach disk before an external
+        // app is opened or Android kills this process, otherwise a rapid second tap
+        // could lose duplicate protection. Only one long value is written.
+        return prefs(context).edit()
                 .putLong(KEY_LAST_STARTED_AT, System.currentTimeMillis())
-                .apply();
+                .commit();
     }
 
-    static void clear(Context context) {
-        prefs(context).edit().remove(KEY_LAST_STARTED_AT).apply();
+    static boolean clear(Context context) {
+        return prefs(context).edit().remove(KEY_LAST_STARTED_AT).commit();
     }
 
     static boolean isRecent(Context context) {
