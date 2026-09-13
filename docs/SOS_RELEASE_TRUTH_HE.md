@@ -9,9 +9,10 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-095ea86921828c106214b5ab177c3ce6e49e638a` ב-SHA `095ea86921828c106214b5ab177c3ce6e49e638a`.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-e8edab9c662e30dbd98945e33bac0d003f63a02f` ב-SHA `e8edab9c662e30dbd98945e33bac0d003f63a02f`.
 - זהו full-SHA immutable RC; artifact שייך תמיד ל-SHA הקפוא שנבנה בפועל, לא ל-HEAD עתידי של candidate.
-- RC `11b625c8...` הוחלף לאחר Red-Team נוסף ל-idempotent Codespaces publication: הוא כבר חייב complete nonempty evidence על artifact branch קיים, אך לא פירש מחדש את תוכן `ARTIFACT_VERIFICATION.json`, `SHA256SUMS.txt` ו-`BUILD_LOG.txt`. ה-RC הנוכחי מחייב גם consistency אמיתי: verification JSON חייב לקשור את hashes של ה-APK/AAB המרוחקים, SHA256SUMS חייב לקשור את אותם קבצים, build log חייב להכיל `SOS_ANDROID_BUILD_PASS` עם exact source SHA, ו-BUILD_STATUS חייב לקשור את אותו SHA. evidence לא-עקבי נכשל-סגור. runtime לא השתנה.
+- RC `095ea869...` הוחלף לאחר Red-Team של failover usage/provenance: CircleCI, Buildkite, Codemagic ו-Appcircle עדיין אפשרו build אוטומטי של `candidate`, ו-Semaphore לא סינן branch. זה עלול לבזבז free build minutes וליצור artifacts שאינם ה-BUILD TARGET. ה-RC הנוכחי מוסיף `SOS_REQUIRE_FROZEN_RC=1` לשער הקנוני ולכל ספק P4 פעיל, מסיר candidate triggers מהספקים שתומכים בסינון, מוסיף Semaphore `run.when` ל-full-SHA RC בלבד, ונועל את החוזה בשני gates. Codespaces גם דורש frozen RC. runtime לא השתנה.
+- RC `11b625c8...` הוחלף לאחר Red-Team נוסף ל-idempotent Codespaces publication: הוא כבר חייב complete nonempty evidence על artifact branch קיים, אך לא פירש מחדש את תוכן `ARTIFACT_VERIFICATION.json`, `SHA256SUMS.txt` ו-`BUILD_LOG.txt`. ה-RC הבא חייב consistency אמיתי: verification JSON חייב לקשור את hashes של ה-APK/AAB המרוחקים, SHA256SUMS חייב לקשור את אותם קבצים, build log חייב להכיל `SOS_ANDROID_BUILD_PASS` עם exact source SHA, ו-BUILD_STATUS חייב לקשור את אותו SHA. evidence לא-עקבי נכשל-סגור. runtime לא השתנה.
 - RC `36110e5d...` הוחלף לאחר Red-Team ל-idempotent Codespaces publication: המסלול של artifact branch שכבר קיים אימת source/status/reproducibility ואת bytes של APK/AAB, אבל לא חייב את כל סט הראיות הלא-ריק לפני PASS. ה-RC הבא חייב כל remote evidence file החיוני — כולל `BUILD_LOG.txt`, manifest, hashes, badging/signature/metadata/16KB/reproducibility וגם שני ה-artifacts — להיות קיים ולא-ריק לפני `CODESPACES_ARTIFACT_ALREADY_EXISTS_VERIFIED`, ונעל זאת ב-static gate. runtime לא השתנה.
 - RC `30138b81...` הוחלף לאחר שנמצא שה-SmsSentReceiver דיווח `RETRY_GUARD_CLEARED=1` גם בלי לבדוק אם `SharedPreferences.commit()` הצליח. ה-RC הנוכחי מדווח clear success רק על commit אמיתי, מדווח `RETRY_GUARD_CLEAR_FAILED=1` אחרת, ונועל זאת ב-gate חדש. אין auto-retry בשני המצבים.
 - RC `08c1ccae...` נפסל לאחר Red-Team ל-RecentDispatchGuard: clock rollback (`System.currentTimeMillis()` moving backwards) טופל קודם כה-expiry רגיל ועלול היה לאפשר חלון duplicate SMS אחרי process death. ה-RC הנוכחי נכשל-סגור על clock rollback וגם כאשר ניקוי guard שפג תוקף אינו נשמר. נוסף gate שמונע regression.
@@ -52,8 +53,9 @@
 - RTL, Dark Mode, TalkBack, large text/touch targets.
 - Theme/Content/Store config-first; support contacts לא-מאומתים נשארים quarantine.
 - שער יחיד לפני build: `python3 tools/preflight_all.py`.
-- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, clock-rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, complete nonempty + internally consistent evidence on idempotent publication, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
-- `check_failover_configs.py` ו-`check_toolchain_contract.py` אוסרים במפורש את ה-image הישן ואת artifact publisher הישן.
+- preflight כולל source/generated cleanliness, policy/store/privacy, SEND_SMS/Play, secure store, one-press, duplicate-dispatch persistence, clock-rollback fail-closed, truthful SMS receiver evidence, transactional private-circle feedback, provider/signing isolation, full-SHA binding, frozen-RC-only P4 provider binding, one-click reproducible + complete + immutable Codespaces publication, mandatory published build log, complete nonempty + internally consistent evidence on idempotent publication, reproducible active failovers, proven pinned Android toolchain image, exact Build Tools 36.0.0, mandatory 16KB zipalign, byte-level unsigned AAB proof, Python hashlib, canonical final-output selection, Buddy DEFER gate, Android 16 UI ו-Play readiness.
+- `check_failover_configs.py` מחייב את כל ספקי P4 הפעילים להיות frozen-RC-only בנוסף ל-exact checkout/reproducibility.
+- `check_failover_reproducibility.py` מחייב reproducibility + frozen-RC mode באותה ריצה לכל ספק P4 פעיל.
 - `check_codespaces_artifact_contract.py` מחייב `BUILD_LOG.txt` שמקורו ב-`$DIST/build.log`, אוסר silent optional copy, ומחייב existing immutable artifact branch לעבור complete nonempty evidence verification וגם content-consistency verification לפני idempotent PASS.
 - `check_recent_dispatch_guard.py` מחייב clock rollback ו-expiry-clear failure fail-closed.
 - `check_sms_receiver_evidence.py` מחייב checked clear result, truthful success/failure markers ואוסר SMS send/retry מתוך callback receiver.
@@ -67,6 +69,7 @@
 - reproducible APK + AAB אמיתיים ולא ריקים.
 - `SOURCE_COMMIT.txt`, `status.txt` עם PASS ו-build log לא-ריק.
 - `REPRODUCIBILITY_PASS=1` באותו provider run.
+- כל ספק P4 פעיל חייב `SOS_REQUIRE_FROZEN_RC=1`; moving candidate אינו build target חוקי של מסלול P4.
 - Lint PASS, package/version/minSdk/targetSdk/permissions/signature evidence.
 - SHA-256 ל-APK+AAB.
 - no unexpected native `.so`; 16KB zipalign evidence חובה.
@@ -83,19 +86,18 @@ Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build 
 GitHub job עם `runner_id=0/NULL`, `steps=[]/null` וללא logs = INFRASTRUCTURE/RUNNER, לא CODE FAILURE.
 
 סדר פעיל: Codespaces → CircleCI → Buildkite → Codemagic → Appcircle → Semaphore.
-- Codespaces: one-click reproducible, proven immutable toolchain image, immutable per-SHA artifact branch, mandatory build log publication, complete + internally consistent evidence verification גם במסלול idempotent של branch קיים.
-- CircleCI/Buildkite/Semaphore משתמשים באותו image digest מוכח; כל ספק פעיל דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה דרך canonical script.
+- Codespaces: frozen-RC-only, one-click reproducible, proven immutable toolchain image, immutable per-SHA artifact branch, mandatory build log publication, complete + internally consistent evidence verification גם במסלול idempotent של branch קיים.
+- CircleCI/Buildkite/Codemagic/Appcircle/Semaphore: frozen-RC-only; candidate auto-build הוסר/נחסם. כל ספק פעיל דורש `SOS_VERIFY_REPRODUCIBLE=1` + `SOS_REQUIRE_FROZEN_RC=1` דרך canonical source gate.
+- CircleCI/Buildkite/Semaphore משתמשים באותו image digest מוכח.
 - Codemagic/Appcircle דורשים reproducibility באותה ריצה גם כאשר הם אינם משתמשים ב-container הזה.
 - CircleCI Free: private/no-card לפי התיעוד העדכני; config repo קיים, אך חיבור repo פרטי דורש authorization חיצוני אם אינו מחובר כבר.
 - Buildkite Free: no-card; config repo קיים, אך חיבור repo פרטי דורש authorization חיצוני אם אינו מחובר כבר.
 - Codemagic individual: free macOS M2 minutes; missing exact SDK/Build Tools → fail closed; private repo דורש authorization חיצוני אם אינו מחובר כבר.
 - Appcircle/Semaphore נשארים failover רק כאשר מסלול private/no-card מאומת ומחובר.
-- GitLab direct CI מול GitHub external private repo = REJECT למסלול Free הפעיל: התיעוד הרשמי העדכני מציב CI/CD for external repositories ו-GitHub integration ב-Premium/Ultimate. `.gitlab-ci.yml` נשאר dormant template בלבד ואינו חלק מהשרשרת הפעילה ללא מסלול private/free נפרד ומוכח.
+- GitLab direct CI מול GitHub external private repo = REJECT למסלול Free הפעיל: `.gitlab-ci.yml` נשאר dormant template בלבד.
 - Buddy = DEFER עד שיוכח immutable image binding והיעדר billing conflict.
-- Floot native = REJECT כ-builder קנוני: החשבון החינמי מציג 2 native builds זמינים, אבל Floot בונה Capacitor wrapper של מקור Floot ולא checkout של Android/Gradle הקנוני; לפרויקט `SOS Build Worker` אין GitHub resource מחובר.
-- Floot VM = REJECT כ-builder קנוני בחיבור הנוכחי: live probe הראה Linux ARM64, ללא Java/Git/Gradle/Android SDK, filesystem זמני ולא-מתמשך, וללא credential ל-private GitHub. בנוסף canonical build חוסם Linux ARM64 מפורשות בגלל Android Build Tools 36 host binaries.
-- Replit connector הנוכחי אינו חושף import/build גנרי של private Gradle repo; אין להשתמש בו ליצירת source-of-truth מתחרה.
-- Hugging Face Jobs rejected pay-as-you-go; Vercel connector הנוכחי אינו חושף generic Android Sandbox worker ולכן REJECT כ-Android builder דרך החיבור הנוכחי.
+- Floot native/VM ו-Replit אינם מסלולי Android קנוניים אם הם דורשים wrapper/rewrite/source-of-truth מתחרה.
+- Hugging Face Jobs rejected pay-as-you-go; Vercel connector הנוכחי אינו generic Android worker.
 
 Candidate AAB הוא `UNSIGNED_TEST` ואינו Play upload candidate.
 
