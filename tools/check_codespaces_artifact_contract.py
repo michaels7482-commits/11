@@ -55,6 +55,15 @@ def main() -> None:
     require('immutable_per_sha=1' in publish,
             "artifact manifest must declare immutable per-SHA publication")
 
+    require('SOS_VERIFY_REPRODUCIBLE="${SOS_VERIFY_REPRODUCIBLE:-1}"' in dev,
+            "Codespaces must request reproducibility in its one-click default path")
+    require('reproducibility_requested=1' in publish,
+            "publisher must reject non-reproducible Codespaces build status")
+    require('REPRODUCIBILITY_PASS=1' in publish,
+            "publisher must require explicit byte-for-byte reproducibility PASS")
+    require('reproducibility=PASS' in publish,
+            "published manifest/readme must declare reproducibility PASS")
+
     require('bash ci/android_candidate_build.sh' in dev,
             "Codespaces worker must call the canonical Android build entrypoint")
     require('bash ci/publish_codespaces_artifacts.sh' in dev,
@@ -62,7 +71,7 @@ def main() -> None:
     require('ARTIFACT_BRANCH="artifacts/sos-codespaces-$SOURCE_SHA"' in dev,
             "Codespaces worker must report the exact immutable per-SHA artifact branch")
 
-    print("CODESPACES ARTIFACT CONTRACT PASS: full evidence preserved; schema/build-tools/16KB/unsigned state revalidated; hashlib; immutable per-SHA no-force publication")
+    print("CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; full evidence; schema/build-tools/16KB/unsigned state revalidated; hashlib; immutable per-SHA no-force publication")
 
 
 if __name__ == "__main__":
