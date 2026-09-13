@@ -1,5 +1,5 @@
 param(
-  [Parameter(Mandatory=$true)]
+  [Parameter(Mandatory=$false)]
   [string]$RunnerToken,
   [string]$RunnerName = "sos-ci-$env:COMPUTERNAME",
   [string]$RunnerDir = "$env:USERPROFILE\sos-ci-runner",
@@ -13,19 +13,48 @@ $RepoUrl='https://github.com/michaels7482-commits/11'
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw 'Windows runner bootstrap only.' }
 if (-not [Environment]::Is64BitOperatingSystem) { throw '64-bit Windows required.' }
 
+function Start-ExistingRunner {
+  param([string]$Dir)
+  $listener=Get-Process -Name 'Runner.Listener' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($listener) {
+    Write-Host 'SOS self-hosted runner is already running.' -ForegroundColor Green
+    return $true
+  }
+  $svc=Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'actions.runner.*' } | Select-Object -First 1
+  if ($svc) {
+    if ($svc.Status -ne 'Running') { Start-Service $svc.Name }
+    $svc.Refresh()
+    if ($svc.Status -eq 'Running') {
+      Write-Host "SOS self-hosted runner service is running: $($svc.Name)" -ForegroundColor Green
+      return $true
+    }
+  }
+  $run=Join-Path $Dir 'run.cmd'
+  if (Test-Path $run) {
+    Start-Process -FilePath $run -WorkingDirectory $Dir
+    Start-Sleep -Seconds 2
+    Write-Host 'SOS self-hosted runner started in its own window.' -ForegroundColor Green
+    return $true
+  }
+  return $false
+}
+
+New-Item -ItemType Directory -Force -Path $RunnerDir | Out-Null
+Set-Location $RunnerDir
+if (Test-Path '.runner') {
+  Write-Host "SOS runner already configured at $RunnerDir." -ForegroundColor Cyan
+  if (-not (Start-ExistingRunner -Dir $RunnerDir)) { throw 'Registered SOS runner could not be started.' }
+  exit 0
+}
+
+if ([string]::IsNullOrWhiteSpace($RunnerToken)) { throw 'Runner token is required only for first-time registration.' }
+
 if ($InstallAsService) {
   $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
   $principal=New-Object Security.Principal.WindowsPrincipal($identity)
   if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw 'InstallAsService requires an elevated PowerShell window.'
   }
-}
-
-New-Item -ItemType Directory -Force -Path $RunnerDir | Out-Null
-Set-Location $RunnerDir
-if (Test-Path '.runner') {
-  Write-Host "SOS runner already configured at $RunnerDir; refusing silent replacement." -ForegroundColor Yellow
-  exit 0
 }
 
 $release=Invoke-RestMethod -Uri 'https://api.github.com/repos/actions/runner/releases/latest' -Headers @{ 'User-Agent'='SOS-CI-Runner-Bootstrap' }
@@ -55,7 +84,7 @@ if ($InstallAsService) {
   if ($LASTEXITCODE -ne 0) { throw 'SOS runner service start failed.' }
   Write-Host 'SOS self-hosted runner service is running.' -ForegroundColor Green
 } else {
-  Write-Host "Runner registered. Start with: cd `"$RunnerDir`" ; .\run.cmd" -ForegroundColor Green
+  if (-not (Start-ExistingRunner -Dir $RunnerDir)) { throw 'SOS runner registered but could not be started.' }
 }
 
 Write-Host 'Boundary: this trusted runner executes repository workflow code on the local machine. Automatic PR execution remains disabled.' -ForegroundColor Yellow
