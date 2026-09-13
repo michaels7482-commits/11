@@ -113,7 +113,7 @@ function Write-Utf8NoBom([string]$Path,[string]$Text) {
   [IO.File]::WriteAllText($Path,($Text -replace "`r`n","`n"),$Utf8NoBom)
 }
 function To-Posix([string]$Bash,[string]$WindowsPath) {
-  $out = & $Bash -lc "cygpath -u '$($WindowsPath -replace "'","'\"'\"'")'" 2>&1
+  $out = & $Bash -lc 'cygpath -u "$1"' _ $WindowsPath 2>&1
   if ($LASTEXITCODE -ne 0) { Fail "cygpath failed for $WindowsPath" }
   return ($out | Select-Object -Last 1).Trim()
 }
@@ -126,29 +126,43 @@ function Prepare-WindowsShimEnvironment([string]$Bash,[string]$Sdk,[string]$Grad
   Copy-Item -Recurse -Force (Join-Path $Sdk 'build-tools\36.0.0\*') $shimTools
   Copy-Item -Recurse -Force (Join-Path $Sdk 'platforms\android-36') (Join-Path $shimSdk 'platforms\android-36')
 
-  Write-Utf8NoBom (Join-Path $shimTools 'aapt2') "#!/usr/bin/env bash`nexec \"\$(dirname \"\$0\")/aapt2.exe\" \"\$@\"`n"
-  Write-Utf8NoBom (Join-Path $shimTools 'zipalign') "#!/usr/bin/env bash`nexec \"\$(dirname \"\$0\")/zipalign.exe\" \"\$@\"`n"
-  Write-Utf8NoBom (Join-Path $shimTools 'apksigner') "#!/usr/bin/env bash`nexec java -jar \"\$(dirname \"\$0\")/lib/apksigner.jar\" \"\$@\"`n"
+  $aaptShim = @'
+#!/usr/bin/env bash
+exec "$(dirname "$0")/aapt2.exe" "$@"
+'@
+  $zipalignShim = @'
+#!/usr/bin/env bash
+exec "$(dirname "$0")/zipalign.exe" "$@"
+'@
+  $apksignerShim = @'
+#!/usr/bin/env bash
+exec java -jar "$(dirname "$0")/lib/apksigner.jar" "$@"
+'@
+  Write-Utf8NoBom (Join-Path $shimTools 'aapt2') $aaptShim
+  Write-Utf8NoBom (Join-Path $shimTools 'zipalign') $zipalignShim
+  Write-Utf8NoBom (Join-Path $shimTools 'apksigner') $apksignerShim
 
   $pythonExec = if ($PythonCommand -eq 'python') { 'exec python "$@"' } else { 'exec py -3 "$@"' }
-  $pythonShim = @"
+  $pythonShim = @'
 #!/usr/bin/env bash
-if [ "`${1:-}" = "tools/verify_android_candidate_artifacts.py" ]; then
-  export ANDROID_HOME="`$SOS_REAL_ANDROID_HOME"
-  export ANDROID_SDK_ROOT="`$SOS_REAL_ANDROID_HOME"
+if [ "${1:-}" = "tools/verify_android_candidate_artifacts.py" ]; then
+  export ANDROID_HOME="$SOS_REAL_ANDROID_HOME"
+  export ANDROID_SDK_ROOT="$SOS_REAL_ANDROID_HOME"
 fi
-$pythonExec
-"@
+__PYTHON_EXEC__
+'@
+  $pythonShim = $pythonShim.Replace('__PYTHON_EXEC__',$pythonExec)
   Write-Utf8NoBom (Join-Path $shimBin 'python3') $pythonShim
-  $gradleShim = @"
+
+  $gradleShim = @'
 #!/usr/bin/env bash
-exec cmd.exe //d //s //c "\"`$SOS_GRADLE_BAT\" `$*"
-"@
+exec cmd.exe //d //s //c "set \"ANDROID_HOME=$SOS_WINDOWS_SHIM_SDK\"&& set \"ANDROID_SDK_ROOT=$SOS_WINDOWS_SHIM_SDK\"&& \"$SOS_GRADLE_BAT\" $*"
+'@
   Write-Utf8NoBom (Join-Path $shimBin 'gradle') $gradleShim
 
   foreach ($path in @((Join-Path $shimTools 'aapt2'),(Join-Path $shimTools 'zipalign'),(Join-Path $shimTools 'apksigner'),(Join-Path $shimBin 'python3'),(Join-Path $shimBin 'gradle'))) {
     $posix = To-Posix $Bash $path
-    & $Bash -lc "chmod +x '$posix'" | Out-Null
+    & $Bash -lc 'chmod +x "$1"' _ $posix | Out-Null
     if ($LASTEXITCODE -ne 0) { Fail "chmod failed for local shim: $path" }
   }
 
@@ -159,6 +173,13 @@ exec cmd.exe //d //s //c "\"`$SOS_GRADLE_BAT\" `$*"
   $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
   $env:Path = "$shimBin;$env:Path"
   return $shimRoot
+}
+function Copy-EvidenceIfPresent([string]$Dist,[string]$Destination) {
+  if (-not (Test-Path $Dist)) { return }
+  Remove-Item -Recurse -Force $Destination -ErrorAction SilentlyContinue
+  New-Item -ItemType Directory -Force -Path $Destination | Out-Null
+  Copy-Item -Recurse -Force (Join-Path $Dist '*') $Destination
+  Write-Host "LOCAL_P4_EVIDENCE=$Destination" -ForegroundColor Yellow
 }
 
 if (-not $Worker) {
@@ -181,7 +202,7 @@ if (-not $Worker) {
   $out = if ($OutputRoot) { $OutputRoot } else { Join-Path $env:USERPROFILE ("LO_MEHAKIM_SOS_OUTPUT\" + $rc.Sha) }
   try {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $worktree 'tools\local_p4_windows.ps1') -Worker -ExpectedRef $rc.Ref -ExpectedSha $rc.Sha -OutputRoot $out
-    if ($LASTEXITCODE -ne 0) { Fail "Local P4 worker exited $LASTEXITCODE" }
+    if ($LASTEXITCODE -ne 0) { Fail "Local P4 worker exited $LASTEXITCODE; failure evidence, when produced, is preserved at $out" }
     Write-Host "SOS LOCAL P4 PASS — evidence copied to $out" -ForegroundColor Green
   } finally {
     & git worktree remove --force $worktree 2>$null
@@ -206,6 +227,8 @@ $env:Path = "$(Join-Path $javaHome 'bin');$env:Path"
 $sdk = Resolve-AndroidSdk
 $gradleBat = Ensure-Gradle813 $javaHome
 $shimRoot = $null
+$dist = Join-Path $RepoRoot 'dist\ci'
+if (-not $OutputRoot) { $OutputRoot = Join-Path $env:USERPROFILE ("LO_MEHAKIM_SOS_OUTPUT\" + $ExpectedSha) }
 try {
   $shimRoot = Prepare-WindowsShimEnvironment $bash $sdk $gradleBat $pythonCommand
   $env:SOS_VERIFY_REPRODUCIBLE = '1'
@@ -219,7 +242,6 @@ try {
   & $bash 'ci/android_candidate_build.sh'
   if ($LASTEXITCODE -ne 0) { Fail "Canonical build exited $LASTEXITCODE" }
 
-  $dist = Join-Path $RepoRoot 'dist\ci'
   $status = Join-Path $dist 'status.txt'
   $source = Join-Path $dist 'SOURCE_COMMIT.txt'
   $repro = Join-Path $dist 'REPRODUCIBILITY.txt'
@@ -235,12 +257,9 @@ try {
   if ($artifact.result -ne 'PASS' -or $artifact.schemaVersion -ne 3 -or $artifact.buildToolsVersion -ne '36.0.0' -or $artifact.zipalign16k -ne 'PASS' -or $artifact.aabSignatureState -ne 'UNSIGNED_VERIFIED') {
     Fail 'ARTIFACT_VERIFICATION contract mismatch.'
   }
-
-  if (-not $OutputRoot) { $OutputRoot = Join-Path $env:USERPROFILE ("LO_MEHAKIM_SOS_OUTPUT\" + $ExpectedSha) }
-  Remove-Item -Recurse -Force $OutputRoot -ErrorAction SilentlyContinue
-  New-Item -ItemType Directory -Force -Path $OutputRoot | Out-Null
-  Copy-Item -Recurse -Force (Join-Path $dist '*') $OutputRoot
+  Copy-EvidenceIfPresent $dist $OutputRoot
   Write-Host "LOCAL_P4_OUTPUT=$OutputRoot" -ForegroundColor Yellow
 } finally {
+  Copy-EvidenceIfPresent $dist $OutputRoot
   if ($shimRoot -and (Test-Path $shimRoot)) { Remove-Item -Recurse -Force $shimRoot -ErrorAction SilentlyContinue }
 }
