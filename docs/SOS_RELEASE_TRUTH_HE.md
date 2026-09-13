@@ -9,8 +9,10 @@
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
 - בכל ריצה מושכים HEAD טרי; אין SHA קבוע שמחליף את הענף הקנוני.
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-7e7295b` ב-SHA `7e7295b66db94f3b40d5260eb9d5b224fe25e23d`.
 - כדי למנוע HEAD drift בזמן Build חיצוני, מותר ליצור **frozen build snapshot** מ-SHA שכבר עבר review. ה-artifact שייך ל-SHA הקפוא שנבנה בפועל, ולא ל-HEAD עתידי שנוצר אחריו.
-- snapshots קודמים נפסלים אם נמצא בהם סיכון מוצר/אבטחה מהותי לפני build. בפרט snapshot `build/sos-rc-2026-09-13-d1a4bd4` אינו מועמד לאחר שנמצא external shortcut RED attack surface.
+- snapshot `build/sos-rc-2026-09-13-6fa04e9` נפסל: Codespaces השתמש ב-Docker tag משתנה וה-preflight לא אכף את devcontainer, ולכן provenance של build ראשון לא היה נעול מספיק.
+- snapshots קודמים נפסלים אם נמצא בהם סיכון מוצר/אבטחה/פרובננס מהותי לפני build. בפרט snapshot `build/sos-rc-2026-09-13-d1a4bd4` אינו מועמד לאחר שנמצא external shortcut RED attack surface.
 
 ## 2. P1 — one-press safety truth
 
@@ -40,7 +42,7 @@
 - support contacts שלא אומתו ישירות נשארים quarantine.
 
 שער יחיד לפני build: `python3 tools/preflight_all.py`.
-הוא כולל generated-source cleanliness, org/theme sync, support verification, operator editability, Store/Privacy/Policy, SEND_SMS/Play, contact scaling, SecureStore, one-press, 77 gate, toolchain contract, Android 16 UI ו-Play readiness.
+הוא כולל generated-source cleanliness, source-tree cleanliness, org/theme sync, support verification, operator editability, Store/Privacy/Policy, SEND_SMS/Play, contact scaling, SecureStore, one-press, failover/provider config, signing isolation, pinned Codespaces image, 77 gate, toolchain contract, Android 16 UI ו-Play readiness.
 
 אין לרשום PASS ללא execution evidence על אותו SHA.
 
@@ -66,9 +68,13 @@ Toolchain locked: AGP 8.11.1 + Gradle 8.13 + JDK 17 + compile/target 36 + Build 
 
 ## 5. CI / Build failover
 
-GitHub-hosted Actions עדיין מסווגים INFRASTRUCTURE/QUOTA כאשר מתקבל `runner_id=0/NULL`, zero steps/no logs. זה אינו CODE FAILURE ואין לבצע retries עיוורים.
+GitHub-hosted או self-hosted job נשאר INFRASTRUCTURE/RUNNER כאשר מתקבל `runner_id=0/NULL`, `steps=[]/null` וללא logs. זה אינו CODE FAILURE ואין לבצע retries עיוורים.
 
 מסלול ראשון: GitHub Codespaces על frozen approved snapshot. `.devcontainer/sos_build.sh` הוא wrapper דק בלבד: הוא קורא ל-`ci/android_candidate_build.sh`, אינו משנה את source branch, ואחרי PASS רשאי לפרסם evidence רק לענף `artifacts/sos-codespaces` דרך `ci/publish_codespaces_artifacts.sh`.
+
+Codespaces חייב להשתמש ב-image immutable זהה למסלולי container שנבדקו:
+`saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754`.
+`tools/check_failover_configs.py` חייב להכשיל preflight אם ה-devcontainer חוזר ל-tag משתנה או מאבד את ה-digest המאושר.
 
 Artifact branch מותר רק אחרי:
 - `result=PASS`.
