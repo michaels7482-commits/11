@@ -45,6 +45,11 @@ def main() -> None:
     require(checkout_assert, "release signing input", "candidate signing isolation failure marker")
     require(checkout_assert, "exit 78", "candidate signing isolation fail-closed exit")
 
+    # Detached builds have no branch identity. They must be cryptographically bound
+    # to an exact expected SHA supplied by a provider or explicit caller.
+    require(checkout_assert, "detached checkout requires explicit expected SHA", "detached SHA binding")
+    require(checkout_assert, "exit 80", "detached checkout fail-closed exit")
+
     # Exact-SHA evidence must also reject dirty/untracked source trees. This is
     # enforced immediately on candidate providers and again in canonical preflight
     # so protected signed releases receive the same provenance guarantee.
@@ -93,7 +98,7 @@ def main() -> None:
             if token in lowered:
                 fail(f"{name}: duplicated build logic detected: {token}")
 
-    print("FAILOVER CONFIG PASS: providers share exact-SHA + clean-tree assertion + canonical build; candidate signing secrets are forbidden; Gradle release signing is all-or-none; RC branches enabled")
+    print("FAILOVER CONFIG PASS: providers share exact-SHA + detached-SHA binding + clean-tree assertion + canonical build; candidate signing secrets forbidden; Gradle release signing all-or-none; RC branches enabled")
 
 
 if __name__ == "__main__":
