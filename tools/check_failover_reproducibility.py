@@ -11,6 +11,7 @@ FILES = {
     "appcircle": ROOT / "ci/appcircle_candidate_build.sh",
     "semaphore": ROOT / ".semaphore/semaphore.yml",
 }
+ACTIVE_P4 = ("circleci", "buildkite", "codemagic", "appcircle", "semaphore")
 
 
 def fail(message: str) -> None:
@@ -33,14 +34,27 @@ def main() -> None:
             "CircleCI must request reproducibility in the same run")
     require('-e SOS_VERIFY_REPRODUCIBLE=1' in data["buildkite"],
             "Buildkite container must receive reproducibility mode")
-    require('SOS_VERIFY_REPRODUCIBLE: "1"' in data["gitlab"],
-            "GitLab must request reproducibility in the same run")
     require('SOS_VERIFY_REPRODUCIBLE: "1"' in data["codemagic"],
             "Codemagic must request reproducibility in the same run")
     require('export SOS_VERIFY_REPRODUCIBLE=1' in data["appcircle"],
             "Appcircle adapter must request reproducibility in the same run")
     require('export SOS_VERIFY_REPRODUCIBLE=1' in data["semaphore"],
             "Semaphore must request reproducibility in the same run")
+    # Dormant GitLab template stays reproducible if it is ever re-evaluated.
+    require('SOS_VERIFY_REPRODUCIBLE: "1"' in data["gitlab"],
+            "GitLab template must preserve reproducibility")
+
+    # Active P4 workers must combine reproducibility with the frozen-RC gate.
+    require('SOS_REQUIRE_FROZEN_RC: "1"' in data["circleci"],
+            "CircleCI must require frozen RC mode")
+    require('-e SOS_REQUIRE_FROZEN_RC=1' in data["buildkite"],
+            "Buildkite container must receive frozen RC mode")
+    require('SOS_REQUIRE_FROZEN_RC: "1"' in data["codemagic"],
+            "Codemagic must require frozen RC mode")
+    require('export SOS_REQUIRE_FROZEN_RC=1' in data["appcircle"],
+            "Appcircle adapter must require frozen RC mode")
+    require('export SOS_REQUIRE_FROZEN_RC=1' in data["semaphore"],
+            "Semaphore must require frozen RC mode")
 
     for name, text in data.items():
         require('ci/android_candidate_build.sh' in text,
@@ -48,7 +62,11 @@ def main() -> None:
         require('ci/assert_provider_checkout.sh' in text,
                 f"{name} must verify exact provider checkout")
 
-    print("FAILOVER REPRODUCIBILITY PASS: CircleCI/Buildkite/GitLab/Codemagic/Appcircle/Semaphore each produce one-run reproducible P4 evidence through the canonical build")
+    for name in ACTIVE_P4:
+        require('SOS_REQUIRE_FROZEN_RC' in data[name],
+                f"{name} active P4 build must be frozen-RC-only")
+
+    print("FAILOVER REPRODUCIBILITY PASS: active P4 providers require frozen RC mode and same-run reproducible evidence through the canonical build; dormant GitLab template remains reproducible only")
 
 
 if __name__ == "__main__":
