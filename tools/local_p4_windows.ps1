@@ -73,10 +73,20 @@ function Resolve-Bash {
   }
   Fail 'Git Bash with cygpath/MSYS was not found. WSL bash is not accepted for this Windows P4 path.'
 }
+function Test-Python3Command([string]$Command,[string[]]$PrefixArgs) {
+  try {
+    $output = & $Command @PrefixArgs -c 'import sys; print(sys.version_info.major)' 2>$null
+    if ($LASTEXITCODE -ne 0) { return $false }
+    $last = ($output | Select-Object -Last 1)
+    return $null -ne $last -and $last.ToString().Trim() -eq '3'
+  } catch {
+    return $false
+  }
+}
 function Resolve-PythonCommand {
-  if (Get-Command python -ErrorAction SilentlyContinue) { return 'python' }
-  if (Get-Command py -ErrorAction SilentlyContinue) { return 'py -3' }
-  Fail 'Python 3 was not found on Windows PATH.'
+  if ((Get-Command python -ErrorAction SilentlyContinue) -and (Test-Python3Command 'python' @())) { return 'python' }
+  if ((Get-Command py -ErrorAction SilentlyContinue) -and (Test-Python3Command 'py' @('-3'))) { return 'py -3' }
+  Fail 'An executable Python 3 interpreter was not found. Windows Store aliases and non-Python-3 commands are rejected.'
 }
 function Get-JavaMajor([string]$JavaExe) {
   try {
