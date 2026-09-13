@@ -4,6 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 QUICK = ROOT / "app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java"
 HOME = ROOT / "app/src/main/java/app/lomehakim/pilot/HomeActivity.java"
+LAUNCHER = ROOT / "app/src/main/java/app/lomehakim/pilot/LauncherActivity.java"
 SETUP = ROOT / "app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java"
 SMS_RECEIVER = ROOT / "app/src/main/java/app/lomehakim/pilot/SmsSentReceiver.java"
 WIDGET = ROOT / "app/src/main/java/app/lomehakim/pilot/QuickHelpWidgetProvider.java"
@@ -24,6 +25,7 @@ def forbid(text: str, needle: str, label: str) -> None:
 def main() -> None:
     quick = QUICK.read_text(encoding="utf-8")
     home = HOME.read_text(encoding="utf-8")
+    launcher = LAUNCHER.read_text(encoding="utf-8")
     setup = SETUP.read_text(encoding="utf-8")
     sms_receiver = SMS_RECEIVER.read_text(encoding="utf-8")
     widget = WIDGET.read_text(encoding="utf-8")
@@ -105,11 +107,18 @@ def main() -> None:
     forbid(quick, 'new String[]{"SMS — הודעה מוכנה", "WhatsApp — הודעה מוכנה", "חיוג"}', "three-choice emergency menu")
     require(quick, '"שלח עזרה — SMS + WhatsApp"', "single combined manual fallback action")
 
-    # Focused home and every red fast path must converge on QuickHelpActivity.
+    # RED from inside Home and the widget may reach QuickHelp directly. Static shortcuts are
+    # intentionally NOT one-press: an exported Activity cannot safely accept an external RED
+    # action, because another app could invoke it. The shortcut may only open the inert launcher.
     require(home, "new Intent(this, QuickHelpActivity.class)", "red Home route")
-    require(home, "MainActivity.ACTION_RED.equals(action)", "red launcher shortcut route")
-    require(widget, "new Intent(context, QuickHelpActivity.class)", "widget direct route")
-    require(shortcuts, 'android:targetClass="app.lomehakim.pilot.HomeActivity"', "static shortcut route")
+    forbid(home, "MainActivity.ACTION_RED.equals(action)", "external RED action gateway on Home")
+    require(widget, "new Intent(context, QuickHelpActivity.class)", "widget direct one-press route")
+    require(launcher, "new Intent(this, HomeActivity.class)", "inert launcher opens internal Home")
+    forbid(launcher, "QuickHelpActivity", "SOS dispatch from exported launcher")
+    forbid(launcher, "ACTION_RED", "distress action handling in exported launcher")
+    require(shortcuts, 'android:targetClass="app.lomehakim.pilot.LauncherActivity"', "static shortcut safe launcher route")
+    require(shortcuts, 'android:action="android.intent.action.VIEW"', "non-distress shortcut action")
+    forbid(shortcuts, "app.lomehakim.pilot.RED", "external RED shortcut action")
 
     # One-press target setup must be available inside the app, not only through widget setup.
     require(home, "new Intent(this, OneTapSetupActivity.class)", "in-app calm one-press setup")
@@ -121,7 +130,21 @@ def main() -> None:
     forbid(home, 'Button manage =', "extra management Home button")
     forbid(home, 'Button about =', "extra access-info Home button")
 
-    # Only the launcher-safe Home is an exported product boundary. QuickHelp, SMS callback and management remain internal.
+    # Only a tiny inert launcher is exported for normal app/shortcut entry. Home, QuickHelp,
+    # SMS callback and management stay internal so no third party can trigger distress actions.
+    require(manifest, 'android:name="app.lomehakim.pilot.LauncherActivity"', "Launcher manifest entry")
+    launcher_idx = manifest.index('android:name="app.lomehakim.pilot.LauncherActivity"')
+    launcher_window = manifest[launcher_idx:launcher_idx + 520]
+    require(launcher_window, 'android:exported="true"', "exported inert launcher")
+    require(launcher_window, 'android.intent.action.MAIN', "launcher MAIN action")
+    require(launcher_window, 'android.intent.category.LAUNCHER', "launcher category")
+
+    require(manifest, 'android:name="app.lomehakim.pilot.HomeActivity"', "Home manifest entry")
+    home_idx = manifest.index('android:name="app.lomehakim.pilot.HomeActivity"')
+    home_window = manifest[home_idx:home_idx + 220]
+    require(home_window, 'android:exported="false"', "internal-only HomeActivity")
+    forbid(home_window, '<intent-filter>', "external Home intent filter")
+
     require(manifest, 'android:name="app.lomehakim.pilot.QuickHelpActivity"', "QuickHelp manifest entry")
     quick_idx = manifest.index('android:name="app.lomehakim.pilot.QuickHelpActivity"')
     quick_window = manifest[quick_idx:quick_idx + 300]
@@ -130,13 +153,12 @@ def main() -> None:
     receiver_idx = manifest.index('android:name="app.lomehakim.pilot.SmsSentReceiver"')
     receiver_window = manifest[receiver_idx:receiver_idx + 180]
     require(receiver_window, 'android:exported="false"', "non-exported SMS result receiver")
-    require(manifest, 'android:name="app.lomehakim.pilot.HomeActivity"', "Home manifest entry")
     main_idx = manifest.index('android:name="app.lomehakim.pilot.MainActivity"')
     main_window = manifest[main_idx:main_idx + 220]
     require(main_window, 'android:exported="false"', "internal-only MainActivity")
     forbid(main_window, '<intent-filter>', "legacy external management intent filter")
 
-    print("ONE_PRESS PASS: exact target; calm-time SMS readiness; SMS+WhatsApp-prepared; process-resilient internal callback; recreation-idempotent; safe dual-SIM/transport failure; no duplicate SMS")
+    print("ONE_PRESS PASS: exact private target; widget one-press; shortcut cannot externally trigger SOS; internal Home RED; process-resilient callback; no duplicate SMS")
 
 
 if __name__ == "__main__":
