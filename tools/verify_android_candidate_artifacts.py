@@ -26,6 +26,7 @@ FORBIDDEN_PERMISSIONS = (
     "android.permission.CALL_PHONE",
     "android.permission.INTERNET",
 )
+AAB_SIGNATURE_ENTRY = re.compile(r"^META-INF/[^/]+\.(?:SF|RSA|DSA|EC)$", re.I)
 
 
 def fail(message: str) -> None:
@@ -135,6 +136,12 @@ def main() -> None:
     if "base/manifest/AndroidManifest.xml" not in aab_names:
         fail("AAB missing base/manifest/AndroidManifest.xml")
 
+    # Candidate AAB is intentionally structural-only and must remain unsigned.
+    # Prove the claim from the artifact bytes rather than only trusting environment/config.
+    aab_signature_entries = sorted(name for name in aab_names if AAB_SIGNATURE_ENTRY.match(name))
+    if aab_signature_entries:
+        fail("candidate AAB unexpectedly contains JAR signature entries: " + ", ".join(aab_signature_entries[:8]))
+
     android_home = resolve_android_home()
     aapt2 = exact_build_tool(android_home, "aapt2")
     apksigner = exact_build_tool(android_home, "apksigner")
@@ -161,7 +168,7 @@ def main() -> None:
     (evidence / "SHA256SUMS.txt").write_text(f"{apk_sha}  {apk.name}\n{aab_sha}  {aab.name}\n", encoding="utf-8")
 
     metadata = {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "result": "PASS",
         "buildToolsVersion": BUILD_TOOLS_VERSION,
         "applicationId": EXPECTED_APP_ID,
@@ -179,6 +186,7 @@ def main() -> None:
         "apk": {"path": str(apk), "sha256": apk_sha, "bytes": apk.stat().st_size},
         "aab": {"path": str(aab), "sha256": aab_sha, "bytes": aab.stat().st_size},
         "aabKind": "UNSIGNED_STRUCTURAL_TEST",
+        "aabSignatureState": "UNSIGNED_VERIFIED",
         "playUploadReady": False,
     }
     (evidence / "ARTIFACT_VERIFICATION.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -194,13 +202,14 @@ def main() -> None:
             "forbidden_sensitive_permissions=ABSENT",
             "apk_native_so=0",
             "aab_native_so=0",
+            "aab_signature_state=UNSIGNED_VERIFIED",
             "aab_play_upload_ready=0",
             "zipalign_16kb=PASS",
             "",
         ]),
         encoding="utf-8",
     )
-    print(f"ANDROID ARTIFACT VERIFY PASS: {apk.name} + {aab.name}; Build Tools {BUILD_TOOLS_VERSION}; identity/SDK/permissions/signature/native-libs/16KB checked")
+    print(f"ANDROID ARTIFACT VERIFY PASS: {apk.name} + {aab.name}; Build Tools {BUILD_TOOLS_VERSION}; AAB unsigned verified; identity/SDK/permissions/signature/native-libs/16KB checked")
 
 
 if __name__ == "__main__":
