@@ -4,11 +4,11 @@
 
 ## קישור ישיר ל-BUILD TARGET הקפוא הנוכחי
 
-https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-11b625c803cbc78f2af92980a35b586021311acb?quickstart=1
+https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-095ea86921828c106214b5ab177c3ce6e49e638a?quickstart=1
 
 BUILD TARGET:
-- branch: `build/sos-rc-2026-09-13-11b625c803cbc78f2af92980a35b586021311acb`
-- exact SHA: `11b625c803cbc78f2af92980a35b586021311acb`
+- branch: `build/sos-rc-2026-09-13-095ea86921828c106214b5ab177c3ce6e49e638a`
+- exact SHA: `095ea86921828c106214b5ab177c3ce6e49e638a`
 
 לפני שימוש עתידי בקישור הזה יש לקרוא מחדש את `docs/SOS_RELEASE_TRUTH_HE.md` ואת `docs/EXECUTION_PRIORITY.md`. אם הם מצביעים ל-RC חדש יותר, ה-RC החדש גובר על הקישור במסמך זה ואין לבנות RC ישן.
 
@@ -22,7 +22,7 @@ BUILD TARGET:
 6. ה-build מריץ preflight, lint, APK/AAB, package/version/SDK/permissions, APK signature state, mandatory 16KB zipalign, byte-level unsigned-candidate-AAB proof, SHA-256, build log ו-`SOURCE_COMMIT`.
 7. PASS תקף רק אם `REPRODUCIBILITY_PASS=1`, `build.log` קיים ולא-ריק, וכל evidence שייך בדיוק ל-SHA הקפוא.
 8. אחרי PASS, publication מותרת רק לענף immutable פר-SHA: `artifacts/sos-codespaces-<FULL_SOURCE_SHA>`. אין force-push ואין branch משותף בין builds.
-9. אם ענף artifact לאותו SHA כבר קיים, idempotent PASS מותר רק אם כל evidence וה-artifacts החובה קיימים ולא-ריקים, ה-manifest קשור ל-SHA הנכון, reproducibility הוא PASS וה-APK/AAB המרוחקים זהים byte-for-byte ל-build המקומי המאומת.
+9. אם ענף artifact לאותו SHA כבר קיים, idempotent PASS מותר רק אם כל evidence וה-artifacts החובה קיימים ולא-ריקים, status/manifest קשורים ל-SHA הנכון, verification JSON ו-SHA256SUMS עקביים עם bytes של ה-APK/AAB, build log מכיל exact source PASS marker, reproducibility הוא PASS וה-APK/AAB המרוחקים זהים byte-for-byte ל-build המקומי המאומת.
 
 אין צורך להקליד פקודת build ידנית.
 
@@ -35,6 +35,7 @@ Artifact מתקבל רק אם:
 - `REPRODUCIBILITY_PASS=1`.
 - `BUILD_LOG.txt` קיים ולא-ריק ומקורו ב-`$DIST/build.log`; publisher מסרב לפרסם אם הלוג חסר.
 - במסלול של artifact branch קיים, גם `ARTIFACT_MANIFEST.txt`, `SHA256SUMS.txt`, badging/signature/metadata/16KB/reproducibility evidence ושני ה-artifacts עצמם חייבים להיות קיימים ולא-ריקים לפני idempotent PASS.
+- במסלול branch קיים, תוכן `ARTIFACT_VERIFICATION.json`, `SHA256SUMS.txt` ו-`BUILD_LOG.txt` נבדק מחדש מול bytes של הארטיפקטים ו-exact source SHA; nonempty בלבד אינו מספיק.
 - `ARTIFACT_VERIFICATION.json` הוא schemaVersion 3 עם `buildToolsVersion=36.0.0`, `zipalign16k=PASS`, `aabSignatureState=UNSIGNED_VERIFIED`, `playUploadReady=false`.
 - SHA-256 ל-APK ול-AAB קיים ותואם לקבצים שפורסמו.
 - publisher בוחר רק את שמות ה-output הסופיים הקנוניים לפי SHORT_SHA; FIRST_BUILD לעולם אינו publish source.
