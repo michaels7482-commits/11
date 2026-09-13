@@ -7,6 +7,7 @@ jobs:
     resource_class: medium
     environment:
       SOS_VERIFY_REPRODUCIBLE: "1"
+      SOS_REQUIRE_FROZEN_RC: "1"
     steps:
       - checkout
       - restore_cache:
@@ -14,10 +15,10 @@ jobs:
             - v1-sos-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
             - v1-sos-gradle-
       - run:
-          name: Verify exact provider checkout
+          name: Verify exact frozen RC checkout
           command: bash ci/assert_provider_checkout.sh
       - run:
-          name: Build exact reproducible SOS Android candidate
+          name: Build exact reproducible SOS Android RC
           command: bash ci/android_candidate_build.sh
       - save_cache:
           key: v1-sos-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
@@ -36,5 +37,4 @@ workflows:
           filters:
             branches:
               only:
-                - candidate/sos-integrated-2026-09-12
                 - /^build\/sos-rc-.*/
