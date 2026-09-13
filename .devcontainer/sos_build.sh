@@ -18,14 +18,15 @@ rm -f "$ROOT"/SOS_ANDROID_BUILD_*.zip
 
 export SOS_DIST_DIR="$DIST"
 # One owner click must be enough: Codespaces performs the reproducibility build
-# in the same run by default. An explicit caller may still override this for
-# diagnostics, but publish will refuse non-reproducible evidence.
+# in the same run by default. Publication is reserved for the immutable frozen RC.
 export SOS_VERIFY_REPRODUCIBLE="${SOS_VERIFY_REPRODUCIBLE:-1}"
+export SOS_REQUIRE_FROZEN_RC=1
 
-printf '\n===== Codespaces exact-SHA reproducible candidate =====\n'
+printf '\n===== Codespaces exact-SHA reproducible frozen RC =====\n'
 printf 'source_sha=%s\n' "$SOURCE_SHA"
 printf 'artifact_branch=%s\n' "$ARTIFACT_BRANCH"
 printf 'reproducibility_requested=%s\n' "$SOS_VERIFY_REPRODUCIBLE"
+printf 'frozen_rc_required=%s\n' "$SOS_REQUIRE_FROZEN_RC"
 
 bash ci/android_candidate_build.sh
 
@@ -39,7 +40,7 @@ test -s "$BUNDLE"
 # artifact-only branch named from the complete source SHA.
 bash ci/publish_codespaces_artifacts.sh
 
-printf '\nCODESPACES_BUILD_PASS source_sha=%s reproducible=1\n' "$SOURCE_SHA"
+printf '\nCODESPACES_BUILD_PASS source_sha=%s reproducible=1 frozen_rc=1\n' "$SOURCE_SHA"
 printf 'bundle=%s\n' "$BUNDLE"
 printf 'artifact_branch=%s\n' "$ARTIFACT_BRANCH"
 printf 'Canonical source branch was not mutated by the build.\n'
