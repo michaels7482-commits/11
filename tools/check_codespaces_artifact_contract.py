@@ -76,7 +76,7 @@ def main() -> None:
 
     # Repeat builds for the same exact SHA must be safe. If the immutable branch
     # already exists, accept it only after proving the complete mandatory evidence
-    # set is present and nonempty, then re-verifying source/status/reproducibility
+    # set is present and nonempty, then re-validating the critical evidence content
     # and the remote APK/AAB bytes against the current local outputs.
     require('git ls-remote --exit-code --heads origin "refs/heads/$ARTIFACT_BRANCH"' in publish,
             "publisher must detect an already-published immutable SHA branch")
@@ -108,10 +108,40 @@ def main() -> None:
             "existing remote APK must equal the current reproducible APK bytes")
     require('[ "$REMOTE_AAB_SHA" = "$LOCAL_AAB_SHA" ]' in publish,
             "existing remote AAB must equal the current reproducible AAB bytes")
+    require('grep -Fxq "source_sha=$SOURCE_SHA" <<<"$REMOTE_STATUS"' in publish,
+            "existing build status must bind itself to the exact source SHA")
     require('grep -Fxq "build_log=BUILD_LOG.txt" <<<"$REMOTE_MANIFEST"' in publish,
             "existing artifact manifest must bind the mandatory build log")
+
+    # Nonempty is not enough: the existing branch's critical evidence must be
+    # internally consistent with the actual remote artifact bytes and source SHA.
+    require('REMOTE_EVIDENCE_TMP="$(mktemp -d)"' in publish,
+            "idempotent path must materialize critical remote evidence for re-validation")
+    require('git show "$REMOTE_TRACKING_REF:ARTIFACT_VERIFICATION.json" > "$REMOTE_EVIDENCE_TMP/ARTIFACT_VERIFICATION.json"' in publish,
+            "idempotent path must re-read remote verification JSON")
+    require('git show "$REMOTE_TRACKING_REF:SHA256SUMS.txt" > "$REMOTE_EVIDENCE_TMP/SHA256SUMS.txt"' in publish,
+            "idempotent path must re-read remote SHA256SUMS")
+    require('git show "$REMOTE_TRACKING_REF:BUILD_LOG.txt" > "$REMOTE_EVIDENCE_TMP/BUILD_LOG.txt"' in publish,
+            "idempotent path must re-read remote build log")
+    require('verification JSON APK hash does not match remote APK bytes' in publish,
+            "remote verification JSON must be bound to remote APK bytes")
+    require('verification JSON AAB hash does not match remote AAB bytes' in publish,
+            "remote verification JSON must be bound to remote AAB bytes")
+    require('SHA256SUMS.txt does not bind remote APK' in publish,
+            "remote SHA256SUMS must bind remote APK bytes")
+    require('SHA256SUMS.txt does not bind remote AAB' in publish,
+            "remote SHA256SUMS must bind remote AAB bytes")
+    require('pass_line = f"SOS_ANDROID_BUILD_PASS source_sha={source_sha}"' in publish,
+            "remote build log must contain the exact canonical PASS marker for the source SHA")
+    require('REMOTE_EVIDENCE_CONTENT_PASS' in publish,
+            "idempotent path must explicitly attest remote evidence content consistency")
+    require('ARTIFACT_PUBLISH_COLLISION_FAIL: existing immutable branch contains inconsistent evidence' in publish,
+            "inconsistent existing artifact evidence must fail closed")
+
     require('evidence_complete=1' in publish,
             "verified duplicate publication must explicitly attest complete evidence")
+    require('evidence_consistent=1' in publish,
+            "verified duplicate publication must explicitly attest internally consistent evidence")
     require('CODESPACES_ARTIFACT_ALREADY_EXISTS_VERIFIED' in publish,
             "verified duplicate publication must terminate successfully and explicitly")
     require('ARTIFACT_PUBLISH_COLLISION_FAIL' in publish,
@@ -135,7 +165,7 @@ def main() -> None:
     require('ARTIFACT_BRANCH="artifacts/sos-codespaces-$SOURCE_SHA"' in dev,
             "Codespaces worker must report the exact immutable per-SHA artifact branch")
 
-    print("CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; canonical final outputs; mandatory build log; complete nonempty evidence for new and existing immutable branches; full-SHA no-force publication; duplicate same-SHA runs are byte-verified idempotently")
+    print("CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; canonical final outputs; mandatory build log; complete nonempty and internally consistent evidence for new/existing immutable branches; full-SHA no-force publication; duplicate same-SHA runs are byte-verified idempotently")
 
 
 if __name__ == "__main__":
