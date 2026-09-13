@@ -66,6 +66,9 @@ def main() -> None:
     require(release, 'APK_CERT_SHA256=', "APK signer certificate fingerprint")
     require(release, 'AAB_CERT_SHA256=', "AAB signer certificate fingerprint")
     require(release, 'signing_cert_match=PASS', "APK/AAB/keystore certificate identity proof")
+    require(release, 'jarsigner -verify -verbose -certs', "self-signed-safe AAB JAR verification")
+    require(release, 'grep -Fq "jar verified."', "explicit AAB verified marker")
+    forbid(release, 'jarsigner -verify -strict', "strict JAR verification that rejects expected self-signed Android certs")
     require(release, 'zipalign is required for 16 KB release evidence', "release 16 KB fail-closed check")
 
     # Release workflow third-party code is pinned to immutable commits instead of
@@ -85,7 +88,7 @@ def main() -> None:
     forbid(codespaces, "git commit", "Codespaces artifact commit")
     forbid(codespaces, "gradle :app:", "duplicated Gradle build logic in Codespaces wrapper")
 
-    print("TOOLCHAIN PASS: API 36 + signed-release identity + pinned release actions + canonical Codespaces wrapper locked")
+    print("TOOLCHAIN PASS: API 36 + signed-release identity + self-signed-safe AAB verification + canonical Codespaces wrapper locked")
 
 
 if __name__ == "__main__":
