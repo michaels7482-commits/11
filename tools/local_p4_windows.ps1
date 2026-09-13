@@ -64,9 +64,7 @@ function Resolve-Java17Home {
   $homes = New-Object System.Collections.Generic.List[string]
   if ($env:JAVA_HOME) { $homes.Add($env:JAVA_HOME) }
   $javaCmd = Get-Command java -ErrorAction SilentlyContinue
-  if ($javaCmd -and $javaCmd.Source) {
-    $homes.Add((Split-Path (Split-Path $javaCmd.Source -Parent) -Parent))
-  }
+  if ($javaCmd -and $javaCmd.Source) { $homes.Add((Split-Path (Split-Path $javaCmd.Source -Parent) -Parent)) }
   $fixed = @(
     "$env:ProgramFiles\Android\Android Studio\jbr",
     "$env:ProgramFiles\Eclipse Adoptium",
@@ -130,22 +128,23 @@ function Prepare-WindowsShimEnvironment([string]$Bash,[string]$Sdk,[string]$Grad
 #!/usr/bin/env bash
 exec "$(dirname "$0")/aapt2.exe" "$@"
 '@
-  $aaptShim = $aaptShim.Replace('\"','"')
   $zipalignShim = @'
 #!/usr/bin/env bash
 exec "$(dirname "$0")/zipalign.exe" "$@"
 '@
-  $zipalignShim = $zipalignShim.Replace('\"','"')
   $apksignerShim = @'
 #!/usr/bin/env bash
 exec java -jar "$(dirname "$0")/lib/apksigner.jar" "$@"
 '@
-  $apksignerShim = $apksignerShim.Replace('\"','"')
+  $aaptShim = $aaptShim -replace '\\"','"'
+  $zipalignShim = $zipalignShim -replace '\\"','"'
+  $apksignerShim = $apksignerShim -replace '\\"','"'
   Write-Utf8NoBom (Join-Path $shimTools 'aapt2') $aaptShim
   Write-Utf8NoBom (Join-Path $shimTools 'zipalign') $zipalignShim
   Write-Utf8NoBom (Join-Path $shimTools 'apksigner') $apksignerShim
 
-  $pythonExec = if ($PythonCommand -eq 'python') { 'exec python "$@"'.Replace('\"','"') } else { 'exec py -3 "$@"'.Replace('\"','"') }
+  $pythonExec = if ($PythonCommand -eq 'python') { 'exec python "$@"' } else { 'exec py -3 "$@"' }
+  $pythonExec = $pythonExec -replace '\\"','"'
   $pythonShim = @'
 #!/usr/bin/env bash
 if [ "${1:-}" = "tools/verify_android_candidate_artifacts.py" ]; then
@@ -154,7 +153,7 @@ if [ "${1:-}" = "tools/verify_android_candidate_artifacts.py" ]; then
 fi
 __PYTHON_EXEC__
 '@
-  $pythonShim = $pythonShim.Replace('\"','"').Replace('__PYTHON_EXEC__',$pythonExec)
+  $pythonShim = ($pythonShim -replace '\\"','"').Replace('__PYTHON_EXEC__',$pythonExec)
   Write-Utf8NoBom (Join-Path $shimBin 'python3') $pythonShim
 
   $gradleShim = @'
