@@ -14,6 +14,9 @@ jobs:
             - v1-sos-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
             - v1-sos-gradle-
       - run:
+          name: Verify exact provider checkout
+          command: bash ci/assert_provider_checkout.sh
+      - run:
           name: Build exact SOS Android candidate
           command: bash ci/android_candidate_build.sh
       - save_cache:
@@ -34,3 +37,4 @@ workflows:
             branches:
               only:
                 - candidate/sos-integrated-2026-09-12
+                - /^build\/sos-rc-.*/
