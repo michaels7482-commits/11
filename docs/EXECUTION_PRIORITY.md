@@ -8,12 +8,13 @@
 
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא: `build/sos-rc-2026-09-13-1fafe8b1a6c348cb3bc22ac42cb1677664841508`
-- exact SHA: `1fafe8b1a6c348cb3bc22ac42cb1677664841508`
+- BUILD TARGET קפוא: `build/sos-rc-2026-09-13-fc8f1018ca2c5aa3b4d3878f897206c6ac3c8e75`
+- exact SHA: `fc8f1018ca2c5aa3b4d3878f897206c6ac3c8e75`
 - `docs/SOS_RELEASE_TRUTH_HE.md` חייב להצביע לאותו RC בדיוק.
 - לפני כל שינוי/build: fresh fetch של candidate, Release Truth וה-RC ref.
 - RC קפוא אינו זז. סיכון מהותי → fix candidate → RC חדש.
 - docs-only commits אחרי RC אינם מחייבים RC חדש אם runtime/build contract לא השתנה.
+- `1fafe8b1...` הוחלף כי wall-clock-free reboot guard השתמש ב-grace של 5 דקות. ה-RC הנוכחי משמר fail-closed duplicate protection אך מגביל reboot grace לאותו חלון 45 שניות של guard רגיל כדי לא לפגוע ב-one-press לאורך דקות אחרי reboot.
 
 ## P1 — ליבת הצלה / one-press
 
@@ -23,7 +24,9 @@
 - no picker / no target substitution / no official auto-target;
 - direct SMS רק אחרי durable duplicate guard;
 - no auto-retry;
-- process death / recreation / clock rollback fail-closed;
+- process death / recreation fail-closed;
+- duplicate guard חדש מבוסס monotonic elapsed time + Android boot count, ללא wall-clock persistence חדש;
+- same-boot expiry אחרי 45 שניות; proven reboot grace מוגבל לאותו חלון 45 שניות; boot identity לא זמין / impossible rollback / clear failure → guarded;
 - callback failure/timeout fallbacks נשארים על canonical snapshot של אותו dispatch;
 - background `SmsSentReceiver` לעולם אינו מנקה guard, אינו שולח ואינו מנסה SMS; stale callback אינו יכול לפגוע ב-dispatch חדש;
 - explicit resend עובר שוב במסלול guarded;
@@ -36,7 +39,7 @@
 לחפש רק סיכונים שיכולים לשנות החלטת שחרור, במיוחד:
 1. duplicate/retry races;
 2. exact-target continuity;
-3. process death / delayed platform callbacks;
+3. process death / reboot / delayed platform callbacks;
 4. stale persisted one-tap state;
 5. permission/SIM/WhatsApp failure paths;
 6. false-success UI/evidence;
@@ -54,7 +57,7 @@
 - secure store fail-closed;
 - one-press contract;
 - phone target canonicalization + RED snapshots + trunk-prefix rejection;
-- RecentDispatchGuard;
+- RecentDispatchGuard monotonic/boot-aware + reboot grace == normal duplicate window;
 - SMS receiver evidence: guard retained in background callbacks;
 - provider/frozen-RC/reproducibility contracts;
 - local Windows P4 contract;
@@ -73,19 +76,19 @@ PASS דורש exact same SHA + same-run reproducibility + APK + AAB + lint + bui
 
 ### מצב עכשיו
 
-- GitHub-hosted הופעל על ה-RC הנוכחי אך לא הוקצה runner; אין steps ואין artifact. סיווג: Infrastructure/Quota בלבד.
-- אין לבצע retry עיוור של אותו hosted path.
 - אין עדיין APK/AAB מאומתים ל-RC הנוכחי.
+- GitHub-hosted path שסיים לפני runner/steps/logs מסווג Infrastructure/Quota בלבד, לא code failure.
+- אין לבצע retry עיוור של אותו hosted path.
 
 ### סדר failover פעיל
 
-1. Codespaces — רק אם ניתן להפעיל ללא billing/owner burden; exact frozen RC, same-run reproducibility, immutable artifact branch.
+1. Codespaces — exact frozen RC, same-run reproducibility, immutable artifact branch.
 2. CircleCI.
 3. Buildkite.
 4. Codemagic.
 5. Appcircle.
 6. Semaphore.
-7. Local Windows P4 — מסלול מרכזי כאשר סביבת Windows עם Android Studio SDK זמינה.
+7. Local Windows P4 — כאשר סביבת Windows עם Android Studio SDK זמינה.
 8. provider חינמי/private/no-card אחר שעומד באותו contract.
 
 Buddy נשאר DEFER עד שה-provider gate מתיר. GitLab direct private-GitHub external אינו Free active path. Floot/Replit אינם קנוניים אם הם דורשים wrapper/rewrite. ARM64 cloud script הוא diagnostic בלבד ואינו P4.
@@ -105,7 +108,7 @@ Buddy נשאר DEFER עד שה-provider gate מתיר. GitLab direct private-Git
 - release signing vars אסורים;
 - `SOS_VERIFY_REPRODUCIBLE=1` + `SOS_REQUIRE_FROZEN_RC=1`;
 - delegation only to `ci/android_candidate_build.sh`;
-- success/failure evidence נשמר ב-`%USERPROFILE%\LO_MEHAKIM_SOS_OUTPUT\<SHA>`.
+- success/failure evidence נשמר ב-`%USERPROFILE%\\LO_MEHAKIM_SOS_OUTPUT\\<SHA>`.
 
 ## P5 — emulator / UI acceptance
 
@@ -125,7 +128,7 @@ Buddy נשאר DEFER עד שה-provider gate מתיר. GitLab direct private-Git
 - no default SMS subscription;
 - SEND_SMS allow/deny;
 - SMS success/failure/uncertain timeout/delayed callback;
-- explicit resend after failure/process death;
+- explicit resend after failure/process death/reboot;
 - WhatsApp standard/business/absent;
 - widget after reboot.
 

@@ -2,24 +2,25 @@
 
 עודכן: 13.09.2026
 
-מסמך זה הוא מקור האמת התפעולי החי לפרויקט „לא מחכים לקצה”. היסטוריית ההחלטות המלאה נשמרת ב-Git; המסמך החי נשאר קצר כדי למנוע drift. קוד וראיות Build קודמות תמיד לניסוח במסמך.
+מסמך זה הוא מקור האמת התפעולי החי לפרויקט „לא מחכים לקצה”. היסטוריית ההחלטות המלאה נשמרת ב-Git; קוד וראיות Build קודמות תמיד לניסוח במסמך.
 
 ## 1. מקור אמת ומועמד Build
 
 - מאגר פרטי: `michaels7482-commits/11`
 - ענף פיתוח קנוני: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-1fafe8b1a6c348cb3bc22ac42cb1677664841508`
-- exact SHA: `1fafe8b1a6c348cb3bc22ac42cb1677664841508`
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-13-fc8f1018ca2c5aa3b4d3878f897206c6ac3c8e75`
+- exact SHA: `fc8f1018ca2c5aa3b4d3878f897206c6ac3c8e75`
 - זהו full-SHA immutable RC. אין להזיז RC קפוא; סיכון מוצר/אבטחה/פרובננס מהותי → מתקנים candidate → יוצרים RC חדש.
 - artifact תקף רק אם `SOURCE_COMMIT.txt` והראיות קושרים בדיוק ל-SHA הקפוא שנבנה בפועל.
 - לפני כל עבודה יש למשוך HEAD/refs טריים; אין להסתמך על SHA ישן מהשיחה.
 
 ### למה RC זה החליף את הקודמים האחרונים
 
-- `5677d639...` הוחלף לאחר Red-Team של callback מאוחר: `SmsSentReceiver` ברקע יכול היה לקבל failure ישן ולנקות guard שכבר שייך לניסיון חדש. ב-RC הנוכחי המקלט ברקע **לעולם אינו מנקה** `RecentDispatchGuard`; הוא רק מעביר תוצאה באמצעות dispatch id אטום. רק Activity חיה שמחזיקה את אותו dispatch רשאית לנקות guard לאחר failure מאומת. callback ישן אינו יכול לפגוע בניסיון חדש.
-- `1c2247ab...` הוחלף לאחר שנמצא notation בינלאומי עמום כגון `+972 (0) ...` / `9720...`. ה-canonicalizer נכשל-סגור על trunk-prefix בינלאומי עמום ואינו מנחש endpoint.
-- `ff426f46...` הוחלף לאחר שהמודל הוקשח כך ש-RED routing מחזיר canonical snapshot ולא raw endpoint; gate הותאם לחוזה החדש.
-- גרסאות ישנות יותר והסיבות להחלפתן נשמרות בהיסטוריית Git של מסמך זה.
+- `1fafe8b1...` הוחלף לאחר Red-Team של duplicate guard אחרי reboot. הקוד החדש עבר ל-`elapsedRealtime + BOOT_COUNT` כדי לא להיות תלוי בשעון הקיר, אך grace של 5 דקות היה עלול לפגוע ב-one-press מיד אחרי אתחול. ב-RC הנוכחי grace לאחר reboot שווה לחלון הכפילות הרגיל, 45 שניות: עדיין fail-closed נגד duplicate SMS, בלי חסם חירום רב-דקות.
+- `5677d639...` הוחלף לאחר Red-Team של callback מאוחר: `SmsSentReceiver` ברקע אינו מנקה עוד `RecentDispatchGuard`; רק Activity חיה שמחזיקה את אותו opaque dispatch id רשאית לנקות guard לאחר failure מאומת.
+- `1c2247ab...` הוחלף לאחר שנמצא notation בינלאומי עמום כגון `+972 (0) ...` / `9720...`. ה-canonicalizer נכשל-סגור ואינו מנחש endpoint.
+- `ff426f46...` הוחלף לאחר שהמודל הוקשח כך ש-RED routing מחזיר canonical snapshot ולא raw endpoint.
+- גרסאות ישנות יותר והסיבות להחלפתן נשמרות בהיסטוריית Git.
 
 ## 2. P1 — one-press safety truth
 
@@ -29,21 +30,23 @@
 - יעד RED הוא אדם פרטי מדויק שנבחר מראש בזמן רגוע. גופים רשמיים נשארים באזור נפרד ולעולם אינם target substitution.
 - יעד חירום חייב להיות canonicalizable לפני persistence/dispatch.
 - מספר ישראלי מקומי מוכר (`0...`) מומר ל-`+972...`; international חייב `+country...` או `00country...`.
-- extension/pause/wait, סימנים לא-בטוחים, country-code zero-prefix ו-notation בינלאומי עמום עם trunk zero כגון `+972 (0) ...` נכשלים-סגור. אין ניחוש יעד.
-- `AppConfig.contactsFor(RED)` מחזיר canonical snapshots בלבד; יעד לא-כשיר מסונן. `setOneTapContact` מסרב לשמור יעד לא-כשיר, ו-oneTap persisted ישן מנוטרל בלי למחוק את איש הקשר עצמו.
+- extension/pause/wait, סימנים לא-בטוחים, country-code zero-prefix ו-notation בינלאומי עמום עם trunk zero נכשלים-סגור. אין ניחוש יעד.
+- `AppConfig.contactsFor(RED)` מחזיר canonical snapshots בלבד; יעד לא-כשיר מסונן.
 - לפני direct SMS נבחר endpoint קנוני אחד; אותו endpoint משמש direct SMS, prepared SMS, WhatsApp והחייגן.
 - callback state של direct SMS שומר canonical snapshot, ולכן failure/timeout fallbacks אינם גוזרים מחדש מספר raw.
 - אין picker בזמן חירום, אין target substitution, אין WhatsApp UI automation ואין auto-retry.
 
 ### Duplicate guard / callback
 
-- `RecentDispatchGuard` הוא timestamp-only, חלון 45 שניות, ללא מספר/שם/הודעה.
+- מצב guard חדש שומר רק שני עוגנים טכניים לא-רגישים: `SystemClock.elapsedRealtime()` ו-`Settings.Global.BOOT_COUNT`; אין מספר/שם/הודעה ואין wall-clock חדש.
+- חלון הכפילות הרגיל הוא 45 שניות. אחרי reboot מוכח, grace שמרני הוא אותו חלון 45 שניות; לאחריו clear חייב להישמר סינכרונית או שנשארים guarded.
 - guard נשמר סינכרונית לפני direct SMS; כשל persistence מבטל direct SMS ומשאיר רק fallbacks user-mediated.
-- clock rollback נשאר guarded; expired guard נחשב מנוקה רק אם clear סינכרוני הצליח.
+- same-boot expiry מבוסס על monotonic time בלבד; שינוי שעה ידני/רשת אינו מקצר או מאריך את החלון.
+- boot identity לא זמין, monotonic rollback בלתי-אפשרי או clear failure → fail-closed.
 - uncertain timeout לעולם אינו משחרר direct retry אוטומטי.
-- explicit resend אינו יוצר gap לא-מוגן: הוא עובר שוב למסלול שחייב לשמור fresh guard לפני direct SMS.
-- `SmsSentReceiver` process-resilient **אינו מנקה guard בשום result** ואינו שולח/מנסה SMS. הוא מעביר רק opaque dispatch id + result בתוך package.
-- Activity חיה רשאית לנקות guard רק לאחר relay של failure מאומת ששייך ל-dispatch שהיא מחזיקה. אם Activity איננה, guard נשאר fail-closed; המשתמש עדיין יכול לבחור explicit resend.
+- explicit resend הוא פעולה מודעת ועובר שוב במסלול שחייב לשמור fresh guard לפני direct SMS.
+- `SmsSentReceiver` process-resilient אינו מנקה guard בשום result ואינו שולח/מנסה SMS. הוא מעביר רק opaque dispatch id + result בתוך package.
+- Activity חיה רשאית לנקות guard רק לאחר relay של failure מאומת ששייך ל-dispatch שהיא מחזיקה.
 
 ## 3. פרטיות / אחסון / הרשאות
 
@@ -62,8 +65,8 @@
 - entrypoint/exported security;
 - SecureStore fail-closed + transactional feedback;
 - one-press exact target;
-- phone canonicalization + model RED canonical snapshots + trunk-prefix fail-closed;
-- duplicate guard / clock rollback;
+- phone canonicalization + RED canonical snapshots + trunk-prefix fail-closed;
+- duplicate guard monotonic/boot-aware + reboot grace bounded to the normal duplicate window;
 - background SMS receiver guard-retention + no retry/send;
 - provider/signing isolation;
 - frozen full-SHA RC binding;
@@ -96,14 +99,14 @@ PASS דורש באותה ריצה ובאותו SHA:
 
 ### מצב execution כרגע
 
-- GitHub-hosted workflow הופעל על RC הנוכחי אך הסתיים לפני הקצאת runner (`steps=[]`, `runner_id=0`) וללא artifact. זה **Infrastructure/Quota**, לא code failure. אין retry עיוור.
 - אין עדיין APK/AAB מאומתים ל-RC הנוכחי ולכן אסור להכריז P4 PASS.
+- GitHub-hosted שסיים לפני runner/steps/logs מסווג Infrastructure/Quota, לא code failure; אין retry עיוור.
 
 ### מסלולי P4 מאושרים
 
 - Codespaces / CircleCI / Buildkite / Codemagic / Appcircle / Semaphore: frozen-RC-only, exact SHA, same-run reproducibility, canonical build entrypoint.
-- Local Windows: `SOS_BUILD_LOCAL_WINDOWS.cmd` → `tools/local_p4_windows.ps1`. המסלול מושך Release Truth חי מה-candidate בלי להזיז checkout פתוח, מאמת remote RC, בונה detached exact-SHA worktree, דורש Git-for-Windows/MSYS, Python 3, Java 17, Android SDK 36 + Build Tools 36.0.0, שומר signing isolation ומאציל רק ל-build הקנוני. success/failure evidence נשמר מחוץ ל-repo.
-- `tools/arm64_cloud_build.sh` הוא **diagnostic only / NOT P4**: הוא אינו מפיק את חוזה APK+AAB הקנוני ומשתמש בכלי ARM64 חלופיים. אסור להשתמש בו כראיית שחרור.
+- Local Windows: `SOS_BUILD_LOCAL_WINDOWS.cmd` → `tools/local_p4_windows.ps1`; exact remote RC, detached exact-SHA worktree, Java 17, SDK 36 + Build Tools 36.0.0, signing isolation וה-build הקנוני בלבד.
+- `tools/arm64_cloud_build.sh` הוא diagnostic only / NOT P4.
 - GitLab direct external private GitHub אינו במסלול Free הפעיל; Floot/Replit אינם P4 קנוניים כאשר נדרש wrapper/rewrite מתחרה.
 - אין כרטיס אשראי, אין repo ציבורי ואין החלשת gates כדי להשיג build.
 
