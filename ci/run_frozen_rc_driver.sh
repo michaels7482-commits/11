@@ -7,6 +7,10 @@ DRIVER_ROOT="$(git rev-parse --show-toplevel)"
 DRIVER_SHA="$(git rev-parse HEAD)"
 WORK="${TMPDIR:-/tmp}/sos-frozen-${TARGET_SHA:0:12}-$$"
 OUT="${SOS_DIST_DIR:-$DRIVER_ROOT/dist/codespace}"
+case "$OUT" in
+  /*) ;;
+  *) OUT="$DRIVER_ROOT/$OUT" ;;
+esac
 
 cleanup() {
   git -C "$DRIVER_ROOT" worktree remove --force "$WORK" >/dev/null 2>&1 || true
@@ -35,8 +39,6 @@ ACTUAL="$(git -C "$WORK" rev-parse HEAD)"
   exit 82
 }
 
-# Provider variables describe the driver checkout, not the frozen source worktree.
-# Clear them, then bind the canonical build to the exact frozen source explicitly.
 unset GITHUB_SHA GITHUB_REF_NAME CIRCLE_SHA1 CIRCLE_BRANCH BUILDKITE_COMMIT BUILDKITE_BRANCH
 unset CI_COMMIT_SHA CI_COMMIT_REF_NAME CM_COMMIT CM_BRANCH SEMAPHORE_GIT_SHA SEMAPHORE_GIT_BRANCH
 unset BUDDY_RUN_COMMIT BUDDY_RUN_BRANCH BUDDY_EXECUTION_REVISION BUDDY_EXECUTION_BRANCH AC_GIT_COMMIT AC_GIT_BRANCH
@@ -46,7 +48,6 @@ export SOS_EXPECTED_SOURCE_REF="$TARGET_REF"
 export SOS_DIST_DIR="$OUT"
 export SOS_VERIFY_REPRODUCIBLE="${SOS_VERIFY_REPRODUCIBLE:-1}"
 
-# Crucial provenance rule: execute the build contract FROM the frozen RC itself.
 cd "$WORK"
 bash "$WORK/ci/android_candidate_build.sh"
 
