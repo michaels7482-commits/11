@@ -27,6 +27,28 @@ rm -rf "$ROOT/app/build/outputs/apk/debug" "$ROOT/app/build/outputs/bundle/relea
 mkdir -p "$DIST"
 exec > >(tee "$LOG") 2>&1
 
+sha256_digest() {
+  python3 - "$1" <<'PY'
+import hashlib
+import sys
+
+path = sys.argv[1]
+h = hashlib.sha256()
+with open(path, "rb") as fh:
+    for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+        h.update(chunk)
+print(h.hexdigest())
+PY
+}
+
+sha256_emit() {
+  local f
+  for f in "$@"; do
+    test -s "$f" || continue
+    printf '%s  %s\n' "$(sha256_digest "$f")" "$f"
+  done
+}
+
 finalize() {
   code=$?
   trap - EXIT
@@ -34,8 +56,7 @@ finalize() {
   if [ "$code" -eq 0 ]; then
     if [ -s "$APK_SRC" ]; then cp "$APK_SRC" "$APK_OUT"; fi
     if [ -s "$AAB_SRC" ]; then cp "$AAB_SRC" "$AAB_OUT"; fi
-    : > "$DIST/SHA256SUMS.txt"
-    for f in "$APK_OUT" "$AAB_OUT"; do [ -s "$f" ] && sha256sum "$f" >> "$DIST/SHA256SUMS.txt"; done
+    sha256_emit "$APK_OUT" "$AAB_OUT" > "$DIST/SHA256SUMS.txt"
   else
     rm -f "$APK_OUT" "$AAB_OUT" "$DIST/SHA256SUMS.txt"
     rm -f "$DIST/APK_BADGING.txt" "$DIST/APK_SIGNATURE.txt" "$DIST/ARTIFACT_METADATA.txt" "$DIST/ARTIFACT_VERIFICATION.json"
@@ -84,7 +105,6 @@ command -v bash >/dev/null
 command -v python3 >/dev/null
 command -v java >/dev/null
 command -v unzip >/dev/null
-command -v sha256sum >/dev/null
 java -version
 python3 --version
 
@@ -101,6 +121,10 @@ elif [ ! -x "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" ]; then
 fi
 if [ "$NEED_ANDROID_BOOTSTRAP" = "1" ]; then
   step "Portable Android SDK 36 bootstrap"
+  if [ "$HOST_OS" != "Linux" ]; then
+    echo "BUILD_TOOLCHAIN_FAIL: Android SDK bootstrap is Linux-only; macOS providers must supply Android SDK platform 36 + Build Tools $BUILD_TOOLS_VERSION in their image." >&2
+    exit 46
+  fi
   source "$ROOT/ci/bootstrap_android_sdk.sh"
 fi
 if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then echo "BUILD_TOOLCHAIN_FAIL: ANDROID_HOME/ANDROID_SDK_ROOT is missing after bootstrap." >&2; exit 31; fi
@@ -119,7 +143,12 @@ else
     mkdir -p "$GRADLE_BASE"
     GRADLE_ZIP="$GRADLE_BASE/gradle-${GRADLE_VERSION}-bin.zip"
     curl -fsSL --retry 2 --retry-all-errors "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o "$GRADLE_ZIP"
-    printf '%s  %s\n' "$GRADLE_SHA256" "$GRADLE_ZIP" | sha256sum -c - || { rm -f "$GRADLE_ZIP"; echo "BUILD_TOOLCHAIN_FAIL: Gradle ${GRADLE_VERSION} SHA-256 mismatch; archive rejected." >&2; exit 33; }
+    ACTUAL_GRADLE_SHA256="$(sha256_digest "$GRADLE_ZIP")"
+    if [ "$ACTUAL_GRADLE_SHA256" != "$GRADLE_SHA256" ]; then
+      rm -f "$GRADLE_ZIP"
+      echo "BUILD_TOOLCHAIN_FAIL: Gradle ${GRADLE_VERSION} SHA-256 mismatch; archive rejected." >&2
+      exit 33
+    fi
     rm -rf "$GRADLE_DIR"
     unzip -q "$GRADLE_ZIP" -d "$GRADLE_BASE"
     test -x "$GRADLE_BIN" || { echo "BUILD_TOOLCHAIN_FAIL: verified Gradle archive did not produce expected executable." >&2; exit 33; }
@@ -191,20 +220,20 @@ fi
 step "Copy first-build evidence"
 cp "$APK_SRC" "$APK_OUT"
 cp "$AAB_SRC" "$AAB_OUT"
-sha256sum "$APK_OUT" "$AAB_OUT" | tee "$DIST/SHA256SUMS.txt"
+sha256_emit "$APK_OUT" "$AAB_OUT" | tee "$DIST/SHA256SUMS.txt"
 printf '%s\n' "$SOURCE_SHA" | tee "$DIST/SOURCE_COMMIT.txt"
 
 if [ "$VERIFY_REPRO" = "1" ]; then
   step "Reproducibility: second clean build"
-  FIRST_APK_SHA="$(sha256sum "$APK_SRC" | awk '{print $1}')"
-  FIRST_AAB_SHA="$(sha256sum "$AAB_SRC" | awk '{print $1}')"
+  FIRST_APK_SHA="$(sha256_digest "$APK_SRC")"
+  FIRST_AAB_SHA="$(sha256_digest "$AAB_SRC")"
   cp "$APK_SRC" "$DIST/FIRST_BUILD.apk"
   cp "$AAB_SRC" "$DIST/FIRST_BUILD.aab"
   "$GRADLE_BIN" :app:clean :app:assembleDebug :app:bundleRelease --stacktrace
   test -s "$APK_SRC"
   test -s "$AAB_SRC"
-  SECOND_APK_SHA="$(sha256sum "$APK_SRC" | awk '{print $1}')"
-  SECOND_AAB_SHA="$(sha256sum "$AAB_SRC" | awk '{print $1}')"
+  SECOND_APK_SHA="$(sha256_digest "$APK_SRC")"
+  SECOND_AAB_SHA="$(sha256_digest "$AAB_SRC")"
   {
     echo "first_apk_sha256=$FIRST_APK_SHA"
     echo "second_apk_sha256=$SECOND_APK_SHA"
@@ -216,7 +245,7 @@ if [ "$VERIFY_REPRO" = "1" ]; then
   echo "REPRODUCIBILITY_PASS=1" >> "$DIST/REPRODUCIBILITY.txt"
   cp "$APK_SRC" "$APK_OUT"
   cp "$AAB_SRC" "$AAB_OUT"
-  sha256sum "$APK_OUT" "$AAB_OUT" > "$DIST/SHA256SUMS.txt"
+  sha256_emit "$APK_OUT" "$AAB_OUT" > "$DIST/SHA256SUMS.txt"
 else
   echo "REPRODUCIBILITY_NOT_RUN=fast-candidate-mode" > "$DIST/REPRODUCIBILITY.txt"
 fi
@@ -232,6 +261,7 @@ apk_signature_verified=1
 merged_sensitive_permissions_verified=1
 shared_artifact_verifier=1
 build_tools_version=$BUILD_TOOLS_VERSION
+sha256_engine=python3-hashlib
 aab_kind=UNSIGNED_STRUCTURAL_TEST
 play_upload_ready=0
 NOTE: This AAB is an unsigned/unverified build-test artifact. It is NOT a Google Play upload candidate. Use only the protected signed-release path for Play.
