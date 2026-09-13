@@ -63,6 +63,15 @@ def main() -> None:
     forbid(build, "sha256sum \"$APK_OUT\"", "GNU-only candidate artifact hashing")
     forbid(build, "sha256sum \"$GRADLE_ZIP\"", "GNU-only candidate Gradle checksum")
 
+    # 16 KB compatibility evidence is mandatory, not best-effort. A provider image
+    # with a partial Build Tools install must bootstrap/fail before it can emit PASS.
+    require(build, 'build-tools/$BUILD_TOOLS_VERSION/apksigner', "candidate complete Build Tools apksigner bootstrap check")
+    require(build, 'build-tools/$BUILD_TOOLS_VERSION/zipalign', "candidate complete Build Tools zipalign bootstrap check")
+    require(build, 'zipalign is required for mandatory 16 KB APK alignment evidence', "candidate 16 KB fail-closed check")
+    require(build, '"$ZIPALIGN" -c -P 16 -v 4 "$APK_SRC"', "candidate 16 KB zipalign execution")
+    require(build, "zipalign_16kb_verified=1", "candidate 16 KB PASS evidence marker")
+    forbid(build, "ZIPALIGN_16KB=NOT_RUN_TOOL_MISSING", "candidate best-effort zipalign PASS path")
+
     require(bootstrap, 'CMDLINE_REV="15859902"', "current Android command-line tools revision")
     require(bootstrap, '"platforms;android-36"', "Android 36 platform bootstrap")
     require(bootstrap, '"build-tools;36.0.0"', "Build Tools 36 bootstrap")
@@ -131,7 +140,7 @@ def main() -> None:
     forbid(publish, "candidate/sos-integrated-2026-09-12", "canonical source branch in artifact publisher")
     forbid(publish, "main", "default source branch in artifact publisher")
 
-    print("TOOLCHAIN PASS: API 36 + exact Build Tools 36.0.0 verification + cross-platform candidate hashing + exact-SHA frozen-RC signed release + pinned Codespaces image + isolated artifact publishing locked")
+    print("TOOLCHAIN PASS: API 36 + exact Build Tools 36.0.0 verification + mandatory 16 KB zipalign evidence + cross-platform candidate hashing + exact-SHA frozen-RC signed release + pinned Codespaces image + isolated artifact publishing locked")
 
 
 if __name__ == "__main__":
