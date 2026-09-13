@@ -25,6 +25,7 @@ GATES = [
     [sys.executable, "tools/check_one_press_contract.py"],
     [sys.executable, "tools/check_recent_dispatch_guard.py"],
     [sys.executable, "tools/check_failover_configs.py"],
+    [sys.executable, "tools/check_buddy_provider_deferred.py"],
     [sys.executable, "tools/release_gate_77.py"],
     [sys.executable, "tools/check_toolchain_contract.py"],
     [sys.executable, "tools/check_android16_ui_readiness.py"],
