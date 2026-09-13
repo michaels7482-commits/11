@@ -1,5 +1,8 @@
 image: saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754
 
+variables:
+  SOS_VERIFY_REPRODUCIBLE: "1"
+
 stages:
   - build
 
