@@ -187,7 +187,12 @@ public class QuickHelpActivity extends Activity {
 
         currentSentAction = ACTION_SMS_SENT_BASE + "." + UUID.randomUUID();
         registerSentReceiver(currentSentAction);
-        directTarget = contact;
+        // Freeze the exact canonical endpoint selected for this dispatch into the
+        // callback snapshot. Post-dispatch failure/timeout fallbacks must never
+        // re-derive their target from the mutable/raw contact representation.
+        directTarget = new AppConfig.SupportContact(
+                contact.id, contact.name, canonicalPhone, contact.role,
+                contact.green, contact.yellow, contact.red);
         directMessage = message;
         waitingForSms = true;
 
