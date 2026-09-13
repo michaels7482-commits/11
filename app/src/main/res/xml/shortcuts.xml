@@ -7,8 +7,8 @@
         android:shortcutShortLabel="@string/shortcut_red"
         android:shortcutLongLabel="@string/shortcut_red_long">
         <intent
-            android:action="app.lomehakim.pilot.RED"
+            android:action="android.intent.action.VIEW"
             android:targetPackage="app.lomehakim.sos"
-            android:targetClass="app.lomehakim.pilot.HomeActivity" />
+            android:targetClass="app.lomehakim.pilot.LauncherActivity" />
     </shortcut>
 </shortcuts>
