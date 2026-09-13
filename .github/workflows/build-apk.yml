@@ -6,15 +6,6 @@ on:
     branches:
       - main
       - 'candidate/sos-integrated-2026-09-12'
-    paths:
-      - 'app/**'
-      - 'tools/**'
-      - 'ci/**'
-      - 'org-config/**'
-      - 'gradle/**'
-      - 'build.gradle'
-      - 'settings.gradle'
-      - '.github/workflows/build-apk.yml'
   pull_request:
     branches: [ main ]
 
