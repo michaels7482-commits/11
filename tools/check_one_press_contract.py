@@ -62,6 +62,12 @@ def main() -> None:
     require(sms_receiver, "PROCESS_RESILIENT=1", "process-resilient callback evidence marker")
     require(sms_receiver, "context.sendBroadcast(relay)", "same-package live-Activity result relay")
     require(sms_receiver, "new Intent(dispatchId)", "opaque per-dispatch relay action")
+    require(sms_receiver, "RecentDispatchGuard.clear(context);", "confirmed process-death failure clears retry guard")
+    require(sms_receiver, "RETRY_GUARD_CLEARED=1", "confirmed process-death retry evidence marker")
+    success_start = sms_receiver.index("if (resultCode == Activity.RESULT_OK)")
+    failure_start = sms_receiver.index("} else {", success_start)
+    success_branch = sms_receiver[success_start:failure_start]
+    forbid(success_branch, "RecentDispatchGuard.clear", "successful send clearing duplicate guard")
     forbid(sms_receiver, "SmsManager", "SMS sending from result receiver")
     forbid(sms_receiver, "sendTextMessage", "automatic retry from result receiver")
     forbid(sms_receiver, "contact.phone", "phone number in result receiver")
@@ -177,7 +183,7 @@ def main() -> None:
     require(main_window, 'android:exported="false"', "internal-only MainActivity")
     forbid(main_window, '<intent-filter>', "legacy external management intent filter")
 
-    print("ONE_PRESS PASS: exact private target; widget one-press; confirmed failure permits deliberate retry; uncertain timeout cannot resend direct SMS; process-resilient callback; no automatic duplicate SMS")
+    print("ONE_PRESS PASS: exact private target; widget one-press; confirmed failure permits deliberate retry; process-death confirmed failure clears only the non-sensitive retry guard; uncertain timeout cannot resend direct SMS; no automatic duplicate SMS")
 
 
 if __name__ == "__main__":
