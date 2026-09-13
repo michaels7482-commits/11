@@ -24,6 +24,7 @@ GATES = [
     [sys.executable, "tools/check_secure_store_fail_closed.py"],
     [sys.executable, "tools/check_one_press_contract.py"],
     [sys.executable, "tools/check_recent_dispatch_guard.py"],
+    [sys.executable, "tools/check_sms_receiver_evidence.py"],
     [sys.executable, "tools/check_failover_configs.py"],
     [sys.executable, "tools/check_failover_reproducibility.py"],
     [sys.executable, "tools/check_full_sha_rc_binding.py"],
