@@ -3,7 +3,7 @@
 עודכן: 13.09.2026
 
 ## מטרה
-להוציא APK/AAB אמיתיים ומאומתים של אפליקציית Android „לא מחכים לקצה”, בלי להפוך את מיכאל למנהל טכני, בלי כרטיס אשראי, בלי repo ציבורי ובלי להכריז PASS ללא ראיה.
+להוציא APK/AAB אמיתיים ומאומתים של אפליקציית Android „לא מחכים לקצה”, בלי להפוך את מיכאל למנהל הטכני, בלי כרטיס אשראי, בלי repo ציבורי ובלי להכריז PASS ללא ראיה.
 
 ## מקור אמת
 - Repo פרטי: `michaels7482-commits/11`
@@ -11,23 +11,25 @@
 - בתחילת כל סבב חובה למשוך HEAD טרי ולקרוא:
   - `docs/EXECUTION_PRIORITY.md`
   - `docs/SOS_RELEASE_TRUTH_HE.md`
-- מהם בלבד נגזר ה-BUILD TARGET/RC הקפוא החי. אין להעדיף SHA ישן מהשיחה.
+  - `docs/CODESPACES_ONE_CLICK_HE.md`
+- מהם בלבד נגזר ה-BUILD TARGET/RC הקפוא החי. אין להעדיף SHA ישן מהשיחה או מהמסמך הזה.
 
-## BUILD TARGET בזמן יצירת המסמך
-- Branch: `build/sos-rc-2026-09-13-a88ab6b`
-- SHA: `a88ab6b51f1e6c6bb11431eb0d34d2357156d8a8`
+## BUILD TARGET בזמן עדכון המסמך
+- Branch: `build/sos-rc-2026-09-13-99bf95d56a1a95f6c5ad82e30883a12221ed6084`
+- SHA: `99bf95d56a1a95f6c5ad82e30883a12221ed6084`
+
+אם Release Truth עבר ל-RC חדש יותר — החדש גובר אוטומטית.
 
 ## מצב מאומת
-- ה-RC קיים וקפוא.
-- candidate שמעליו שינה רק מסמכי מקור אמת, לא קוד אפליקציה.
-- GitHub self-hosted run על `a88ab6b` בוטל לפני הקצאת runner: `steps=null`, `logs=null`; זה INFRASTRUCTURE/RUNNER ולא CODE FAILURE.
-- אין עדיין `artifacts/sos-codespaces`.
-- אין external status של CircleCI על RC זה; אין להניח שהוא מחובר.
-- אין להכריז APK/AAB מוכנים עד שיש artifact אמיתי על exact SOURCE_COMMIT.
+- ה-RC הנוכחי הוא full-SHA immutable.
+- אין עדיין artifact מאומת על ה-RC הזה.
+- GitHub hosted/self-hosted run ללא runner/steps/logs הוא INFRASTRUCTURE/RUNNER ולא CODE FAILURE.
+- אין להכריז APK/AAB מוכנים עד שיש artifact אמיתי עם `SOURCE_COMMIT` זהה ל-BUILD TARGET החי.
 
 ## מסלול ראשון ב-WORK — Codespaces
-פתח:
-`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-a88ab6b?quickstart=1`
+השתמש בקישור החי שב-`docs/CODESPACES_ONE_CLICK_HE.md`. בזמן עדכון מסמך זה:
+
+`https://codespaces.new/michaels7482-commits/11/tree/build/sos-rc-2026-09-13-99bf95d56a1a95f6c5ad82e30883a12221ed6084?quickstart=1`
 
 אם מופיע Create codespace ללא דרישת כרטיס/תשלום:
 1. לחץ Create codespace.
@@ -35,51 +37,42 @@
 3. אל תוסיף כרטיס אשראי.
 4. אל תהפוך repo לציבורי.
 5. אל תעבור ל-paid trial/pay-as-you-go.
-6. אם נדרשת הסכמה כספית/כרטיס/שדרוג — עצור את המסלול הזה ועבור ל-failover ללא תשלום.
+6. אם נדרשת הסכמה כספית/כרטיס/שדרוג — עצור את המסלול הזה ועבור מיד ל-failover ללא תשלום.
 
-`.devcontainer/devcontainer.json` משתמש ב-image immutable:
-`saschpe/android-sdk@sha256:316f22cf82e99c5b9aff0cfd2d7d8a50105943c6a1bb208f237108174de48754`
+`.devcontainer/devcontainer.json` משתמש ב-image immutable pinned by digest. `postCreateCommand` מפעיל `bash .devcontainer/sos_build.sh`, והוא מפעיל רק את `bash ci/android_candidate_build.sh` הקנוני.
 
-ה-`postCreateCommand` מפעיל:
-`bash .devcontainer/sos_build.sh`
+Codespaces דורש `SOS_VERIFY_REPRODUCIBLE=1` באותה ריצה. אחרי PASS מותר לפרסם evidence רק לענף immutable פר-SHA:
+`artifacts/sos-codespaces-<FULL_SOURCE_SHA>`.
 
-והוא מפעיל את builder הקנוני:
-`bash ci/android_candidate_build.sh`
-
-אחרי PASS מותר לפרסם evidence רק ל-`artifacts/sos-codespaces`. אין לשנות candidate מתוך build.
+אין force-push ואין שינוי של candidate מתוך build.
 
 ## Contract של PASS
 לא לקבל „נבנה” בלי כל אלה:
-- status/BUILD_STATUS = PASS
-- `SOURCE_COMMIT.txt` שווה בדיוק ל-RC שנבנה
+- `status.txt` / BUILD_STATUS = PASS
+- `SOURCE_COMMIT.txt` = exact RC שנבנה
 - APK אמיתי ולא ריק
 - AAB אמיתי ולא ריק
+- `REPRODUCIBILITY_PASS=1`
 - SHA256 לשניהם
 - package `app.lomehakim.sos`
 - versionCode `10000`
 - versionName `1.0.0`
 - minSdk `26`
 - targetSdk `36`
-- SEND_SMS בהתאם ל-contract
-- אין READ_SMS / RECEIVE_SMS / READ_CONTACTS / INTERNET / location / microphone / CALL_PHONE
-- `aapt2` / `apksigner` / `zipalign` מתוך `build-tools/36.0.0` בדיוק
-- 16 KB zip alignment PASS
+- exact Build Tools `36.0.0`; `aapt2` / `apksigner` / `zipalign` חובה
+- 16 KB zip alignment PASS; אין best-effort
+- `ARTIFACT_VERIFICATION.json` schemaVersion 3, `buildToolsVersion=36.0.0`, `zipalign16k=PASS`, `aabSignatureState=UNSIGNED_VERIFIED`, `playUploadReady=false`
+- Candidate AAB ללא JAR signature entries תחת `META-INF` (`.SF/.RSA/.DSA/.EC`)
 - no unexpected native `.so`
 - Android lint PASS
 
-## אחרי artifact ראשון
-הרץ build שני נקי עם `SOS_VERIFY_REPRODUCIBLE=1`. אין לעבור ל-P5 claim לפני reproducibility evidence.
-
 ## P5
-אחרי שני builds תקינים:
+אחרי P4 PASS reproducible:
 - Launcher → Home
-- RTL
-- Dark Mode
-- 130% text
-- TalkBack בסיסי
-- RED מתוך Home → QuickHelp
+- Home RED → QuickHelp
 - widget → QuickHelp
 - static shortcut → Launcher/Home בלבד
+- RTL / Dark Mode / 130% text / TalkBack בסיסי
 - permission denied fallback
 - no SMS handler fallback
 - WhatsApp missing fallback
@@ -102,11 +95,12 @@
 - אין picker בזמן חירום
 - אין target substitution
 - אין WhatsApp UI automation
+- `LauncherActivity` exported boundary אינרטית בלבד
 - `HomeActivity` / `QuickHelpActivity` / `MainActivity` / `SmsSentReceiver` הם `exported=false`
-- `LauncherActivity` היא exported boundary אינרטית בלבד
 - static shortcut אינו מפעיל SOS ישירות
+- RecentDispatchGuard fail-closed; recreation/process death אינם גורמים SMS כפול
+- `makePrimary` / `removeContact` / clear / target changes transactional; כשל שמירה מחזיר מצב קודם וה-UI מודיע שהשינוי לא נשמר
 - SecureStore fail-closed
-- recreation/process death אינם גורמים SMS כפול
 - confirmed SMS failure יכול לנקות רק retry guard לא-רגיש; לעולם לא auto-retry
 
 ## Failover אם Codespaces חסום
@@ -119,15 +113,15 @@
 7. Buddy רק אם provider gate הקנוני מתיר
 8. ספק חינמי/private/no-card אחר שעומד ב-contract
 
-כל ספק חייב private repo + exact RC/SHA checkout + `ci/android_candidate_build.sh` + ללא החלשת gates + ללא secrets ל-candidate + ללא תשלום + ללא public repo.
+כל ספק פעיל חייב exact RC/SHA checkout + `SOS_VERIFY_REPRODUCIBLE=1` + `ci/android_candidate_build.sh` + ללא החלשת gates + ללא release secrets + ללא תשלום + ללא public repo.
 
 ## NO-STANDBY
 אם ספק חסום — עבור מיד לספק הבא או בצע עבודה ממשית שמקדמת APK/Release. אין לסיים רק ב„מחכה”.
 
 ## Google Play
 - signed release נפרד מ-candidate.
-- signed release רק דרך `ci/android_signed_release.sh` + protected `production-release` environment.
-- candidate AAB הוא `UNSIGNED_TEST` בלבד.
+- signed release רק דרך `ci/android_signed_release.sh` והמסלול המוגן.
+- candidate AAB הוא `UNSIGNED_TEST` בלבד ואינו Play upload candidate.
 - SEND_SMS רק use case הרשמי `Physical safety/emergency alerts to send SMS`.
 - אם Play דוחה — אין עקיפה; prepared-SMS Play-safe fallback.
 
