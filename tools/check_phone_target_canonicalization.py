@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HELPER = ROOT / "app/src/main/java/app/lomehakim/pilot/PhoneTargetCanonicalizer.java"
 QUICK = ROOT / "app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java"
 SETUP = ROOT / "app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java"
+CONFIG = ROOT / "app/src/main/java/app/lomehakim/pilot/AppConfig.java"
 
 
 def fail(message: str) -> None:
@@ -19,12 +20,13 @@ def require(condition: bool, message: str) -> None:
 
 
 def main() -> None:
-    for path in (HELPER, QUICK, SETUP):
+    for path in (HELPER, QUICK, SETUP, CONFIG):
         require(path.is_file(), f"missing {path}")
 
     helper = HELPER.read_text(encoding="utf-8")
     quick = QUICK.read_text(encoding="utf-8")
     setup = SETUP.read_text(encoding="utf-8")
+    config = CONFIG.read_text(encoding="utf-8")
 
     require('static String canonicalize(String raw)' in helper,
             "canonicalizer entrypoint missing")
@@ -54,6 +56,24 @@ def main() -> None:
             "ambiguous foreign/local bare numbers must fail closed")
     require('static String whatsAppDigits(String raw)' in helper,
             "WhatsApp must derive from the same canonical endpoint")
+
+    # Model-level routing is the final calm-time boundary: an old/legacy contact may
+    # remain stored for editing, but an ambiguous number must never be returned as RED
+    # or retained as an active one-tap target.
+    require('private boolean emergencyTargetReady(SupportContact contact)' in config,
+            "model emergency-target readiness helper missing")
+    require('PhoneTargetCanonicalizer.canonicalize(contact.phone)' in config,
+            "model readiness must reuse the canonicalizer")
+    require('SupportContact redSelected = selected != null && selected.red ? selected : null;' in config,
+            "one-tap lookup must preserve explicit RED check")
+    require('return emergencyTargetReady(redSelected) ? redSelected : null;' in config,
+            "one-tap lookup must reject ambiguous persisted targets")
+    require('if (c == null || !c.red || !emergencyTargetReady(c)) return false;' in config,
+            "one-tap persistence must reject ambiguous targets")
+    require('if (level == MainActivity.Level.RED && !emergencyTargetReady(c)) continue;' in config,
+            "RED routing list must filter ambiguous targets")
+    require('if (c.oneTapContact() == null) c.oneTapContactId = "";' in config,
+            "load must clear no-longer-ready one-tap target without guessing replacement")
 
     # Calm-time setup must prove the exact same target is usable before persisting
     # one-tap. Never tell the user SOS is active and discover ambiguity only in crisis.
@@ -132,7 +152,7 @@ def main() -> None:
     require('"972" + d.substring(1)' not in quick,
             "QuickHelp must not keep a second country-normalization implementation")
 
-    print("PHONE TARGET CANONICALIZATION PASS: calm setup rejects ambiguous targets; extension/pause syntax fails closed; one canonical endpoint is frozen and reused by all emergency fallbacks")
+    print("PHONE TARGET CANONICALIZATION PASS: model RED routing and calm setup reject ambiguous targets; extension/pause syntax fails closed; one canonical endpoint is frozen through every emergency fallback")
 
 
 if __name__ == "__main__":
