@@ -70,6 +70,18 @@ latest_build_tool() {
 step "Exact provider checkout"
 bash ci/assert_provider_checkout.sh
 
+step "Host architecture"
+HOST_OS="$(uname -s 2>/dev/null || echo unknown)"
+HOST_ARCH="$(uname -m 2>/dev/null || echo unknown)"
+echo "host_os=$HOST_OS"
+echo "host_arch=$HOST_ARCH"
+case "$HOST_OS:$HOST_ARCH" in
+  Linux:aarch64|Linux:arm64)
+    echo "BUILD_TOOLCHAIN_FAIL: Linux ARM64 is not an approved SOS Android build host; Android Build Tools 36 host binaries (including aapt2) are incompatible here. Use Linux x86_64 or a supported macOS Android builder." >&2
+    exit 30
+    ;;
+esac
+
 step "Environment"
 command -v bash >/dev/null
 command -v python3 >/dev/null
