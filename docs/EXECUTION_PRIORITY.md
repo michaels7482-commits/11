@@ -7,11 +7,12 @@
 ## P0 — SOURCE OF TRUTH / RECONCILIATION
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-54fbf2ed8c40966bf948ff4d67155933016d7fb9` / `54fbf2ed8c40966bf948ff4d67155933016d7fb9`.
+- BUILD TARGET קפוא נוכחי: `build/sos-rc-2026-09-13-bded12e6c65b1ad3b22dcd004d4a78ca026e28c7` / `bded12e6c65b1ad3b22dcd004d4a78ca026e28c7`.
 - זהו full-SHA immutable RC.
 - למשוך HEAD/refs טריים לפני שינוי, בדיקה או build.
 - כל evidence חייב exact SHA.
 - RC קפוא אינו זז; סיכון מוצר/אבטחה/פרובננס מהותי → invalidate → fix candidate → RC חדש.
+- RC `54fbf2ed...` הוחלף כי ה-candidate השלים runtime safety מהותי: endpoint קנוני נגזר לפני duplicate-guard persistence ונשמר בכל fallback; explicit resend אינו פותח פער לא-מוגן; וכשל synchronous clear אינו מדווח עוד כ-retry armed. `check_recent_dispatch_guard.py` נועל סדר פעולות וראיות אלה.
 - RC `7a23c0b1...` הוחלף כי direct SMS ו-WhatsApp לא היו קשורים לאותו endpoint קנוני: SMS השתמש במספר השמור ו-WhatsApp הפעיל normalization נפרד. ה-RC הנוכחי בוחר `canonicalPhone` אחד לפני duplicate-guard persistence ומשתמש בו ב-direct SMS, prepared SMS, WhatsApp והחייגן. מספר ישראלי מקומי 9–10 ספרות מומר ל-`+972`; international חייב `+`/`00`; bare ambiguous ו-international zero-prefix נכשלים-סגור. `check_phone_target_canonicalization.py` ו-`check_one_press_contract.py` נועלים זאת.
 - RC `e8edab9c...` הוחלף לאחר הוספת GitHub-hosted P4 frozen-RC workflow וה-gate שלו ל-preflight. ה-workflow דורש same-run reproducibility, frozen-RC mode, JDK17, immutable action SHAs, canonical build ו-exact-SHA evidence. גם על RC הנוכחי hosted job הופעל אך הסתיים לפני runner עם `steps=null` ו-`logs=null`; Infrastructure/Quota בלבד.
 - RC `095ea869...` הוחלף כי active failovers עדיין יכלו לבנות moving candidate ולבזבז free minutes/ליצור artifacts שאינם Build Target. ה-RC הבא חייב `SOS_REQUIRE_FROZEN_RC=1` בשער הקנוני ובכל P4 provider פעיל, מסיר candidate triggers מספקים פעילים, ומחייב Semaphore full-SHA RC regex. Codespaces frozen-RC-only. שני gates נועלים זאת.
