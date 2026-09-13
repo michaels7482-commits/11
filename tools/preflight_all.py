@@ -13,6 +13,7 @@ GATES = [
     [sys.executable, "tools/check_theme_config.py"],
     [sys.executable, "tools/check_focused_home.py"],
     [sys.executable, "tools/check_widget_contract.py"],
+    [sys.executable, "tools/check_entrypoint_security.py"],
     [sys.executable, "tools/check_operator_editability.py"],
     [sys.executable, "tools/check_store_listing.py"],
     [sys.executable, "tools/check_policy_consistency.py"],
