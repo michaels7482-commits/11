@@ -15,5 +15,6 @@ blocks:
         - name: APK + AAB + evidence
           commands:
             - checkout
+            - bash ci/assert_provider_checkout.sh
             - bash ci/android_candidate_build.sh
             - artifact push workflow dist/ci
