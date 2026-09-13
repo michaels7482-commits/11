@@ -6,6 +6,7 @@ stages:
 android_candidate:
   stage: build
   script:
+    - bash ci/assert_provider_checkout.sh
     - bash ci/android_candidate_build.sh
   artifacts:
     when: always
@@ -14,4 +15,5 @@ android_candidate:
       - dist/ci/
   rules:
     - if: '$CI_COMMIT_BRANCH == "candidate/sos-integrated-2026-09-12"'
+    - if: '$CI_COMMIT_BRANCH =~ /^build\/sos-rc-/'
     - if: '$CI_PIPELINE_SOURCE == "web"'
