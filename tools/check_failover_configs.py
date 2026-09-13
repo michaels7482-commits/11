@@ -28,6 +28,7 @@ def main() -> None:
     checkout_assert = (ROOT / "ci/assert_provider_checkout.sh").read_text(encoding="utf-8")
     candidate_build = (ROOT / "ci/android_candidate_build.sh").read_text(encoding="utf-8")
     local_ci = (ROOT / "tools/local_ci.ps1").read_text(encoding="utf-8")
+    gradle_bootstrap = (ROOT / "tools/setup_gradle_8_13.ps1").read_text(encoding="utf-8")
     self_hosted = (ROOT / ".github/workflows/verify-self-hosted.yml").read_text(encoding="utf-8")
     artifact_verifier = (ROOT / "tools/verify_android_candidate_artifacts.py").read_text(encoding="utf-8")
     gradle = (ROOT / "app/build.gradle").read_text(encoding="utf-8")
@@ -48,6 +49,16 @@ def main() -> None:
     require(local_ci, "ci/assert_provider_checkout.sh", "zero-cost exact checkout assertion")
     require(local_ci, ":app:assembleDebug :app:bundleRelease", "zero-cost APK+AAB build pair")
     require(local_ci, ":app:lintDebug :app:lintRelease", "zero-cost debug+release lint")
+
+    # Gradle is not a manual prerequisite on the zero-cost Windows runner. If 8.13 is
+    # absent/wrong, local CI must invoke the repository-owned checksum-verified bootstrap.
+    require(local_ci, "function Ensure-Gradle813", "zero-cost Gradle auto-bootstrap helper")
+    require(local_ci, "tools\\setup_gradle_8_13.ps1", "zero-cost verified Gradle bootstrap delegation")
+    require(local_ci, "Ensure-Gradle813", "zero-cost Gradle bootstrap invocation")
+    require(gradle_bootstrap, "$Version = '8.13'", "Gradle bootstrap exact version")
+    require(gradle_bootstrap, "$ExpectedSha256 = '20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78'", "Gradle bootstrap official checksum")
+    require(gradle_bootstrap, "Gradle archive SHA-256 mismatch", "Gradle bootstrap fail-closed checksum rejection")
+
     for invariant in (
         "EXPECTED_APP_ID",
         "EXPECTED_VERSION_CODE",
@@ -139,7 +150,7 @@ def main() -> None:
             if token in lowered:
                 fail(f"{name}: duplicated build logic detected: {token}")
 
-    print("FAILOVER CONFIG PASS: external providers share canonical build; candidate auto-queues on trusted zero-cost self-hosted runner; local/self-hosted shares exact-source preflight + APK/AAB verifier; detached/dirty/signing boundaries fail closed")
+    print("FAILOVER CONFIG PASS: external providers share canonical build; candidate auto-queues on trusted zero-cost self-hosted runner; verified Gradle 8.13 self-bootstraps; local/self-hosted shares exact-source preflight + APK/AAB verifier; detached/dirty/signing boundaries fail closed")
 
 
 if __name__ == "__main__":
