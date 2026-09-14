@@ -128,7 +128,12 @@ if not "!PRE_RC!"=="0" (
   exit /b !PRE_RC!
 )
 
-echo [7/8] Running canonical exact-RC P4 path...
+set "SOS_PREFLIGHT_VALIDATED=1"
+set "SOS_PREFLIGHT_RC_REF=!RC_REF!"
+set "SOS_PREFLIGHT_RC_SHA=!RC_SHA!"
+set "SOS_PREFLIGHT_RC_TREE=!RC_TREE!"
+
+echo [7/8] Running canonical exact-RC P4 path with same-run preflight reuse...
 call "%REPO%\SOS_FINISH_NOW.cmd"
 set "RC=%ERRORLEVEL%"
 if not "!RC!"=="0" (
