@@ -10,7 +10,7 @@ set "CODESPACES_BASE=https://codespaces.new/michaels7482-commits/11/tree/"
 
 echo =================================================
 echo SOS RAMZOR - START HERE
-echo One click: fresh truth ^> source checkpoint ^> independent verify ^> local P4 ^> private Codespaces failover
+echo One click: dual-SoT truth ^> source checkpoint ^> independent verify ^> local P4 ^> private Codespaces failover
 echo =================================================
 echo.
 
@@ -61,13 +61,14 @@ if errorlevel 1 exit /b 14
 git -C "%REPO%" clean -ffd
 if errorlevel 1 exit /b 15
 
-set "TRUTH_FILE=%REPO%\docs\EXECUTION_PRIORITY.md"
-for /f "usebackq tokens=1,2 delims=|" %%A in (`powershell.exe -NoProfile -Command "$t=Get-Content -Raw -LiteralPath '%TRUTH_FILE%'; $m=[regex]::Match($t,'(build/sos-rc-[0-9-]+-([0-9a-f]{40}))'); if(-not $m.Success){exit 2}; Write-Output ($m.Groups[1].Value+'|'+$m.Groups[2].Value)"`) do (
+set "TRUTH_A=%REPO%\docs\EXECUTION_PRIORITY.md"
+set "TRUTH_B=%REPO%\docs\SOS_RELEASE_TRUTH_HE.md"
+for /f "usebackq tokens=1,2 delims=|" %%A in (`powershell.exe -NoProfile -Command "$a=Get-Content -Raw -LiteralPath '%TRUTH_A%'; $b=Get-Content -Raw -LiteralPath '%TRUTH_B%'; $ma=[regex]::Match($a,'(build/sos-rc-[0-9-]+-([0-9a-f]{40}))'); $mb=[regex]::Match($b,'(build/sos-rc-[0-9-]+-([0-9a-f]{40}))'); if(-not $ma.Success -or -not $mb.Success){exit 2}; if($ma.Groups[1].Value -ne $mb.Groups[1].Value -or $ma.Groups[2].Value -ne $mb.Groups[2].Value){exit 3}; Write-Output ($ma.Groups[1].Value+'|'+$ma.Groups[2].Value)"`) do (
   set "RC_REF=%%A"
   set "RC_SHA=%%B"
 )
 if not defined RC_REF (
-  echo Unable to resolve live frozen RC from EXECUTION_PRIORITY.md.
+  echo Unable to resolve one agreed frozen RC from both canonical truth files.
   exit /b 16
 )
 if not defined RC_SHA exit /b 16
