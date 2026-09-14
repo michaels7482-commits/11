@@ -1,6 +1,6 @@
 # SOS — סדר ביצוע קנוני עד Android APK/AAB מאומתים
 
-עודכן: 13.09.2026
+עודכן: 14.09.2026
 
 המטרה: להגיע מהר ככל האפשר ל-APK/AAB מקצועיים ומאומתים, בלי להקריב בטיחות, פרטיות, נגישות או provenance. היסטוריית החלטות נשמרת ב-Git; המסמך הזה מתאר רק את סדר העבודה החי.
 
@@ -13,7 +13,7 @@
 - `docs/SOS_RELEASE_TRUTH_HE.md` חייב להצביע לאותו RC בדיוק.
 - לפני כל שינוי/build: fresh fetch של candidate, Release Truth וה-RC ref.
 - RC קפוא אינו זז. סיכון מהותי → fix candidate → RC חדש.
-- docs-only commits אחרי RC אינם מחייבים RC חדש אם runtime/build contract לא השתנה.
+- docs-only/CI-only commits אחרי RC אינם מחייבים RC חדש אם runtime/build contract לא השתנה.
 - controller חיצוני רשאי להתקדם ללא RC חדש רק כשהוא fresh-resolves את מסמכי האמת ובונה את ה-RC הקפוא ב-detached worktree; אסור לו לבנות את ה-candidate עצמו.
 - `fc8f1018...` הוחלף לאחר Red-Team של false-success UI + gate drift: רק WhatsApp/Business מותקנים נספרים כהצלחת handoff אוטומטי; browser/handler נשאר fallback user-mediated; SMS success אינו טוען ש-WhatsApp פתוח אם הוא לא נפתח; ו-gate ה-one-press אוסר ניקוי duplicate guard ב-`SmsSentReceiver` ודורש `GUARD_RETAINED=1`.
 - `1fafe8b1...` הוחלף כי wall-clock-free reboot guard השתמש ב-grace של 5 דקות. ה-RC הבא הגביל reboot grace לאותו חלון 45 שניות של guard רגיל כדי לא לפגוע ב-one-press לאורך דקות אחרי reboot.
@@ -82,8 +82,10 @@ PASS דורש exact same SHA + same-run reproducibility + APK + AAB + lint + bui
 
 - אין עדיין APK/AAB מאומתים ל-RC הנוכחי.
 - GitHub-hosted על exact SHA `2f7488a33ceea6a96c7137765b267ee82b5de3b7` הסתיים לפני runner/steps/logs (`runner_id=0`, `steps=[]`) ולכן מסווג Infrastructure/Quota בלבד, לא code failure.
-- self-hosted P4 controller תוקן: המסלול הישן שבנה candidate דרך `tools/local_ci.ps1` נפסל; המסלול החדש fresh-resolves את ה-RC, מפעיל `tools/local_p4_windows.ps1` ואת `ci/android_candidate_build.sh`, ודורש artifact immutable עם PASS/reproducibility/schema 3/build log. הריצה `34768817570` נוצרה אך עדיין queued ללא runner/steps ולכן אינה execution evidence.
-- אין לבצע retry עיוור של אותו hosted path.
+- self-hosted Windows controller fresh-resolves את ה-RC, מפעיל `tools/local_p4_windows.ps1` ואת `ci/android_candidate_build.sh`, ודורש artifact immutable עם PASS/reproducibility/schema 3/build log. `runner_id=null` + `steps=[]` פירושו runner offline/unallocated, לא code failure.
+- `runs-on` של ה-controller נשאר `[self-hosted, Windows, X64]`; custom label אינו תנאי לקבלת העבודה.
+- אין לבצע retry עיוור של queued path ואין לשנות workflow שוב בלי execution evidence חדש.
+- מסלול הסיום הראשי הוא local direct P4 דרך `SOS_FINISH_NOW.cmd`; הוא מנסה להעלות את runner כ-best-effort, אך תמיד ממשיך ל-local P4 ישיר גם אם Actions נשאר queued.
 
 ### Value Gate לפני כל זרוע חדשה
 
@@ -91,20 +93,23 @@ PASS דורש exact same SHA + same-run reproducibility + APK + AAB + lint + bui
 
 ### סדר failover פעיל
 
-1. Codespaces — exact frozen RC, same-run reproducibility, immutable artifact branch.
-2. CircleCI.
-3. Buildkite — מסלול Free/no-card מאומת; hosted Linux כולל Docker, וה-config הקנוני כבר קיים.
-4. Codemagic — config קיים למסלול האישי החינמי; כפוף למכסה החיה.
-5. Appcircle — CONDITIONAL: adapter קיים; authorization נדרש ומגבלת build time מחייבת fail-fast אם אינה מספיקה.
-6. Local Windows P4 / GitHub self-hosted Windows controller — כאשר worker עם Android Studio SDK זמין; build מן ה-RC הקפוא בלבד ו-artifact ניתן לאחזור.
-7. provider חינמי/private/no-card/non-PAYG אחר שעומד באותו contract.
+1. `SOS_FINISH_NOW.cmd` — מסלול ראשי: best-effort runner start ואז Local Windows P4 ישיר על exact frozen RC, בלי תלות ב-Actions.
+2. `SOS_BUILD_LOCAL_WINDOWS.cmd` / `tools/local_p4_windows.ps1` — direct local P4 fallback, exact frozen RC + same-run reproducibility + local evidence.
+3. GitHub self-hosted Windows controller — ערוץ מקביל ל-artifact retrievable כאשר runner Online; אינו חסם למסלול 1/2.
+4. Codespaces — exact frozen RC, same-run reproducibility, immutable artifact branch.
+5. CircleCI.
+6. Buildkite — מסלול Free/no-card מאומת; hosted Linux כולל Docker, וה-config הקנוני כבר קיים.
+7. Codemagic — config קיים למסלול האישי החינמי; כפוף למכסה החיה.
+8. Appcircle — CONDITIONAL: adapter קיים; authorization נדרש ומגבלת build time מחייבת fail-fast אם אינה מספיקה.
+9. provider חינמי/private/no-card/non-PAYG אחר שעומד באותו contract.
 
 Semaphore עובר ל-DEFER תחת NO-PAYG: המודל הרשמי הנוכחי כולל free credits אך cloud usage ממשיך pay-as-you-go מעבר להם. אין לנסות שוב אלא אם התנאים הרשמיים משתנים למסלול strictly-free עם hard billing block. Buddy נשאר DEFER עד שה-provider gate מתיר. GitLab direct private-GitHub external אינו Free active path. Floot/Replit אינם קנוניים אם הם דורשים wrapper/rewrite. ARM64 cloud script הוא diagnostic בלבד ואינו P4.
 
 ### Local Windows P4
 
-- launcher: `SOS_BUILD_LOCAL_WINDOWS.cmd`
-- runner: `tools/local_p4_windows.ps1`
+- launcher ראשי: `SOS_FINISH_NOW.cmd` — best-effort `tools/start_sos_ci.ps1`, ואז direct `SOS_BUILD_LOCAL_WINDOWS.cmd` גם אם runner לא עלה;
+- launcher ישיר: `SOS_BUILD_LOCAL_WINDOWS.cmd`;
+- runner: `tools/local_p4_windows.ps1`;
 - source truth נקרא מ-fresh-fetched candidate commit, לא מה-checkout המקומי הישן;
 - remote RC מאומת לפני build;
 - detached exact-SHA worktree זמני;
