@@ -5,6 +5,11 @@ project_type: android
 workflows:
   sos_exact_rc_p4:
     description: Build the immutable canonical SOS RC and export independently verifiable P4 evidence. The mutable controller checkout is never the product build target.
+    triggers:
+      push:
+      - branch: candidate/sos-integrated-2026-09-12
+        commit_message:
+          pattern: "ci: trigger Bitrise exact-RC P4*"
     steps:
     - git-clone@8: {}
     - script@1:
