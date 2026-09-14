@@ -1,0 +1,27 @@
+format_version: '23'
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: android
+
+workflows:
+  sos_exact_rc_p4:
+    description: Build the immutable canonical SOS RC and export independently verifiable P4 evidence. The mutable controller checkout is never the product build target.
+    steps:
+    - git-clone@8: {}
+    - script@1:
+        title: Build immutable canonical SOS RC
+        timeout: 5400
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            bash ci/external_exact_rc_bootstrap.sh
+            python3 -m zipfile -c "$BITRISE_SOURCE_DIR/SOS_EXACT_RC_EVIDENCE.zip" "$BITRISE_SOURCE_DIR/dist/external-ci"
+            test -s "$BITRISE_SOURCE_DIR/SOS_EXACT_RC_EVIDENCE.zip"
+    - deploy-to-bitrise-io@2:
+        inputs:
+        - deploy_path: $BITRISE_SOURCE_DIR/SOS_EXACT_RC_EVIDENCE.zip
+        - is_compress: 'false'
+
+meta:
+  bitrise.io:
+    machine_type_id: standard
