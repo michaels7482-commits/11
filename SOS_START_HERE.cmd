@@ -10,7 +10,7 @@ set "CODESPACES_BASE=https://codespaces.new/michaels7482-commits/11/tree/"
 
 echo =================================================
 echo SOS RAMZOR - START HERE
-echo One click: fresh truth ^> exact-source checkpoint ^> local P4 ^> private Codespaces failover
+echo One click: fresh truth ^> source checkpoint ^> independent verify ^> local P4 ^> private Codespaces failover
 echo =================================================
 echo.
 
@@ -23,7 +23,7 @@ if errorlevel 1 (
     pause
     exit /b 10
   )
-  echo [0/5] Installing Git for Windows...
+  echo [0/6] Installing Git for Windows...
   winget install --id Git.Git --exact --accept-source-agreements --accept-package-agreements --silent
   if errorlevel 1 (
     echo Git installation failed.
@@ -34,7 +34,7 @@ if errorlevel 1 (
 )
 
 if not exist "%REPO%\.git" (
-  echo [1/5] Cloning the private SOS repository...
+  echo [1/6] Cloning the private SOS repository...
   if exist "%REPO%" rmdir /s /q "%REPO%"
   git clone --branch "%BRANCH%" --single-branch "%REMOTE%" "%REPO%"
   if errorlevel 1 (
@@ -44,10 +44,10 @@ if not exist "%REPO%\.git" (
     exit /b 11
   )
 ) else (
-  echo [1/5] Existing private SOS repository found.
+  echo [1/6] Existing private SOS repository found.
 )
 
-echo [2/5] Refreshing canonical candidate and resolving live frozen RC...
+echo [2/6] Refreshing canonical candidate and resolving live frozen RC...
 git -C "%REPO%" remote set-url origin "%REMOTE%"
 git -C "%REPO%" fetch --prune origin "%BRANCH%"
 if errorlevel 1 (
@@ -87,7 +87,7 @@ if /I not "!FETCHED_RC_SHA!"=="!RC_SHA!" (
   exit /b 18
 )
 
-echo [3/5] Self-healing local P4 prerequisites...
+echo [3/6] Self-healing local P4 prerequisites...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\ensure_local_p4_prereqs.ps1"
 set "PRE_RC=%ERRORLEVEL%"
 if not "%PRE_RC%"=="0" (
@@ -98,12 +98,13 @@ if not "%PRE_RC%"=="0" (
   exit /b %PRE_RC%
 )
 
-echo [4/5] Creating verified exact-RC source checkpoint...
 set "SNAPSHOT_DIR=%USERPROFILE%\LO_MEHAKIM_SOS_OUTPUT\source-!RC_SHA!"
 if not exist "!SNAPSHOT_DIR!" mkdir "!SNAPSHOT_DIR!"
 set "PY_CMD=python"
 python -c "import sys;raise SystemExit(0 if sys.version_info.major==3 else 1)" >nul 2>nul
 if errorlevel 1 set "PY_CMD=py -3"
+
+echo [4/6] Creating verified exact-RC source checkpoint...
 %PY_CMD% "%REPO%\tools\make_verified_source_zip.py" --source-sha "!RC_SHA!" --output-dir "!SNAPSHOT_DIR!"
 set "SNAP_RC=%ERRORLEVEL%"
 if not "!SNAP_RC!"=="0" (
@@ -111,7 +112,15 @@ if not "!SNAP_RC!"=="0" (
   exit /b !SNAP_RC!
 )
 
-echo [5/5] Running canonical exact-RC finish path...
+echo [5/6] Independently validating source checkpoint...
+%PY_CMD% "%REPO%\tools\verify_source_snapshot.py" --bundle-dir "!SNAPSHOT_DIR!" --expected-source-sha "!RC_SHA!"
+set "VERIFY_RC=%ERRORLEVEL%"
+if not "!VERIFY_RC!"=="0" (
+  echo Independent source checkpoint verification failed. No build will proceed.
+  exit /b !VERIFY_RC!
+)
+
+echo [6/6] Running canonical exact-RC finish path...
 call "%REPO%\SOS_FINISH_NOW.cmd"
 set "RC=%ERRORLEVEL%"
 
