@@ -1,34 +1,32 @@
 workflows:
-  sos-android-candidate:
-    name: SOS Android reproducible frozen RC
+  sos-exact-rc-external:
+    name: SOS exact frozen RC reproducible P4
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
+      xcode: 26.0
+      java: 17
       vars:
         SOS_VERIFY_REPRODUCIBLE: "1"
         SOS_REQUIRE_FROZEN_RC: "1"
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: 'build/sos-rc-*'
-          include: true
-          source: true
-      cancel_previous_builds: true
     cache:
       cache_paths:
         - $HOME/.gradle/caches
         - $HOME/.gradle/wrapper
         - $HOME/.cache/sos-gradle
     scripts:
-      - name: Set Android SDK location
+      - name: Verify Codemagic Android image contract
         script: |
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
-      - name: Verify exact frozen RC checkout
+          set -euo pipefail
+          test -n "$ANDROID_SDK_ROOT"
+          test -f "$ANDROID_SDK_ROOT/platforms/android-36/android.jar"
+          test -x "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt2"
+          test -x "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner"
+          test -x "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign"
+          java -version
+          python3 --version
+      - name: Build immutable canonical SOS RC
         script: |
-          bash ci/assert_provider_checkout.sh
-      - name: Build exact reproducible SOS frozen RC
-        script: |
-          bash ci/android_candidate_build.sh
+          bash ci/external_exact_rc_bootstrap.sh
     artifacts:
-      - dist/ci/*
+      - dist/external-ci/*
