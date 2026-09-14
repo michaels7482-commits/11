@@ -1,5 +1,5 @@
 version: v1.0
-name: SOS Android failover
+name: SOS exact frozen RC failover
 agent:
   machine:
     type: e1-standard-2
@@ -8,17 +8,14 @@ agent:
     - name: main
       image: ghcr.io/redmadrobot/android/android-sdk:36-ndk-26.2.11394342-20260805@sha256:5ba2f1b929d3792784c451ccf05ad48bcd2662d05110ef557d693148e570c6f7
 blocks:
-  - name: Android reproducible frozen RC
+  - name: Exact RC reproducible P4
     dependencies: []
     run:
-      when: "branch =~ '^build/sos-rc-.*-[0-9a-f]{40}$'"
+      when: "branch =~ '^candidate/sos-integrated-2026-09-12$'"
     task:
       jobs:
-        - name: APK + AAB + reproducibility + evidence
+        - name: Build immutable canonical SOS RC
           commands:
             - checkout
-            - export SOS_VERIFY_REPRODUCIBLE=1
-            - export SOS_REQUIRE_FROZEN_RC=1
-            - bash ci/assert_provider_checkout.sh
-            - bash ci/android_candidate_build.sh
-            - artifact push workflow dist/ci
+            - bash ci/external_exact_rc_bootstrap.sh
+            - artifact push workflow dist/external-ci
