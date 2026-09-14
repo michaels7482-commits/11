@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -uo pipefail
+set -euo pipefail
 
 # Diagnostic publication only. This helper must never create promotion-eligible
 # evidence and must never mutate the frozen product RC or controller branch.
