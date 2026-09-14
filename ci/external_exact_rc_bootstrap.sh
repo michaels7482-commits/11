@@ -6,6 +6,7 @@ set -euo pipefail
 # verifies the immutable remote RC, creates a detached exact-RC worktree and
 # runs the canonical build script from that RC. Evidence is copied to the
 # controller workspace only so the external CI provider can collect artifacts.
+# Keep this compatible with macOS system Bash 3.2 as well as modern Linux Bash.
 
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
@@ -25,7 +26,7 @@ done
 [ -s "$TRUTH_A" ] || fail "missing truth file: $TRUTH_A"
 [ -s "$TRUTH_B" ] || fail "missing truth file: $TRUTH_B"
 
-readarray -t RC_DATA < <(python3 - "$TRUTH_A" "$TRUTH_B" <<'PY'
+RC_OUTPUT="$(python3 - "$TRUTH_A" "$TRUTH_B" <<'PY'
 import re, sys
 vals=[]
 for p in sys.argv[1:]:
@@ -39,13 +40,16 @@ if vals[0] != vals[1]:
 print(vals[0][0])
 print(vals[0][1])
 PY
-)
-[ "${#RC_DATA[@]}" -eq 2 ] || fail "dual-SoT RC resolution failed"
-RC_REF="${RC_DATA[0]}"
-RC_SHA="${RC_DATA[1]}"
+)" || fail "dual-SoT RC resolution failed"
+RC_REF="$(printf '%s\n' "$RC_OUTPUT" | sed -n '1p')"
+RC_SHA="$(printf '%s\n' "$RC_OUTPUT" | sed -n '2p')"
+[ -n "$RC_REF" ] && [ -n "$RC_SHA" ] || fail "dual-SoT RC output incomplete"
 [[ "$RC_REF" =~ ^build/sos-rc-[0-9-]+-[0-9a-f]{40}$ ]] || fail "invalid RC ref"
 [[ "$RC_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "invalid RC SHA"
-[[ "$RC_REF" == *"$RC_SHA" ]] || fail "RC ref is not full-SHA bound"
+case "$RC_REF" in
+  *"$RC_SHA") ;;
+  *) fail "RC ref is not full-SHA bound" ;;
+esac
 
 # Current frozen target has an independently established root tree. Keep this
 # extra invariant fail-closed; update controller-only orchestration when the
@@ -59,7 +63,7 @@ FETCHED_SHA="$(git rev-parse FETCH_HEAD)"
 [ "$FETCHED_SHA" = "$RC_SHA" ] || fail "fetched SHA mismatch: $FETCHED_SHA != $RC_SHA"
 REMOTE_LINE="$(git ls-remote --heads origin "refs/heads/$RC_REF")"
 [ -n "$REMOTE_LINE" ] || fail "remote frozen RC ref not found"
-REMOTE_SHA="${REMOTE_LINE%%[[:space:]]*}"
+REMOTE_SHA="$(printf '%s\n' "$REMOTE_LINE" | awk '{print $1}')"
 [ "$REMOTE_SHA" = "$RC_SHA" ] || fail "remote SHA mismatch: $REMOTE_SHA != $RC_SHA"
 RC_TREE="$(git rev-parse "${RC_SHA}^{tree}")"
 [ "$RC_TREE" = "$EXPECTED_RC_TREE" ] || fail "root tree mismatch: $RC_TREE != $EXPECTED_RC_TREE"
@@ -78,7 +82,7 @@ trap cleanup EXIT
 
 git worktree add --detach "$WT" "$RC_SHA" >/dev/null
 [ "$(git -C "$WT" rev-parse HEAD)" = "$RC_SHA" ] || fail "detached worktree SHA mismatch"
-[ "$(git -C "$WT" rev-parse HEAD^{tree})" = "$RC_TREE" ] || fail "detached worktree tree mismatch"
+[ "$(git -C "$WT" rev-parse 'HEAD^{tree}')" = "$RC_TREE" ] || fail "detached worktree tree mismatch"
 [ -z "$(git -C "$WT" status --porcelain=v1 --untracked-files=all)" ] || fail "detached worktree is dirty"
 
 export SOS_VERIFY_REPRODUCIBLE=1
