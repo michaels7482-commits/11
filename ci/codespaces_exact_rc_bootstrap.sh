@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
+CONTROLLER_HEAD="$(git rev-parse HEAD)"
 OUT_ROOT="${HOME}/LO_MEHAKIM_SOS_OUTPUT"
 LOG_ROOT="${OUT_ROOT}/codespaces-bootstrap"
 mkdir -p "$LOG_ROOT"
@@ -26,7 +27,7 @@ need unzip
 need java
 
 echo "===== SOS Codespaces autonomous exact-RC bootstrap ====="
-echo "controller_head=$(git rev-parse HEAD)"
+echo "controller_head=$CONTROLLER_HEAD"
 echo "workspace=$ROOT"
 java -version
 python3 --version
@@ -81,18 +82,29 @@ git worktree add --detach "$WT" "$RC_SHA"
 OUT="$OUT_ROOT/$RC_SHA"
 mkdir -p "$OUT"
 STATUS="$OUT/CODESPACES_BOOTSTRAP_STATUS.txt"
+DIST="$WT/dist/ci"
 cleanup() {
   code=$?
   set +e
-  git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1 || true
   {
-    echo "controller_head=$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
+    echo "controller_head=$CONTROLLER_HEAD"
     echo "source_ref=$RC_REF"
     echo "source_sha=$RC_SHA"
     echo "root_tree=$RC_TREE"
     echo "exit_code=$code"
     if [ "$code" -eq 0 ]; then echo "result=PASS"; else echo "result=FAIL"; fi
   } > "$STATUS"
+
+  if [ "$code" -ne 0 ]; then
+    # Failure publication is diagnostic only. It never contains partial APK/AAB,
+    # never promotes P4, and failure to publish cannot mask the original error.
+    bash "$ROOT/ci/publish_codespaces_failure_evidence.sh" \
+      "$RC_REF" "$RC_SHA" "$RC_TREE" "$CONTROLLER_HEAD" "$code" \
+      "$WT" "$DIST" "$LOG" "$STATUS" \
+      || echo "CODESPACES_FAILURE_EVIDENCE_PUBLISH_WARNING: original exit=$code"
+  fi
+
+  git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1 || true
   exit "$code"
 }
 trap cleanup EXIT
@@ -101,13 +113,12 @@ export SOS_VERIFY_REPRODUCIBLE=1
 export SOS_REQUIRE_FROZEN_RC=1
 export SOS_EXPECTED_SOURCE_REF="$RC_REF"
 export SOS_EXPECTED_SOURCE_SHA="$RC_SHA"
-export SOS_DIST_DIR="$WT/dist/ci"
+export SOS_DIST_DIR="$DIST"
 
 echo "===== canonical P4 build on detached exact RC ====="
 cd "$WT"
 bash ci/android_candidate_build.sh
 
-DIST="$WT/dist/ci"
 [ -s "$DIST/status.txt" ] || fail "status.txt missing"
 grep -Fxq 'result=PASS' "$DIST/status.txt" || fail "canonical build status is not PASS"
 [ -s "$DIST/SOURCE_COMMIT.txt" ] || fail "SOURCE_COMMIT missing"
