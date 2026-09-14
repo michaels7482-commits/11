@@ -105,17 +105,20 @@ if not errorlevel 1 (
 %PY_CMD% "%REPO%\tools\verify_source_snapshot.py" --bundle-dir "!SNAPSHOT_DIR!" --expected-source-sha "!RC_SHA!"
 if errorlevel 1 exit /b 22
 
-echo [5/8] Verify-first portable Git execution bundle...
-%PY_CMD% "%REPO%\tools\verify_git_bundle.py" --bundle-dir "!SNAPSHOT_DIR!" --expected-source-sha "!RC_SHA!" --expected-root-tree "!RC_TREE!" >nul 2>&1
+echo [5/8] Verify-first ancestor-free exact Git execution capsule...
+set "CAPSULE=!SNAPSHOT_DIR!\SOS_RC_EXACT_GIT_CAPSULE_!RC_SHA:~0,12!.zip"
+%PY_CMD% "%REPO%\tools\restore_exact_git_capsule.py" --capsule "!CAPSULE!" --expected-source-sha "!RC_SHA!" --expected-root-tree "!RC_TREE!" >nul 2>&1
 if not errorlevel 1 (
-  echo GIT_BUNDLE_REUSE_PASS=1
+  echo EXACT_GIT_CAPSULE_REUSE_PASS=1
 ) else (
-  del /q "!SNAPSHOT_DIR!\SOS_RC_EXECUTION_*.bundle" "!SNAPSHOT_DIR!\GIT_BUNDLE_RECEIPT_*.json" "!SNAPSHOT_DIR!\SHA256SUMS_GIT_BUNDLE.txt" >nul 2>nul
-  %PY_CMD% "%REPO%\tools\make_verified_git_bundle.py" --repo "%REPO%" --source-sha "!RC_SHA!" --output-dir "!SNAPSHOT_DIR!"
+  del /q "!SNAPSHOT_DIR!\SOS_RC_EXACT_GIT_CAPSULE_*.zip" "!SNAPSHOT_DIR!\EXACT_GIT_CAPSULE_RECEIPT_*.json" "!SNAPSHOT_DIR!\SHA256SUMS_EXACT_GIT_CAPSULE.txt" "!SNAPSHOT_DIR!\RESTORE_EXACT_GIT_CAPSULE.py" >nul 2>nul
+  %PY_CMD% "%REPO%\tools\make_exact_git_capsule.py" --repo "%REPO%" --source-sha "!RC_SHA!" --output-dir "!SNAPSHOT_DIR!"
   if errorlevel 1 exit /b 23
 )
-%PY_CMD% "%REPO%\tools\verify_git_bundle.py" --bundle-dir "!SNAPSHOT_DIR!" --expected-source-sha "!RC_SHA!" --expected-root-tree "!RC_TREE!"
+%PY_CMD% "%REPO%\tools\restore_exact_git_capsule.py" --capsule "!CAPSULE!" --expected-source-sha "!RC_SHA!" --expected-root-tree "!RC_TREE!"
 if errorlevel 1 exit /b 24
+rem Legacy full-history Git bundles are intentionally removed from the active handoff surface.
+del /q "!SNAPSHOT_DIR!\SOS_RC_EXECUTION_*.bundle" "!SNAPSHOT_DIR!\GIT_BUNDLE_RECEIPT_*.json" "!SNAPSHOT_DIR!\SHA256SUMS_GIT_BUNDLE.txt" >nul 2>nul
 
 echo [6/8] Full local Android P4 prerequisites...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\ensure_local_p4_prereqs.ps1"
@@ -139,7 +142,7 @@ set "RC=%ERRORLEVEL%"
 if not "!RC!"=="0" (
   echo.
   echo SOS build executed but did not reach P4 PASS. No blind provider retry.
-  echo Durable source and Git checkpoints remain under:
+  echo Durable source and exact Git snapshot checkpoints remain under:
   echo !SNAPSHOT_DIR!
   echo Build evidence, when produced, is under:
   echo %USERPROFILE%\LO_MEHAKIM_SOS_OUTPUT
