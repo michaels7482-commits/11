@@ -22,9 +22,10 @@ branches:
 script:
   - bash ci/buildkite_exact_rc_bootstrap.sh
   - test -s dist/buildkite-external/BUILDKITE_EXECUTOR_RECEIPT.txt
-  - python3 -m zipfile -c SOS_TRAVIS_EXACT_RC_EVIDENCE.zip dist/buildkite-external
-  - test -s SOS_TRAVIS_EXACT_RC_EVIDENCE.zip
-  - sha256sum SOS_TRAVIS_EXACT_RC_EVIDENCE.zip
+  - bash ci/package_p4_evidence.sh dist/buildkite-external dist/SOS_EXACT_RC_P4_EVIDENCE.zip
+  - test -s dist/SOS_EXACT_RC_P4_EVIDENCE.zip
+  - test -s dist/SOS_EXACT_RC_P4_EVIDENCE.zip.sha256
+  - cat dist/SOS_EXACT_RC_P4_EVIDENCE.zip.sha256
   - echo "TRAVIS_DIAGNOSTIC_ONLY promotion_claimed=0 durable_artifact_required=1"
 
 notifications:
