@@ -8,7 +8,7 @@
     "memory": "8gb",
     "storage": "32gb"
   },
-  "postCreateCommand": "bash .devcontainer/sos_build.sh",
+  "postCreateCommand": "bash ci/codespaces_exact_rc_bootstrap.sh",
   "customizations": {
     "vscode": {
       "extensions": []
