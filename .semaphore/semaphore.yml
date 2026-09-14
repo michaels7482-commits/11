@@ -18,4 +18,7 @@ blocks:
           commands:
             - checkout
             - bash ci/external_exact_rc_bootstrap.sh
+            - bash ci/package_p4_evidence.sh dist/external-ci dist/SOS_EXACT_RC_P4_EVIDENCE.zip
             - artifact push workflow dist/external-ci
+            - artifact push workflow dist/SOS_EXACT_RC_P4_EVIDENCE.zip
+            - artifact push workflow dist/SOS_EXACT_RC_P4_EVIDENCE.zip.sha256
