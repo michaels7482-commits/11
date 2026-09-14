@@ -1,0 +1,8 @@
+controller_only=1
+provider=bitrise
+workflow=sos_exact_rc_p4
+source_authority=docs/EXECUTION_PRIORITY.md+docs/SOS_RELEASE_TRUTH_HE.md
+frozen_rc=build/sos-rc-2026-09-13-2f7488a33ceea6a96c7137765b267ee82b5de3b7
+expected_source_sha=2f7488a33ceea6a96c7137765b267ee82b5de3b7
+promotion_claimed=0
+purpose=allocate external compute only; product RC remains immutable
