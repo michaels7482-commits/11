@@ -29,12 +29,11 @@ function Find-PassEvidenceDir {
 function Resolve-Adb {
   $cmd=Get-Command adb -ErrorAction SilentlyContinue
   if ($cmd) { return $cmd.Source }
-  $candidates=@(
-    (Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'),
-    (Join-Path $env:ANDROID_SDK_ROOT 'platform-tools\adb.exe'),
-    (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe')
-  ) | Where-Object { $_ -and (Test-Path $_) }
-  return ($candidates | Select-Object -First 1)
+  $candidates=@()
+  if ($env:ANDROID_HOME) { $candidates += (Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe') }
+  if ($env:ANDROID_SDK_ROOT) { $candidates += (Join-Path $env:ANDROID_SDK_ROOT 'platform-tools\adb.exe') }
+  if ($env:LOCALAPPDATA) { $candidates += (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe') }
+  return ($candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1)
 }
 
 $evidence=Find-PassEvidenceDir
