@@ -13,7 +13,9 @@ jobs:
             - v2-sos-external-gradle-
       - run:
           name: Build immutable canonical SOS RC
-          command: bash ci/external_exact_rc_bootstrap.sh
+          command: |
+            bash ci/external_exact_rc_bootstrap.sh
+            bash ci/package_p4_evidence.sh dist/external-ci dist/SOS_EXACT_RC_P4_EVIDENCE.zip
       - save_cache:
           key: v2-sos-external-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
           paths:
@@ -22,7 +24,13 @@ jobs:
             - ~/.cache/sos-gradle
       - store_artifacts:
           path: dist/external-ci
-          destination: sos-exact-rc-evidence
+          destination: sos-exact-rc-evidence-raw
+      - store_artifacts:
+          path: dist/SOS_EXACT_RC_P4_EVIDENCE.zip
+          destination: SOS_EXACT_RC_P4_EVIDENCE.zip
+      - store_artifacts:
+          path: dist/SOS_EXACT_RC_P4_EVIDENCE.zip.sha256
+          destination: SOS_EXACT_RC_P4_EVIDENCE.zip.sha256
 
 workflows:
   sos_exact_rc_failover:
