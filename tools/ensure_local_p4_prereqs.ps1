@@ -20,6 +20,28 @@ function Ensure-Package([string]$Command,[string]$WingetId,[string]$Label) {
   Refresh-Path
   if (-not (Get-Command $Command -ErrorAction SilentlyContinue)) { throw "$Label was installed but '$Command' is still unavailable." }
 }
+function Test-Python3([string]$Command,[string[]]$PrefixArgs) {
+  if (-not (Get-Command $Command -ErrorAction SilentlyContinue)) { return $false }
+  try {
+    $output=& $Command @PrefixArgs -c 'import sys; print(sys.version_info.major)' 2>$null
+    if ($LASTEXITCODE -ne 0) { return $false }
+    $last=($output | Select-Object -Last 1)
+    return $null -ne $last -and $last.ToString().Trim() -eq '3'
+  } catch { return $false }
+}
+function Ensure-Python3 {
+  if (Test-Python3 'python' @()) { Write-Host 'PREREQ_OK: Python 3 (python)' -ForegroundColor Green; return }
+  if (Test-Python3 'py' @('-3')) { Write-Host 'PREREQ_OK: Python 3 (py -3)' -ForegroundColor Green; return }
+  Ensure-Winget
+  Write-Host 'Installing real Python 3; Windows Store aliases do not count...' -ForegroundColor Cyan
+  & winget install --id Python.Python.3.13 --exact --accept-source-agreements --accept-package-agreements --silent
+  if ($LASTEXITCODE -ne 0) { throw 'Python 3 installation failed.' }
+  Refresh-Path
+  if (-not (Test-Python3 'python' @()) -and -not (Test-Python3 'py' @('-3'))) {
+    throw 'A real Python 3 interpreter is still unavailable after repair.'
+  }
+  Write-Host 'PREREQ_OK: real Python 3 installed' -ForegroundColor Green
+}
 function Get-JavaMajor([string]$JavaExe) {
   try {
     $line=((& $JavaExe -version 2>&1) | Select-Object -First 1).ToString()
@@ -106,9 +128,7 @@ if (-not (Get-Command bash -ErrorAction SilentlyContinue)) {
   if (Test-Path $gitBash) { $env:Path="$(Split-Path $gitBash -Parent);$env:Path" }
 }
 if (-not (Get-Command bash -ErrorAction SilentlyContinue)) { throw 'Git Bash is unavailable after Git repair.' }
-if (-not ((Get-Command python -ErrorAction SilentlyContinue) -or (Get-Command py -ErrorAction SilentlyContinue))) {
-  Ensure-Package 'python' 'Python.Python.3.13' 'Python 3'
-}
+Ensure-Python3
 Ensure-Java17
 Ensure-Android36
 Write-Host 'LOCAL_P4_PREREQS_PASS=1' -ForegroundColor Green
