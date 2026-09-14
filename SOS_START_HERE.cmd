@@ -9,20 +9,31 @@ set "BRANCH=candidate/sos-integrated-2026-09-12"
 
 echo =================================================
 echo SOS RAMZOR - START HERE
-echo Private repo ^> fresh candidate ^> exact frozen RC
+echo One click: prerequisites ^> private repo ^> exact RC ^> P4
 echo =================================================
 echo.
 
 where git >nul 2>nul
 if errorlevel 1 (
-  echo Git for Windows was not found.
-  echo No paid or public fallback was used.
-  pause
-  exit /b 10
+  where winget >nul 2>nul
+  if errorlevel 1 (
+    echo Git is missing and winget/App Installer is unavailable.
+    echo No paid or public fallback was used.
+    pause
+    exit /b 10
+  )
+  echo [0/4] Installing Git for Windows...
+  winget install --id Git.Git --exact --accept-source-agreements --accept-package-agreements --silent
+  if errorlevel 1 (
+    echo Git installation failed.
+    pause
+    exit /b 10
+  )
+  set "PATH=%ProgramFiles%\Git\cmd;%ProgramFiles%\Git\bin;%PATH%"
 )
 
 if not exist "%REPO%\.git" (
-  echo [1/3] Cloning the private SOS repository...
+  echo [1/4] Cloning the private SOS repository...
   if exist "%REPO%" rmdir /s /q "%REPO%"
   git clone --branch "%BRANCH%" --single-branch "%REMOTE%" "%REPO%"
   if errorlevel 1 (
@@ -33,10 +44,10 @@ if not exist "%REPO%\.git" (
     exit /b 11
   )
 ) else (
-  echo [1/3] Existing private SOS repository found.
+  echo [1/4] Existing private SOS repository found.
 )
 
-echo [2/3] Refreshing canonical candidate...
+echo [2/4] Refreshing canonical candidate...
 git -C "%REPO%" remote set-url origin "%REMOTE%"
 git -C "%REPO%" fetch --prune origin "%BRANCH%"
 if errorlevel 1 (
@@ -51,7 +62,17 @@ if errorlevel 1 exit /b 14
 git -C "%REPO%" clean -ffd
 if errorlevel 1 exit /b 15
 
-echo [3/3] Running canonical finish path...
+echo [3/4] Self-healing local P4 prerequisites...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\ensure_local_p4_prereqs.ps1"
+set "PRE_RC=%ERRORLEVEL%"
+if not "%PRE_RC%"=="0" (
+  echo.
+  echo Prerequisite repair stopped. No Android license was accepted automatically.
+  pause
+  exit /b %PRE_RC%
+)
+
+echo [4/4] Running canonical finish path...
 call "%REPO%\SOS_FINISH_NOW.cmd"
 set "RC=%ERRORLEVEL%"
 
