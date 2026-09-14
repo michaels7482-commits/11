@@ -60,11 +60,11 @@ if not defined RC_REF (
   exit /b 16
 )
 if not defined RC_SHA exit /b 16
-set "CODESPACES_URL=%CODESPACES_BASE%!RC_REF!?quickstart=1"
+set "CODESPACES_URL=%CODESPACES_BASE%%BRANCH%?quickstart=1"
 
 git -C "%REPO%" fetch --no-tags origin "!RC_REF!"
 if errorlevel 1 (
-  echo Exact RC fetch failed; opening private exact-RC Codespaces failover.
+  echo Exact RC fetch failed; opening private controller Codespaces failover which resolves and builds the exact frozen RC.
   start "" "!CODESPACES_URL!"
   exit /b 17
 )
@@ -82,7 +82,7 @@ echo Root tree: !RC_TREE!
 echo [3/8] Lightweight checkpoint prerequisites only...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\ensure_checkpoint_prereqs.ps1"
 if errorlevel 1 (
-  echo Checkpoint prerequisites unavailable; opening private exact-RC Codespaces failover.
+  echo Checkpoint prerequisites unavailable; opening private controller Codespaces failover.
   start "" "!CODESPACES_URL!"
   exit /b 20
 )
@@ -123,7 +123,7 @@ set "PRE_RC=%ERRORLEVEL%"
 if not "!PRE_RC!"=="0" (
   echo Local Android prerequisite setup stopped safely. Durable exact-RC checkpoints are preserved at:
   echo !SNAPSHOT_DIR!
-  echo Opening private exact-RC Codespaces failover.
+  echo Opening private controller Codespaces failover.
   start "" "!CODESPACES_URL!"
   exit /b !PRE_RC!
 )
