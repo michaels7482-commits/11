@@ -28,5 +28,8 @@ workflows:
       - name: Build immutable canonical SOS RC
         script: |
           bash ci/external_exact_rc_bootstrap.sh
+          bash ci/package_p4_evidence.sh dist/external-ci dist/SOS_EXACT_RC_P4_EVIDENCE.zip
     artifacts:
       - dist/external-ci/*
+      - dist/SOS_EXACT_RC_P4_EVIDENCE.zip
+      - dist/SOS_EXACT_RC_P4_EVIDENCE.zip.sha256
