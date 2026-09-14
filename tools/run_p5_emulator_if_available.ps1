@@ -105,11 +105,11 @@ $unixEvidence=(& $cygpath -u $evidence | Out-String).Trim()
 $unixRepo=(& $cygpath -u $RepoRoot | Out-String).Trim()
 
 try {
-  $cmd="cd '$unixRepo' && bash ci/p5_route_acceptance.sh '$unixEvidence' '$serial' && bash ci/p5_emulator_acceptance.sh '$unixEvidence' '$serial' && python3 tools/finalize_p5_receipt.py '$unixEvidence/P5_EMULATOR/P5_AUTOMATED_CORE_RECEIPT.txt'"
+  $cmd="cd '$unixRepo' && bash ci/p5_route_acceptance.sh '$unixEvidence' '$serial' && bash ci/p5_emulator_acceptance.sh '$unixEvidence' '$serial' && python3 tools/finalize_p5_receipt.py '$unixEvidence/P5_EMULATOR/P5_AUTOMATED_CORE_RECEIPT.txt' && bash ci/p5_no_sim_acceptance.sh '$unixEvidence' '$serial'"
   & $bash -lc $cmd
   $rc=$LASTEXITCODE
   if($rc -ne 0){ Write-Host "P5_AUTOMATED_CORE_FAIL exit=$rc" -ForegroundColor Red; exit $rc }
-  Write-Host 'P5_AUTOMATED_CORE_PASS: exact-route runtime checks + provider-neutral emulator core completed; fail-closed receipt gaps audited.' -ForegroundColor Green
+  Write-Host 'P5_AUTOMATED_CORE_PASS: route + emulator core + dynamic gap audit + no-SIM oracle completed as far as this emulator permits.' -ForegroundColor Green
 } finally {
   if($startedSerial){ try { & $adb -s $startedSerial emu kill | Out-Null } catch {} }
   if($startedProcess -and -not $startedProcess.HasExited){ Stop-Process -Id $startedProcess.Id -Force -ErrorAction SilentlyContinue }
