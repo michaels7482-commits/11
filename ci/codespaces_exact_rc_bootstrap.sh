@@ -132,6 +132,17 @@ if x.get('playUploadReady') not in (False, 0):
     raise SystemExit('playUploadReady must be false for structural test AAB')
 PY
 
+# Publish only after the exact-RC build and independent evidence checks pass.
+# The publisher runs from the detached frozen-RC worktree, so its SOURCE_SHA is
+# the product RC, never the mutable controller branch. Publication is immutable
+# per full source SHA and idempotent on identical verified bytes.
+echo "===== publish immutable exact-RC artifact evidence ====="
+(
+  cd "$WT"
+  export SOS_DIST_DIR="$DIST"
+  bash ci/publish_codespaces_artifacts.sh
+)
+
 rm -rf "$OUT"
 mkdir -p "$OUT"
 cp -a "$DIST/." "$OUT/"
@@ -140,3 +151,4 @@ cp -a "$DIST/." "$OUT/"
 
 echo "CODESPACES_P4_PASS=1"
 echo "CODESPACES_P4_OUTPUT=$OUT"
+echo "CODESPACES_P4_ARTIFACT_BRANCH=artifacts/sos-codespaces-$RC_SHA"
