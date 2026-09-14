@@ -53,8 +53,9 @@ if(-not (Test-Path $cygpath)){ Write-Host 'P5_AUTOMATED_CORE_SKIP: cygpath unava
 $unixEvidence=(& $cygpath -u $evidence | Out-String).Trim()
 $unixRepo=(& $cygpath -u $RepoRoot | Out-String).Trim()
 
-& $bash -lc "cd '$unixRepo' && bash ci/p5_emulator_acceptance.sh '$unixEvidence' '$($emus[0])'"
+$cmd="cd '$unixRepo' && bash ci/p5_emulator_acceptance.sh '$unixEvidence' '$($emus[0])' && python3 tools/finalize_p5_receipt.py '$unixEvidence/P5_EMULATOR/P5_AUTOMATED_CORE_RECEIPT.txt'"
+& $bash -lc $cmd
 $rc=$LASTEXITCODE
 if($rc -ne 0){ Write-Host "P5_AUTOMATED_CORE_FAIL exit=$rc" -ForegroundColor Red; exit $rc }
-Write-Host 'P5_AUTOMATED_CORE_PASS: provider-neutral emulator core completed; full P5 still waits for remaining explicit oracles.' -ForegroundColor Green
+Write-Host 'P5_AUTOMATED_CORE_PASS: provider-neutral emulator core completed and fail-closed receipt gaps were audited; full P5 still waits for remaining explicit oracles.' -ForegroundColor Green
 exit 0
