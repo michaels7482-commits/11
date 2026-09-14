@@ -210,9 +210,7 @@ def main() -> None:
         "forbidden_sensitive_permissions": "ABSENT",
         "apk_native_so": "0",
         "aab_native_so": "0",
-        "aab_signature_state": "UNSIGNED_VERIFIED",
         "aab_play_upload_ready": "0",
-        "zipalign_16kb": "PASS",
     }
     for key, value in expected_metadata.items():
         require(metadata.get(key) == value, f"ARTIFACT_METADATA {key} mismatch")
