@@ -1,6 +1,6 @@
 # SOS — מקור אמת לשחרור
 
-עודכן: 13.09.2026
+עודכן: 14.09.2026
 
 מסמך זה הוא מקור האמת התפעולי החי לפרויקט „לא מחכים לקצה”. היסטוריית ההחלטות המלאה נשמרת ב-Git; קוד וראיות Build קודמות תמיד לניסוח במסמך.
 
@@ -104,17 +104,29 @@ PASS דורש באותה ריצה ובאותו SHA:
 ### מצב execution כרגע
 
 - אין עדיין APK/AAB מאומתים ל-RC הנוכחי ולכן אסור להכריז P4 PASS.
-- GitHub-hosted על `2f7488a3...` הסתיים לפני הקצאת runner: `steps=[]`, `runner_id=0`, ללא artifact. סיווג: Infrastructure/Quota בלבד, לא code failure.
-- ה-self-hosted workflow הישן נפסל כ-P4 controller: הוא היה מפעיל `tools/local_ci.ps1` על ה-candidate, ללא reproducibility קנוני וללא artifact ניתן לאחזור.
-- ה-controller תוקן כך שהוא קורא fresh source of truth, בונה את ה-full-SHA RC ב-worktree מבודד דרך `tools/local_p4_windows.ps1` → `ci/android_candidate_build.sh`, מאמת PASS/reproducibility/schema 3 ומעלה artifact immutable ששמו כולל `SOURCE_COMMIT`. הריצה החדשה `34768817570` נוצרה בהצלחה אך עדיין queued ללא runner/steps ולכן אינה execution evidence.
-- אין retry עיוור של אותו hosted path.
+- GitHub-hosted על ה-RC הקפוא הסתיים בעבר לפני הקצאת runner (`steps=[]`, `runner_id=0`, ללא artifact). סיווג: Infrastructure/Quota בלבד, לא code failure.
+- self-hosted Windows controller בנוי כ-controller בלבד: הוא fresh-resolves את מקור האמת, בונה את ה-full-SHA RC ב-worktree מבודד דרך `tools/local_p4_windows.ps1` → `ci/android_candidate_build.sh`, מאמת PASS/reproducibility/schema 3 ומעלה artifact immutable רק אם runner באמת מבצע את העבודה.
+- ה-run האחרון שנוצר בעקבות docs/CI sync עדיין queued עם `runner_id=0`, `steps=[]` וללא execution evidence; אין retry עיוור של אותו path.
+- מסלול הסיום הראשי כעת הוא `SOS_FINISH_NOW.cmd`: ניסיון best-effort להעלות runner, ואז direct Local Windows P4 בכל מקרה. GitHub self-hosted הוא ערוץ מקביל לארטיפקט ניתן לאחזור, לא dependency למסלול המקומי.
 
-### מסלולי P4 מאושרים
+### מסלולי P4 מאושרים וסדר חי
 
-- Codespaces / CircleCI / Buildkite / Codemagic / Appcircle / Semaphore: frozen-RC-only, exact SHA, same-run reproducibility, canonical build entrypoint.
-- Local Windows: `SOS_BUILD_LOCAL_WINDOWS.cmd` → `tools/local_p4_windows.ps1`; exact remote RC, detached exact-SHA worktree, Java 17, SDK 36 + Build Tools 36.0.0, signing isolation וה-build הקנוני בלבד.
+הסדר החי נקבע ב-`docs/EXECUTION_PRIORITY.md`:
+1. `SOS_FINISH_NOW.cmd` — primary finish path.
+2. `SOS_BUILD_LOCAL_WINDOWS.cmd` / `tools/local_p4_windows.ps1` — direct local fallback.
+3. GitHub self-hosted Windows controller — parallel retrievable-artifact route כאשר runner Online.
+4. Codespaces — frozen-RC-only, exact SHA, same-run reproducibility, immutable artifact branch.
+5. CircleCI — Free/no-card path when connected; frozen-RC-only config already exists.
+6. Buildkite — Free/no-card path when connected; hosted Linux + private GitHub support; canonical config already exists.
+7. Codemagic — Individual free M2 path when connected; canonical config already exists.
+8. Appcircle — Starter free, private GitHub supported, but 30-minute build ceiling makes it conditional.
+9. provider אחר רק אם private/no-card/non-PAYG ועומד באותו exact-SHA contract.
+
+Additional decisions:
+- Local Windows P4: exact remote RC, detached exact-SHA worktree, Java 17, SDK 36 + Build Tools 36.0.0, Gradle 8.13, signing isolation וה-build הקנוני בלבד.
 - GitHub self-hosted Windows הוא controller בלבד לאותו Local P4: candidate משמש להפעלה, אך ה-build עצמו מתבצע רק מה-RC הקפוא; artifact upload נעול ל-action SHA מלא, `if-no-files-found=error` ו-`overwrite=false`.
 - `tools/arm64_cloud_build.sh` הוא diagnostic only / NOT P4.
+- Semaphore הוא DEFER תחת NO-PAYG: free credits אינם מספיקים כאשר cloud pricing יכול להמשיך ל-pay-as-you-go; אין execute עד שיהיה strictly-free hard billing block.
 - GitLab direct external private GitHub אינו במסלול Free הפעיל; Floot/Replit אינם P4 קנוניים כאשר נדרש wrapper/rewrite מתחרה.
 - אין כרטיס אשראי, אין repo ציבורי ואין החלשת gates כדי להשיג build.
 
