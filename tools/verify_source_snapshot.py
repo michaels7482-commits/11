@@ -7,11 +7,11 @@ import sys
 import zipfile
 
 
-def sha256_bytes(data: bytes) -> str:
+def sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def sha256_file(path: pathlib.Path) -> str:
+def sha256_file(path):
     h = hashlib.sha256()
     with path.open("rb") as fh:
         for chunk in iter(lambda: fh.read(1024 * 1024), b""):
@@ -19,24 +19,25 @@ def sha256_file(path: pathlib.Path) -> str:
     return h.hexdigest()
 
 
-def git_blob_sha(data: bytes) -> str:
+def git_blob_sha(data):
     h = hashlib.sha1()
-    h.update(f"blob {len(data)}\0".encode("ascii"))
+    h.update("blob {}\0".format(len(data)).encode("ascii"))
     h.update(data)
     return h.hexdigest()
 
 
-def fail(message: str) -> None:
+def fail(message):
     raise RuntimeError(message)
 
 
-def validate(bundle_dir: pathlib.Path, expected_source_sha: str | None) -> dict:
+def validate(bundle_dir, expected_source_sha):
     receipts = sorted(bundle_dir.glob("SOURCE_SNAPSHOT_RECEIPT_*.json"))
     manifests = sorted(bundle_dir.glob("SOURCE_SNAPSHOT_MANIFEST_*.json"))
     zips = sorted(bundle_dir.glob("SOS_BUILD_SOURCE_*.zip"))
     sums = bundle_dir / "SHA256SUMS_SOURCE.txt"
     if len(receipts) != 1 or len(manifests) != 1 or len(zips) != 1:
-        fail(f"expected exactly one receipt/manifest/zip, got receipt={len(receipts)} manifest={len(manifests)} zip={len(zips)}")
+        fail("expected exactly one receipt/manifest/zip, got receipt={} manifest={} zip={}".format(
+            len(receipts), len(manifests), len(zips)))
     if not sums.is_file() or sums.stat().st_size <= 0:
         fail("SHA256SUMS_SOURCE.txt missing/empty")
 
@@ -45,8 +46,8 @@ def validate(bundle_dir: pathlib.Path, expected_source_sha: str | None) -> dict:
     zip_path = zips[0]
     receipt_bytes = receipt_path.read_bytes()
     manifest_bytes = manifest_path.read_bytes()
-    receipt = json.loads(receipt_bytes)
-    manifest = json.loads(manifest_bytes)
+    receipt = json.loads(receipt_bytes.decode("utf-8"))
+    manifest = json.loads(manifest_bytes.decode("utf-8"))
 
     if receipt.get("schemaVersion") != 1 or receipt.get("kind") != "SOS_SOURCE_SNAPSHOT_RECEIPT" or receipt.get("result") != "PASS":
         fail("receipt contract mismatch")
@@ -56,7 +57,7 @@ def validate(bundle_dir: pathlib.Path, expected_source_sha: str | None) -> dict:
     if not isinstance(source_sha, str) or len(source_sha) != 40 or any(c not in "0123456789abcdef" for c in source_sha):
         fail("manifest sourceCommit is not a full lowercase Git SHA")
     if expected_source_sha and source_sha != expected_source_sha:
-        fail(f"source SHA mismatch: {source_sha} != {expected_source_sha}")
+        fail("source SHA mismatch: {} != {}".format(source_sha, expected_source_sha))
     if receipt.get("sourceCommit") != source_sha:
         fail("receipt/manifest sourceCommit mismatch")
     if receipt.get("rootTree") != manifest.get("rootTree"):
@@ -82,11 +83,11 @@ def validate(bundle_dir: pathlib.Path, expected_source_sha: str | None) -> dict:
     for line in sum_lines:
         parts = line.split(None, 1)
         if len(parts) != 2:
-            fail(f"invalid SHA256SUMS line: {line!r}")
+            fail("invalid SHA256SUMS line: {!r}".format(line))
         digest, name = parts[0], parts[1].strip().lstrip("*")
         parsed[name] = digest
     if parsed != expected_sums:
-        fail(f"SHA256SUMS set mismatch: parsed={sorted(parsed)} expected={sorted(expected_sums)}")
+        fail("SHA256SUMS set mismatch: parsed={} expected={}".format(sorted(parsed), sorted(expected_sums)))
 
     files = manifest.get("files")
     if not isinstance(files, list) or not files:
@@ -94,7 +95,7 @@ def validate(bundle_dir: pathlib.Path, expected_source_sha: str | None) -> dict:
     expected_members = [entry["path"] for entry in files] + ["_SOS_SOURCE_MANIFEST.json"]
     if len(expected_members) != len(set(expected_members)):
         fail("duplicate member path in manifest")
-    with zipfile.ZipFile(zip_path, "r") as zf:
+    with zipfile.ZipFile(str(zip_path), "r") as zf:
         if zf.testzip() is not None:
             fail("ZIP CRC check failed")
         if zf.namelist() != expected_members:
@@ -109,17 +110,17 @@ def validate(bundle_dir: pathlib.Path, expected_source_sha: str | None) -> dict:
                 fail("invalid manifest file entry")
             data = zf.read(path)
             if len(data) != size:
-                fail(f"size mismatch: {path}")
+                fail("size mismatch: {}".format(path))
             actual_blob = git_blob_sha(data)
             if actual_blob != blob_sha:
-                fail(f"Git blob mismatch: {path} {actual_blob} != {blob_sha}")
+                fail("Git blob mismatch: {} {} != {}".format(path, actual_blob, blob_sha))
 
     if receipt.get("fileCount") != len(files):
         fail("receipt fileCount mismatch")
     verification = receipt.get("verification") or {}
     for key in ("sourceResolvedExact", "gitBlobVerifiedBeforeWrite", "zipReadBackVerified", "memberSetExact", "embeddedManifestExact"):
         if verification.get(key) is not True:
-            fail(f"receipt verification bit missing/not true: {key}")
+            fail("receipt verification bit missing/not true: {}".format(key))
 
     return {
         "result": "PASS",
@@ -132,7 +133,7 @@ def validate(bundle_dir: pathlib.Path, expected_source_sha: str | None) -> dict:
     }
 
 
-def main() -> int:
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bundle-dir", required=True)
     ap.add_argument("--expected-source-sha")
@@ -145,7 +146,7 @@ def main() -> int:
     try:
         result = validate(pathlib.Path(args.bundle_dir).resolve(), args.expected_source_sha)
     except Exception as exc:
-        print(f"SOURCE_SNAPSHOT_VERIFY_FAIL: {exc}", file=sys.stderr)
+        print("SOURCE_SNAPSHOT_VERIFY_FAIL: {}".format(exc), file=sys.stderr)
         return 2
     print("SOURCE_SNAPSHOT_VERIFY_PASS=1")
     print(json.dumps(result, sort_keys=True))
