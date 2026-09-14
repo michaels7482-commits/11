@@ -83,6 +83,8 @@ def read_capsule(capsule):
             fail("capsule manifest contract mismatch")
         if len(objects) <= 0 or len(objects) > MAX_OBJECTS:
             fail("invalid object count in manifest")
+        if manifest.get("objectCount") != len(objects):
+            fail("manifest objectCount mismatch")
         expected_names = {"CAPSULE_MANIFEST.json"}
         payload = []
         seen = set()
@@ -92,9 +94,10 @@ def read_capsule(capsule):
             size = item.get("size")
             if not valid_sha(sha) or typ not in ALLOWED_TYPES or not isinstance(size, int) or size < 0:
                 fail("invalid object manifest entry")
-            if sha in seen:
-                fail("duplicate object SHA in manifest: {}".format(sha))
-            seen.add(sha)
+            identity = (sha, typ)
+            if identity in seen:
+                fail("duplicate object identity in manifest: {} {}".format(typ, sha))
+            seen.add(identity)
             name = "objects/{}/{}".format(typ, sha)
             expected_names.add(name)
             if name not in names:
@@ -109,6 +112,28 @@ def read_capsule(capsule):
     return archive_sha, manifest, payload
 
 
+def reachable_snapshot_objects(repo, source_sha, root_tree):
+    reachable = {(source_sha, "commit"), (root_tree, "tree")}
+    raw = run(["git", "-C", str(repo), "ls-tree", "-r", "-t", "-z", source_sha], binary=True).stdout
+    blob_count = 0
+    for record in raw.split(b"\0"):
+        if not record:
+            continue
+        meta, _path = record.split(b"\t", 1)
+        mode_b, typ_b, sha_b = meta.split(b" ", 2)
+        mode = mode_b.decode("ascii")
+        typ = typ_b.decode("ascii")
+        sha = sha_b.decode("ascii")
+        if typ == "commit" or mode == "160000":
+            fail("restored snapshot unexpectedly contains a gitlink/submodule")
+        if typ not in ("tree", "blob") or not valid_sha(sha):
+            fail("unexpected restored tree entry")
+        reachable.add((sha, typ))
+        if typ == "blob":
+            blob_count += 1
+    return reachable, blob_count
+
+
 def materialize(capsule, destination, expected_sha=None, expected_tree=None):
     archive_sha, manifest, objects = read_capsule(capsule)
     source_sha = manifest.get("sourceCommit")
@@ -121,6 +146,9 @@ def materialize(capsule, destination, expected_sha=None, expected_tree=None):
         fail("root tree mismatch: {} != {}".format(root_tree, expected_tree))
     if manifest.get("ancestorsIncluded") is not False:
         fail("capsule must explicitly exclude ancestors")
+    commit_objects = [(sha, typ) for sha, typ, _data in objects if typ == "commit"]
+    if commit_objects != [(source_sha, "commit")]:
+        fail("capsule must contain exactly one commit object: the source commit")
 
     destination = destination.resolve()
     if destination.exists():
@@ -134,8 +162,8 @@ def materialize(capsule, destination, expected_sha=None, expected_tree=None):
         got = p.stdout.decode("ascii").strip()
         if got != sha:
             fail("object identity mismatch: expected {} got {}".format(sha, got))
-        actual.add(sha)
-    expected = {item[0] for item in objects}
+        actual.add((sha, typ))
+    expected = {(sha, typ) for sha, typ, _data in objects}
     if actual != expected:
         fail("materialized object set mismatch")
 
@@ -151,6 +179,14 @@ def materialize(capsule, destination, expected_sha=None, expected_tree=None):
         fail("restored root tree mismatch")
     if status:
         fail("restored worktree is dirty: {}".format(status[:500]))
+
+    reachable, blob_count = reachable_snapshot_objects(destination, source_sha, root_tree)
+    if reachable != expected:
+        extra = sorted(expected - reachable)
+        missing = sorted(reachable - expected)
+        fail("capsule object closure mismatch: extra={} missing={}".format(extra[:8], missing[:8]))
+    if blob_count != manifest.get("trackedFileCount"):
+        fail("manifest trackedFileCount does not match snapshot blob count")
 
     commit_raw = run(["git", "-C", str(destination), "cat-file", "commit", source_sha]).stdout
     parents = []
@@ -183,6 +219,7 @@ def materialize(capsule, destination, expected_sha=None, expected_tree=None):
         "trackedFileCount": len(tracked),
         "ancestorsIncluded": False,
         "excludedParentCommits": parents,
+        "objectClosureExact": True,
         "headExact": True,
         "rootTreeExact": True,
         "worktreeClean": True,
