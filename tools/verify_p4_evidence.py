@@ -112,6 +112,8 @@ def main() -> None:
     ap.add_argument("--expected-source-sha", default=EXPECTED_SHA)
     ap.add_argument("--expected-root-tree", default=EXPECTED_TREE)
     ap.add_argument("--receipt")
+    ap.add_argument("--independent-retrieval-verified", action="store_true",
+                    help="Set only after provider evidence was retrieved into a separate verifier environment")
     args = ap.parse_args()
 
     root = Path(args.evidence_dir).resolve()
@@ -228,7 +230,8 @@ def main() -> None:
         "schemaVersion": 1,
         "result": "PASS",
         "kind": "SOS_P4_INDEPENDENT_EVIDENCE_RECEIPT",
-        "promotionEligible": True,
+        "promotionEligible": bool(args.independent_retrieval_verified),
+        "independentRetrievalVerified": bool(args.independent_retrieval_verified),
         "sourceSha": args.expected_source_sha,
         "rootTree": args.expected_root_tree,
         "apk": {"file": apk.name, "sha256": apk_sha, "bytes": apk.stat().st_size},
@@ -244,7 +247,8 @@ def main() -> None:
     }
     out = Path(args.receipt).resolve() if args.receipt else root / "P4_INDEPENDENT_RECEIPT.json"
     out.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"P4_EVIDENCE_VERIFY_PASS source_sha={args.expected_source_sha} apk_sha256={apk_sha} aab_sha256={aab_sha} receipt={out}")
+    promotion = 1 if args.independent_retrieval_verified else 0
+    print(f"P4_EVIDENCE_VERIFY_PASS source_sha={args.expected_source_sha} apk_sha256={apk_sha} aab_sha256={aab_sha} independent_retrieval={promotion} promotion_eligible={promotion} receipt={out}")
 
 
 if __name__ == "__main__":
