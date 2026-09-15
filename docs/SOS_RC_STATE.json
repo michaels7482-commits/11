@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-09-15",
+  "status": "REFREEZE_REQUIRED",
+  "promotionAllowed": false,
+  "rejectedRc": {
+    "ref": "build/sos-rc-2026-09-13-81af875",
+    "sha": "81af875c04ef0e4342820c6f9415ee8ec52c1f3b",
+    "classification": "RC_REJECTED_SAFETY_PROVENANCE",
+    "reasons": [
+      "Rejected RC does not contain RecentDispatchGuard.java",
+      "Rejected RC does not contain PhoneTargetCanonicalizer.java",
+      "Current candidate contains required safety mechanisms that must pass static and independent review before refreeze"
+    ]
+  },
+  "nextGate": "CANDIDATE_FREEZE_ELIGIBILITY",
+  "requiredBeforePromotion": [
+    "fresh candidate sync",
+    "python3 tools/preflight_all.py PASS evidence on intended freeze candidate",
+    "independent safety-critical Red Team",
+    "new immutable full-SHA RC ref",
+    "ref-SHA-tree provenance verification",
+    "truth-doc reconciliation and read-back"
+  ],
+  "doNotBuildRejectedRc": true
+}
