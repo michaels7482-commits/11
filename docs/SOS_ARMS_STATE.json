@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-09-15",
+  "rootOutcome": "safe exact RC -> verified APK+AAB -> independent P4 PASS -> same APK P5 -> same APK P6",
+  "rootState": "REFREEZE_REQUIRED",
+  "arms": {
+    "A_TRUTH_LINEAGE_RC_SAFETY": {
+      "state": "ACTIVE_BLOCKING",
+      "owner": "Source-of-Truth Manager",
+      "nextExecutableAction": "Obtain candidate freeze-eligibility evidence: preflight_all PASS plus independent safety Red Team; only then freeze a new full-SHA RC",
+      "doNotRepeat": [
+        "Do not build or promote build/sos-rc-2026-09-13-81af875",
+        "Do not reuse 2f7488a or older artifacts as promotion evidence"
+      ]
+    },
+    "B_CONNECTION_INTEGRATION": {
+      "state": "PREPARED",
+      "owner": "Integration Manager",
+      "nextExecutableAction": "Keep all executors delegated to canonical build logic and bind them to the future FROZEN_ACCEPTED RC"
+    },
+    "C_IMPLEMENTATION": {
+      "state": "PREPARED",
+      "owner": "Implementation Manager",
+      "nextExecutableAction": "No runtime mutation unless candidate eligibility or Red Team exposes a concrete gap"
+    },
+    "D_BUILD_FACTORY": {
+      "state": "BLOCKED_BY_A_READY",
+      "owner": "Build Execution Manager",
+      "nextExecutableAction": "After A emits FROZEN_ACCEPTED, execute the highest-value genuine executor",
+      "closedLanes": [
+        "Railway: REJECTED_RESOURCE_1GB",
+        "Floot ARM64: DIAGNOSTIC_ONLY"
+      ]
+    },
+    "E_QA_EVIDENCE_RED_TEAM": {
+      "state": "ACTIVE",
+      "owner": "Independent Verification Manager",
+      "nextExecutableAction": "Verify freeze eligibility now; after build verify complete P4 artifact contract and independent retrieval"
+    },
+    "F_FAILOVER_INFRA_TOOLCHAIN": {
+      "state": "ACTIVE",
+      "owner": "Infrastructure Manager",
+      "nextExecutableAction": "Maintain only Value-Gated failover routes; no blind retry of rejected/unchanged lanes"
+    },
+    "G_P5_P6_SAME_ARTIFACT": {
+      "state": "PRESTAGED",
+      "owner": "Acceptance Manager",
+      "nextExecutableAction": "Do not run until predecessor PASS; preserve same-APK binding"
+    },
+    "H_JANITORIAL_CONTINUITY": {
+      "state": "ACTIVE",
+      "owner": "Continuity Manager",
+      "nextExecutableAction": "Keep Issue #11, arm board, RC state, automation and handoffs aligned; old truth-doc RC references are non-authoritative while RC gate is REFREEZE_REQUIRED"
+    }
+  }
+}
