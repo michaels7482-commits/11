@@ -134,8 +134,8 @@ def main() -> None:
             "direct SMS must receive the canonical target")
     require('manager.sendTextMessage(canonicalPhone, null, message, sentIntent, null)' in quick,
             "SmsManager must send to the canonical target")
-    require('openWhatsApp(canonicalPhone, exactMessage)' in quick,
-            "WhatsApp in the one-press path must receive the same canonical target")
+    require('openInstalledWhatsApp(canonicalPhone, exactMessage)' in quick,
+            "automatic one-press WhatsApp handoff must use the same canonical target and an installed WhatsApp app")
     require('openPreparedSms(canonicalPhone, exactMessage)' in quick,
             "prepared SMS in the one-press path must receive the same canonical target")
     require('PhoneTargetCanonicalizer.whatsAppDigits(phone)' in quick,
