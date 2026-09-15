@@ -80,7 +80,7 @@ record_fail_end = QUICK.index("boolean smsRequested = false;", record_fail_start
 record_fail = QUICK[record_fail_start:record_fail_end]
 forbid(record_fail, "attemptDirectSms(", "direct SMS after duplicate-guard persistence failure")
 forbid(record_fail, "sendTextMessage(", "raw SMS send after duplicate-guard persistence failure")
-require(record_fail, "openWhatsApp(canonicalPhone, exactMessage)", "canonical WhatsApp fallback on guard persistence failure")
+require(record_fail, "openInstalledWhatsApp(canonicalPhone, exactMessage)", "installed-app-only canonical WhatsApp fallback on guard persistence failure")
 require(record_fail, "openPreparedSms(canonicalPhone, exactMessage)", "canonical prepared-SMS fallback on guard persistence failure")
 require(record_fail, "return;", "fail-closed return before direct SMS path")
 
