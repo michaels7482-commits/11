@@ -139,7 +139,7 @@ main = regex_once(main, r'    private String coordinationMessage\(\) \{\n\s*retu
 first = emergency[0]
 second = emergency[1]
 main = regex_once(main, r'Button mda = primaryButton\(".*?", Level\.RED\.color\);', f'Button mda = primaryButton({jstr(first["name"] + " — " + first["phone"])}, Level.RED.color);', "emergency primary label")
-main = regex_once(main, r'Button police = secondaryButton\(".*?"\);', f'Button police = secondaryButton({jstr(second["name"] + " — " + second["phone"])}, Level.RED.color);' if False else f'Button police = secondaryButton({jstr(second["name"] + " — " + second["phone"])});', "emergency secondary label")
+main = regex_once(main, r'Button police = secondaryButton\(".*?"\);', f'Button police = secondaryButton({jstr(second["name"] + " — " + second["phone"])});', "emergency secondary label")
 main = regex_once(main, r'mda\.setOnClickListener\(v -> \{ d\.dismiss\(\); openDialer\(".*?"\); \}\);', f'mda.setOnClickListener(v -> {{ d.dismiss(); openDialer({jstr(first["phone"])}); }});', "emergency primary number")
 main = regex_once(main, r'police\.setOnClickListener\(v -> \{ d\.dismiss\(\); openDialer\(".*?"\); \}\);', f'police.setOnClickListener(v -> {{ d.dismiss(); openDialer({jstr(second["phone"])}); }});', "emergency secondary number")
 MAIN.write_text(main, encoding="utf-8")
