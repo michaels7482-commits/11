@@ -55,6 +55,10 @@ def main() -> None:
     require('android.hardware.telephony' in manifest and 'android:required="false"' in manifest,
             "telephony feature must remain optional")
 
+    # Public/internal disclosures must describe the current duplicate guard exactly:
+    # one monotonic elapsed-realtime anchor + one Android boot counter, with the same
+    # bounded 45-second protection window on a verified reboot. No current wall-clock
+    # timestamp is persisted.
     privacy_required = (
         "אין חשבון משתמש",
         "אין הרשאת אינטרנט",
@@ -62,13 +66,14 @@ def main() -> None:
         "AES/GCM",
         "SEND_SMS",
         "אינה מבטיחה שהודעה נקראה",
-        "שלושה ערכים טכניים לא־אישיים",
-        "שתי חותמות זמן מקומיות קצרות",
+        "שני ערכים טכניים לא־אישיים בלבד",
+        "זמן מונוטוני פנימי של Android",
         "מונה האתחולים של Android",
         "45 שניות",
-        "5 דקות",
+        "אותו חלון שמרני של עד 45 שניות",
         "הערכים אינם כוללים שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
         "אינם נשלחים לשרת או לצד שלישי",
+        "המנגנון החדש אינו שומר את שעת היום",
     )
     for phrase in privacy_required:
         require(phrase in privacy, f"privacy statement missing: {phrase}")
@@ -81,11 +86,11 @@ def main() -> None:
         "SEND_SMS",
         "אינה מבטיחה שהודעה נקראה",
         "אינה תחליף לשירותי חירום",
-        "שלושה ערכים טכניים לא־אישיים",
-        "שתי חותמות זמן מקומיות קצרות",
+        "שני ערכים טכניים לא־אישיים בלבד",
+        "זמן מונוטוני פנימי של Android",
         "מונה האתחולים של Android",
         "45 שניות",
-        "5 דקות",
+        "אותו חלון שמרני של עד 45 שניות",
         "הערכים אינם כוללים שם, מספר טלפון, מזהה איש קשר, תוכן הודעה או רמת רמזור",
         "אינם נשלחים לשום שרת או צד שלישי",
     )
@@ -110,11 +115,11 @@ def main() -> None:
         "SEND_SMS",
         "Android Keystore",
         "AES-GCM",
-        "שלושה ערכים טכניים לא־אישיים",
-        "שתי חותמות זמן מקומיות קצרות",
+        "שני ערכים טכניים לא־אישיים בלבד",
+        "זמן מונוטוני פנימי של Android",
         "מונה האתחולים של Android",
         "45 שניות",
-        "5 דקות",
+        "אותו חלון שמרני של עד 45 שניות",
         "אינם Collection",
         "אינם מועברים מחוץ למכשיר",
     )
@@ -135,14 +140,15 @@ def main() -> None:
     require("READ_SMS" in privacy and "RECEIVE_SMS" in privacy,
             "privacy must explicitly deny SMS read/receive")
 
-    # Public disclosures are bound to the actual persisted state: two long timing anchors
-    # plus one Android boot counter, and no other value types or user data.
+    # Bind disclosures to the actual persisted state. Current guard writes exactly
+    # one monotonic long + one boot-count int. The legacy wall timestamp exists only
+    # as a migration key and must never be written by record().
     require("static final long WINDOW_MS = 45_000L" in recent_guard,
             "duplicate-guard implementation no longer matches disclosed normal window")
-    require("static final long REBOOT_GUARD_MS = 5 * 60_000L" in recent_guard,
-            "duplicate-guard implementation no longer matches disclosed reboot window")
-    require('KEY_LAST_STARTED_AT = "last_started_at_epoch_ms"' in recent_guard,
-            "wall timing anchor missing")
+    require("static final long REBOOT_GUARD_MS = WINDOW_MS" in recent_guard,
+            "duplicate-guard reboot grace must match the normal disclosed window")
+    require('LEGACY_KEY_LAST_STARTED_AT = "last_started_at_epoch_ms"' in recent_guard,
+            "legacy wall timing key missing")
     require('KEY_LAST_STARTED_ELAPSED = "last_started_at_elapsed_ms"' in recent_guard,
             "monotonic timing anchor missing")
     require('KEY_LAST_STARTED_BOOT_COUNT = "last_started_boot_count"' in recent_guard,
@@ -151,21 +157,25 @@ def main() -> None:
             "monotonic timing source missing")
     require("Settings.Global.BOOT_COUNT" in recent_guard,
             "Android boot-count source missing")
-    require(recent_guard.count(".putLong(") == 2,
-            "duplicate guard must persist exactly two long timing anchors")
+    require(recent_guard.count(".putLong(") == 1,
+            "duplicate guard must persist exactly one long monotonic timing anchor")
     require(recent_guard.count(".putInt(") == 1,
             "duplicate guard must persist exactly one boot counter")
-    require(".putLong(KEY_LAST_STARTED_AT, System.currentTimeMillis())" in recent_guard,
-            "wall timing anchor persistence missing")
     require(".putLong(KEY_LAST_STARTED_ELAPSED, SystemClock.elapsedRealtime())" in recent_guard,
             "monotonic timing anchor persistence missing")
     require(".putInt(KEY_LAST_STARTED_BOOT_COUNT, bootCount)" in recent_guard,
             "boot counter persistence missing")
+    require(".remove(LEGACY_KEY_LAST_STARTED_AT)" in recent_guard,
+            "legacy wall timestamp must be removed during current record/clear")
+    require(".putLong(LEGACY_KEY_LAST_STARTED_AT" not in recent_guard,
+            "current duplicate guard must never write wall-clock state")
+    require("System.currentTimeMillis() - legacyThen" in recent_guard,
+            "legacy wall-clock value may only be read for bounded migration")
     for forbidden_storage in ("putString(", "putStringSet(", "putFloat(", "putBoolean("):
         require(forbidden_storage not in recent_guard,
                 f"duplicate guard began storing non-timing data: {forbidden_storage}")
 
-    print("POLICY CONSISTENCY PASS: manifest, privacy, Data Safety and Store listing agree; duplicate guard persists two timing anchors + one Android boot counter with disclosed windows")
+    print("POLICY CONSISTENCY PASS: manifest/privacy/Data Safety/store listing match the current SEND_SMS contract and the duplicate guard persists only one monotonic timing anchor + one Android boot counter with a bounded 45-second window")
 
 
 if __name__ == "__main__":
