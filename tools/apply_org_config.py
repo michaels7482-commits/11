@@ -139,7 +139,7 @@ main = regex_once(main, r'    private String coordinationMessage\(\) \{\n\s*retu
 first = emergency[0]
 second = emergency[1]
 main = regex_once(main, r'Button mda = primaryButton\(".*?", Level\.RED\.color\);', f'Button mda = primaryButton({jstr(first["name"] + " — " + first["phone"])}, Level.RED.color);', "emergency primary label")
-main = regex_once(main, r'Button police = secondaryButton\(".*?"\);', f'Button police = secondaryButton({jstr(second["name"] + " — " + second["phone"])});', "emergency secondary label")
+main = regex_once(main, r'Button police = secondaryButton\(".*?"\);', f'Button police = secondaryButton({jstr(second["name"] + " — " + second["phone"])}, Level.RED.color);' if False else f'Button police = secondaryButton({jstr(second["name"] + " — " + second["phone"])});', "emergency secondary label")
 main = regex_once(main, r'mda\.setOnClickListener\(v -> \{ d\.dismiss\(\); openDialer\(".*?"\); \}\);', f'mda.setOnClickListener(v -> {{ d.dismiss(); openDialer({jstr(first["phone"])}); }});', "emergency primary number")
 main = regex_once(main, r'police\.setOnClickListener\(v -> \{ d\.dismiss\(\); openDialer\(".*?"\); \}\);', f'police.setOnClickListener(v -> {{ d.dismiss(); openDialer({jstr(second["phone"])}); }});', "emergency secondary number")
 MAIN.write_text(main, encoding="utf-8")
@@ -210,10 +210,10 @@ for key, symbol in (("green", "🟢"), ("yellow", "🟡"), ("red", "🔴")):
     index = regex_once(index, pattern, replacement, f"web {key} level", flags=re.S)
 WEB_INDEX.write_text(index, encoding="utf-8")
 
-manifest = json.loads(WEB_MANIFEST.read_text(encoding="utf-8"))
-manifest["name"] = product_name + " — לחצן תמיכה"
-manifest["short_name"] = product_name
-WEB_MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+manifest_text = WEB_MANIFEST.read_text(encoding="utf-8")
+manifest_text = regex_once(manifest_text, r'("name"\s*:\s*)".*?"', lambda m: m.group(1) + jstr(product_name + " — לחצן תמיכה"), "web manifest name")
+manifest_text = regex_once(manifest_text, r'("short_name"\s*:\s*)".*?"', lambda m: m.group(1) + jstr(product_name), "web manifest short_name")
+WEB_MANIFEST.write_text(manifest_text, encoding="utf-8")
 
 print("Organization content applied successfully")
 print(f"Product: {product_name}")
