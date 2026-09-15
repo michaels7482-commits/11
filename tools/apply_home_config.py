@@ -17,7 +17,7 @@ def jstr(value: str) -> str:
 
 
 def replace_once(text: str, pattern: str, replacement: str, label: str, flags: int = 0) -> str:
-    out, count = re.subn(pattern, replacement, text, count=1, flags=flags)
+    out, count = re.subn(pattern, lambda _m: replacement, text, count=1, flags=flags)
     if count != 1:
         die(f"expected exactly one {label} replacement, found {count}")
     return out
@@ -96,9 +96,7 @@ home = replace_once(home, r'\.setTitle\("אנשים שמבינים / עזרת ע
 # service name is not allowed to silently rewrite a user-facing action label.
 
 access_message = (
-    "האפליקציה "
-    + access["publicBenefitLabel"]
-    + " — לכל מי שצריך דרך פשוטה לבקש קשר כשקשה לדבר. "
+    "האפליקציה מיועדת לטובת כולם — לכל מי שצריך דרך פשוטה לבקש קשר כשקשה לדבר. "
     + access["helpText"]
     + "\n\nהמטרה היא נגישות: כפתורים גדולים, עברית פשוטה, תמיכה בקורא מסך, ללא הבהוב, ללא פרסומות וללא מעקב."
     + "\n\nהאפליקציה אינה מחליפה שירות חירום או טיפול מקצועי."
