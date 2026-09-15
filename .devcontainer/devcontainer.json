@@ -8,7 +8,8 @@
     "memory": "8gb",
     "storage": "32gb"
   },
-  "postCreateCommand": "bash ci/codespaces_exact_rc_bootstrap.sh",
+  "postCreateCommand": "bash ci/codespaces_resume_exact_rc.sh",
+  "postStartCommand": "bash ci/codespaces_resume_exact_rc.sh",
   "customizations": {
     "vscode": {
       "extensions": []
