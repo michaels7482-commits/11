@@ -32,6 +32,10 @@ echo "workspace=$ROOT"
 java -version
 python3 --version
 
+# Mechanical interlock: no executor may select an RC while the management state says
+# REFREEZE_REQUIRED/REJECTED. Static candidate validation can still run independently.
+python3 "$ROOT/tools/check_sos_rc_state.py" --require-frozen || fail "RC gate is not FROZEN_ACCEPTED"
+
 TRUTH_A="$ROOT/docs/EXECUTION_PRIORITY.md"
 TRUTH_B="$ROOT/docs/SOS_RELEASE_TRUTH_HE.md"
 [ -s "$TRUTH_A" ] || fail "missing truth file: $TRUTH_A"
@@ -58,6 +62,8 @@ RC_SHA="${RC_DATA[1]}"
 [[ "$RC_REF" =~ ^build/sos-rc-[0-9-]+-[0-9a-f]{40}$ ]] || fail "invalid RC ref"
 [[ "$RC_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "invalid RC SHA"
 [[ "$RC_REF" == *"$RC_SHA" ]] || fail "RC ref is not bound to RC SHA"
+python3 "$ROOT/tools/check_sos_rc_state.py" --require-frozen --expected-ref "$RC_REF" --expected-sha "$RC_SHA" \
+  || fail "RC state and truth docs disagree"
 
 echo "rc_ref=$RC_REF"
 echo "rc_sha=$RC_SHA"
