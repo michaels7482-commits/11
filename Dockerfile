@@ -1,5 +1,6 @@
 FROM python:3.12-slim
 
+# T1 executor trigger: pinned source under test remains 773052124ba287462b9703df3944499aaa418954.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
