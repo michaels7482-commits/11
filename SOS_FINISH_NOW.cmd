@@ -6,9 +6,17 @@ color 0A
 
 echo =================================================
 echo SOS RAMZOR - FINISH NOW
-echo Exact frozen RC ^> local P4 ^> device smoke ^> receipt
+echo Safe frozen RC ^> local P4 ^> same-artifact acceptance
 echo =================================================
 echo.
+
+powershell.exe -NoProfile -Command "$p=Join-Path (Get-Location) 'docs\SOS_RC_STATE.json'; if(-not (Test-Path $p)){exit 60}; try{$s=Get-Content $p -Raw | ConvertFrom-Json}catch{exit 61}; if($s.status -ne 'FROZEN_ACCEPTED' -or $s.promotionAllowed -ne $true){Write-Host ('SOS FINISH NOW BLOCKED BY RC GATE: ' + $s.status); exit 62}"
+if errorlevel 1 (
+  echo.
+  echo SOS FINISH NOW STOPPED - no FROZEN_ACCEPTED RC is authorized for build.
+  echo The management loop must complete candidate eligibility and refreeze first.
+  exit /b 62
+)
 
 echo [1/4] Running canonical exact-RC local P4 build FIRST...
 call "%~dp0SOS_BUILD_LOCAL_WINDOWS.cmd"
