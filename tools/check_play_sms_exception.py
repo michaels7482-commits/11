@@ -41,11 +41,14 @@ def main() -> None:
     ):
         forbid(manifest, forbidden_permission, "unneeded high-scope permission")
 
-    # Core emergency behavior must match the public disclosure exactly.
-    require(quick, "sendTextMessage(contact.phone", "direct SMS to explicit private target")
+    # Core emergency behavior must match the public disclosure exactly and must use the
+    # already-reviewed canonical target across every automatic one-press channel.
+    require(quick, "PhoneTargetCanonicalizer.canonicalize(", "canonical target selection")
+    require(quick, "manager.sendTextMessage(canonicalPhone, null, message", "direct SMS to canonical exact private target")
     require(quick, "contactById(config.oneTapContactId)", "exact one-press recipient lookup")
     require(quick, "ONE_PRESS_SMS_RESULT=OK", "platform callback before success wording")
-    require(quick, "openWhatsApp(contact.phone", "same-target WhatsApp prefill")
+    require(quick, "openInstalledWhatsApp(canonicalPhone, exactMessage)", "installed WhatsApp handoff to same canonical target")
+    forbid(quick, "sendTextMessage(contact.phone", "raw contact phone in direct SMS")
     require(store, "למצב האדום ניתן להגדיר מראש יעד SOS פרטי מדויק", "store exact-target disclosure")
     require(store, "לחיצה אחת על SOS מנסה לשלוח SMS קצר ישירות לאותו אדם", "store direct-SMS behavior")
     require(store, "פותחת WhatsApp לאותו אדם עם אותה הודעה מוכנה", "store same-target WhatsApp behavior")
@@ -65,11 +68,10 @@ def main() -> None:
     require(privacy, "האפליקציה אינה שולחת WhatsApp אוטומטית בשם המשתמש", "privacy no-auto-WhatsApp truth")
     require(privacy, "האפליקציה אינה בוחרת נמען אחר", "privacy exact-recipient fallback")
 
-    # The current Play policy permits an exception for physical-safety/emergency SMS only
-    # when the restricted permission is critical core functionality and no alternative
-    # provides the same core capability. Our fallback channels are intentionally weaker:
-    # SMS Intent/WhatsApp require extra user interaction and therefore do not reproduce
-    # the one-press direct emergency SMS capability.
+    # Current Play policy explicitly lists Physical safety/emergency alerts to send SMS
+    # as an eligible SEND_SMS exception, subject to Play review/approval and declaration.
+    # Our weaker user-mediated fallbacks do not provide the same one-press direct-SMS core
+    # behavior at the moment of distress and therefore do not silently replace it.
     require(decl, "Physical safety / emergency alerts to send SMS", "official exception category")
     require(decl, "פונקציונליות ליבה של האפליקציה ואין חלופה שנותנת את אותה יכולת בזמן חירום", "no-equivalent-alternative policy rationale")
     require(decl, "without requiring the user to complete additional SMS UI steps at the moment of distress", "why direct SMS is core")
@@ -83,7 +85,7 @@ def main() -> None:
     require(decl, "https://support.google.com/googleplay/android-developer/answer/10208820", "official SMS policy source")
     require(decl, "https://support.google.com/googleplay/android-developer/answer/9214102", "official declaration-process source")
 
-    print("PLAY SMS GATE PASS: SEND_SMS is narrow exact-target emergency core functionality; fallback channels are explicitly non-equivalent; declaration/video evidence is reviewer-ready")
+    print("PLAY SMS GATE PASS: SEND_SMS remains narrow exact-target emergency core functionality; direct SMS uses one canonical target; installed WhatsApp handoff is same-target and user-finalized; Play declaration/video evidence remains required")
 
 
 if __name__ == "__main__":
