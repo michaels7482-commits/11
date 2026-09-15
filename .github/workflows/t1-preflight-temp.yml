@@ -1,0 +1,26 @@
+name: T1 Static Preflight Temp Base
+
+on:
+  pull_request:
+    branches:
+      - preflight-base/t1-7730521
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout pinned PR head
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Assert pinned candidate SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "773052124ba287462b9703df3944499aaa418954"
+      - name: Run all static product gates
+        run: python3 tools/preflight_all.py
