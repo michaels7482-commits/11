@@ -1,6 +1,6 @@
 # SOS — סדר ביצוע קנוני עד Android APK/AAB מאומתים
 
-עודכן: 14.09.2026
+עודכן: 15.09.2026
 
 המטרה: להגיע מהר ככל האפשר ל-APK/AAB מקצועיים ומאומתים, בלי להקריב בטיחות, פרטיות, נגישות או provenance. היסטוריית החלטות נשמרת ב-Git; המסמך הזה מתאר רק את סדר העבודה החי.
 
@@ -8,13 +8,15 @@
 
 - repo פרטי: `michaels7482-commits/11`
 - branch פעיל: `candidate/sos-integrated-2026-09-12`
-- BUILD TARGET קפוא: `build/sos-rc-2026-09-13-2f7488a33ceea6a96c7137765b267ee82b5de3b7`
-- exact SHA: `2f7488a33ceea6a96c7137765b267ee82b5de3b7`
+- BUILD TARGET קפוא: `build/sos-rc-2026-09-13-81af875`
+- exact SHA: `81af875c04ef0e4342820c6f9415ee8ec52c1f3b`
+- exact tree: `bc7fd733747942bb260d030cab79814d2759d372`
 - `docs/SOS_RELEASE_TRUTH_HE.md` חייב להצביע לאותו RC בדיוק.
 - לפני כל שינוי/build: fresh fetch של candidate, Release Truth וה-RC ref.
 - RC קפוא אינו זז. סיכון מהותי → fix candidate → RC חדש.
 - docs-only/CI-only commits אחרי RC אינם מחייבים RC חדש אם runtime/build contract לא השתנה.
 - controller חיצוני רשאי להתקדם ללא RC חדש רק כשהוא fresh-resolves את מסמכי האמת ובונה את ה-RC הקפוא ב-detached worktree; אסור לו לבנות את ה-candidate עצמו.
+- `2f7488a33ceea6a96c7137765b267ee82b5de3b7` וכל source ZIP / Railway run שנקשרו אליו הם **SUPERSEDED / DIAGNOSTIC HISTORY ONLY**. הם אינם P4 evidence עבור ה-RC הנוכחי ולעולם אינם רשאים לקדם PASS של `81af875...`.
 - `fc8f1018...` הוחלף לאחר Red-Team של false-success UI + gate drift: רק WhatsApp/Business מותקנים נספרים כהצלחת handoff אוטומטי; browser/handler נשאר fallback user-mediated; SMS success אינו טוען ש-WhatsApp פתוח אם הוא לא נפתח; ו-gate ה-one-press אוסר ניקוי duplicate guard ב-`SmsSentReceiver` ודורש `GUARD_RETAINED=1`.
 - `1fafe8b1...` הוחלף כי wall-clock-free reboot guard השתמש ב-grace של 5 דקות. ה-RC הבא הגביל reboot grace לאותו חלון 45 שניות של guard רגיל כדי לא לפגוע ב-one-press לאורך דקות אחרי reboot.
 
@@ -80,12 +82,14 @@ PASS דורש exact same SHA + same-run reproducibility + APK + AAB + lint + bui
 
 ### מצב עכשיו
 
-- אין עדיין APK/AAB מאומתים ל-RC הנוכחי.
-- GitHub-hosted על exact SHA `2f7488a33ceea6a96c7137765b267ee82b5de3b7` הסתיים לפני runner/steps/logs (`runner_id=0`, `steps=[]`) ולכן מסווג Infrastructure/Quota בלבד, לא code failure.
+- אין עדיין APK/AAB מאומתים ל-RC הקנוני `81af875c04ef0e4342820c6f9415ee8ec52c1f3b`; P4 נשאר OPEN.
+- כל runs/artifacts שנקשרו ל-`2f7488a...` הם היסטוריים/דיאגנוסטיים בלבד ואסור להשתמש בהם לקידום P4 של ה-RC הנוכחי.
+- Railway Free/Trial repoless נבדק בפועל ב-15.09.2026 על snapshot ישן לצורך capability בלבד: source transport + verifier עברו, אך build נפל בזמן `AAPT2/processDebugResources`; limit שנמדד היה ~1.0GB ו-peak ~0.965GB. הסיווג הקנוני הוא `REJECTED_RESOURCE_1GB / INFRASTRUCTURE`, לא code failure. אין retry נוסף שם אלא אם resource limit משתנה מהותית.
+- GitHub-hosted runs שנעצרו לפני runner/steps/logs (`runner_id=0`, `steps=[]`) מסווגים Infrastructure/Quota בלבד, לא code failure.
 - self-hosted Windows controller fresh-resolves את ה-RC, מפעיל `tools/local_p4_windows.ps1` ואת `ci/android_candidate_build.sh`, ודורש artifact immutable עם PASS/reproducibility/schema 3/build log. `runner_id=null` + `steps=[]` פירושו runner offline/unallocated, לא code failure.
 - `runs-on` של ה-controller נשאר `[self-hosted, Windows, X64]`; custom label אינו תנאי לקבלת העבודה.
 - אין לבצע retry עיוור של queued path ואין לשנות workflow שוב בלי execution evidence חדש.
-- מסלול הסיום הראשי הוא local direct P4 דרך `SOS_FINISH_NOW.cmd`; הוא מנסה להעלות את runner כ-best-effort, אך תמיד ממשיך ל-local P4 ישיר גם אם Actions נשאר queued.
+- `ci/codespaces_resume_exact_rc.sh` קורא את שני מסמכי האמת בזמן ריצה ולכן לאחר הסנכרון חייב לפתור `81af875...`; PASS/FAIL branches ישנים של SHA אחר אינם authority.
 
 ### Value Gate לפני כל זרוע חדשה
 
@@ -93,17 +97,17 @@ PASS דורש exact same SHA + same-run reproducibility + APK + AAB + lint + bui
 
 ### סדר failover פעיל
 
-1. `SOS_FINISH_NOW.cmd` — מסלול ראשי: best-effort runner start ואז Local Windows P4 ישיר על exact frozen RC, בלי תלות ב-Actions.
+1. `SOS_FINISH_NOW.cmd` — local Windows exact-RC P4 ישיר כאשר host זמין; אין תלות ב-Actions.
 2. `SOS_BUILD_LOCAL_WINDOWS.cmd` / `tools/local_p4_windows.ps1` — direct local P4 fallback, exact frozen RC + same-run reproducibility + local evidence.
 3. GitHub self-hosted Windows controller — ערוץ מקביל ל-artifact retrievable כאשר runner Online; אינו חסם למסלול 1/2.
-4. Codespaces — exact frozen RC, same-run reproducibility, immutable artifact branch.
-5. CircleCI.
-6. Buildkite — מסלול Free/no-card מאומת; hosted Linux כולל Docker, וה-config הקנוני כבר קיים.
-7. Codemagic — config קיים למסלול האישי החינמי; כפוף למכסה החיה.
+4. Codespaces — exact frozen RC, same-run reproducibility, immutable artifact branch; resolution חייב להגיע משני מסמכי האמת המעודכנים.
+5. CircleCI — רק אם כבר authorized/connected ובמסלול free/no-card.
+6. Buildkite — רק אם authorized/connected ובמסלול free/no-card; config קנוני קיים.
+7. Codemagic — config קיים למסלול האישי החינמי; כפוף למכסה החיה ולאישור קיים.
 8. Appcircle — CONDITIONAL: adapter קיים; authorization נדרש ומגבלת build time מחייבת fail-fast אם אינה מספיקה.
-9. provider חינמי/private/no-card/non-PAYG אחר שעומד באותו contract.
+9. provider חינמי/private/no-card/non-PAYG אחר שעומד באותו contract ורק אחרי Value Gate.
 
-Semaphore עובר ל-DEFER תחת NO-PAYG: המודל הרשמי הנוכחי כולל free credits אך cloud usage ממשיך pay-as-you-go מעבר להם. אין לנסות שוב אלא אם התנאים הרשמיים משתנים למסלול strictly-free עם hard billing block. Buddy נשאר DEFER עד שה-provider gate מתיר. GitLab direct private-GitHub external אינו Free active path. Floot/Replit אינם קנוניים אם הם דורשים wrapper/rewrite. ARM64 cloud script הוא diagnostic בלבד ואינו P4.
+Railway repoless הוא REJECT עד שינוי resource limit. Floot ARM64 הוא diagnostic only ואינו P4. Semaphore נשאר DEFER תחת NO-PAYG. Buddy נשאר DEFER עד שה-provider gate מתיר. GitLab direct private-GitHub external אינו Free active path. אין לפתוח provider hopping כאשר כבר קיים executor בעל Value Gate טוב יותר או כאשר חסרה רק authorization boundary אחת.
 
 ### Local Windows P4
 
@@ -125,28 +129,33 @@ Semaphore עובר ל-DEFER תחת NO-PAYG: המודל הרשמי הנוכחי �
 
 ## P5 — emulator / UI acceptance
 
-רק אחרי P4 PASS:
+רק אחרי P4 PASS ועל אותו APK hash, ללא rebuild:
+- `ci/p5_gate_from_p4.sh` הוא gate הכניסה הקנוני;
 - Launcher → Home;
 - Home RED → QuickHelp;
 - widget → QuickHelp;
 - static shortcut → Launcher/Home בלבד;
 - RTL / Dark / 130% text / TalkBack;
-- permission denied / no SIM / no SMS handler / WhatsApp absent fallbacks.
+- permission denied / no SIM / no SMS handler / WhatsApp absent fallbacks;
+- receipt חייב להיקשר ל-SHA256 של אותו APK שעבר P4; emulator אינו שולח SMS אמיתי.
 
 ## P6 — physical Android + SIM
 
-לפני public release:
-- single SIM;
-- dual SIM;
-- no default SMS subscription;
+רק אחרי P5 PASS ועל אותו P4 APK hash:
+- `ci/p5_to_p6_handoff.sh` → `ci/p6_physical_from_p5.sh`;
+- receipt/result/p5Pass/APK SHA256 נבדקים לפני adb/device access;
+- בדיוק Android device פיזי מורשה אחד; emulator-like targets נדחים;
+- SIM READY;
+- single SIM / dual SIM / no default SMS subscription;
 - SEND_SMS allow/deny;
 - SMS success/failure/uncertain timeout/delayed callback;
 - explicit resend after failure/process death/reboot;
 - WhatsApp standard/business/absent;
-- widget after reboot.
+- widget after reboot;
+- אין P6 PASS עד carrier/SMS acceptance פיזי אמיתי. controller regression PASS מוכיח gate logic בלבד.
 
 אין להסיק P6 מ-emulator.
 
 ## כלל עבודה
 
-NO-STANDBY / NO-CLICK-BACK. אם מסלול build חסום, עוברים למסלול הבא או מבצעים עבודה ממשית P1–P4. אין להחזיר למיכאל branch/tool/Gradle/CI או מספרי שגיאה. מדווחים לו רק במונחים אנושיים: התקדמות, סיכון שנמצא ותוקן, artifact אמיתי, או פעולה יחידה שרק הוא יכול לבצע אחרי מיצוי המסלולים האוטונומיים.
+NO-STANDBY / NO-CLICK-BACK. אם מסלול build חסום, עוברים למסלול הבא או מבצעים עבודה ממשית אחרת שמקדמת את אותו gate. אין להחזיר למיכאל branch/tool/Gradle/CI או מספרי שגיאה. מדווחים לו רק במונחים אנושיים: התקדמות, סיכון שנמצא ותוקן, artifact אמיתי, או פעולה יחידה שרק הוא יכול לבצע אחרי מיצוי המסלולים האוטונומיים.
