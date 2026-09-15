@@ -1,8 +1,16 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "updatedAt": "2026-09-15",
   "rootOutcome": "safe exact RC -> verified APK+AAB -> independent P4 PASS -> same APK P5 -> same APK P6",
   "rootState": "REFREEZE_REQUIRED",
+  "candidateSnapshot": {
+    "ref": "candidate/sos-integrated-2026-09-12",
+    "sha": "ff2ffa8aae1a3338de40a6b47f9923780560cdaa",
+    "tree": "f11954f34aebc0005d6eabc7be428e237a4fb96a",
+    "t1ExecutedPreflight": false,
+    "executionBlockerClass": "EXECUTOR_SOURCE_AUTH",
+    "manualRedTeam": "IN_PROGRESS"
+  },
   "workdayTargets": [
     {
       "id": "T1_FREEZE_ELIGIBILITY",
@@ -11,7 +19,7 @@
       "goal": "Produce decision-grade candidate freeze-eligibility evidence",
       "definitionOfDone": [
         "Fresh candidate HEAD recorded",
-        "Static preflight evidence obtained or exact execution blocker classified",
+        "Static preflight execution PASS obtained on the full same candidate SHA",
         "Independent safety Red Team completed on safety-critical runtime and gates",
         "Candidate is either REFREEZE_READY or returned to C_IMPLEMENTATION with one concrete gap"
       ],
@@ -88,10 +96,11 @@
       "state": "ACTIVE_BLOCKING",
       "owner": "Source-of-Truth Manager",
       "currentTarget": "T1_FREEZE_ELIGIBILITY",
-      "nextExecutableAction": "Obtain candidate freeze-eligibility evidence now: fresh candidate identity, static preflight execution/evidence, and independent safety Red Team; emit REFREEZE_READY or one concrete implementation gap",
+      "nextExecutableAction": "Keep candidate identity pinned to the fresh snapshot while E completes high-risk Red Team and F obtains an authenticated private-source static executor; accept REFREEZE_READY only after full preflight PASS on the same SHA",
       "doNotRepeat": [
         "Do not build or promote build/sos-rc-2026-09-13-81af875",
-        "Do not reuse 2f7488a or older artifacts as promotion evidence"
+        "Do not reuse 2f7488a or older artifacts as promotion evidence",
+        "Do not treat manual Red Team as executed preflight PASS"
       ]
     },
     "B_CONNECTION_INTEGRATION": {
@@ -110,10 +119,10 @@
       "state": "BLOCKED_BY_A_READY",
       "owner": "Build Execution Manager",
       "currentTarget": "T3_P4_EXECUTION",
-      "nextExecutableAction": "Keep best genuine executor route ready; start immediately when SOS_RC_STATE becomes FROZEN_ACCEPTED",
+      "nextExecutableAction": "Keep best genuine Android executor route ready; start immediately only when SOS_RC_STATE becomes FROZEN_ACCEPTED",
       "closedLanes": [
         "Railway Android P4 build: REJECTED_RESOURCE_1GB",
-        "Floot ARM64: DIAGNOSTIC_ONLY"
+        "Floot ARM64 Android build: DIAGNOSTIC_ONLY"
       ],
       "candidateFailover": [
         "Local Windows x86_64",
@@ -127,13 +136,13 @@
       "state": "ACTIVE",
       "owner": "Independent Verification Manager",
       "currentTarget": "T1_FREEZE_ELIGIBILITY",
-      "nextExecutableAction": "Complete independent freeze-eligibility Red Team now; after T3 switch to T4 independent P4 verification"
+      "nextExecutableAction": "Continue only high-risk manual gate/runtime consistency review until a full static preflight executor is available; four stale gate/policy families have already been repaired without runtime mutation"
     },
     "F_FAILOVER_INFRA_TOOLCHAIN": {
-      "state": "ACTIVE",
+      "state": "ACTIVE_T1_SUPPORT",
       "owner": "Infrastructure Manager",
-      "currentTarget": "T3_P4_EXECUTION",
-      "nextExecutableAction": "Keep only decision-changing failover routes ready; classify runner/CI blockers and close unchanged rejected lanes without blind retry"
+      "currentTarget": "T1_FREEZE_ELIGIBILITY",
+      "nextExecutableAction": "Obtain the first Value-Gated free/private authenticated source-capable executor that can run exactly python3 tools/preflight_all.py on candidate SHA ff2ffa8aae1a3338de40a6b47f9923780560cdaa; Android/x86 is not required for this static gate. Current blocker=EXECUTOR_SOURCE_AUTH. Floot unauthenticated raw private fetch returned 404; do not request/paste credentials into chat"
     },
     "G_P5_P6_SAME_ARTIFACT": {
       "state": "PRESTAGED",
@@ -145,7 +154,7 @@
       "state": "ACTIVE",
       "owner": "Continuity Manager",
       "currentTarget": "ALL",
-      "nextExecutableAction": "Reconcile Issue #11, arm board, RC state, automation and handoffs after every meaningful delta; close duplicate/stale work and preserve history"
+      "nextExecutableAction": "Reconcile Issue #11, arm board, RC state, automation and Drive handoff after every meaningful delta; close duplicate/stale work and preserve history"
     }
   }
 }
