@@ -2,6 +2,12 @@
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 
+powershell.exe -NoProfile -Command "$p=Join-Path (Get-Location) 'docs\SOS_RC_STATE.json'; if(-not (Test-Path $p)){exit 60}; try{$s=Get-Content $p -Raw | ConvertFrom-Json}catch{exit 61}; if($s.status -ne 'FROZEN_ACCEPTED' -or $s.promotionAllowed -ne $true){Write-Host ('SOS LOCAL P4 BLOCKED BY RC GATE: ' + $s.status); exit 62}"
+if errorlevel 1 (
+  echo SOS LOCAL P4 STOPPED - no FROZEN_ACCEPTED RC is authorized for build.
+  exit /b 62
+)
+
 if /I not "%SOS_PREFLIGHT_VALIDATED%"=="1" goto :standalone
 
 set "PREF_REF=%SOS_PREFLIGHT_RC_REF%"
