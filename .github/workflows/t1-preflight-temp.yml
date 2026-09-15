@@ -1,6 +1,9 @@
 name: T1 Static Preflight Temp Base
 
 on:
+  push:
+    branches:
+      - preflight-base/t1-7730521
   pull_request:
     branches:
       - preflight-base/t1-7730521
@@ -13,10 +16,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - name: Checkout pinned PR head
+      - name: Checkout pinned candidate
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: 773052124ba287462b9703df3944499aaa418954
       - name: Assert pinned candidate SHA
         shell: bash
         run: |
