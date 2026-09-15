@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def parse_kv(path: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for raw in path.read_text(encoding='utf-8').splitlines():
+        if not raw or raw.lstrip().startswith('#') or '=' not in raw:
+            continue
+        k, v = raw.split('=', 1)
+        out[k.strip()] = v.strip()
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--p5-dir', required=True)
+    ap.add_argument('--apk', required=True)
+    ap.add_argument('--out', default=None)
+    args = ap.parse_args()
+
+    p5_dir = Path(args.p5_dir).resolve()
+    apk = Path(args.apk).resolve()
+    txt = p5_dir / 'P5_RECEIPT.txt'
+    if not txt.is_file() or txt.stat().st_size == 0:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: P5_RECEIPT.txt missing/empty')
+    if not apk.is_file() or apk.stat().st_size == 0:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: APK missing/empty')
+
+    kv = parse_kv(txt)
+    if kv.get('result') != 'PASS':
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: source receipt result != PASS')
+    if kv.get('kind') != 'SOS_P5_EMULATOR_ACCEPTANCE':
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: unexpected P5 receipt kind')
+    if kv.get('device_class') != 'EMULATOR':
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: P5 source receipt is not emulator acceptance')
+    if kv.get('real_sms_sent') != '0':
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: P5 must not claim real SMS send')
+
+    expected = kv.get('apk_sha256', '')
+    actual = sha256(apk)
+    if re.fullmatch(r'[0-9a-f]{64}', expected) is None:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: invalid/missing apk_sha256')
+    if actual != expected:
+        raise SystemExit(f'P5_RECEIPT_NORMALIZE_FAIL: APK hash mismatch expected={expected} actual={actual}')
+
+    required_pass = [
+        'install_launch',
+        'private_target_persistence',
+        'red_deeplink_target',
+        'permission_denied_safe_fallback',
+        'accessibility_large_dark',
+    ]
+    for key in required_pass:
+        if kv.get(key) != 'PASS':
+            raise SystemExit(f'P5_RECEIPT_NORMALIZE_FAIL: {key} != PASS')
+    if kv.get('unexpected_sensitive_permissions') != 'ABSENT':
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: unexpected sensitive permissions not ABSENT')
+    if kv.get('fatal_crash') != 'ABSENT':
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: fatal crash not ABSENT')
+
+    p4_receipt = p5_dir / kv.get('p4_receipt', 'P4_INDEPENDENT_RECEIPT.json')
+    if not p4_receipt.is_file():
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: copied P4 receipt missing')
+    p4_sha = sha256(p4_receipt)
+
+    receipt = {
+        'schemaVersion': 1,
+        'kind': 'SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT',
+        'result': 'PASS',
+        'p5Pass': True,
+        'sourceSha': kv.get('source_sha'),
+        'apkFile': apk.name,
+        'apkSha256': actual,
+        'p4ReceiptFile': p4_receipt.name,
+        'p4ReceiptSha256': p4_sha,
+        'deviceClass': 'EMULATOR',
+        'checks': {
+            'installLaunch': 'PASS',
+            'privateTargetPersistence': 'PASS',
+            'redDeeplinkTarget': 'PASS',
+            'permissionDeniedSafeFallback': 'PASS',
+            'accessibilityLargeDark': 'PASS',
+            'unexpectedSensitivePermissions': 'ABSENT',
+            'fatalCrash': 'ABSENT',
+            'realSmsSent': False,
+        },
+        'p6Eligible': True,
+        'p6StillRequires': ['PHYSICAL_ANDROID', 'SIM_READY', 'CARRIER_SMS_ACCEPTANCE'],
+    }
+
+    out = Path(args.out).resolve() if args.out else p5_dir / 'P5_RECEIPT.json'
+    out.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(f'P5_RECEIPT_NORMALIZE_PASS out={out} apk_sha256={actual}')
+
+
+if __name__ == '__main__':
+    main()
