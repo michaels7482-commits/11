@@ -1,56 +1,151 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "updatedAt": "2026-09-15",
   "rootOutcome": "safe exact RC -> verified APK+AAB -> independent P4 PASS -> same APK P5 -> same APK P6",
   "rootState": "REFREEZE_REQUIRED",
+  "workdayTargets": [
+    {
+      "id": "T1_FREEZE_ELIGIBILITY",
+      "priority": 1,
+      "ownerArm": "A_TRUTH_LINEAGE_RC_SAFETY",
+      "goal": "Produce decision-grade candidate freeze-eligibility evidence",
+      "definitionOfDone": [
+        "Fresh candidate HEAD recorded",
+        "Static preflight evidence obtained or exact execution blocker classified",
+        "Independent safety Red Team completed on safety-critical runtime and gates",
+        "Candidate is either REFREEZE_READY or returned to C_IMPLEMENTATION with one concrete gap"
+      ],
+      "promotion": "Only REFREEZE_READY may proceed to T2"
+    },
+    {
+      "id": "T2_NEW_FULL_SHA_RC",
+      "priority": 2,
+      "ownerArm": "A_TRUTH_LINEAGE_RC_SAFETY",
+      "goal": "Freeze and verify a new immutable full-SHA RC from the eligible candidate",
+      "definitionOfDone": [
+        "New RC ref uses full 40-char SHA binding",
+        "ref -> SHA -> tree provenance verified",
+        "SOS_RC_STATE.json set to FROZEN_ACCEPTED and promotionAllowed=true only after verification",
+        "truth docs and Issue #11 reconciled and read back"
+      ],
+      "promotion": "FROZEN_ACCEPTED releases D_BUILD_FACTORY"
+    },
+    {
+      "id": "T3_P4_EXECUTION",
+      "priority": 3,
+      "ownerArm": "D_BUILD_FACTORY",
+      "goal": "Produce genuine reproducible APK+AAB for the new exact RC",
+      "definitionOfDone": [
+        "One genuine executor actually runs",
+        "Nonempty APK and AAB produced from exact frozen SHA",
+        "Same-run reproducibility evidence produced",
+        "Complete P4 evidence bundle produced"
+      ],
+      "promotion": "Artifacts go to E_QA_EVIDENCE_RED_TEAM"
+    },
+    {
+      "id": "T4_INDEPENDENT_P4",
+      "priority": 4,
+      "ownerArm": "E_QA_EVIDENCE_RED_TEAM",
+      "goal": "Independently verify lineage and complete P4 artifact contract",
+      "definitionOfDone": [
+        "Independent retrieval verification PASS",
+        "Artifact SHA bindings match",
+        "Package/version/SDK/permissions/signature/native-libs/16KB checks PASS",
+        "ARTIFACT_VERIFICATION schemaVersion 3 PASS",
+        "P4 result recorded PASS for exact new RC"
+      ],
+      "promotion": "Same APK released to G_P5_P6_SAME_ARTIFACT"
+    },
+    {
+      "id": "T5_P5_SAME_APK",
+      "priority": 5,
+      "ownerArm": "G_P5_P6_SAME_ARTIFACT",
+      "goal": "Pass emulator/UI/accessibility/fallback acceptance on the exact P4 APK without rebuild",
+      "definitionOfDone": [
+        "P5 gate validates same P4 APK SHA",
+        "Emulator/UI/accessibility/fallback suite completed",
+        "Fail-closed P5 receipt result=PASS and p5Pass=true"
+      ],
+      "promotion": "Same APK and P5 receipt handed to P6"
+    },
+    {
+      "id": "T6_P6_PHYSICAL",
+      "priority": 6,
+      "ownerArm": "G_P5_P6_SAME_ARTIFACT",
+      "goal": "Complete physical Android + SIM/carrier acceptance on the exact same APK",
+      "definitionOfDone": [
+        "Exactly one authorized non-emulator Android detected",
+        "SIM READY",
+        "Same APK SHA verified before adb install",
+        "Install/launch and carrier/SMS acceptance completed",
+        "P6 evidence recorded without inferring physical PASS from emulator"
+      ]
+    }
+  ],
   "arms": {
     "A_TRUTH_LINEAGE_RC_SAFETY": {
       "state": "ACTIVE_BLOCKING",
       "owner": "Source-of-Truth Manager",
-      "nextExecutableAction": "Obtain candidate freeze-eligibility evidence: preflight_all PASS plus independent safety Red Team; only then freeze a new full-SHA RC",
+      "currentTarget": "T1_FREEZE_ELIGIBILITY",
+      "nextExecutableAction": "Obtain candidate freeze-eligibility evidence now: fresh candidate identity, static preflight execution/evidence, and independent safety Red Team; emit REFREEZE_READY or one concrete implementation gap",
       "doNotRepeat": [
         "Do not build or promote build/sos-rc-2026-09-13-81af875",
         "Do not reuse 2f7488a or older artifacts as promotion evidence"
       ]
     },
     "B_CONNECTION_INTEGRATION": {
-      "state": "PREPARED",
+      "state": "ACTIVE_SUPPORT",
       "owner": "Integration Manager",
-      "nextExecutableAction": "Keep all executors delegated to canonical build logic and bind them to the future FROZEN_ACCEPTED RC"
+      "currentTarget": "T2_NEW_FULL_SHA_RC",
+      "nextExecutableAction": "Verify all adapters dynamically consume SOS_RC_STATE and canonical build logic; remove any stale hard-coded RC before T2"
     },
     "C_IMPLEMENTATION": {
-      "state": "PREPARED",
+      "state": "ON_CALL",
       "owner": "Implementation Manager",
-      "nextExecutableAction": "No runtime mutation unless candidate eligibility or Red Team exposes a concrete gap"
+      "currentTarget": "T1_FREEZE_ELIGIBILITY",
+      "nextExecutableAction": "Accept only a concrete Red-Team/preflight gap; produce minimal fix + regression gate, otherwise make no runtime change"
     },
     "D_BUILD_FACTORY": {
       "state": "BLOCKED_BY_A_READY",
       "owner": "Build Execution Manager",
-      "nextExecutableAction": "After A emits FROZEN_ACCEPTED, execute the highest-value genuine executor",
+      "currentTarget": "T3_P4_EXECUTION",
+      "nextExecutableAction": "Keep best genuine executor route ready; start immediately when SOS_RC_STATE becomes FROZEN_ACCEPTED",
       "closedLanes": [
-        "Railway: REJECTED_RESOURCE_1GB",
+        "Railway Android P4 build: REJECTED_RESOURCE_1GB",
         "Floot ARM64: DIAGNOSTIC_ONLY"
+      ],
+      "candidateFailover": [
+        "Local Windows x86_64",
+        "Allocated trusted GitHub self-hosted Windows",
+        "Codespaces exact-RC",
+        "Already-authorized private/free/no-card providers",
+        "Bitbucket Pipelines after authorization/value gate: Free 1x runner 4GB RAM candidate"
       ]
     },
     "E_QA_EVIDENCE_RED_TEAM": {
       "state": "ACTIVE",
       "owner": "Independent Verification Manager",
-      "nextExecutableAction": "Verify freeze eligibility now; after build verify complete P4 artifact contract and independent retrieval"
+      "currentTarget": "T1_FREEZE_ELIGIBILITY",
+      "nextExecutableAction": "Complete independent freeze-eligibility Red Team now; after T3 switch to T4 independent P4 verification"
     },
     "F_FAILOVER_INFRA_TOOLCHAIN": {
       "state": "ACTIVE",
       "owner": "Infrastructure Manager",
-      "nextExecutableAction": "Maintain only Value-Gated failover routes; no blind retry of rejected/unchanged lanes"
+      "currentTarget": "T3_P4_EXECUTION",
+      "nextExecutableAction": "Keep only decision-changing failover routes ready; classify runner/CI blockers and close unchanged rejected lanes without blind retry"
     },
     "G_P5_P6_SAME_ARTIFACT": {
       "state": "PRESTAGED",
       "owner": "Acceptance Manager",
-      "nextExecutableAction": "Do not run until predecessor PASS; preserve same-APK binding"
+      "currentTarget": "T5_P5_SAME_APK",
+      "nextExecutableAction": "Keep P5/P6 same-artifact chain ready; do not execute before predecessor PASS and never rebuild between gates"
     },
     "H_JANITORIAL_CONTINUITY": {
       "state": "ACTIVE",
       "owner": "Continuity Manager",
-      "nextExecutableAction": "Keep Issue #11, arm board, RC state, automation and handoffs aligned; old truth-doc RC references are non-authoritative while RC gate is REFREEZE_REQUIRED"
+      "currentTarget": "ALL",
+      "nextExecutableAction": "Reconcile Issue #11, arm board, RC state, automation and handoffs after every meaningful delta; close duplicate/stale work and preserve history"
     }
   }
 }
