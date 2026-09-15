@@ -24,14 +24,15 @@ PY
 [ -s "$P5_RECEIPT" ] || fail "P5 receipt missing/empty: $P5_RECEIPT"
 [ -n "$P4_APK" ] || fail "P4 APK path is required"
 [ -s "$P4_APK" ] || fail "P4 APK missing/empty: $P4_APK"
-command -v adb >/dev/null || fail "adb is required"
 command -v python3 >/dev/null || fail "python3 is required"
 
 mkdir -p "$DIST"
 rm -f "$DIST"/*
 
+# Identity/binding must fail before any physical-device dependency is required.
+# This keeps the P5→P6 trust boundary independently regression-testable.
 python3 - "$P5_RECEIPT" "$P4_APK" > "$DIST/P5_BINDING.txt" <<'PY'
-import hashlib, json, sys
+import hashlib, json, re, sys
 receipt_path, apk_path = sys.argv[1:]
 with open(receipt_path, encoding='utf-8') as f:
     r=json.load(f)
@@ -40,7 +41,7 @@ if r.get('result') != 'PASS':
 if r.get('p5Pass') is not True:
     raise SystemExit('P5 receipt p5Pass is not true')
 expected=r.get('apkSha256') or r.get('p4ApkSha256')
-if not isinstance(expected,str) or len(expected)!=64:
+if not isinstance(expected,str) or re.fullmatch(r'[0-9a-f]{64}', expected) is None:
     raise SystemExit('P5 receipt lacks canonical APK SHA256 binding')
 h=hashlib.sha256()
 with open(apk_path,'rb') as f:
@@ -52,6 +53,9 @@ print(f'p5_receipt={receipt_path}')
 print(f'apk_sha256={actual}')
 print('p5_binding=PASS')
 PY
+
+# Only after the P5/APK trust boundary passes do we require a physical device.
+command -v adb >/dev/null || fail "adb is required after P5/APK binding PASS"
 
 mapfile -t DEVICES < <(adb devices -l | awk 'NR>1 && $2=="device" {print $1}')
 [ "${#DEVICES[@]}" -eq 1 ] || fail "exactly one authorized physical Android device is required; found ${#DEVICES[@]}"
