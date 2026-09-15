@@ -1,0 +1,179 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# P5 consumer: accepts only an independently promoted P4 evidence directory,
+# verifies the exact APK hash from that receipt, and tests that same APK on an
+# Android emulator. It never rebuilds product source.
+
+EXPECTED_SHA="2f7488a33ceea6a96c7137765b267ee82b5de3b7"
+PACKAGE="app.lomehakim.sos"
+MAIN_ACTIVITY="app.lomehakim.pilot.MainActivity"
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+EVIDENCE="${1:-}"
+OUT="${2:-$ROOT/dist/p5-emulator}"
+
+fail() { echo "P5_FROM_P4_FAIL: $*" >&2; exit 2; }
+[ -n "$EVIDENCE" ] || fail "usage: $0 <p4-evidence-dir> [output-dir]"
+EVIDENCE="$(cd "$EVIDENCE" && pwd)" || fail "evidence directory missing"
+mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"
+
+for cmd in adb python3 sha256sum; do
+  command -v "$cmd" >/dev/null 2>&1 || fail "required command missing: $cmd"
+done
+[ -s "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" ] || fail "independent P4 receipt missing"
+
+mapfile -t RECEIPT < <(python3 - "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$EXPECTED_SHA" <<'PY'
+import json, sys
+p, expected = sys.argv[1:]
+x=json.load(open(p, encoding='utf-8'))
+if x.get('result') != 'PASS' or x.get('kind') != 'SOS_P4_INDEPENDENT_EVIDENCE_RECEIPT':
+    raise SystemExit('receipt is not a P4 independent PASS receipt')
+if x.get('promotionEligible') is not True or x.get('independentRetrievalVerified') is not True:
+    raise SystemExit('receipt is not independently retrievable/promotable')
+if x.get('sourceSha') != expected:
+    raise SystemExit('receipt source SHA mismatch')
+apk=x.get('apk') or {}
+name=apk.get('file'); digest=apk.get('sha256')
+if not isinstance(name, str) or not name.endswith('.apk'):
+    raise SystemExit('receipt APK filename missing')
+if not isinstance(digest, str) or len(digest) != 64:
+    raise SystemExit('receipt APK SHA256 missing')
+print(name)
+print(digest)
+PY
+) || fail "P4 receipt validation failed"
+[ "${#RECEIPT[@]}" -eq 2 ] || fail "P4 receipt output incomplete"
+APK="$EVIDENCE/${RECEIPT[0]}"
+EXPECTED_APK_SHA="${RECEIPT[1]}"
+[ -s "$APK" ] || fail "P4 APK missing: $APK"
+ACTUAL_APK_SHA="$(sha256sum "$APK" | awk '{print $1}')"
+[ "$ACTUAL_APK_SHA" = "$EXPECTED_APK_SHA" ] || fail "P4 APK hash mismatch"
+
+# Resolve exactly one adb target unless ANDROID_SERIAL was supplied externally.
+adb start-server >/dev/null
+if [ -z "${ANDROID_SERIAL:-}" ]; then
+  mapfile -t DEVICES < <(adb devices | awk 'NR>1 && $2=="device" {print $1}')
+  [ "${#DEVICES[@]}" -eq 1 ] || fail "expected exactly one online adb target; found ${#DEVICES[@]}"
+  export ANDROID_SERIAL="${DEVICES[0]}"
+fi
+adb get-state >/dev/null || fail "adb target is not online"
+QEMU="$(adb shell getprop ro.kernel.qemu | tr -d '\r')"
+[ "$QEMU" = "1" ] || fail "P5 requires an emulator; physical device is reserved for P6"
+
+rm -rf "$OUT"/*
+{
+  echo "source_sha=$EXPECTED_SHA"
+  echo "apk_file=$(basename "$APK")"
+  echo "apk_sha256=$ACTUAL_APK_SHA"
+  echo "android_serial=$ANDROID_SERIAL"
+  echo "ro.kernel.qemu=$QEMU"
+  adb shell getprop ro.build.version.release | tr -d '\r' | sed 's/^/android_release=/'
+  adb shell getprop ro.build.version.sdk | tr -d '\r' | sed 's/^/android_sdk=/'
+  adb shell getprop ro.product.cpu.abi | tr -d '\r' | sed 's/^/device_abi=/'
+} > "$OUT/P5_DEVICE.txt"
+cp "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$OUT/P4_INDEPENDENT_RECEIPT.json"
+
+adb install -r "$APK" > "$OUT/install.txt"
+adb shell pm clear "$PACKAGE" >/dev/null
+adb logcat -c || true
+adb shell am start -W -n "$PACKAGE/$MAIN_ACTIVITY" > "$OUT/launch.txt"
+sleep 2
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'מכינים את הרמזור בזמן רגוע'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'הזנה ידנית'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'הזנה ידנית'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'הוספת אדם'
+python3 "$ROOT/tools/ui_smoke.py" tap-edit 0
+adb shell input text SmokeFriend
+python3 "$ROOT/tools/ui_smoke.py" tap-edit 1
+adb shell input text 0501234567
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'הוסף'
+sleep 1
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'באילו כפתורי רמזור האדם הזה יופיע'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'שמור'
+sleep 1
+
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'לחיצה אחת כשאין מילים'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'הרמזור שלך לאנשים שאתה בוחר וסומך עליהם'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'משהו מתחיל לעלות'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'קשה לי עכשיו'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
+python3 "$ROOT/tools/ui_smoke.py" not-text 'פיילוט'
+
+# Persistence after cold restart.
+adb shell am force-stop "$PACKAGE"
+adb shell am start -W -n "$PACKAGE/$MAIN_ACTIVITY" >/dev/null
+sleep 2
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'אדם אחד מוגדר כאן'
+
+# Verify the selected private target on RED deep-link without sending anything.
+adb shell am force-stop "$PACKAGE"
+adb shell am start -W -a app.lomehakim.pilot.RED -n "$PACKAGE/$MAIN_ACTIVITY" >/dev/null
+sleep 1
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'עבור: SmokeFriend'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'WhatsApp — הודעה מוכנה'
+python3 "$ROOT/tools/ui_smoke.py" not-text 'נט״ל'
+python3 "$ROOT/tools/ui_smoke.py" not-text 'נפש אחת'
+python3 "$ROOT/tools/ui_smoke.py" not-text 'ער״ן'
+
+# Permission-denied safety path must degrade to prepared SMS composer for the
+# exact private target. P5 deliberately does not grant SEND_SMS or attempt a
+# direct real-world send; direct SIM/carrier acceptance belongs to P6.
+adb shell pm revoke "$PACKAGE" android.permission.SEND_SMS >/dev/null 2>&1 || true
+adb logcat -c || true
+adb shell am force-stop "$PACKAGE"
+adb shell am start -W -n "$PACKAGE/app.lomehakim.pilot.QuickHelpActivity" >/dev/null
+sleep 2
+adb logcat -d -s LoMehakimSOS:I '*:S' > "$OUT/fallback-logcat.txt" || true
+adb shell dumpsys activity activities > "$OUT/fallback-activity.txt"
+grep -q 'ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED' "$OUT/fallback-logcat.txt" || fail "permission-denied direct-SMS guard missing"
+grep -q 'ONE_PRESS_FALLBACK=SMS_COMPOSER' "$OUT/fallback-logcat.txt" || fail "safe SMS composer fallback missing"
+
+# Accessibility sanity on the same hash-bound P4 APK.
+adb shell am force-stop com.android.messaging >/dev/null 2>&1 || true
+adb shell cmd uimode night yes >/dev/null 2>&1 || true
+adb shell settings put system font_scale 1.30
+adb shell am force-stop "$PACKAGE"
+adb shell am start -W -n "$PACKAGE/$MAIN_ACTIVITY" >/dev/null
+sleep 3
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'משהו מתחיל לעלות'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'קשה לי עכשיו'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
+adb shell uiautomator dump /sdcard/p5-final.xml >/dev/null 2>&1 || true
+adb pull /sdcard/p5-final.xml "$OUT/p5-final.xml" >/dev/null 2>&1 || true
+adb exec-out screencap -p > "$OUT/p5-final.png" || true
+adb shell dumpsys package "$PACKAGE" > "$OUT/package.txt"
+adb logcat -d > "$OUT/logcat.txt" || true
+adb shell settings put system font_scale 1.0 || true
+adb shell cmd uimode night no >/dev/null 2>&1 || true
+
+! grep -q 'android.permission.READ_CONTACTS' "$OUT/package.txt" || fail "unexpected READ_CONTACTS"
+! grep -q 'android.permission.READ_SMS' "$OUT/package.txt" || fail "unexpected READ_SMS"
+! grep -q 'android.permission.RECEIVE_SMS' "$OUT/package.txt" || fail "unexpected RECEIVE_SMS"
+! grep -q 'android.permission.CALL_PHONE' "$OUT/package.txt" || fail "unexpected CALL_PHONE"
+! grep -q 'android.permission.ACCESS_FINE_LOCATION' "$OUT/package.txt" || fail "unexpected fine location"
+grep -q 'android.permission.SEND_SMS' "$OUT/package.txt" || fail "SEND_SMS declaration missing"
+if grep -E 'FATAL EXCEPTION|AndroidRuntime.*app\.lomehakim' "$OUT/logcat.txt" >/dev/null; then
+  fail "fatal app crash detected"
+fi
+
+cat > "$OUT/P5_RECEIPT.txt" <<EOF
+result=PASS
+kind=SOS_P5_EMULATOR_ACCEPTANCE
+source_sha=$EXPECTED_SHA
+apk_sha256=$ACTUAL_APK_SHA
+p4_receipt=P4_INDEPENDENT_RECEIPT.json
+device_class=EMULATOR
+install_launch=PASS
+private_target_persistence=PASS
+red_deeplink_target=PASS
+permission_denied_safe_fallback=PASS
+accessibility_large_dark=PASS
+unexpected_sensitive_permissions=ABSENT
+fatal_crash=ABSENT
+real_sms_sent=0
+EOF
+
+echo "P5_FROM_P4_PASS source_sha=$EXPECTED_SHA apk_sha256=$ACTUAL_APK_SHA evidence=$OUT"
