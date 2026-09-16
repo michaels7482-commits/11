@@ -22,7 +22,6 @@ import android.widget.Toast;
 
 /** Focused entry point for distress use. */
 public class HomeActivity extends Activity {
-    private static final String PEER_SERVICE_URL = "https://halombulance.com/halom-bulance";
     private static final String DISTRIBUTION_CONTACT_TYPE = "none";
     private static final String DISTRIBUTION_CONTACT_LABEL = "יצירת קשר לקבלת האפליקציה";
     private static final String DISTRIBUTION_CONTACT_VALUE = "";
@@ -385,12 +384,7 @@ public class HomeActivity extends Activity {
     }
 
     private void showPeerSupportInfo() {
-        new AlertDialog.Builder(this)
-                .setTitle("אנשים שמבינים / עזרת עמיתים")
-                .setMessage("יש מצבים שבהם האדם במצוקה מחפש קודם אדם שמבין את החוויה מבפנים ולא מערכת. קטגוריה זו מיועדת לשירותי עמיתים וקהילה, ונשארת נפרדת מהרמזור הפרטי ומקווי החירום הרשמיים.\n\nהלומבולנס הוא שירות עמיתים/חירום רגשי שמופעל בידי מתנדבים. דף השירות והמפעיל אומתו. מספר הטלפון שנמצא בפרסומים ציבוריים עדיין לא אומת ישירות מול המפעיל ולכן אינו מוצג כאן ואינו מחובר לחיוג.\n\nפתיחת הלינק היא מעבר לשירות חיצוני עם תנאי פרטיות משלו; SOS אינו מעביר אליו אוטומטית אנשי קשר, מיקום או מידע אישי.")
-                .setPositiveButton("פתח הלום בולנס", (d, w) -> openExternal(PEER_SERVICE_URL))
-                .setNegativeButton("חזרה", null)
-                .show();
+        startActivity(new Intent(this, PeerSupportActivity.class));
     }
 
     private void showAccessInfo() {
@@ -441,14 +435,6 @@ public class HomeActivity extends Activity {
             startActivity(intent);
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, "לא נמצאה אפליקציה מתאימה ליצירת קשר.", Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private void openExternal(String url) {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "לא נמצאה אפליקציה שיכולה לפתוח את הקישור.", Toast.LENGTH_LONG).show();
         }
     }
 
