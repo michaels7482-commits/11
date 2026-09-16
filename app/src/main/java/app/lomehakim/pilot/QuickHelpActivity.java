@@ -49,6 +49,13 @@ public class QuickHelpActivity extends Activity {
         dispatchStarted = savedInstanceState != null
                 && savedInstanceState.getBoolean(STATE_DISPATCH_STARTED, false);
 
+        DispatchOutcomeStore.Snapshot recoveredOutcome = DispatchOutcomeStore.consumeFresh(this);
+        if (recoveredOutcome != null) {
+            Log.i(TAG, "ONE_PRESS_SMS_OUTCOME_RECOVERED=" + recoveredOutcome.state);
+            showRecoveredDispatchOutcome(recoveredOutcome);
+            return;
+        }
+
         if (dispatchStarted) {
             Log.i(TAG, "ONE_PRESS_DUPLICATE_PREVENTED=ACTIVITY_RECREATED");
             Toast.makeText(this, "פעולת SOS כבר הופעלה. לא שולחים SMS נוסף אוטומטית.", Toast.LENGTH_LONG).show();
@@ -190,6 +197,11 @@ public class QuickHelpActivity extends Activity {
         }
 
         currentSentAction = ACTION_SMS_SENT_BASE + "." + UUID.randomUUID();
+        if (!DispatchOutcomeStore.begin(this, currentSentAction)) {
+            Log.e(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=OUTCOME_JOURNAL_PERSIST_FAILED");
+            currentSentAction = null;
+            return false;
+        }
         registerSentReceiver(currentSentAction);
         // Freeze the exact canonical endpoint selected for this dispatch into the
         // callback snapshot. Post-dispatch failure/timeout fallbacks must never
@@ -218,10 +230,14 @@ public class QuickHelpActivity extends Activity {
             return true;
         } catch (SecurityException | IllegalArgumentException | UnsupportedOperationException e) {
             Log.i(TAG, "ONE_PRESS_SMS_DISPATCH_ERROR=" + e.getClass().getSimpleName());
+            String failedDispatch = currentSentAction;
+            DispatchOutcomeStore.clearIfDispatch(this, failedDispatch);
             stopWaitingForSms();
             return false;
         } catch (RuntimeException e) {
             Log.i(TAG, "ONE_PRESS_SMS_DISPATCH_ERROR=RuntimeException");
+            String failedDispatch = currentSentAction;
+            DispatchOutcomeStore.clearIfDispatch(this, failedDispatch);
             stopWaitingForSms();
             return false;
         }
@@ -240,6 +256,10 @@ public class QuickHelpActivity extends Activity {
                 AppConfig.SupportContact target = directTarget;
                 String message = directMessage;
                 boolean whatsappAlreadyOpen = whatsappOpenedForDirect;
+                String completedDispatch = currentSentAction;
+                if (!DispatchOutcomeStore.clearIfDispatch(QuickHelpActivity.this, completedDispatch)) {
+                    Log.w(TAG, "ONE_PRESS_SMS_OUTCOME_JOURNAL=CLEAR_FAILED_OR_STALE");
+                }
                 stopWaitingForSms();
                 if (result == Activity.RESULT_OK) {
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=OK");
@@ -298,6 +318,41 @@ public class QuickHelpActivity extends Activity {
             try { unregisterReceiver(sentReceiver); } catch (IllegalArgumentException ignored) { }
             sentReceiver = null;
         }
+    }
+
+    private void showRecoveredDispatchOutcome(DispatchOutcomeStore.Snapshot outcome) {
+        dispatchStarted = false;
+        if (outcome.state == DispatchOutcomeStore.STATE_SENT) {
+            new AlertDialog.Builder(this)
+                    .setTitle("עדכון מהשליחה האחרונה")
+                    .setMessage("Android אישר שה־SMS האחרון יצא מהמכשיר. זה אינו אישור שההודעה נמסרה ליעד. לא נשלח SMS נוסף אוטומטית.")
+                    .setPositiveButton("הבנתי", (d, w) -> finish())
+                    .setNeutralButton("פתח רמזור", (d, w) -> openMainRed())
+                    .setOnCancelListener(d -> finish())
+                    .show();
+            return;
+        }
+
+        if (outcome.state == DispatchOutcomeStore.STATE_FAILED) {
+            new AlertDialog.Builder(this)
+                    .setTitle("ה־SMS האחרון לא נשלח")
+                    .setMessage("Android אישר כשל בשליחת ה־SMS האחרונה. האפליקציה לא ניסתה לשלוח שוב אוטומטית. אפשר לבחור עכשיו פעולה חדשה במפורש.")
+                    .setPositiveButton("בחר עזרה עכשיו", (d, w) -> showQuickHelp())
+                    .setNeutralButton("פתח רמזור", (d, w) -> openMainRed())
+                    .setNegativeButton("סגור", (d, w) -> finish())
+                    .setOnCancelListener(d -> finish())
+                    .show();
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("אין עדיין אישור לשליחה האחרונה")
+                .setMessage("הייתה בקשת SMS קודמת, אבל לא התקבל אישור הצלחה או כשל. כדי למנוע הודעה כפולה, האפליקציה לא שולחת שוב אוטומטית. אפשר לבחור עכשיו פעולה חדשה במפורש.")
+                .setPositiveButton("בחר עזרה עכשיו", (d, w) -> showQuickHelp())
+                .setNeutralButton("פתח רמזור", (d, w) -> openMainRed())
+                .setNegativeButton("סגור", (d, w) -> finish())
+                .setOnCancelListener(d -> finish())
+                .show();
     }
 
     private void showDirectSendFailed(AppConfig.SupportContact contact, String message) {
