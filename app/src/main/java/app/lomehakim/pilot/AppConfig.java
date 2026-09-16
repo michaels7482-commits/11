@@ -87,7 +87,7 @@ final class AppConfig {
     String greenMessage = "משהו מתחיל לעלות. אני רוצה קשר. לא צריך לפתור או לתחקר — רק להיות איתי. אם אפשר, צור/י איתי קשר.";
     String yellowMessage = "קשה לי עכשיו. אני צריך/ה קשר בהקדם. ייתכן שיהיה לי קשה להסביר או לדבר. בבקשה צור/י איתי קשר כשאת/ה רואה את ההודעה.";
     String redMessage = "צריך עזרה עכשיו. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר או להסביר. בבקשה צור/י איתי קשר עכשיו.";
-    String oneTapMessage = "צריך עזרה עכשיו. בבקשה צור/י איתי קשר מיד. קשה לי לדבר.";
+    String oneTapMessage = EmergencySignalPolicy.wrapRedMessage("צריך עזרה עכשיו. בבקשה צור/י איתי קשר מיד. קשה לי לדבר.");
 
     // Kept only so installs upgrading from earlier development builds can be read safely.
     boolean oneTapSmsEnabled = false;
@@ -342,7 +342,7 @@ final class AppConfig {
     String messageFor(MainActivity.Level level) {
         if (level == MainActivity.Level.GREEN) return greenMessage;
         if (level == MainActivity.Level.YELLOW) return yellowMessage;
-        return redMessage;
+        return EmergencySignalPolicy.wrapRedMessage(redMessage);
     }
 
     private void requireUniqueContactIds() throws Exception {
