@@ -32,8 +32,12 @@ require(GUARD, ".putInt(KEY_LAST_STARTED_BOOT_COUNT, bootCount)", "boot counter 
 require(GUARD, ".remove(KEY_LAST_STARTED_ELAPSED)", "monotonic anchor clear")
 require(GUARD, ".remove(KEY_LAST_STARTED_BOOT_COUNT)", "boot counter clear")
 require(GUARD, ".commit();", "synchronous atomic persistence")
-require(GUARD.count(".putLong(") == 1, "exactly one persisted long timing anchor")
-require(GUARD.count(".putInt(") == 1, "exactly one persisted boot counter")
+require(GUARD, '.putLong(', "at least one long persistence call")
+if GUARD.count(".putLong(") != 1:
+    raise SystemExit("RECENT DISPATCH GUARD FAIL: expected exactly one persisted long timing anchor")
+require(GUARD, '.putInt(', "at least one int persistence call")
+if GUARD.count(".putInt(") != 1:
+    raise SystemExit("RECENT DISPATCH GUARD FAIL: expected exactly one persisted boot counter")
 forbid(GUARD, ".putLong(LEGACY_KEY_LAST_STARTED_AT", "new wall-clock persistence")
 for forbidden_storage in ("putString(", "putStringSet(", "putFloat(", "putBoolean("):
     forbid(GUARD, forbidden_storage, "non-timing duplicate-guard persistence")
