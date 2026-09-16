@@ -18,9 +18,12 @@ NON_NOREPLY_EMAIL_COUNT="$(
   git log --all --format='%ae%n%ce' \
     | sed '/^$/d' \
     | sort -u \
-    | grep -Eiv '(@users\.noreply\.github\.com$|^github-actions(\[bot\])?@)' \
-    | wc -l \
-    | tr -d ' '
+    | awk '
+        /@users\.noreply\.github\.com$/ { next }
+        /^github-actions(\[bot\])?@/ { next }
+        { count += 1 }
+        END { print count + 0 }
+      '
 )"
 if [ "$NON_NOREPLY_EMAIL_COUNT" = "0" ]; then
   pass "commit metadata uses public-safe/noreply email identities"
