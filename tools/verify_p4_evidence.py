@@ -7,8 +7,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-EXPECTED_SHA = "2f7488a33ceea6a96c7137765b267ee82b5de3b7"
-EXPECTED_TREE = "7ef7ed2ec73c3caf98089e33b71b4ff983acfb5e"
 EXPECTED_APP_ID = "app.lomehakim.sos"
 EXPECTED_VERSION_CODE = 10000
 EXPECTED_VERSION_NAME = "1.0.0"
@@ -109,8 +107,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Independent provider-neutral verifier for SOS P4 evidence")
     ap.add_argument("evidence_dir")
     ap.add_argument("--repo", default=".")
-    ap.add_argument("--expected-source-sha", default=EXPECTED_SHA)
-    ap.add_argument("--expected-root-tree", default=EXPECTED_TREE)
+    ap.add_argument("--expected-source-sha", required=True,
+                    help="Full 40-char canonical source commit; no historical default is permitted")
+    ap.add_argument("--expected-root-tree", required=True,
+                    help="Full 40-char canonical source root tree; no historical default is permitted")
     ap.add_argument("--receipt")
     ap.add_argument("--independent-retrieval-verified", action="store_true",
                     help="Set only after provider evidence was retrieved into a separate verifier environment")
