@@ -6,6 +6,7 @@ T1 = ROOT / "ci/gates/t1_canonical_state.sh"
 PERM = ROOT / "ci/gates/permission_surface_lock.sh"
 PUBLIC = ROOT / "ci/gates/public_visibility_preflight.sh"
 WORKFLOW = ROOT / ".github/workflows/build-apk.yml"
+CROSS_REPRO = ROOT / "ci/cross_worktree_reproducibility.sh"
 
 
 def fail(message: str) -> None:
@@ -23,7 +24,7 @@ def forbid(text: str, needle: str, label: str) -> None:
 
 
 def main() -> None:
-    for path in (T1, PERM, PUBLIC, WORKFLOW):
+    for path in (T1, PERM, PUBLIC, WORKFLOW, CROSS_REPRO):
         if not path.is_file():
             fail(f"missing required hardening asset: {path.relative_to(ROOT)}")
 
@@ -31,8 +32,8 @@ def main() -> None:
     perm = PERM.read_text(encoding="utf-8")
     public = PUBLIC.read_text(encoding="utf-8")
     workflow = WORKFLOW.read_text(encoding="utf-8")
+    cross = CROSS_REPRO.read_text(encoding="utf-8")
 
-    # T1 must bind to caller-supplied exact identity. Research snapshots are never defaults.
     require(t1, "EXPECTED_COMMIT=\"${1:?usage:", "mandatory expected commit input")
     require(t1, "EXPECTED_TREE=\"${2:?usage:", "mandatory expected tree input")
     require(t1, "git rev-parse 'HEAD^{tree}'", "actual Git tree verification")
@@ -46,8 +47,6 @@ def main() -> None:
     forbid(t1, "gradle-wrapper.properties", "non-canonical Gradle wrapper assumption")
     forbid(t1, "verification-metadata.xml", "non-canonical verification-metadata requirement")
 
-    # Artifact permission surface: SEND_SMS is required; sibling high-risk permissions and
-    # deliberately rejected policy surfaces must remain blocked unless a new design decision lands.
     require(perm, "android.permission.SEND_SMS", "required emergency SMS permission")
     for permission in (
         "android.permission.READ_SMS",
@@ -70,7 +69,6 @@ def main() -> None:
     require(perm, "permission_surface_lock.json", "machine-readable permission receipt")
     forbid(perm, "READ_PHONE_STATE", "unapproved phone-state permission expansion")
 
-    # Public visibility is never an automatic build-system side effect.
     require(public, "git log --all --format='%ae%n%ce'", "history author metadata scan")
     require(public, "git rev-list --all", "full reachable history scan")
     require(public, "SOS_EXPLICIT_PUBLIC_VISIBILITY_APPROVAL", "explicit visibility approval token")
@@ -78,8 +76,18 @@ def main() -> None:
     require(public, "public_visibility_preflight.json", "machine-readable public-privacy receipt")
     forbid(public, "git remote set-url", "visibility/publication mutation in privacy gate")
 
-    # Hosted P4 must remain a wrapper around the canonical build, never an alternate Gradle build.
+    # Reproducibility must cross an absolute-path/Git-worktree boundary, not only run
+    # Gradle twice in the same checkout. The second build still delegates to the exact
+    # canonical build entrypoint with recursion disabled.
+    require(cross, "git worktree add --detach", "detached alternate worktree")
+    require(cross, "SOS_VERIFY_REPRODUCIBLE=0", "recursive loop prevention")
+    require(cross, "bash ci/android_candidate_build.sh", "canonical alternate build delegation")
+    require(cross, "CROSS_WORKTREE_REPRODUCIBILITY_PASS=1", "cross-worktree receipt")
+    require(cross, "alternate worktree path is not distinct", "absolute-path distinctness assertion")
+
     require(workflow, "bash ci/android_candidate_build.sh", "canonical P4 build delegation")
+    require(workflow, "bash ci/cross_worktree_reproducibility.sh dist/ci", "cross-worktree reproducibility invocation")
+    require(workflow, "CROSS_WORKTREE_REPRODUCIBILITY_PASS=1", "workflow cross-worktree evidence requirement")
     require(workflow, "bash ci/gates/permission_surface_lock.sh", "artifact permission gate invocation")
     require(workflow, "actions/attest@", "signed provenance action")
     require(workflow, "independent_provenance_verify:", "fresh-runner independent verification")
@@ -87,7 +95,7 @@ def main() -> None:
     for forbidden in ("./gradlew", "assembleDebug", "assembleRelease", "bundleRelease", "connectedCheck"):
         forbid(independent, forbidden, f"independent verifier rebuild command {forbidden}")
 
-    print("P4 RESEARCH HARDENING PASS: T1 identity, permission surface, public-privacy gate, attested canonical build, and no-rebuild independent verification are statically locked")
+    print("P4 RESEARCH HARDENING PASS: T1 identity, cross-worktree reproducibility, permission surface, public-privacy gate, attested canonical build, and no-rebuild independent verification are statically locked")
 
 
 if __name__ == "__main__":
