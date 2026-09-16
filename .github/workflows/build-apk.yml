@@ -48,6 +48,10 @@ jobs:
         shell: bash
         run: bash ci/android_candidate_build.sh
 
+      - name: Cross-worktree reproducibility check
+        shell: bash
+        run: bash ci/cross_worktree_reproducibility.sh dist/ci
+
       - name: Lock merged APK permission surface
         shell: bash
         run: |
@@ -65,6 +69,7 @@ jobs:
           grep -Fxq 'result=PASS' dist/ci/status.txt
           grep -Fxq 'reproducibility_requested=1' dist/ci/status.txt
           grep -Fxq 'REPRODUCIBILITY_PASS=1' dist/ci/REPRODUCIBILITY.txt
+          grep -Fxq 'CROSS_WORKTREE_REPRODUCIBILITY_PASS=1' dist/ci/REPRODUCIBILITY.txt
           test -s dist/ci/build.log
           grep -Fxq "SOS_ANDROID_BUILD_PASS source_sha=$GITHUB_SHA" dist/ci/build.log
           test -s "dist/ci/LO_MEHAKIM_SOS_TEST_${GITHUB_SHA:0:12}.apk"
@@ -141,6 +146,7 @@ jobs:
           test -s SOURCE_COMMIT.txt
           test "$(tr -d '\r\n' < SOURCE_COMMIT.txt)" = "$GITHUB_SHA"
           test -s SHA256SUMS.txt
+          grep -Fxq 'CROSS_WORKTREE_REPRODUCIBILITY_PASS=1' REPRODUCIBILITY.txt
           sed 's#  .*/#  #' SHA256SUMS.txt > SHA256SUMS.relative.txt
           sha256sum -c SHA256SUMS.relative.txt
           APK="$(find . -maxdepth 1 -type f -name 'LO_MEHAKIM_SOS_TEST_*.apk' -print -quit)"
