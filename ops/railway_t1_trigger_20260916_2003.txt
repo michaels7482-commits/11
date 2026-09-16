@@ -1,0 +1,3 @@
+SOS P4 execution trigger only.
+Target service must detach to e5535c8fed8984402e19840c96571495946f0332 and verify tree 0403490192c27a1f6b2a5edd6d0573180b13cdc4 before running tools/preflight_all.py.
+This file is not release evidence and does not alter app/runtime.
