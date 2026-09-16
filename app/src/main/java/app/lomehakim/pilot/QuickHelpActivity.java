@@ -49,7 +49,7 @@ public class QuickHelpActivity extends Activity {
         dispatchStarted = savedInstanceState != null
                 && savedInstanceState.getBoolean(STATE_DISPATCH_STARTED, false);
 
-        DispatchOutcomeStore.Snapshot recoveredOutcome = DispatchOutcomeStore.consumeFresh(this);
+        DispatchOutcomeStore.Snapshot recoveredOutcome = DispatchOutcomeStore.peekFresh(this);
         if (recoveredOutcome != null) {
             Log.i(TAG, "ONE_PRESS_SMS_OUTCOME_RECOVERED=" + recoveredOutcome.state);
             showRecoveredDispatchOutcome(recoveredOutcome);
@@ -320,14 +320,41 @@ public class QuickHelpActivity extends Activity {
         }
     }
 
+    private boolean acknowledgeRecoveredOutcome(DispatchOutcomeStore.Snapshot outcome) {
+        if (DispatchOutcomeStore.acknowledge(this, outcome.dispatchId)) return true;
+        Log.w(TAG, "ONE_PRESS_SMS_OUTCOME_ACK=FAILED_OR_STALE");
+        Toast.makeText(this, "מצב השליחה השתנה. האפליקציה לא תשלח שוב אוטומטית.", Toast.LENGTH_LONG).show();
+        finish();
+        return false;
+    }
+
+    private void restartAfterRecoveredOutcome(DispatchOutcomeStore.Snapshot outcome) {
+        if (!acknowledgeRecoveredOutcome(outcome)) return;
+        // Restart from onCreate instead of entering showQuickHelp directly. This guarantees
+        // the existing RecentDispatchGuard is consulted before any new automatic one-tap
+        // dispatch; a recovered uncertain result can never bypass the duplicate-send gate.
+        dispatchStarted = false;
+        recreate();
+    }
+
+    private void openMainAfterRecoveredOutcome(DispatchOutcomeStore.Snapshot outcome) {
+        if (!acknowledgeRecoveredOutcome(outcome)) return;
+        openMainRed();
+    }
+
+    private void closeAfterRecoveredOutcome(DispatchOutcomeStore.Snapshot outcome) {
+        if (!acknowledgeRecoveredOutcome(outcome)) return;
+        finish();
+    }
+
     private void showRecoveredDispatchOutcome(DispatchOutcomeStore.Snapshot outcome) {
         dispatchStarted = false;
         if (outcome.state == DispatchOutcomeStore.STATE_SENT) {
             new AlertDialog.Builder(this)
                     .setTitle("עדכון מהשליחה האחרונה")
                     .setMessage("Android אישר שה־SMS האחרון יצא מהמכשיר. זה אינו אישור שההודעה נמסרה ליעד. לא נשלח SMS נוסף אוטומטית.")
-                    .setPositiveButton("הבנתי", (d, w) -> finish())
-                    .setNeutralButton("פתח רמזור", (d, w) -> openMainRed())
+                    .setPositiveButton("הבנתי", (d, w) -> closeAfterRecoveredOutcome(outcome))
+                    .setNeutralButton("פתח רמזור", (d, w) -> openMainAfterRecoveredOutcome(outcome))
                     .setOnCancelListener(d -> finish())
                     .show();
             return;
@@ -337,9 +364,9 @@ public class QuickHelpActivity extends Activity {
             new AlertDialog.Builder(this)
                     .setTitle("ה־SMS האחרון לא נשלח")
                     .setMessage("Android אישר כשל בשליחת ה־SMS האחרונה. האפליקציה לא ניסתה לשלוח שוב אוטומטית. אפשר לבחור עכשיו פעולה חדשה במפורש.")
-                    .setPositiveButton("בחר עזרה עכשיו", (d, w) -> showQuickHelp())
-                    .setNeutralButton("פתח רמזור", (d, w) -> openMainRed())
-                    .setNegativeButton("סגור", (d, w) -> finish())
+                    .setPositiveButton("בחר עזרה עכשיו", (d, w) -> restartAfterRecoveredOutcome(outcome))
+                    .setNeutralButton("פתח רמזור", (d, w) -> openMainAfterRecoveredOutcome(outcome))
+                    .setNegativeButton("סגור", (d, w) -> closeAfterRecoveredOutcome(outcome))
                     .setOnCancelListener(d -> finish())
                     .show();
             return;
@@ -347,10 +374,10 @@ public class QuickHelpActivity extends Activity {
 
         new AlertDialog.Builder(this)
                 .setTitle("אין עדיין אישור לשליחה האחרונה")
-                .setMessage("הייתה בקשת SMS קודמת, אבל לא התקבל אישור הצלחה או כשל. כדי למנוע הודעה כפולה, האפליקציה לא שולחת שוב אוטומטית. אפשר לבחור עכשיו פעולה חדשה במפורש.")
-                .setPositiveButton("בחר עזרה עכשיו", (d, w) -> showQuickHelp())
-                .setNeutralButton("פתח רמזור", (d, w) -> openMainRed())
-                .setNegativeButton("סגור", (d, w) -> finish())
+                .setMessage("הייתה בקשת SMS קודמת, אבל לא התקבל אישור הצלחה או כשל. כדי למנוע הודעה כפולה, האפליקציה לא שולחת שוב אוטומטית. אפשר לבחור פעולה נוספת רק במפורש, דרך שער מניעת הכפילויות.")
+                .setPositiveButton("בחר עזרה עכשיו", (d, w) -> restartAfterRecoveredOutcome(outcome))
+                .setNeutralButton("פתח רמזור", (d, w) -> openMainAfterRecoveredOutcome(outcome))
+                .setNegativeButton("סגור", (d, w) -> closeAfterRecoveredOutcome(outcome))
                 .setOnCancelListener(d -> finish())
                 .show();
     }
