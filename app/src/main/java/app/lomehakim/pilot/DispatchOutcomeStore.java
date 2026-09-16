@@ -1,0 +1,140 @@
+package app.lomehakim.pilot;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.SystemClock;
+import android.provider.Settings;
+
+/**
+ * Minimal, non-sensitive journal for the most recent direct-SMS dispatch.
+ *
+ * Stores only an opaque dispatch id, state/result code, monotonic start time and
+ * Android boot count. It deliberately never stores a phone number, contact name,
+ * message body, or any other personal data. The opaque id lets a delayed callback
+ * from an older dispatch fail closed instead of overwriting a newer dispatch state.
+ */
+final class DispatchOutcomeStore {
+    static final int STATE_PENDING = 1;
+    static final int STATE_SENT = 2;
+    static final int STATE_FAILED = 3;
+    static final long MAX_RECOVERY_AGE_MS = 10 * 60_000L;
+
+    private static final String PREFS = "dispatch_outcome_v1";
+    private static final String KEY_DISPATCH_ID = "dispatch_id";
+    private static final String KEY_STATE = "state";
+    private static final String KEY_RESULT_CODE = "result_code";
+    private static final String KEY_STARTED_ELAPSED = "started_elapsed_ms";
+    private static final String KEY_BOOT_COUNT = "boot_count";
+
+    private DispatchOutcomeStore() { }
+
+    static boolean begin(Context context, String dispatchId) {
+        if (!validDispatchId(dispatchId)) return false;
+        int bootCount = bootCount(context);
+        if (bootCount < 0) return false;
+        return prefs(context).edit()
+                .clear()
+                .putString(KEY_DISPATCH_ID, dispatchId)
+                .putInt(KEY_STATE, STATE_PENDING)
+                .putInt(KEY_RESULT_CODE, Integer.MIN_VALUE)
+                .putLong(KEY_STARTED_ELAPSED, SystemClock.elapsedRealtime())
+                .putInt(KEY_BOOT_COUNT, bootCount)
+                .commit();
+    }
+
+    /**
+     * Completes only the currently journaled opaque dispatch. A stale delayed callback
+     * returns false and cannot overwrite the state of a newer dispatch.
+     */
+    static boolean complete(Context context, String dispatchId, int resultCode) {
+        if (!validDispatchId(dispatchId)) return false;
+        SharedPreferences p = prefs(context);
+        String currentId = p.getString(KEY_DISPATCH_ID, null);
+        if (!dispatchId.equals(currentId)) return false;
+        int state = resultCode == Activity.RESULT_OK ? STATE_SENT : STATE_FAILED;
+        return p.edit()
+                .putInt(KEY_STATE, state)
+                .putInt(KEY_RESULT_CODE, resultCode)
+                .commit();
+    }
+
+    /**
+     * Returns a fresh same-boot snapshot and consumes it exactly once. Stale, malformed,
+     * cross-boot, or monotonic-rollback state is deleted and never influences SOS flow.
+     */
+    static Snapshot consumeFresh(Context context) {
+        SharedPreferences p = prefs(context);
+        String dispatchId = p.getString(KEY_DISPATCH_ID, null);
+        int state = p.getInt(KEY_STATE, 0);
+        int resultCode = p.getInt(KEY_RESULT_CODE, Integer.MIN_VALUE);
+        long startedElapsed = p.getLong(KEY_STARTED_ELAPSED, -1L);
+        int startedBoot = p.getInt(KEY_BOOT_COUNT, -1);
+
+        if (!validDispatchId(dispatchId)
+                || (state != STATE_PENDING && state != STATE_SENT && state != STATE_FAILED)
+                || startedElapsed < 0L || startedBoot < 0) {
+            clear(context);
+            return null;
+        }
+
+        int bootNow = bootCount(context);
+        long elapsedNow = SystemClock.elapsedRealtime();
+        if (bootNow < 0 || bootNow != startedBoot || elapsedNow < startedElapsed) {
+            clear(context);
+            return null;
+        }
+        long ageMs = elapsedNow - startedElapsed;
+        if (ageMs > MAX_RECOVERY_AGE_MS) {
+            clear(context);
+            return null;
+        }
+
+        Snapshot snapshot = new Snapshot(dispatchId, state, resultCode, ageMs);
+        if (!clear(context)) return null;
+        return snapshot;
+    }
+
+    static boolean clearIfDispatch(Context context, String dispatchId) {
+        if (!validDispatchId(dispatchId)) return false;
+        String currentId = prefs(context).getString(KEY_DISPATCH_ID, null);
+        if (!dispatchId.equals(currentId)) return false;
+        return clear(context);
+    }
+
+    static boolean clear(Context context) {
+        return prefs(context).edit().clear().commit();
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static int bootCount(Context context) {
+        try {
+            return Settings.Global.getInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
+    private static boolean validDispatchId(String dispatchId) {
+        return dispatchId != null
+                && dispatchId.startsWith("app.lomehakim.sos.SMS_SENT.")
+                && dispatchId.length() <= 128;
+    }
+
+    static final class Snapshot {
+        final String dispatchId;
+        final int state;
+        final int resultCode;
+        final long ageMs;
+
+        Snapshot(String dispatchId, int state, int resultCode, long ageMs) {
+            this.dispatchId = dispatchId;
+            this.state = state;
+            this.resultCode = resultCode;
+            this.ageMs = ageMs;
+        }
+    }
+}
