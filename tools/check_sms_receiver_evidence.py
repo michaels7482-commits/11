@@ -75,12 +75,14 @@ def main() -> None:
     require(store, "Snapshot consumeFresh", "single-consumption recovery API")
     require(store, "clearIfDispatch", "matching live-activity cleanup")
 
-    # The journal itself must never persist personal emergency content.
+    # The journal itself must never define or write personal emergency fields. Comments may
+    # mention what is intentionally not stored, so gate actual identifiers/write patterns.
     for forbidden in (
-        "phone", "contact", "message_body", "messageText", "directMessage",
-        "recipient", "oneTapMessage", "support_contact"
+        "KEY_PHONE", "KEY_CONTACT", "KEY_MESSAGE", "KEY_RECIPIENT",
+        'putString("phone', 'putString("contact', 'putString("message',
+        'putString("recipient', "oneTapMessage", "directMessage"
     ):
-        forbid(store, forbidden, f"sensitive journal field/token {forbidden}")
+        forbid(store, forbidden, f"sensitive journal persistence {forbidden}")
 
     # Direct SMS cannot begin unless the outcome state is durably journaled first.
     begin_pos = quick.index("DispatchOutcomeStore.begin(this, currentSentAction)")
