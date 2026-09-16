@@ -37,10 +37,20 @@ def main() -> None:
     forbid(text, "pull_request:", "hosted P4 must not execute PR code")
     require(text, "SOS_VERIFY_REPRODUCIBLE: '1'", "hosted P4 must request same-run reproducibility")
     require(text, "SOS_REQUIRE_FROZEN_RC: '1'", "hosted P4 must require frozen RC mode")
-    require(text, "github.event.repository.private", "attested P4 must fail closed while repository is private")
-    require(text, "id-token: write", "attestation requires OIDC token permission")
-    require(text, "attestations: write", "attestation write permission required")
-    require(text, "artifact-metadata: write", "attest v4 artifact metadata permission required")
+
+    # Repository privacy is a hard product constraint. GitHub attestation may be unavailable
+    # on a private repository, so private P4 must continue with exact-SHA/hash/reproducibility
+    # evidence instead of failing or forcing a visibility change.
+    forbid(text, "Require public repository for attested P4", "private repository must not be hard-failed")
+    forbid(text, "exit 86", "private repository must not be forced into an attestation failure")
+    require(text, "if: ${{ !github.event.repository.private }}", "signed attestation must be public-only")
+    require(text, "GITHUB_ATTESTATION=SKIPPED_PRIVATE_REPO", "private provenance mode marker required")
+    require(text, "PROVENANCE_MODE=EXACT_SHA+SHA256+CROSS_WORKTREE+FRESH_RUNNER", "private provenance contract required")
+    require(text, "REPO_PRIVATE: ${{ github.event.repository.private }}", "fresh verifier must branch on repository privacy")
+
+    require(text, "id-token: write", "attestation OIDC permission must remain available for public mode")
+    require(text, "attestations: write", "attestation write permission required for public mode")
+    require(text, "artifact-metadata: write", "attest v4 artifact metadata permission required for public mode")
 
     require(text, f"actions/checkout@{CHECKOUT_SHA}", "checkout action must be immutable")
     require(text, f"actions/setup-java@{SETUP_JAVA_SHA}", "setup-java action must be immutable")
@@ -58,26 +68,26 @@ def main() -> None:
     require(text, "ARTIFACT_VERIFICATION.json", "hosted P4 must preserve artifact verification evidence")
     require(text, "permission_surface_lock.json", "hosted P4 must preserve merged-permission receipt")
 
-    # Provenance must attest only the canonical artifacts already produced by P4.
-    require(text, "dist/ci/LO_MEHAKIM_SOS_TEST_*.apk", "APK attestation subject must be canonical P4 artifact")
-    require(text, "dist/ci/LO_MEHAKIM_SOS_UNSIGNED_TEST_*.aab", "AAB attestation subject must be canonical P4 artifact")
-    require(text, "ATTESTATION_RECEIPT.json", "attestation receipt required")
-    require(text, "ATTESTATION_SIGSTORE_BUNDLE.json", "Sigstore bundle must be preserved")
+    # Public-mode provenance attests only canonical P4 artifacts. Private mode keeps the same
+    # artifact identity and verifies hashes/reproducibility on a fresh runner without rebuilding.
+    require(text, "dist/ci/LO_MEHAKIM_SOS_TEST_*.apk", "APK provenance subject must be canonical P4 artifact")
+    require(text, "dist/ci/LO_MEHAKIM_SOS_UNSIGNED_TEST_*.aab", "AAB provenance subject must be canonical P4 artifact")
+    require(text, "ATTESTATION_RECEIPT.json", "public attestation receipt required")
+    require(text, "ATTESTATION_SIGSTORE_BUNDLE.json", "public Sigstore bundle must be preserved")
 
-    # Independent verification is a second fresh VM that downloads, hashes, and verifies
-    # the exact artifact. It must not run Gradle or any build command.
     require(text, "independent_provenance_verify:", "fresh-runner independent provenance job required")
     independent = text.split("independent_provenance_verify:", 1)[1]
     require(independent, "needs: build", "independent verification must consume completed P4")
-    require(independent, "gh attestation verify", "independent verification must cryptographically verify attestation")
     require(independent, "sha256sum -c", "independent verification must re-check artifact hashes")
+    require(independent, "gh attestation verify", "public mode must cryptographically verify attestation")
+    require(independent, "GITHUB_ATTESTATION=SKIPPED_PRIVATE_REPO", "private mode must verify provenance marker")
     require(independent, "INDEPENDENT_PROVENANCE_PASS=1", "independent receipt PASS marker required")
     for forbidden in ("gradle ", "./gradlew", "assembleDebug", "assembleRelease", "bundleRelease", "connectedCheck"):
         forbid(independent, forbidden, f"independent verifier must not rebuild artifact ({forbidden.strip()})")
 
     require(text, "if-no-files-found: error", "artifact uploads must fail closed")
 
-    print("HOSTED RC WORKFLOW PASS: frozen-RC-only canonical build, reproducibility, merged-permission gate, immutable GitHub actions, signed provenance, and fresh-runner no-rebuild verification")
+    print("HOSTED RC WORKFLOW PASS: frozen-RC-only canonical build, reproducibility, merged-permission gate, immutable actions, private-safe provenance, optional public signed attestation, and fresh-runner no-rebuild verification")
 
 
 if __name__ == "__main__":
