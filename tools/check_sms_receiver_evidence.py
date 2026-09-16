@@ -3,6 +3,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RECEIVER = ROOT / "app/src/main/java/app/lomehakim/pilot/SmsSentReceiver.java"
+STORE = ROOT / "app/src/main/java/app/lomehakim/pilot/DispatchOutcomeStore.java"
+QUICK = ROOT / "app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java"
 
 
 def fail(message: str) -> None:
@@ -20,14 +22,17 @@ def forbid(text: str, needle: str, label: str) -> None:
 
 
 def main() -> None:
-    if not RECEIVER.is_file():
-        fail(f"missing {RECEIVER}")
+    for path in (RECEIVER, STORE, QUICK):
+        if not path.is_file():
+            fail(f"missing {path}")
     text = RECEIVER.read_text(encoding="utf-8")
+    store = STORE.read_text(encoding="utf-8")
+    quick = QUICK.read_text(encoding="utf-8")
 
     # A process-resilient callback may arrive long after its original dispatch. It must
-    # never clear the single timestamp guard because that guard may already belong to a
-    # newer dispatch. The live Activity owns the opaque action and may clear only after
-    # receiving its matching relay; otherwise the guard remains fail-closed.
+    # never clear the duplicate guard because that guard may already belong to a newer
+    # dispatch. The live Activity owns the opaque action and may clear only after receiving
+    # its matching relay; otherwise the guard remains fail-closed.
     require(text, "GUARD_RETAINED=1", "fail-closed retained-guard evidence")
     require(text, "a delayed callback from an older dispatch must not be able", "stale-callback rationale")
     require(text, "Intent relay = new Intent(dispatchId)", "opaque dispatch relay")
@@ -52,7 +57,51 @@ def main() -> None:
     forbid(text, "contact.phone", "recipient data in callback receiver")
     forbid(text, "directMessage", "message content in callback receiver")
 
-    print("SMS RECEIVER EVIDENCE PASS: process-resilient callbacks retain the duplicate guard so stale callbacks cannot clear a newer dispatch; only opaque result relay is emitted; receiver never sends/retries SMS")
+    # New process-death outcome journal: receiver may persist only an opaque dispatch id,
+    # state/result and monotonic/boot timing. Matching dispatch id is mandatory so a stale
+    # callback cannot overwrite the state of a newer SOS attempt.
+    require(text, "DispatchOutcomeStore.complete(context, dispatchId, resultCode)", "receiver outcome journal completion")
+    require(text, "ONE_PRESS_SMS_OUTCOME_JOURNAL=STALE_OR_UNAVAILABLE", "stale outcome fail-closed evidence")
+    require(text, "ONE_PRESS_SMS_OUTCOME_JOURNAL=RECORDED", "journal success evidence")
+
+    require(store, "static final int STATE_PENDING = 1", "pending state")
+    require(store, "static final int STATE_SENT = 2", "sent state")
+    require(store, "static final int STATE_FAILED = 3", "failed state")
+    require(store, "SystemClock.elapsedRealtime()", "monotonic outcome timing")
+    require(store, "Settings.Global.BOOT_COUNT", "boot identity")
+    require(store, "if (!dispatchId.equals(currentId)) return false;", "stale callback rejection")
+    require(store, "MAX_RECOVERY_AGE_MS", "bounded recovery age")
+    require(store, ".commit();", "synchronous outcome persistence")
+    require(store, "Snapshot consumeFresh", "single-consumption recovery API")
+    require(store, "clearIfDispatch", "matching live-activity cleanup")
+
+    # The journal itself must never persist personal emergency content.
+    for forbidden in (
+        "phone", "contact", "message_body", "messageText", "directMessage",
+        "recipient", "oneTapMessage", "support_contact"
+    ):
+        forbid(store, forbidden, f"sensitive journal field/token {forbidden}")
+
+    # Direct SMS cannot begin unless the outcome state is durably journaled first.
+    begin_pos = quick.index("DispatchOutcomeStore.begin(this, currentSentAction)")
+    send_pos = quick.index("manager.sendTextMessage(", begin_pos)
+    if begin_pos >= send_pos:
+        fail("outcome journal begin must precede direct SMS send")
+    require(quick, "ONE_PRESS_DIRECT_UNAVAILABLE=OUTCOME_JOURNAL_PERSIST_FAILED", "journal persistence fail-closed marker")
+
+    # A live Activity consumes/clears its matching journal result, while process death leaves
+    # SENT/FAILED/PENDING available for exactly-once recovery before any new one-press send.
+    consume_pos = quick.index("DispatchOutcomeStore.consumeFresh(this)")
+    one_tap_pos = quick.index("AppConfig.SupportContact oneTap = explicitOneTapContact()")
+    if consume_pos >= one_tap_pos:
+        fail("recovered outcome must be surfaced before any automatic one-press dispatch")
+    require(quick, "showRecoveredDispatchOutcome(recoveredOutcome)", "recovered outcome UI")
+    require(quick, "לא נשלח SMS נוסף אוטומטית", "recovery no-auto-resend disclosure")
+    require(quick, "לא ניסתה לשלוח שוב אוטומטית", "confirmed failure no-auto-resend disclosure")
+    require(quick, "לא שולחת שוב אוטומטית", "uncertain result no-auto-resend disclosure")
+    require(quick, "DispatchOutcomeStore.clearIfDispatch(QuickHelpActivity.this, completedDispatch)", "live result journal cleanup")
+
+    print("SMS RECEIVER EVIDENCE PASS: callbacks retain duplicate guard, stale callbacks cannot overwrite newer dispatch state, non-sensitive SENT/FAILED/PENDING outcome survives process death, and recovery is surfaced before any new automatic SOS dispatch")
 
 
 if __name__ == "__main__":
