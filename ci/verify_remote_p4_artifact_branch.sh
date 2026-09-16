@@ -4,10 +4,10 @@ set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
-EXPECTED_SHA="${SOS_EXPECTED_SOURCE_SHA:-2f7488a33ceea6a96c7137765b267ee82b5de3b7}"
-EXPECTED_TREE="${SOS_EXPECTED_ROOT_TREE:-7ef7ed2ec73c3caf98089e33b71b4ff983acfb5e}"
-EXPECTED_REF="${SOS_EXPECTED_SOURCE_REF:-build/sos-rc-2026-09-13-$EXPECTED_SHA}"
-ARTIFACT_BRANCH="${1:-artifacts/sos-codespaces-$EXPECTED_SHA}"
+EXPECTED_SHA="${SOS_EXPECTED_SOURCE_SHA:-}"
+EXPECTED_TREE="${SOS_EXPECTED_ROOT_TREE:-}"
+EXPECTED_REF="${SOS_EXPECTED_SOURCE_REF:-}"
+ARTIFACT_BRANCH="${1:-artifacts/sos-codespaces-${EXPECTED_SHA:-unset}}"
 OUT_RECEIPT="${2:-$ROOT/P4_INDEPENDENT_RECEIPT.json}"
 VERIFIER="$ROOT/tools/verify_p4_evidence.py"
 
@@ -16,11 +16,12 @@ fail() {
   exit 2
 }
 
-[[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "expected source SHA must be full lowercase SHA"
-[[ "$EXPECTED_TREE" =~ ^[0-9a-f]{40}$ ]] || fail "expected root tree must be full lowercase SHA"
+[[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "SOS_EXPECTED_SOURCE_SHA full 40-char lowercase SHA is required; historical defaults are forbidden"
+[[ "$EXPECTED_TREE" =~ ^[0-9a-f]{40}$ ]] || fail "SOS_EXPECTED_ROOT_TREE full 40-char lowercase SHA is required; historical defaults are forbidden"
+[ -n "$EXPECTED_REF" ] || fail "SOS_EXPECTED_SOURCE_REF frozen RC ref is required"
 case "$EXPECTED_REF" in
-  *"$EXPECTED_SHA") ;;
-  *) fail "expected source ref is not full-SHA bound" ;;
+  build/sos-rc-*"$EXPECTED_SHA") ;;
+  *) fail "expected source ref must be an approved build/sos-rc-* ref ending in the full expected SHA" ;;
 esac
 [[ "$ARTIFACT_BRANCH" =~ ^artifacts/[A-Za-z0-9._/-]+$ ]] || fail "artifact branch name is not allowed"
 [ -f "$VERIFIER" ] || fail "missing universal verifier: $VERIFIER"
