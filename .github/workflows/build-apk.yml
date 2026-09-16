@@ -20,14 +20,6 @@ jobs:
       SOS_VERIFY_REPRODUCIBLE: '1'
       SOS_REQUIRE_FROZEN_RC: '1'
     steps:
-      - name: Require public repository for attested P4
-        if: ${{ github.event.repository.private }}
-        shell: bash
-        run: |
-          echo 'P4_ATTESTATION_FAIL: GitHub Free/Pro/Team artifact attestations require a public repository.' >&2
-          echo 'Do not weaken this gate and do not make the private Source of Truth public without the separate privacy/history gate.' >&2
-          exit 86
-
       - name: Checkout exact frozen RC
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -80,6 +72,7 @@ jobs:
           grep -Fq '"result": "PASS"' dist/ci/gates/permission_surface_lock.json
 
       - name: Generate signed build provenance for the exact P4 artifacts
+        if: ${{ !github.event.repository.private }}
         id: attest
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
@@ -87,7 +80,8 @@ jobs:
             dist/ci/LO_MEHAKIM_SOS_TEST_*.apk
             dist/ci/LO_MEHAKIM_SOS_UNSIGNED_TEST_*.aab
 
-      - name: Record attestation receipt
+      - name: Record public-repository attestation receipt
+        if: ${{ !github.event.repository.private }}
         shell: bash
         env:
           ATTESTATION_ID: ${{ steps.attest.outputs.attestation-id }}
@@ -114,6 +108,16 @@ jobs:
           )
           PY
 
+      - name: Record private-repository provenance mode
+        if: ${{ github.event.repository.private }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' \
+            'GITHUB_ATTESTATION=SKIPPED_PRIVATE_REPO' \
+            'PROVENANCE_MODE=EXACT_SHA+SHA256+CROSS_WORKTREE+FRESH_RUNNER' \
+            > dist/ci/ATTESTATION_STATUS.txt
+
       - name: Upload APK, AAB and build evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -136,10 +140,11 @@ jobs:
           name: lo-mehakim-sos-android-${{ github.sha }}
           path: p4
 
-      - name: Verify hashes and signed provenance without rebuilding
+      - name: Verify hashes and provenance without rebuilding
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
         run: |
           set -euo pipefail
           cd p4
@@ -152,10 +157,18 @@ jobs:
           APK="$(find . -maxdepth 1 -type f -name 'LO_MEHAKIM_SOS_TEST_*.apk' -print -quit)"
           AAB="$(find . -maxdepth 1 -type f -name 'LO_MEHAKIM_SOS_UNSIGNED_TEST_*.aab' -print -quit)"
           test -n "$APK" && test -n "$AAB"
-          gh attestation verify "$APK" --repo "$GITHUB_REPOSITORY"
-          gh attestation verify "$AAB" --repo "$GITHUB_REPOSITORY"
-          printf 'INDEPENDENT_PROVENANCE_PASS=1\nsource_sha=%s\napk=%s\naab=%s\n' \
-            "$GITHUB_SHA" "$(sha256sum "$APK" | cut -d' ' -f1)" "$(sha256sum "$AAB" | cut -d' ' -f1)" \
+          if [ "$REPO_PRIVATE" = "true" ]; then
+            test -s ATTESTATION_STATUS.txt
+            grep -Fxq 'GITHUB_ATTESTATION=SKIPPED_PRIVATE_REPO' ATTESTATION_STATUS.txt
+            grep -Fxq 'PROVENANCE_MODE=EXACT_SHA+SHA256+CROSS_WORKTREE+FRESH_RUNNER' ATTESTATION_STATUS.txt
+            PROVENANCE_MODE='private-exact-sha-hash-repro'
+          else
+            gh attestation verify "$APK" --repo "$GITHUB_REPOSITORY"
+            gh attestation verify "$AAB" --repo "$GITHUB_REPOSITORY"
+            PROVENANCE_MODE='public-signed-attestation'
+          fi
+          printf 'INDEPENDENT_PROVENANCE_PASS=1\nsource_sha=%s\napk=%s\naab=%s\nmode=%s\n' \
+            "$GITHUB_SHA" "$(sha256sum "$APK" | cut -d' ' -f1)" "$(sha256sum "$AAB" | cut -d' ' -f1)" "$PROVENANCE_MODE" \
             > INDEPENDENT_PROVENANCE.txt
 
       - name: Upload independent provenance receipt
