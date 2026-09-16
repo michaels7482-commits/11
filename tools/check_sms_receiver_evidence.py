@@ -72,8 +72,10 @@ def main() -> None:
     require(store, "if (!dispatchId.equals(currentId)) return false;", "stale callback rejection")
     require(store, "MAX_RECOVERY_AGE_MS", "bounded recovery age")
     require(store, ".commit();", "synchronous outcome persistence")
-    require(store, "Snapshot consumeFresh", "single-consumption recovery API")
+    require(store, "Snapshot peekFresh", "non-consuming recovery API")
+    require(store, "static boolean acknowledge", "explicit recovered-outcome acknowledgement")
     require(store, "clearIfDispatch", "matching live-activity cleanup")
+    forbid(store, "Snapshot consumeFresh", "read-before-display destructive consumption")
 
     # The journal itself must never define or write personal emergency fields. Comments may
     # mention what is intentionally not stored, so gate actual identifiers/write patterns.
@@ -91,19 +93,30 @@ def main() -> None:
         fail("outcome journal begin must precede direct SMS send")
     require(quick, "ONE_PRESS_DIRECT_UNAVAILABLE=OUTCOME_JOURNAL_PERSIST_FAILED", "journal persistence fail-closed marker")
 
-    # A live Activity consumes/clears its matching journal result, while process death leaves
-    # SENT/FAILED/PENDING available for exactly-once recovery before any new one-press send.
-    consume_pos = quick.index("DispatchOutcomeStore.consumeFresh(this)")
+    # Recovery must happen before any automatic one-press dispatch and must stay durable
+    # until explicit acknowledgement. A recovered FAILED/PENDING path must restart through
+    # onCreate so RecentDispatchGuard is consulted; it may not jump directly to showQuickHelp.
+    peek_pos = quick.index("DispatchOutcomeStore.peekFresh(this)")
     one_tap_pos = quick.index("AppConfig.SupportContact oneTap = explicitOneTapContact()")
-    if consume_pos >= one_tap_pos:
+    if peek_pos >= one_tap_pos:
         fail("recovered outcome must be surfaced before any automatic one-press dispatch")
     require(quick, "showRecoveredDispatchOutcome(recoveredOutcome)", "recovered outcome UI")
+    require(quick, "DispatchOutcomeStore.acknowledge(this, outcome.dispatchId)", "explicit exact-dispatch acknowledgement")
+    require(quick, "restartAfterRecoveredOutcome", "guarded recovered-flow restart")
+    require(quick, "recreate();", "restart through onCreate duplicate guard")
+    require(quick, "RecentDispatchGuard is consulted before any new automatic one-tap", "recovery guard rationale")
     require(quick, "לא נשלח SMS נוסף אוטומטית", "recovery no-auto-resend disclosure")
     require(quick, "לא ניסתה לשלוח שוב אוטומטית", "confirmed failure no-auto-resend disclosure")
     require(quick, "לא שולחת שוב אוטומטית", "uncertain result no-auto-resend disclosure")
     require(quick, "DispatchOutcomeStore.clearIfDispatch(QuickHelpActivity.this, completedDispatch)", "live result journal cleanup")
 
-    print("SMS RECEIVER EVIDENCE PASS: callbacks retain duplicate guard, stale callbacks cannot overwrite newer dispatch state, non-sensitive SENT/FAILED/PENDING outcome survives process death, and recovery is surfaced before any new automatic SOS dispatch")
+    recovered_start = quick.index("private void showRecoveredDispatchOutcome")
+    recovered_end = quick.index("private void showDirectSendFailed", recovered_start)
+    recovered = quick[recovered_start:recovered_end]
+    forbid(recovered, "-> showQuickHelp()", "recovered result bypass of duplicate guard")
+    forbid(recovered, "launchCombinedHelp(", "recovered result direct SMS path")
+
+    print("SMS RECEIVER EVIDENCE PASS: callbacks retain duplicate guard, stale callbacks cannot overwrite newer dispatch state, non-sensitive SENT/FAILED/PENDING outcome survives process death until explicit acknowledgement, and recovered retry re-enters through the duplicate-send gate")
 
 
 if __name__ == "__main__":
