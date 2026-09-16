@@ -44,7 +44,7 @@ def main() -> None:
 
     require("SEND_SMS" not in title and "SEND_SMS" not in short, "permission jargon must not be used as marketing copy")
     require("Android" in full, "platform-specific direct-SMS limitation must remain explicit")
-    require("אדם אחר" in full, "safe fallback must state that another target is not silently selected")
+    require("האפליקציה אינה מחליפה את הנמען" in full, "safe fallback must state that the configured recipient is never silently replaced")
 
     print(
         "STORE LISTING GATE PASS: "
