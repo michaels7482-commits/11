@@ -60,10 +60,12 @@ final class DispatchOutcomeStore {
     }
 
     /**
-     * Returns a fresh same-boot snapshot and consumes it exactly once. Stale, malformed,
-     * cross-boot, or monotonic-rollback state is deleted and never influences SOS flow.
+     * Returns a fresh same-boot snapshot without consuming it. The outcome remains durable
+     * until the UI explicitly acknowledges this exact opaque dispatch. That prevents a
+     * second Activity/process death between read and display from losing the safety result.
+     * Stale, malformed, cross-boot, or monotonic-rollback state is deleted and ignored.
      */
-    static Snapshot consumeFresh(Context context) {
+    static Snapshot peekFresh(Context context) {
         SharedPreferences p = prefs(context);
         String dispatchId = p.getString(KEY_DISPATCH_ID, null);
         int state = p.getInt(KEY_STATE, 0);
@@ -90,9 +92,11 @@ final class DispatchOutcomeStore {
             return null;
         }
 
-        Snapshot snapshot = new Snapshot(dispatchId, state, resultCode, ageMs);
-        if (!clear(context)) return null;
-        return snapshot;
+        return new Snapshot(dispatchId, state, resultCode, ageMs);
+    }
+
+    static boolean acknowledge(Context context, String dispatchId) {
+        return clearIfDispatch(context, dispatchId);
     }
 
     static boolean clearIfDispatch(Context context, String dispatchId) {
