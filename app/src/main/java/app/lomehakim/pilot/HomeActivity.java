@@ -174,11 +174,6 @@ public class HomeActivity extends Activity {
         return scroll;
     }
 
-    /**
-     * Canonical "chaklaka" visual status anchor.
-     * It shows the current state only. READY is deliberately stable and never flashes.
-     * It is a status indicator, not an emergency action button.
-     */
     private View buildChaklaka() {
         LinearLayout block = new LinearLayout(this);
         block.setOrientation(LinearLayout.VERTICAL);
@@ -339,6 +334,7 @@ public class HomeActivity extends Activity {
     private void showMoreHelpMenu() {
         String[] options = new String[]{
                 "⚡ הגדרת SOS בלחיצה אחת",
+                "🔊 צליל SOS אצל איש הקשר",
                 "🤝 אנשים שמבינים / עזרת עמיתים",
                 "⚙ האנשים שלי, הודעות, קווי סיוע ופרטיות",
                 "♿ מידע, נגישות וקבלת האפליקציה"
@@ -353,8 +349,10 @@ public class HomeActivity extends Activity {
                             startActivity(new Intent(this, MainActivity.class));
                         }
                     } else if (which == 1) {
-                        showPeerSupportInfo();
+                        showEmergencyToneSetup();
                     } else if (which == 2) {
+                        showPeerSupportInfo();
+                    } else if (which == 3) {
                         startActivity(new Intent(this, MainActivity.class));
                     } else {
                         showAccessInfo();
@@ -362,6 +360,28 @@ public class HomeActivity extends Activity {
                 })
                 .setNegativeButton("חזרה", null)
                 .show();
+    }
+
+    private void showEmergencyToneSetup() {
+        new AlertDialog.Builder(this)
+                .setTitle("🔊 צליל SOS מזוהה")
+                .setMessage(EmergencySignalPolicy.trustedContactSetupText()
+                        + "\n\nאפשר להשמיע כאן את תבנית הצליל הקנונית של רמזור — קצר, קצר, ארוך — כדי לבחור אצל איש הקשר צליל שמרגיש מספיק מובחן.")
+                .setPositiveButton("השמע צליל SOS", (d, w) -> EmergencyAlertTone.playPreview())
+                .setNeutralButton("שתף הוראות", (d, w) -> shareToneSetup())
+                .setNegativeButton("חזרה", null)
+                .show();
+    }
+
+    private void shareToneSetup() {
+        Intent share = new Intent(Intent.ACTION_SEND);
+        share.setType("text/plain");
+        share.putExtra(Intent.EXTRA_TEXT, EmergencySignalPolicy.trustedContactSetupText());
+        try {
+            startActivity(Intent.createChooser(share, "שליחת הוראות לצליל SOS"));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "לא נמצאה אפליקציה לשיתוף ההוראות.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private void showPeerSupportInfo() {
