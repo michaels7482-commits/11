@@ -16,6 +16,8 @@ FILES = {
     "release_workflow": ROOT / ".github/workflows/release-product.yml",
     "devcontainer": ROOT / ".devcontainer/devcontainer.json",
     "codespaces": ROOT / ".devcontainer/sos_build.sh",
+    "codespaces_resume": ROOT / "ci/codespaces_resume_exact_rc.sh",
+    "codespaces_bootstrap": ROOT / "ci/codespaces_exact_rc_bootstrap.sh",
     "publish": ROOT / "ci/publish_codespaces_artifacts.sh",
 }
 
@@ -127,16 +129,57 @@ def main() -> None:
     require(rw, "environment: production-release", "protected release environment")
     require(rw, "permissions:\n  contents: read", "least-privilege release token")
 
-    # Codespaces uses a public, immutable image whose source documents JDK17,
-    # Android SDK 36 and Build Tools 36.0.0. The prior ambiguous image is banned.
+    # Codespaces uses a public, immutable image and must enter through the
+    # fail-closed machine-readable RC gate, never through a direct build hook.
     d = t["devcontainer"]
     require(d, f'"image": "{PINNED_IMAGE}"', "proven pinned Codespaces image")
     forbid(d, OLD_IMAGE, "obsolete ambiguous Codespaces image")
-    require(d, '"postCreateCommand": "bash .devcontainer/sos_build.sh"', "automatic Codespaces build")
+    require(d, '"postCreateCommand": "bash ci/codespaces_resume_exact_rc.sh"', "RC-gated Codespaces postCreate")
+    require(d, '"postStartCommand": "bash ci/codespaces_resume_exact_rc.sh"', "RC-gated Codespaces postStart")
+    forbid(d, '"postCreateCommand": "bash .devcontainer/sos_build.sh"', "direct ungated Codespaces build")
 
-    # One owner action yields two clean builds and reproducibility evidence.
+    # Resume controller fails closed unless machine state and both truth docs
+    # agree on one full-SHA FROZEN_ACCEPTED RC, then delegates to exact bootstrap.
+    resume = t["codespaces_resume"]
+    require(resume, 'docs/SOS_RC_STATE.json', "Codespaces machine RC state")
+    require(resume, "s.get('status') != 'FROZEN_ACCEPTED'", "FROZEN_ACCEPTED state gate")
+    require(resume, "s.get('promotionAllowed') is not True", "promotionAllowed state gate")
+    require(resume, "acceptedRc", "accepted RC identity")
+    require(resume, "len(sha) != 40", "full-SHA accepted RC validation")
+    require(resume, "not ref.endswith(sha)", "RC ref/SHA binding")
+    require(resume, 'docs/EXECUTION_PRIORITY.md', "primary truth doc")
+    require(resume, 'docs/SOS_RELEASE_TRUTH_HE.md', "secondary truth doc")
+    require(resume, 'CODESPACES_RESUME_FAIL: RC state and truth docs disagree', "state/SoT disagreement fail-closed")
+    require(resume, 'exec bash "$ROOT/ci/codespaces_exact_rc_bootstrap.sh"', "exact-RC bootstrap delegation")
+    forbid(resume, 'bash ci/android_candidate_build.sh', "direct build from resume controller")
+
+    # Exact bootstrap independently re-validates the frozen RC, fetches it by
+    # full SHA, builds from a detached worktree, and publishes only PASS evidence.
+    cb = t["codespaces_bootstrap"]
+    require(cb, 'check_sos_rc_state.py" --require-frozen', "bootstrap frozen-state assertion")
+    require(cb, 'git fetch --no-tags origin "$RC_REF"', "exact RC fetch")
+    require(cb, '[ "$FETCHED_SHA" = "$RC_SHA" ]', "fetched SHA equality")
+    require(cb, 'git ls-remote --heads origin "refs/heads/$RC_REF"', "remote RC identity")
+    require(cb, '[ "$REMOTE_SHA" = "$RC_SHA" ]', "remote SHA equality")
+    require(cb, 'git worktree add --detach "$WT" "$RC_SHA"', "detached exact-RC worktree")
+    require(cb, 'export SOS_VERIFY_REPRODUCIBLE=1', "Codespaces reproducibility")
+    require(cb, 'export SOS_REQUIRE_FROZEN_RC=1', "frozen RC requirement handoff")
+    require(cb, 'export SOS_EXPECTED_SOURCE_REF="$RC_REF"', "expected source ref handoff")
+    require(cb, 'export SOS_EXPECTED_SOURCE_SHA="$RC_SHA"', "expected source SHA handoff")
+    require(cb, 'bash ci/android_candidate_build.sh', "canonical exact-RC build delegation")
+    require(cb, "grep -Fxq 'result=PASS'", "canonical build PASS requirement")
+    require(cb, "grep -Fxq 'REPRODUCIBILITY_PASS=1'", "reproducibility PASS requirement")
+    require(cb, "'schemaVersion':3", "artifact schema v3 revalidation")
+    require(cb, "'buildToolsVersion':'36.0.0'", "Build Tools 36 revalidation")
+    require(cb, "'zipalign16k':'PASS'", "16KB revalidation")
+    require(cb, "'aabSignatureState':'UNSIGNED_VERIFIED'", "unsigned AAB revalidation")
+    require(cb, 'bash ci/publish_codespaces_artifacts.sh', "immutable evidence publication")
+
+    # Legacy manual Codespaces wrapper remains safe if invoked explicitly: it
+    # delegates build/publish and itself requires a frozen RC.
     c = t["codespaces"]
     require(c, 'SOS_VERIFY_REPRODUCIBLE="${SOS_VERIFY_REPRODUCIBLE:-1}"', "Codespaces reproducibility default")
+    require(c, 'export SOS_REQUIRE_FROZEN_RC=1', "manual Codespaces frozen RC requirement")
     require(c, "bash ci/android_candidate_build.sh", "canonical Codespaces build delegation")
     require(c, "python3 -m zipfile -c", "Codespaces evidence bundle")
     require(c, "bash ci/publish_codespaces_artifacts.sh", "Codespaces artifact publisher")
@@ -168,7 +211,7 @@ def main() -> None:
     forbid(p, "sha256sum ", "host sha256sum dependency")
     forbid(p, "candidate/sos-integrated-2026-09-12", "canonical source branch mutation")
 
-    print("TOOLCHAIN PASS: exact Android36/BuildTools36/JDK17 image + Gradle8.13 + mandatory16KB + verified-unsigned AAB + one-click reproducible immutable per-SHA evidence + protected signed release locked")
+    print("TOOLCHAIN PASS: Android36/BT36/JDK17 + Gradle8.13 + mandatory16KB + unsigned-verified AAB + machine-RC-gated exact-SHA Codespaces + immutable evidence + protected signed release locked")
 
 
 if __name__ == "__main__":
