@@ -5,7 +5,7 @@ on:
   push:
     branches: [ main ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, ci/sos-static-probe-base ]
 
 permissions:
   contents: read
