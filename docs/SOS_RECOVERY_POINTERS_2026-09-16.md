@@ -7,8 +7,11 @@ A ChatGPT project conversation segment and associated context became unavailable
 
 ## Support report
 - Report sent from the connected Gmail account to `support@openai.com` on 2026-09-16.
-- Gmail sent message id: `1a0a92b1969445ed`.
-- Requested: server-side thread/project log investigation, restoration if possible, and a Case ID.
+- Gmail sent thread id: `1a0a92b1969445ed`.
+- OpenAI Support returned **Case Number: 15183002**.
+- Support requested the closest project-chat URL and Search/Archived/Export status.
+- A threaded reply was sent with the closest visible project URL: `https://chatgpt.com/g/g-p-6aa59ef86c6c8191b1d5ba985b6db9c1/c/6aaa1c8b-3fd8-83ed-a949-1085f578b4dc`, the exact incident window, Library-orphan evidence, and a request for server-side thread/project log review and human/support-engineering escalation.
+- Automated condition watch is active for meaningful new Support replies on Case 15183002; it only notifies on a real delta.
 
 ## Independent backups
 Google Drive folder:
