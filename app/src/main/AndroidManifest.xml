@@ -45,6 +45,12 @@
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|fontScale|density|locale|layoutDirection" />
 
+        <!-- Secondary human-support surface. It is internal-only and performs no
+             automatic external dispatch; every provider handoff requires a user action. -->
+        <activity
+            android:name="app.lomehakim.pilot.PeerSupportActivity"
+            android:exported="false" />
+
         <!-- Explicit PendingIntent target for SmsManager sent callbacks. Internal-only so
              external apps cannot spoof an SOS send result into the product UI. -->
         <receiver
