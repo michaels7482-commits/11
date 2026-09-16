@@ -5,11 +5,12 @@ ROOT="$(git rev-parse --show-toplevel)"
 EVIDENCE_DIR="${1:-}"
 SERIAL="${2:-}"
 PKG="app.lomehakim.sos"
-EXPECTED_SHA="2f7488a33ceea6a96c7137765b267ee82b5de3b7"
+EXPECTED_SHA="${SOS_EXPECTED_SOURCE_SHA:-}"
 OUT="${EVIDENCE_DIR%/}/P5_ROUTE"
 fail(){ echo "P5_ROUTE_FAIL: $*" >&2; exit 2; }
 
 [ -d "$EVIDENCE_DIR" ] || fail "P4 evidence dir missing"
+[[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "SOS_EXPECTED_SOURCE_SHA full 40-char lowercase SHA is required; historical defaults are forbidden"
 for f in status.txt SOURCE_COMMIT.txt REPRODUCIBILITY.txt ARTIFACT_VERIFICATION.json; do [ -s "$EVIDENCE_DIR/$f" ] || fail "missing P4 evidence: $f"; done
 grep -Fxq 'result=PASS' "$EVIDENCE_DIR/status.txt" || fail "P4 not PASS"
 grep -Fxq 'REPRODUCIBILITY_PASS=1' "$EVIDENCE_DIR/REPRODUCIBILITY.txt" || fail "P4 reproducibility not PASS"
