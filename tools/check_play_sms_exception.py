@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,7 @@ def main() -> None:
     quick = QUICK.read_text(encoding="utf-8")
     setup = SETUP.read_text(encoding="utf-8")
     store = STORE.read_text(encoding="utf-8")
+    store_listing = json.loads(store).get("fullDescription", "")
     decl = DECL.read_text(encoding="utf-8")
     privacy = PRIVACY.read_text(encoding="utf-8")
 
@@ -49,12 +51,12 @@ def main() -> None:
     require(quick, "ONE_PRESS_SMS_RESULT=OK", "platform callback before success wording")
     require(quick, "openInstalledWhatsApp(canonicalPhone, exactMessage)", "installed WhatsApp handoff to same canonical target")
     forbid(quick, "sendTextMessage(contact.phone", "raw contact phone in direct SMS")
-    require(store, "למצב האדום ניתן להגדיר מראש יעד SOS פרטי מדויק", "store exact-target disclosure")
-    require(store, "לחיצה אחת על SOS מנסה לשלוח SMS קצר ישירות לאותו אדם", "store direct-SMS behavior")
-    require(store, "פותחת WhatsApp לאותו אדם עם אותה הודעה מוכנה", "store same-target WhatsApp behavior")
-    require(store, "WhatsApp שומר את פעולת השליחה הסופית בידי המשתמש", "store WhatsApp user-control truth")
-    require(store, "האפליקציה אינה מחליפה את הנמען", "store same-recipient fallback truth")
-    forbid(store, "WhatsApp נשלח אוטומטית", "false automatic-WhatsApp claim")
+    require(store_listing, "למצב האדום ניתן להגדיר מראש יעד SOS פרטי מדויק", "store exact-target disclosure")
+    require(store_listing, "לחיצה אחת על SOS מנסה לשלוח SMS קצר ישירות לאותו אדם", "store direct-SMS behavior")
+    require(store_listing, "פותחת WhatsApp לאותו אדם עם אותה הודעה מוכנה", "store same-target WhatsApp behavior")
+    require(store_listing, "WhatsApp שומר את פעולת השליחה הסופית בידי המשתמש", "store WhatsApp user-control truth")
+    require(store_listing, "האפליקציה אינה מחליפה את הנמען", "store same-recipient fallback truth")
+    forbid(store_listing, "WhatsApp נשלח אוטומטית", "false automatic-WhatsApp claim")
 
     # Permission must be requested while calm, after an exact target is chosen and explained.
     require(setup, "למי SOS בלחיצה אחת יפנה? בוחרים עכשיו בזמן רגוע", "calm exact-target selection")
