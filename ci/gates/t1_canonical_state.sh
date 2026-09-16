@@ -35,18 +35,18 @@ record_pass() {
 
 # dist/ is ignored by the canonical repository, so writing this gate's own receipt
 # cannot make the source tree dirty. Every tracked/untracked source change still fails.
-DIRTY="$(git status --porcelain=v1 --untracked-files=all)"
-if [ -z "$DIRTY" ]; then
-  record_pass worktree clean
+DIRTY_BEFORE="$(git status --porcelain=v1 --untracked-files=all)"
+if [ -z "$DIRTY_BEFORE" ]; then
+  record_pass worktree_before clean
 else
-  printf '%s\n' "$DIRTY" > "$OUT_DIR/dirty_worktree.txt"
-  record_fail worktree "dirty; see dist/t1/dirty_worktree.txt"
+  printf '%s\n' "$DIRTY_BEFORE" > "$OUT_DIR/dirty_worktree_before.txt"
+  record_fail worktree_before "dirty; see dist/t1/dirty_worktree_before.txt"
 fi
 
 # Ignored generated Android/JVM binaries are not visible to git status but can poison
 # release reasoning or be accidentally reused. T1 requires them absent before refreeze.
 STALE="$(git ls-files --others --ignored --exclude-standard \
-  | grep -E '(^|/)([^/]+\.)?(apk|aab|aar|jar|dex|so)$|\.(apk|aab|aar|jar|dex|so)$' || true)"
+  | grep -E '\.(apk|aab|aar|jar|dex|so)$' || true)"
 if [ -z "$STALE" ]; then
   record_pass stale_artifacts none
 else
@@ -76,6 +76,24 @@ if [ "$PREFLIGHT_RC" -eq 0 ]; then
   record_pass static_preflight PASS
 else
   record_fail static_preflight "rc=$PREFLIGHT_RC; see dist/t1/preflight.log"
+fi
+
+# Some preflight stages intentionally run deterministic generators before checking their
+# outputs. T1 must prove those generators did not leave any delta behind.
+DIRTY_AFTER="$(git status --porcelain=v1 --untracked-files=all)"
+if [ -z "$DIRTY_AFTER" ]; then
+  record_pass worktree_after clean
+else
+  printf '%s\n' "$DIRTY_AFTER" > "$OUT_DIR/dirty_worktree_after.txt"
+  record_fail worktree_after "preflight left source drift; see dist/t1/dirty_worktree_after.txt"
+fi
+
+POST_COMMIT="$(git rev-parse HEAD)"
+POST_TREE="$(git rev-parse 'HEAD^{tree}')"
+if [ "$POST_COMMIT" = "$ACTUAL_COMMIT" ] && [ "$POST_TREE" = "$ACTUAL_TREE" ]; then
+  record_pass identity_after_preflight unchanged
+else
+  record_fail identity_after_preflight "commit/tree changed during gate"
 fi
 
 python3 - "$OUT_DIR/t1_canonical_state.json" \
