@@ -89,13 +89,27 @@ def main() -> None:
     require(workflow, "bash ci/cross_worktree_reproducibility.sh dist/ci", "cross-worktree reproducibility invocation")
     require(workflow, "CROSS_WORKTREE_REPRODUCIBILITY_PASS=1", "workflow cross-worktree evidence requirement")
     require(workflow, "bash ci/gates/permission_surface_lock.sh", "artifact permission gate invocation")
-    require(workflow, "actions/attest@", "signed provenance action")
+
+    # Signed GitHub attestation is an enhancement only when repository visibility supports it.
+    # Private repository mode must remain usable and preserve provenance with exact SHA,
+    # artifact hashes, cross-worktree reproducibility, and a fresh no-rebuild verifier.
+    require(workflow, "actions/attest@", "public-mode signed provenance action")
+    require(workflow, "if: ${{ !github.event.repository.private }}", "public-only attestation guard")
+    require(workflow, "GITHUB_ATTESTATION=SKIPPED_PRIVATE_REPO", "private provenance marker")
+    require(workflow, "PROVENANCE_MODE=EXACT_SHA+SHA256+CROSS_WORKTREE+FRESH_RUNNER", "private provenance contract")
+    forbid(workflow, "Require public repository for attested P4", "private repository hard fail")
+    forbid(workflow, "exit 86", "private repository attestation exit")
+
     require(workflow, "independent_provenance_verify:", "fresh-runner independent verification")
     independent = workflow.split("independent_provenance_verify:", 1)[1]
+    require(independent, "sha256sum -c", "fresh runner hash re-verification")
+    require(independent, "GITHUB_ATTESTATION=SKIPPED_PRIVATE_REPO", "fresh runner private-mode marker check")
+    require(independent, "gh attestation verify", "fresh runner public-mode signed verification")
+    require(independent, "INDEPENDENT_PROVENANCE_PASS=1", "fresh runner receipt")
     for forbidden in ("./gradlew", "assembleDebug", "assembleRelease", "bundleRelease", "connectedCheck"):
         forbid(independent, forbidden, f"independent verifier rebuild command {forbidden}")
 
-    print("P4 RESEARCH HARDENING PASS: T1 identity, cross-worktree reproducibility, permission surface, public-privacy gate, attested canonical build, and no-rebuild independent verification are statically locked")
+    print("P4 RESEARCH HARDENING PASS: T1 identity, cross-worktree reproducibility, permission surface, privacy-preserving repository policy, private-safe provenance, optional public signed attestation, and no-rebuild independent verification are statically locked")
 
 
 if __name__ == "__main__":
