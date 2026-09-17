@@ -2,15 +2,15 @@
 set -euo pipefail
 
 # P5 consumer: accepts only an independently promoted P4 evidence directory,
-# verifies the exact APK hash from that receipt, and tests that same APK on an
-# Android emulator. It never rebuilds product source.
+# verifies the exact APK hash and current RC identity from that receipt, and tests
+# that same APK on an Android emulator. It never rebuilds product source.
 
-EXPECTED_SHA="2f7488a33ceea6a96c7137765b267ee82b5de3b7"
 PACKAGE="app.lomehakim.sos"
 MAIN_ACTIVITY="app.lomehakim.pilot.MainActivity"
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 EVIDENCE="${1:-}"
 OUT="${2:-$ROOT/dist/p5-emulator}"
+STATE="$ROOT/docs/SOS_RC_STATE.json"
 
 fail() { echo "P5_FROM_P4_FAIL: $*" >&2; exit 2; }
 [ -n "$EVIDENCE" ] || fail "usage: $0 <p4-evidence-dir> [output-dir]"
@@ -22,30 +22,40 @@ for cmd in adb python3 sha256sum; do
   command -v "$cmd" >/dev/null 2>&1 || fail "required command missing: $cmd"
 done
 [ -s "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" ] || fail "independent P4 receipt missing"
+[ -s "$STATE" ] || fail "current RC state missing"
 
-mapfile -t RECEIPT < <(python3 - "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$EXPECTED_SHA" <<'PY'
-import json, sys
-p, expected = sys.argv[1:]
-x=json.load(open(p, encoding='utf-8'))
+mapfile -t RECEIPT < <(python3 - "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$STATE" <<'PY'
+import json, re, sys
+receipt_path, state_path = sys.argv[1:]
+x=json.load(open(receipt_path, encoding='utf-8'))
+s=json.load(open(state_path, encoding='utf-8'))
 if x.get('result') != 'PASS' or x.get('kind') != 'SOS_P4_INDEPENDENT_EVIDENCE_RECEIPT':
     raise SystemExit('receipt is not a P4 independent PASS receipt')
 if x.get('promotionEligible') is not True or x.get('independentRetrievalVerified') is not True:
     raise SystemExit('receipt is not independently retrievable/promotable')
-if x.get('sourceSha') != expected:
-    raise SystemExit('receipt source SHA mismatch')
+source=x.get('sourceSha')
+if not isinstance(source, str) or re.fullmatch(r'[0-9a-f]{40}', source) is None:
+    raise SystemExit('receipt source SHA missing/invalid')
+current=(s.get('currentRc') or {}).get('sha')
+if not isinstance(current, str) or re.fullmatch(r'[0-9a-f]{40}', current) is None:
+    raise SystemExit('current RC SHA missing/invalid')
+if source != current:
+    raise SystemExit(f'receipt source SHA does not match current RC: {source} != {current}')
 apk=x.get('apk') or {}
 name=apk.get('file'); digest=apk.get('sha256')
 if not isinstance(name, str) or not name.endswith('.apk'):
     raise SystemExit('receipt APK filename missing')
-if not isinstance(digest, str) or len(digest) != 64:
-    raise SystemExit('receipt APK SHA256 missing')
+if not isinstance(digest, str) or re.fullmatch(r'[0-9a-f]{64}', digest) is None:
+    raise SystemExit('receipt APK SHA256 missing/invalid')
+print(source)
 print(name)
 print(digest)
 PY
-) || fail "P4 receipt validation failed"
-[ "${#RECEIPT[@]}" -eq 2 ] || fail "P4 receipt output incomplete"
-APK="$EVIDENCE/${RECEIPT[0]}"
-EXPECTED_APK_SHA="${RECEIPT[1]}"
+) || fail "P4 receipt/current-RC validation failed"
+[ "${#RECEIPT[@]}" -eq 3 ] || fail "P4 receipt output incomplete"
+EXPECTED_SHA="${RECEIPT[0]}"
+APK="$EVIDENCE/${RECEIPT[1]}"
+EXPECTED_APK_SHA="${RECEIPT[2]}"
 [ -s "$APK" ] || fail "P4 APK missing: $APK"
 ACTUAL_APK_SHA="$(sha256sum "$APK" | awk '{print $1}')"
 [ "$ACTUAL_APK_SHA" = "$EXPECTED_APK_SHA" ] || fail "P4 APK hash mismatch"
