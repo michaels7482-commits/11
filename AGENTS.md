@@ -2,6 +2,16 @@
 
 This file applies to the entire repository.
 
+Before any work, read `docs/GLOBAL_WORK_GOVERNOR.md` and the current project Source of Truth / active PR+Issue evidence. When Michael writes `תמשיך`, treat that as authorization to re-sync those sources and continue from the next executable delta without asking him to restate routine technical instructions.
+
+## Portfolio priority / shared execution — LOCKED
+- Ramzor SOS is Priority 1 until the active P4 → P5 → P6 path closes.
+- Allocate about 90% of practical execution capacity to SOS while this release path is open.
+- Studio may continue only non-conflicting LIGHT work during this period.
+- Only one global HEAVY lane may run across SOS + Studio. Android/Gradle build, emulator, APK/AAB reproducibility, release-artifact production and physical-device/SIM work must not overlap.
+- If the shared Heavy lane cannot be proven free, do not start another Heavy job; switch to useful SOS LIGHT/MEDIUM work.
+- Recurring control lanes are staggered at :05 Critical Path, :20 Evidence/Red Team and :50 Release Queue (Asia/Jerusalem). These are control cycles, not PASS evidence.
+
 ## Evidence before claims
 - Do not declare the app, APK, build, emulator smoke or release healthy/broken without fresh evidence from a path that actually executed.
 - Keep these failure classes separate: **CODE FAILURE**, **BUILD/TOOLCHAIN FAILURE**, **GITHUB INFRASTRUCTURE/QUOTA FAILURE**.
@@ -12,7 +22,7 @@ As of 2026-09-12 the GitHub account has reached 100% of the included 2,000 GitHu
 
 1. Stop unnecessary GitHub-hosted retries while the quota/infrastructure condition persists.
 2. For `runner_id=0`, zero steps, no allocated runner, or no usable logs, investigate GitHub quota/infrastructure first.
-3. Keep PR #4 and its current HEAD as the active SOS work candidate unless a real engineering reason requires a new head.
+3. Keep the current active SOS work candidate from the project Source of Truth unless a real engineering reason requires a new head; never rely on stale candidate text in summaries.
 4. Continue all work that does not depend on GitHub-hosted runners: code review, local/static checks, Gradle/build-toolchain diagnosis, release-readiness review, documentation and any executable local verification.
 5. Prefer free local/self-hosted build/test/emulator verification when the available environment permits it. Keep the repository private. Do not make it public to obtain Actions minutes.
 6. Do not purchase Actions minutes, runners, credits, paid CI, or any metered CI capacity for the active engineering path. Quota/paywall is a failover signal to a free/local route, not a purchase request.
