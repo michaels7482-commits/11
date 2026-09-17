@@ -59,10 +59,11 @@ public class PeerSupportActivity extends Activity {
         providerCard.addView(cardTitle(provider.name));
         providerCard.addView(cardBody(provider.description));
         providerCard.addView(cardBody(
-                (provider.available24x7 ? "• שירות שפורסם כזמין 24/7\n" : "")
+                (provider.published24x7 ? "• הספק מפרסם את השירות כ־24/7\n" : "")
+                        + (provider.bestEffortNoAvailabilityGuarantee ? "• השירות ניתן במאמץ מיטבי; אין הבטחה למענה או לזמן תגובה\n" : "")
                         + (provider.peerVolunteers ? "• מתנדבים/ות עם תמיכת עמיתים\n" : "")
-                        + (provider.whatsappRoutingPublished ? "• השירות מפרסם חיבור דרך WhatsApp/צ'אט\n" : "")
-                        + (provider.locationMatchingPublished ? "• השירות מפרסם התאמת מתנדב לפי מיקום בהסכמה\n" : "")
+                        + (provider.whatsappRoutingPublished ? "• הספק מפרסם חיבור דרך WhatsApp/צ'אט\n" : "")
+                        + (provider.locationMatchingPublished ? "• הספק מפרסם התאמת מתנדב לפי מיקום, בכפוף להסכמה במסלול החיצוני\n" : "")
                         + "• לא מחליף מוקד חירום או טיפול מקצועי"));
 
         Button openProvider = action("פתח חיבור אנושי דרך " + provider.name, Color.rgb(14, 105, 100));
@@ -86,6 +87,7 @@ public class PeerSupportActivity extends Activity {
                 "✓ דף שירות חיצוני מאומת\n"
                         + "✓ מסלול אנושי/מתנדבים פורסם על ידי הספק\n"
                         + "✓ WhatsApp/צ'אט פורסמו על ידי הספק\n"
+                        + "✓ התאמת מתנדב לפי מיקום מתבצעת בצד הספק ורק לאחר מעבר מפורש\n"
                         + "△ מספר חיוג ישיר לא הוכנס עד אימות עצמאי\n"
                         + "△ וידאו לא יוצג עד שנמצא endpoint מאומת\n"
                         + "△ רמזור SOS לא שולח אוטומטית מיקום או מידע רפואי לספק חיצוני"));
@@ -111,7 +113,7 @@ public class PeerSupportActivity extends Activity {
     private void confirmExternalHandoff() {
         new AlertDialog.Builder(this)
                 .setTitle("פתיחת שירות חיצוני")
-                .setMessage("נפתח את " + provider.name + ". זהו שירות נפרד עם תנאי פרטיות משלו. רמזור SOS לא שולח אליו אוטומטית את אנשי הקשר, המיקום או מצב הרמזור שלך.")
+                .setMessage("נפתח את " + provider.name + ". זהו שירות נפרד עם תנאי פרטיות משלו. רמזור SOS לא שולח אליו אוטומטית את אנשי הקשר, המיקום או מצב הרמזור שלך. אם תבחר/י להשתמש במיקום או ב־WhatsApp בתוך השירות החיצוני, ההסכמה והעיבוד נעשים שם.")
                 .setPositiveButton("פתח שירות", (d, w) -> openUrl(provider.serviceUrl))
                 .setNegativeButton("חזרה", null)
                 .show();
