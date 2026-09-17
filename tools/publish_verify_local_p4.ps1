@@ -50,8 +50,18 @@ function Resolve-PythonShim([string]$Bash) {
   if (-not $mode) { Fail 'Python 3 is required for independent artifact verification.' }
   $root = Join-Path $env:TEMP ("sos-p4-verify-python-" + [guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Force -Path $root | Out-Null
-  $body = if ($mode -eq 'python') { "#!/usr/bin/env bash`nexec python \"`$@\"`n" } else { "#!/usr/bin/env bash`nexec py -3 \"`$@\"`n" }
-  Write-Utf8NoBom (Join-Path $root 'python3') $body
+  if ($mode -eq 'python') {
+    $body = @'
+#!/usr/bin/env bash
+exec python "$@"
+'@
+  } else {
+    $body = @'
+#!/usr/bin/env bash
+exec py -3 "$@"
+'@
+  }
+  Write-Utf8NoBom (Join-Path $root 'python3') ($body + "`n")
   $posix = To-Posix $Bash (Join-Path $root 'python3')
   & $Bash -lc 'chmod +x "$1"' _ $posix | Out-Null
   if ($LASTEXITCODE -ne 0) { Fail 'Unable to prepare Python 3 verifier shim.' }
@@ -180,6 +190,17 @@ independent_remote_retrieval=REQUIRED_NEXT
   }
 }
 
+# Bind the remote branch back to the exact local bytes before the fresh verifier runs.
+$remoteTracking = "refs/remotes/origin/sos-local-p4-$short"
+& git fetch --force --no-tags origin "refs/heads/$artifactBranch`:$remoteTracking" | Out-Null
+if ($LASTEXITCODE -ne 0) { Fail 'unable to fetch immutable artifact branch for byte binding.' }
+$remoteVerifyText = (& git show "$remoteTracking`:ARTIFACT_VERIFICATION.json" 2>&1 | Out-String)
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($remoteVerifyText)) { Fail 'remote artifact verification JSON missing.' }
+$remoteVerify = $remoteVerifyText | ConvertFrom-Json
+if ($remoteVerify.apk.sha256 -ne $apkHash -or $remoteVerify.aab.sha256 -ne $aabHash) {
+  Fail 'remote artifact branch hashes do not match the exact local build bytes.'
+}
+
 $bash = Resolve-GitBash
 $pythonShim = Resolve-PythonShim $bash
 $verifyWt = Join-Path $env:TEMP ("sos-p4-remote-verify-" + $short)
@@ -246,7 +267,7 @@ no_rebuild_substitution=PASS
   }
 }
 
-Write-Host "SOS_P4_INDEPENDENT_PASS=1" -ForegroundColor Green
+Write-Host 'SOS_P4_INDEPENDENT_PASS=1' -ForegroundColor Green
 Write-Host "SOURCE_SHA=$sha" -ForegroundColor Green
 Write-Host "ARTIFACT_BRANCH=$artifactBranch" -ForegroundColor Green
 Write-Host "EVIDENCE_BRANCH=$evidenceBranch" -ForegroundColor Green
