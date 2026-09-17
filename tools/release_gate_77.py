@@ -18,6 +18,7 @@ config = read("app/src/main/java/app/lomehakim/pilot/AppConfig.java")
 secure = read("app/src/main/java/app/lomehakim/pilot/SecureStore.java")
 quick = read("app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java")
 one_tap = read("app/src/main/java/app/lomehakim/pilot/OneTapSetupActivity.java")
+widget_setup = read("app/src/main/java/app/lomehakim/pilot/WidgetSetupActivity.java")
 widget_provider = read("app/src/main/java/app/lomehakim/pilot/QuickHelpWidgetProvider.java")
 widget_info = read("app/src/main/res/xml/quick_help_widget_info.xml")
 shortcuts = read("app/src/main/res/xml/shortcuts.xml")
@@ -59,6 +60,14 @@ if 'android:name="app.lomehakim.pilot.LauncherActivity"' in manifest:
 home_manifest = ""
 if 'android:name="app.lomehakim.pilot.HomeActivity"' in manifest:
     home_manifest = manifest.split('android:name="app.lomehakim.pilot.HomeActivity"', 1)[1].split('/>', 1)[0]
+
+widget_setup_manifest = ""
+if 'android:name="app.lomehakim.pilot.WidgetSetupActivity"' in manifest:
+    widget_setup_manifest = manifest.split('android:name="app.lomehakim.pilot.WidgetSetupActivity"', 1)[1].split('</activity>', 1)[0]
+
+one_tap_manifest = ""
+if 'android:name="app.lomehakim.pilot.OneTapSetupActivity"' in manifest:
+    one_tap_manifest = manifest.split('android:name="app.lomehakim.pilot.OneTapSetupActivity"', 1)[1].split('/>', 1)[0]
 
 # Android privacy / manifest
 check("01 backup disabled", has(manifest, 'android:allowBackup="false"'))
@@ -149,13 +158,21 @@ check(
     and "QuickHelpWidgetProvider.updateWidget" in one_tap
     and "updateAppWidget" in widget_provider
     and 'android:launchMode="singleTask"' in quick_manifest
-    and "OneTapSetupActivity" in widget_info
+    and 'android:configure="app.lomehakim.pilot.WidgetSetupActivity"' in widget_info
+    and 'android:exported="true"' in widget_setup_manifest
+    and 'android.appwidget.action.APPWIDGET_CONFIGURE' in widget_setup_manifest
+    and 'android:exported="false"' in one_tap_manifest
+    and "AppWidgetManager.ACTION_APPWIDGET_CONFIGURE" in widget_setup
+    and "isOwnWidget(appWidgetId)" in widget_setup
+    and "new ComponentName(this, QuickHelpWidgetProvider.class)" in widget_setup
+    and "new Intent(this, OneTapSetupActivity.class)" in widget_setup
     and "הפעל SOS בלחיצה אחת" in one_tap
 )
 
 # Focused Android Home: accessibility, physical traffic-light design and low cognitive load
 traffic = theme.get("trafficLight", {})
 beacon = theme.get("sosBeacon", {})
+accessibility = theme.get("accessibility", {})
 lamp_dp = int(traffic.get("lampDiameterDp", 0))
 button_dp = int(traffic.get("buttonMinHeightDp", 0))
 check("59 RTL enabled in manifest", 'android:supportsRtl="true"' in manifest)
@@ -169,7 +186,17 @@ check("66 yellow lamp mark uses non-color contrast cue", 'level == MainActivity.
 check("67 green has explicit text label", "משהו מתחיל לעלות" in home)
 check("68 yellow has explicit text label", "קשה לי עכשיו" in home)
 check("69 red has explicit text label and direct QuickHelp route", "צריך עזרה עכשיו" in home and "startActivity(new Intent(this, QuickHelpActivity.class))" in home)
-check("70 dark appearance and static non-flashing beacon are supported", "UI_MODE_NIGHT_YES" in home and "buildStaticBeacon" in home and beacon.get("flashing") is False and beacon.get("animated") is False and "ללא הבהוב וללא אנימציה" in home)
+check(
+    "70 dark appearance and static non-flashing beacon are supported",
+    "UI_MODE_NIGHT_YES" in home
+    and "buildStaticBeacon" in home
+    and beacon.get("style") == "static-red-blue"
+    and beacon.get("flashing") is False
+    and beacon.get("animated") is False
+    and accessibility.get("supportsDarkMode") is True
+    and "ללא הבהוב" in str(beacon.get("accessibilityLabel", ""))
+    and "ללא אנימציה" in str(beacon.get("accessibilityLabel", ""))
+)
 
 # Web/PWA companion quality and privacy (Android is the active native release target)
 check("71 web document is Hebrew RTL", 'lang="he" dir="rtl"' in web_index)
