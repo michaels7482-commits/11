@@ -1,0 +1,5 @@
+RAILWAY_P4_TRIGGER_ONLY
+product_rc_ref=build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b
+product_rc_sha=82e39d0bb7e064186e1a7609c0374f0527f2305b
+product_rc_tree=ab58b089efcca6460391070150795a833f19c793
+purpose=trigger fresh Railway source build only; no product or RC bytes changed
