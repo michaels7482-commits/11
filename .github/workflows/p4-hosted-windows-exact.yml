@@ -1,0 +1,124 @@
+name: P4 Exact RC - Windows Hosted
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/p4-hosted-windows-exact.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p4-exact-windows-82e39d0bb7e064186e1a7609c0374f0527f2305b
+  cancel-in-progress: false
+
+env:
+  RC_SHA: 82e39d0bb7e064186e1a7609c0374f0527f2305b
+  RC_TREE: ab58b089efcca6460391070150795a833f19c793
+  RC_REF: build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact immutable RC
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 82e39d0bb7e064186e1a7609c0374f0527f2305b
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Java 17
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare Python3 shim and Android SDK 36
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python --version
+          $shim = Join-Path $env:RUNNER_TEMP 'sos-pyshim'
+          New-Item -ItemType Directory -Force -Path $shim | Out-Null
+          "@echo off`r`npython %*" | Set-Content -Encoding Ascii (Join-Path $shim 'python3.cmd')
+          $shim | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          if (-not $env:ANDROID_HOME) { throw 'ANDROID_HOME is not set on Windows hosted runner' }
+          $sdkmanager = Get-ChildItem -Path (Join-Path $env:ANDROID_HOME 'cmdline-tools') -Filter sdkmanager.bat -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $sdkmanager) { throw 'sdkmanager.bat not found' }
+          if (-not (Test-Path (Join-Path $env:ANDROID_HOME 'platforms\android-36\android.jar')) -or -not (Test-Path (Join-Path $env:ANDROID_HOME 'build-tools\36.0.0\aapt2.exe'))) {
+            & $sdkmanager.FullName 'platforms;android-36' 'build-tools;36.0.0'
+            if ($LASTEXITCODE -ne 0) { throw "sdkmanager failed: $LASTEXITCODE" }
+          }
+
+      - name: Verify exact RC identity and canonical reproducible build
+        shell: bash
+        env:
+          SOS_VERIFY_REPRODUCIBLE: '1'
+          SOS_REQUIRE_FROZEN_RC: '1'
+          SOS_EXPECTED_SOURCE_SHA: 82e39d0bb7e064186e1a7609c0374f0527f2305b
+          SOS_EXPECTED_SOURCE_REF: build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOS_EXPECTED_SOURCE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$RC_TREE"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          unset GITHUB_SHA GITHUB_REF_NAME
+          bash ci/assert_provider_checkout.sh
+          bash ci/android_candidate_build.sh
+          bash ci/cross_worktree_reproducibility.sh dist/ci
+          APK="$(find dist/ci -maxdepth 1 -type f -name 'LO_MEHAKIM_SOS_TEST_*.apk' -print -quit)"
+          test -n "$APK"
+          bash ci/gates/permission_surface_lock.sh "$APK"
+          grep -Fxq 'result=PASS' dist/ci/status.txt
+          grep -Fxq 'REPRODUCIBILITY_PASS=1' dist/ci/REPRODUCIBILITY.txt
+          grep -Fxq 'CROSS_WORKTREE_REPRODUCIBILITY_PASS=1' dist/ci/REPRODUCIBILITY.txt
+          grep -Fxq "SOS_ANDROID_BUILD_PASS source_sha=$SOS_EXPECTED_SOURCE_SHA" dist/ci/build.log
+          test "$(tr -d '\r\n' < dist/ci/SOURCE_COMMIT.txt)" = "$SOS_EXPECTED_SOURCE_SHA"
+
+      - name: Upload exact P4 artifact package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p4-windows-exact-82e39d0bb7e064186e1a7609c0374f0527f2305b
+          path: dist/ci/
+          if-no-files-found: error
+          retention-days: 7
+
+  independent_verify:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact RC for source/tree verification only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 82e39d0bb7e064186e1a7609c0374f0527f2305b
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fresh retrieval of exact P4 artifacts
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: p4-windows-exact-82e39d0bb7e064186e1a7609c0374f0527f2305b
+          path: p4
+
+      - name: Independent provider-neutral no-rebuild verification
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python tools/verify_p4_evidence.py p4 --repo . --expected-source-sha 82e39d0bb7e064186e1a7609c0374f0527f2305b --expected-root-tree ab58b089efcca6460391070150795a833f19c793 --receipt p4/P4_INDEPENDENT_RECEIPT.json --independent-retrieval-verified
+          if ($LASTEXITCODE -ne 0) { throw "independent verifier failed: $LASTEXITCODE" }
+          $r = Get-Content p4/P4_INDEPENDENT_RECEIPT.json -Raw | ConvertFrom-Json
+          if ($r.result -ne 'PASS' -or $r.promotionEligible -ne $true -or $r.independentRetrievalVerified -ne $true -or $r.sourceSha -ne $env:RC_SHA -or $r.rootTree -ne $env:RC_TREE) { throw 'independent receipt contract failed' }
+
+      - name: Upload independent P4 receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p4-independent-windows-82e39d0bb7e064186e1a7609c0374f0527f2305b
+          path: p4/P4_INDEPENDENT_RECEIPT.json
+          if-no-files-found: error
+          retention-days: 7
