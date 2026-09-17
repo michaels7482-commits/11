@@ -26,7 +26,16 @@ Status: RESEARCHED / IMPLEMENTABLE CORE DELTA
 
 5. User-provided current promotional image (2026-09-16)
    - Visually advertises anonymous conversation, phone/WhatsApp, understanding volunteers, and 24/7 availability.
-   - The displayed phone number was NOT independently verified through the official public service/terms/privacy pages in this research pass, so Ramzor SOS MUST NOT embed it as a direct-dial endpoint yet.
+   - Displays the phone number `02-6466466`.
+
+6. Secondary corroboration for the promotional phone number
+   - A July 2026 episode description from Kan's `עוד יום / Another Day` podcast, syndicated on Spotify/Apple and other podcast directories, lists `הלומבולנס 02-6466466` alongside other PTSD support contacts.
+   - This is strong recent corroboration but still not a first-party HalumBulance endpoint declaration. Ramzor SOS therefore keeps direct dial fail-closed until the number is confirmed on a first-party service/contact page or directly by the operator.
+
+7. Video-support modality research
+   - Israel Ministry of Health guidance confirms that remote mental-health support can be delivered by phone, chat or video and that video is a legitimate remote-care modality.
+   - Other Israeli support directories list services that offer video/Zoom support, showing that the modality is operationally plausible.
+   - No current first-party HalumBulance video endpoint was found in this research pass. Ramzor SOS therefore keeps `videoUrl` empty and exposes no HalumBulance video button.
 
 ## Product decisions for Ramzor SOS
 
@@ -38,11 +47,12 @@ Status: RESEARCHED / IMPLEMENTABLE CORE DELTA
 - WhatsApp/chat as a capability only through a verified provider route; never invent a `wa.me` endpoint.
 - Mood/status handoff text to reduce the need to explain verbally.
 - Privacy disclosure before leaving Ramzor SOS: external provider has its own data/location/chat rules.
-- Fail-closed endpoint policy: no direct phone / WhatsApp / video button until a current endpoint is independently verified.
+- Fail-closed endpoint policy: no direct phone / WhatsApp / video button until a current endpoint is independently verified at the required evidence level.
 
 ### WATCH / FUTURE
 - Nearby-volunteer matching using location can be valuable, but Ramzor SOS should not duplicate a provider's dispatch backend. Prefer a provider handoff unless a future Ramzor-native volunteer network is separately designed, staffed, consented, moderated and audited.
-- Video support could help some users, but no verified HalumBulance video endpoint was found in this research pass. Do not surface a fake video button.
+- Video support is a valid modality and should remain part of the provider-capability model. It may become a first-class button only when a specific current endpoint/provider is verified.
+- Direct dial to `02-6466466` can be promoted from WATCH to ADOPT only after first-party confirmation. Secondary corroboration alone is not enough for an emergency-facing one-tap endpoint.
 - A Ramzor-native volunteer network is a separate product/operations program, not a UI-only feature. It would require identity, training, safeguarding, escalation, availability, privacy, abuse handling and audit controls.
 
 ## Safety boundary
