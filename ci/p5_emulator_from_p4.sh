@@ -3,10 +3,11 @@ set -euo pipefail
 
 # P5 consumer: accepts only an independently promoted P4 evidence directory,
 # verifies the exact APK hash and current RC identity from that receipt, and tests
-# that same APK on an Android emulator. It never rebuilds product source.
+# that same APK on an Android emulator. It never rebuilds product source and it
+# enters internal screens only through the app's exported launcher + real UI taps.
 
 PACKAGE="app.lomehakim.sos"
-MAIN_ACTIVITY="app.lomehakim.pilot.MainActivity"
+LAUNCHER_ACTIVITY="app.lomehakim.pilot.LauncherActivity"
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 EVIDENCE="${1:-}"
 OUT="${2:-$ROOT/dist/p5-emulator}"
@@ -87,8 +88,14 @@ cp "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$OUT/P4_INDEPENDENT_RECEIPT.json"
 adb install -r "$APK" > "$OUT/install.txt"
 adb shell pm clear "$PACKAGE" >/dev/null
 adb logcat -c || true
-adb shell am start -W -n "$PACKAGE/$MAIN_ACTIVITY" > "$OUT/launch.txt"
+
+# Enter setup only through the real exported launcher and user-visible navigation.
+adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" > "$OUT/launch.txt"
 sleep 2
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'עוד עזרה והגדרות'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'הגדרת SOS בלחיצה אחת'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'הגדרת SOS בלחיצה אחת'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'מכינים את הרמזור בזמן רגוע'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'הזנה ידנית'
 python3 "$ROOT/tools/ui_smoke.py" tap-text 'הזנה ידנית'
@@ -111,15 +118,22 @@ python3 "$ROOT/tools/ui_smoke.py" wait-text 'קשה לי עכשיו'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
 python3 "$ROOT/tools/ui_smoke.py" not-text 'פיילוט'
 
-# Persistence after cold restart.
+# Persistence after cold restart, still through exported launcher/UI only.
 adb shell am force-stop "$PACKAGE"
-adb shell am start -W -n "$PACKAGE/$MAIN_ACTIVITY" >/dev/null
+adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
 sleep 2
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'עוד עזרה והגדרות'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'האנשים שלי, הודעות, קווי סיוע ופרטיות'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'האנשים שלי, הודעות, קווי סיוע ופרטיות'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'אדם אחד מוגדר כאן'
 
-# Verify the selected private target on RED deep-link without sending anything.
+# Verify the selected private target on RED through the real in-app press.
 adb shell am force-stop "$PACKAGE"
-adb shell am start -W -a app.lomehakim.pilot.RED -n "$PACKAGE/$MAIN_ACTIVITY" >/dev/null
+adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
+sleep 2
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'צריך עזרה עכשיו'
 sleep 1
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'עבור: SmokeFriend'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'WhatsApp — הודעה מוכנה'
@@ -133,19 +147,22 @@ python3 "$ROOT/tools/ui_smoke.py" not-text 'ער״ן'
 adb shell pm revoke "$PACKAGE" android.permission.SEND_SMS >/dev/null 2>&1 || true
 adb logcat -c || true
 adb shell am force-stop "$PACKAGE"
-adb shell am start -W -n "$PACKAGE/app.lomehakim.pilot.QuickHelpActivity" >/dev/null
+adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
+sleep 2
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'צריך עזרה עכשיו'
 sleep 2
 adb logcat -d -s LoMehakimSOS:I '*:S' > "$OUT/fallback-logcat.txt" || true
 adb shell dumpsys activity activities > "$OUT/fallback-activity.txt"
 grep -q 'ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED' "$OUT/fallback-logcat.txt" || fail "permission-denied direct-SMS guard missing"
 grep -q 'ONE_PRESS_FALLBACK=SMS_COMPOSER' "$OUT/fallback-logcat.txt" || fail "safe SMS composer fallback missing"
 
-# Accessibility sanity on the same hash-bound P4 APK.
+# Accessibility sanity on the same hash-bound P4 APK through the public launcher.
 adb shell am force-stop com.android.messaging >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1 || true
 adb shell settings put system font_scale 1.30
 adb shell am force-stop "$PACKAGE"
-adb shell am start -W -n "$PACKAGE/$MAIN_ACTIVITY" >/dev/null
+adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
 sleep 3
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'משהו מתחיל לעלות'
@@ -178,7 +195,7 @@ p4_receipt=P4_INDEPENDENT_RECEIPT.json
 device_class=EMULATOR
 install_launch=PASS
 private_target_persistence=PASS
-red_deeplink_target=PASS
+red_in_app_target=PASS
 permission_denied_safe_fallback=PASS
 accessibility_large_dark=PASS
 unexpected_sensitive_permissions=ABSENT
