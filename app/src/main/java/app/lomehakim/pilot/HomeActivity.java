@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -27,19 +26,11 @@ public class HomeActivity extends Activity {
     private static final String DISTRIBUTION_CONTACT_LABEL = "יצירת קשר לקבלת האפליקציה";
     private static final String DISTRIBUTION_CONTACT_VALUE = "";
 
-    private static final String UI_PREFS = "sos_home_ui";
-    private static final String UI_THEME = "theme";
-    private static final int THEME_DEVICE = 0;
-    private static final int THEME_SKY = 1;
-    private static final int THEME_CALM = 2;
-    private static final int THEME_HIGH_CONTRAST = 3;
-
     private int bg;
     private int text;
     private int sub;
     private int housing;
     private int accent;
-    private int themeVariant;
     private AppConfig config;
 
     @Override
@@ -54,7 +45,6 @@ public class HomeActivity extends Activity {
         }
 
         config = AppConfig.load(this);
-        themeVariant = getSharedPreferences(UI_PREFS, MODE_PRIVATE).getInt(UI_THEME, THEME_DEVICE);
         configureColors();
         setContentView(buildHome());
     }
@@ -62,35 +52,12 @@ public class HomeActivity extends Activity {
     private void configureColors() {
         boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-
-        if (themeVariant == THEME_SKY) {
-            bg = Color.rgb(240, 248, 252);
-            text = Color.rgb(12, 42, 62);
-            sub = Color.rgb(67, 98, 116);
-            housing = Color.rgb(31, 43, 52);
-            accent = Color.rgb(10, 92, 156);
-        } else if (themeVariant == THEME_CALM) {
-            bg = Color.rgb(241, 249, 247);
-            text = Color.rgb(18, 55, 54);
-            sub = Color.rgb(72, 105, 103);
-            housing = Color.rgb(29, 45, 45);
-            accent = Color.rgb(16, 105, 100);
-        } else if (themeVariant == THEME_HIGH_CONTRAST) {
-            bg = Color.rgb(5, 12, 18);
-            text = Color.WHITE;
-            sub = Color.rgb(218, 229, 235);
-            housing = Color.rgb(12, 19, 25);
-            accent = Color.rgb(121, 196, 246);
-        } else {
-            bg = dark ? Color.rgb(9, 26, 38) : Color.rgb(245, 249, 250);
-            text = dark ? Color.rgb(243, 247, 248) : Color.rgb(16, 42, 58);
-            sub = dark ? Color.rgb(181, 197, 205) : Color.rgb(70, 96, 111);
-            housing = dark ? Color.rgb(15, 24, 31) : Color.rgb(34, 40, 45);
-            accent = dark ? Color.rgb(116, 183, 227) : Color.rgb(14, 65, 108);
-        }
-        getWindow().setStatusBarColor(themeVariant == THEME_HIGH_CONTRAST
-                ? Color.BLACK
-                : Color.rgb(14, 65, 108));
+        bg = dark ? Color.rgb(9, 26, 38) : Color.rgb(245, 249, 250);
+        text = dark ? Color.rgb(243, 247, 248) : Color.rgb(16, 42, 58);
+        sub = dark ? Color.rgb(181, 197, 205) : Color.rgb(70, 96, 111);
+        housing = dark ? Color.rgb(15, 24, 31) : Color.rgb(34, 40, 45);
+        accent = dark ? Color.rgb(116, 183, 227) : Color.rgb(14, 65, 108);
+        getWindow().setStatusBarColor(dark ? Color.rgb(9, 26, 38) : Color.rgb(14, 65, 108));
     }
 
     private View buildHome() {
@@ -119,29 +86,20 @@ public class HomeActivity extends Activity {
 
         TextView subtitle = label("הרמזור שלך לאנשים שאתה בוחר וסומך עליהם.", 16, sub, Typeface.NORMAL);
         subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(dp(12), 0, dp(12), dp(10));
+        subtitle.setPadding(dp(12), 0, dp(12), dp(16));
         root.addView(subtitle);
-
-        Button themeButton = compactButton("🎨 החלפת צבעים");
-        themeButton.setOnClickListener(v -> showThemeMenu());
-        LinearLayout.LayoutParams themeLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        themeLp.gravity = Gravity.CENTER;
-        root.addView(themeButton, themeLp);
-
-        root.addView(space(14));
-        root.addView(buildChaklaka());
-        root.addView(space(16));
 
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
         shell.setGravity(Gravity.CENTER);
-        shell.setPadding(dp(14), dp(16), dp(14), dp(18));
+        shell.setPadding(dp(18), dp(16), dp(18), dp(22));
         shell.setBackground(roundRect(housing, Color.argb(55, 255, 255, 255), 1, 38));
         shell.setElevation(dp(8));
+        // Decorative container only. Keep TalkBack focused on the three actionable levels.
         shell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
+        shell.addView(buildStaticBeacon());
+        shell.addView(space(14));
         shell.addView(levelButton(MainActivity.Level.GREEN, "משהו מתחיל לעלות", "אני רוצה קשר מוקדם"));
         shell.addView(space(14));
         shell.addView(levelButton(MainActivity.Level.YELLOW, "קשה לי עכשיו", "אני צריך קשר בהקדם"));
@@ -174,48 +132,39 @@ public class HomeActivity extends Activity {
         return scroll;
     }
 
-    private View buildChaklaka() {
-        LinearLayout block = new LinearLayout(this);
-        block.setOrientation(LinearLayout.VERTICAL);
-        block.setGravity(Gravity.CENTER);
-        block.setPadding(dp(8), dp(4), dp(8), dp(4));
+    private View buildStaticBeacon() {
+        LinearLayout beacon = new LinearLayout(this);
+        beacon.setOrientation(LinearLayout.HORIZONTAL);
+        beacon.setGravity(Gravity.CENTER);
+        beacon.setPadding(dp(12), dp(7), dp(12), dp(7));
+        beacon.setBackground(roundRect(Color.rgb(57, 65, 71), Color.argb(70, 255, 255, 255), 1, 20));
+        // Visual SOS beacon only: static, no flashing, and no extra TalkBack stop.
+        beacon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
-        TextView lens = new TextView(this);
-        lens.setGravity(Gravity.CENTER);
-        lens.setText("מוכן");
-        lens.setTextSize(22);
-        lens.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        lens.setTextColor(Color.WHITE);
-        lens.setBackground(chaklakaLens());
-        lens.setElevation(dp(14));
-        lens.setClickable(false);
-        lens.setFocusable(true);
-        lens.setContentDescription("צקלקה. מצב המערכת: מוכן להפעלה. החיווי יציב ואינו מהבהב.");
+        TextView red = beaconDot(Color.rgb(197, 63, 63));
+        TextView blue = beaconDot(Color.rgb(52, 119, 182));
+        TextView sos = label("SOS", 12, Color.rgb(239, 244, 246), Typeface.BOLD);
+        sos.setGravity(Gravity.CENTER);
+        sos.setPadding(dp(8), 0, dp(8), 0);
+        sos.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
-        LinearLayout.LayoutParams lensLp = new LinearLayout.LayoutParams(dp(138), dp(138));
-        lensLp.gravity = Gravity.CENTER;
-        block.addView(lens, lensLp);
+        beacon.addView(red, new LinearLayout.LayoutParams(dp(22), dp(22)));
+        beacon.addView(sos, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(24)));
+        beacon.addView(blue, new LinearLayout.LayoutParams(dp(22), dp(22)));
 
-        TextView name = label("צקלקה • מצב נוכחי: מוכן", 13, sub, Typeface.BOLD);
-        name.setGravity(Gravity.CENTER);
-        name.setPadding(0, dp(10), 0, 0);
-        name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        block.addView(name);
-
-        TextView hint = label("חיווי מצב בלבד — לא כפתור לחיצה", 12, sub, Typeface.NORMAL);
-        hint.setGravity(Gravity.CENTER);
-        hint.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        block.addView(hint);
-        return block;
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.CENTER;
+        beacon.setLayoutParams(lp);
+        return beacon;
     }
 
-    private GradientDrawable chaklakaLens() {
-        GradientDrawable g = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(26, 108, 181), Color.rgb(7, 45, 91)});
-        g.setShape(GradientDrawable.OVAL);
-        g.setStroke(dp(5), Color.WHITE);
-        return g;
+    private TextView beaconDot(int color) {
+        TextView dot = new TextView(this);
+        dot.setBackground(oval(color));
+        dot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return dot;
     }
 
     private View levelButton(MainActivity.Level level, String title, String detail) {
@@ -223,11 +172,10 @@ public class HomeActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(14), dp(11), dp(14), dp(11));
-        row.setMinimumHeight(dp(108));
+        row.setMinimumHeight(dp(104));
         row.setClickable(true);
         row.setFocusable(true);
-        row.setBackground(levelBackground(level));
-        row.setElevation(dp(8));
+        row.setBackground(roundRect(Color.argb(22, 255, 255, 255), Color.argb(42, 255, 255, 255), 1, 30));
         row.setContentDescription(title + ". " + detail);
 
         TextView light = new TextView(this);
@@ -236,23 +184,20 @@ public class HomeActivity extends Activity {
         light.setText(level == MainActivity.Level.GREEN ? "✓" : level == MainActivity.Level.YELLOW ? "!" : "SOS");
         light.setTextSize(level == MainActivity.Level.RED ? 16 : 30);
         light.setTextColor(level == MainActivity.Level.YELLOW ? Color.rgb(29, 37, 42) : Color.WHITE);
-        light.setBackground(levelLens(level));
-        light.setElevation(dp(12));
+        light.setBackground(oval(level.color));
+        light.setElevation(dp(7));
         light.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams lightLp = new LinearLayout.LayoutParams(dp(84), dp(84));
         lightLp.gravity = Gravity.CENTER_VERTICAL;
         row.addView(light, lightLp);
 
-        boolean yellow = level == MainActivity.Level.YELLOW;
-        int titleColor = yellow ? Color.rgb(24, 31, 35) : Color.WHITE;
-        int detailColor = yellow ? Color.rgb(55, 63, 66) : Color.rgb(239, 246, 249);
-
         LinearLayout copy = new LinearLayout(this);
         copy.setOrientation(LinearLayout.VERTICAL);
         copy.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
         copy.setPadding(dp(16), 0, dp(4), 0);
-        TextView h = label(title, 20, titleColor, Typeface.BOLD);
-        TextView d = label(detail, 13, detailColor, Typeface.NORMAL);
+        TextView h = label(title, 20, Color.WHITE, Typeface.BOLD);
+        TextView d = label(detail, 13, Color.rgb(218, 225, 229), Typeface.NORMAL);
+        // The clickable row already exposes title + detail as one concise accessibility node.
         h.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         d.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         copy.addView(h);
@@ -275,66 +220,9 @@ public class HomeActivity extends Activity {
         return row;
     }
 
-    private GradientDrawable levelBackground(MainActivity.Level level) {
-        int[] colors;
-        if (level == MainActivity.Level.GREEN) {
-            colors = new int[]{Color.rgb(40, 155, 92), Color.rgb(19, 103, 61)};
-        } else if (level == MainActivity.Level.YELLOW) {
-            colors = new int[]{Color.rgb(255, 210, 76), Color.rgb(235, 165, 25)};
-        } else {
-            colors = new int[]{Color.rgb(224, 64, 55), Color.rgb(171, 30, 31)};
-        }
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors);
-        g.setCornerRadius(dp(30));
-        g.setStroke(dp(2), Color.argb(100, 255, 255, 255));
-        return g;
-    }
-
-    private GradientDrawable levelLens(MainActivity.Level level) {
-        int top;
-        int bottom;
-        if (level == MainActivity.Level.GREEN) {
-            top = Color.rgb(59, 202, 118);
-            bottom = Color.rgb(12, 107, 55);
-        } else if (level == MainActivity.Level.YELLOW) {
-            top = Color.rgb(255, 224, 96);
-            bottom = Color.rgb(222, 151, 15);
-        } else {
-            top = Color.rgb(255, 86, 76);
-            bottom = Color.rgb(153, 20, 25);
-        }
-        GradientDrawable g = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{top, bottom});
-        g.setShape(GradientDrawable.OVAL);
-        g.setStroke(dp(3), Color.argb(180, 255, 255, 255));
-        return g;
-    }
-
-    private void showThemeMenu() {
-        String[] names = new String[]{
-                "לפי צבעי המכשיר",
-                "כחול בהיר",
-                "רגוע / טורקיז",
-                "ניגודיות גבוהה"
-        };
-        new AlertDialog.Builder(this)
-                .setTitle("בחירת צבעי המסך")
-                .setSingleChoiceItems(names, themeVariant, (dialog, which) -> {
-                    SharedPreferences prefs = getSharedPreferences(UI_PREFS, MODE_PRIVATE);
-                    prefs.edit().putInt(UI_THEME, which).apply();
-                    themeVariant = which;
-                    dialog.dismiss();
-                    recreate();
-                })
-                .setNegativeButton("חזרה", null)
-                .show();
-    }
-
     private void showMoreHelpMenu() {
         String[] options = new String[]{
                 "⚡ הגדרת SOS בלחיצה אחת",
-                "🔊 צליל SOS אצל איש הקשר",
                 "🤝 אנשים שמבינים / עזרת עמיתים",
                 "⚙ האנשים שלי, הודעות, קווי סיוע ופרטיות",
                 "♿ מידע, נגישות וקבלת האפליקציה"
@@ -349,10 +237,8 @@ public class HomeActivity extends Activity {
                             startActivity(new Intent(this, MainActivity.class));
                         }
                     } else if (which == 1) {
-                        showEmergencyToneSetup();
-                    } else if (which == 2) {
                         showPeerSupportInfo();
-                    } else if (which == 3) {
+                    } else if (which == 2) {
                         startActivity(new Intent(this, MainActivity.class));
                     } else {
                         showAccessInfo();
@@ -360,28 +246,6 @@ public class HomeActivity extends Activity {
                 })
                 .setNegativeButton("חזרה", null)
                 .show();
-    }
-
-    private void showEmergencyToneSetup() {
-        new AlertDialog.Builder(this)
-                .setTitle("🔊 צליל SOS מזוהה")
-                .setMessage(EmergencySignalPolicy.trustedContactSetupText()
-                        + "\n\nאפשר להשמיע כאן את תבנית הצליל הקנונית של רמזור — קצר, קצר, ארוך — כדי לבחור אצל איש הקשר צליל שמרגיש מספיק מובחן.")
-                .setPositiveButton("השמע צליל SOS", (d, w) -> EmergencyAlertTone.playPreview())
-                .setNeutralButton("שתף הוראות", (d, w) -> shareToneSetup())
-                .setNegativeButton("חזרה", null)
-                .show();
-    }
-
-    private void shareToneSetup() {
-        Intent share = new Intent(Intent.ACTION_SEND);
-        share.setType("text/plain");
-        share.putExtra(Intent.EXTRA_TEXT, EmergencySignalPolicy.trustedContactSetupText());
-        try {
-            startActivity(Intent.createChooser(share, "שליחת הוראות לצליל SOS"));
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "לא נמצאה אפליקציה לשיתוף ההוראות.", Toast.LENGTH_LONG).show();
-        }
     }
 
     private void showPeerSupportInfo() {
@@ -452,20 +316,6 @@ public class HomeActivity extends Activity {
         }
     }
 
-    private Button compactButton(String value) {
-        Button b = new Button(this);
-        b.setAllCaps(false);
-        b.setText(value);
-        b.setTextSize(13);
-        b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        b.setTextColor(Color.WHITE);
-        b.setMinHeight(dp(48));
-        b.setPadding(dp(18), dp(7), dp(18), dp(7));
-        b.setBackground(roundRect(accent, Color.argb(80, 255, 255, 255), 1, 24));
-        b.setElevation(dp(4));
-        return b;
-    }
-
     private Button secondaryButton(String value) {
         Button b = new Button(this);
         b.setAllCaps(false);
@@ -476,7 +326,6 @@ public class HomeActivity extends Activity {
         b.setMinHeight(dp(56));
         b.setPadding(dp(14), dp(10), dp(14), dp(10));
         b.setBackground(roundRect(accent, Color.TRANSPARENT, 0, 28));
-        b.setElevation(dp(5));
         return b;
     }
 
@@ -503,6 +352,14 @@ public class HomeActivity extends Activity {
         if (strokeWidthDp > 0 && stroke != Color.TRANSPARENT) {
             g.setStroke(dp(strokeWidthDp), stroke);
         }
+        return g;
+    }
+
+    private GradientDrawable oval(int fill) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(fill);
+        g.setStroke(dp(3), Color.argb(80, 255, 255, 255));
         return g;
     }
 
