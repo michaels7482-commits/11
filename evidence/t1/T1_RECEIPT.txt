@@ -1,0 +1,12 @@
+result=PASS
+exit_code=0
+source_sha=82e39d0bb7e064186e1a7609c0374f0527f2305b
+source_tree=ab58b089efcca6460391070150795a833f19c793
+branch=exec/t1-82e39d0bb7e064186e1a7609c0374f0527f2305b
+preflight_marker_ok=1
+preflight_log_sha256=4ca2bbac74d46cc47659aab948f7147201d08ed7c3737119de8e5a744758a109
+post_sha=82e39d0bb7e064186e1a7609c0374f0527f2305b
+post_tree=ab58b089efcca6460391070150795a833f19c793
+worktree_dirty=0
+host=מיכאל-חיים
+executed_at_local=Thu 09/17/2026 16:29:47.36
