@@ -37,14 +37,22 @@ def main() -> None:
         "android.permission.READ_SMS",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.CALL_PHONE",
     ):
         require(forbidden not in manifest, f"unexpected permission added: {forbidden}")
 
     require('"https://halombulance.com/halom-bulance"' in directory,
             "verified provider service URL missing")
-    require('true,\n            true,\n            true,\n            true,' in directory,
-            "published provider capability flags changed unexpectedly")
+    require("published24x7" in directory,
+            "24/7 provider claim must be modeled as published, not guaranteed")
+    require("bestEffortNoAvailabilityGuarantee" in directory,
+            "best-effort/no-guarantee provider semantics missing")
+    require("אין הבטחה למענה או לזמן תגובה" in hub,
+            "user-facing no-response-guarantee disclosure missing")
+    require("הספק מפרסם את השירות כ־24/7" in hub,
+            "user-facing 24/7 wording must be explicitly attributed to provider")
+
     require('"",   // Promotional phone' in directory,
             "direct phone must fail closed until independently verified")
     require('"",   // WhatsApp routing' in directory,
@@ -52,12 +60,16 @@ def main() -> None:
     require('""    // No verified video endpoint' in directory,
             "video endpoint must fail closed until independently verified")
 
-    require("לא שולח" in hub or "אינו מעביר" in hub,
+    require("רמזור SOS אינו מעביר" in hub,
             "external-provider privacy disclosure missing")
     require("QuickHelpActivity.class" in hub,
             "immediate-danger escape back to private RED flow missing")
-    require("video" in research.lower() and "WATCH / FUTURE" in research,
+    require("WATCH / FUTURE" in research and "Video" in research,
             "video must remain research/watch until endpoint verification")
+    require("best-effort" in research.lower() and "no guarantee" in research.lower(),
+            "research must document provider best-effort/no-guarantee terms")
+    require("24/7" in research and "not a Ramzor guarantee" in research,
+            "research must separate published 24/7 from Ramzor guarantees")
 
     print("PEER_SUPPORT_CONTRACT_PASS")
 
