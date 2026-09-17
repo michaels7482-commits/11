@@ -1,0 +1,12 @@
+result=FAIL
+exit_code=1
+source_sha=0dbe76505eec5bce382881d1fabab2060d34262a
+source_tree=604eeab826032e0f3f17f9b73add1d692a1a1084
+branch=exec/t1-0dbe76505eec5bce382881d1fabab2060d34262a
+preflight_marker_ok=0
+preflight_log_sha256=+
+post_sha=0dbe76505eec5bce382881d1fabab2060d34262a
+post_tree=604eeab826032e0f3f17f9b73add1d692a1a1084
+worktree_dirty=0
+host=מיכאל-חיים
+executed_at_local=Thu 09/17/2026 14:17:46.28
