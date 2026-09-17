@@ -96,6 +96,26 @@ final class RecentDispatchGuard {
         return legacyAge;
     }
 
+    /**
+     * Proves that a new duplicate guard was synchronously recorded after a specific
+     * dispatch began, on the exact same verified Android boot, and is still inside the
+     * normal duplicate window. Unlike ageMs(), this helper never maps an unknown boot,
+     * rollback, or cleanup failure to a value that could be mistaken for a fresh record.
+     */
+    static boolean hasFreshRecordAfter(Context context, long elapsedFloor, int expectedBootCount) {
+        if (elapsedFloor < 0L || expectedBootCount < 0) return false;
+        SharedPreferences p = prefs(context);
+        long recordedElapsed = p.getLong(KEY_LAST_STARTED_ELAPSED, -1L);
+        int recordedBoot = p.getInt(KEY_LAST_STARTED_BOOT_COUNT, -1);
+        if (recordedElapsed <= elapsedFloor || recordedBoot != expectedBootCount) return false;
+
+        int bootNow = currentBootCount(context);
+        if (bootNow != expectedBootCount) return false;
+        long elapsedNow = SystemClock.elapsedRealtime();
+        if (elapsedNow < recordedElapsed) return false;
+        return elapsedNow - recordedElapsed <= WINDOW_MS;
+    }
+
     private static int currentBootCount(Context context) {
         return Settings.Global.getInt(
                 context.getContentResolver(),
