@@ -5,25 +5,31 @@ jobs:
     docker:
       - image: ghcr.io/redmadrobot/android/android-sdk:36-ndk-26.2.11394342-20260805@sha256:5ba2f1b929d3792784c451ccf05ad48bcd2662d05110ef557d693148e570c6f7
     resource_class: medium
+    environment:
+      SOS_VERIFY_REPRODUCIBLE: "1"
+      SOS_REQUIRE_FROZEN_RC: "1"
     steps:
       - checkout
       - restore_cache:
           keys:
-            - v2-sos-external-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
-            - v2-sos-external-gradle-
+            - v3-sos-rc-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
+            - v3-sos-rc-gradle-
+      - run:
+          name: Verify exact frozen RC checkout
+          command: bash ci/assert_provider_checkout.sh
       - run:
           name: Build immutable canonical SOS RC
           command: |
-            bash ci/external_exact_rc_bootstrap.sh
-            bash ci/package_p4_evidence.sh dist/external-ci dist/SOS_EXACT_RC_P4_EVIDENCE.zip
+            bash ci/android_candidate_build.sh
+            bash ci/package_p4_evidence.sh dist/ci dist/SOS_EXACT_RC_P4_EVIDENCE.zip
       - save_cache:
-          key: v2-sos-external-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
+          key: v3-sos-rc-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
           paths:
             - ~/.gradle/caches
             - ~/.gradle/wrapper
             - ~/.cache/sos-gradle
       - store_artifacts:
-          path: dist/external-ci
+          path: dist/ci
           destination: sos-exact-rc-evidence-raw
       - store_artifacts:
           path: dist/SOS_EXACT_RC_P4_EVIDENCE.zip
@@ -39,4 +45,4 @@ workflows:
           filters:
             branches:
               only:
-                - candidate/sos-integrated-2026-09-12
+                - /^build\/sos-rc-.*-[0-9a-f]{40}$/
