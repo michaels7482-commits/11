@@ -1,37 +1,52 @@
 {
-  "schemaVersion": 2,
-  "updatedAt": "2026-09-16",
-  "status": "FREEZE_CANDIDATE_PINNED_T1_OPEN",
+  "schemaVersion": 3,
+  "updatedAt": "2026-09-17",
+  "status": "FROZEN_ACCEPTED_P4_OPEN",
   "promotionAllowed": false,
-  "rejectedRc": {
+  "currentRc": {
+    "ref": "build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b",
+    "sha": "82e39d0bb7e064186e1a7609c0374f0527f2305b",
+    "tree": "ab58b089efcca6460391070150795a833f19c793",
+    "immutable": true,
+    "fullShaBound": true,
+    "t1EvidenceBranch": "evidence/t1-82e39d0bb7e0-PASS-1137212470",
+    "t1LogSha256": "4ca2bbac74d46cc47659aab948f7147201d08ed7c3737119de8e5a744758a109",
+    "t1Result": "PASS",
+    "independentSafetyRedTeam": "PASS"
+  },
+  "supersededRejectedRc": {
     "ref": "build/sos-rc-2026-09-13-81af875",
     "sha": "81af875c04ef0e4342820c6f9415ee8ec52c1f3b",
     "classification": "RC_REJECTED_SAFETY_PROVENANCE",
     "reasons": [
-      "Rejected RC does not contain RecentDispatchGuard.java",
-      "Rejected RC does not contain PhoneTargetCanonicalizer.java",
-      "Current freeze candidate contains required safety mechanisms and is pinned independently from the moving controller branch"
+      "Rejected RC lacks later safety/provenance hardening carried by the accepted 2026-09-17 RC",
+      "It must never be used for new P4 evidence"
     ]
-  },
-  "freezeCandidate": {
-    "ref": "freeze-candidate/sos-2026-09-16-e5535c8fed8984402e19840c96571495946f0332",
-    "sha": "e5535c8fed8984402e19840c96571495946f0332",
-    "tree": "0403490192c27a1f6b2a5edd6d0573180b13cdc4",
-    "identityPinned": true
   },
   "freezeEligibility": {
     "freshCandidateIdentity": "PASS",
+    "staticPreflightExecution": "PASS",
+    "releaseGate77": "77/77_PASS",
+    "android16Readiness": "PASS",
     "independentSafetyRedTeam": "PASS",
-    "staticPreflightExecution": "OPEN_EXECUTION_REQUIRED",
-    "staticPreflightRequiredCommand": "python3 tools/preflight_all.py",
-    "staticPreflightRequiredSha": "e5535c8fed8984402e19840c96571495946f0332"
+    "refShaTreeVerification": "PASS"
   },
-  "nextGate": "T1_STATIC_PREFLIGHT_EXECUTION",
-  "requiredBeforePromotion": [
-    "executed python3 tools/preflight_all.py PASS on exact freeze candidate e5535c8fed8984402e19840c96571495946f0332",
-    "new immutable full-SHA RC ref created from that exact candidate",
-    "ref-SHA-tree provenance verification",
-    "truth-doc reconciliation and read-back"
+  "nextGate": "P4_CANONICAL_BUILD_AND_INDEPENDENT_ARTIFACT_VERIFICATION",
+  "requiredForP4Pass": [
+    "build exact currentRc through ci/android_candidate_build.sh",
+    "same-run reproducibility PASS",
+    "nonempty APK and AAB",
+    "SOURCE_COMMIT exact currentRc SHA",
+    "nonempty build.log and status PASS",
+    "package/version/minSdk/targetSdk/permissions verification",
+    "Build Tools 36.0.0 exact",
+    "APK signature verification",
+    "mandatory 16KB zipalign PASS",
+    "no unexpected native .so",
+    "ARTIFACT_VERIFICATION.json schemaVersion 3",
+    "AAB UNSIGNED_VERIFIED and playUploadReady=false",
+    "APK/AAB SHA-256 bindings",
+    "independent no-rebuild retrieval verification"
   ],
   "doNotBuildRejectedRc": true,
   "doNotTreatInfrastructureFailureAsProductFailure": true
