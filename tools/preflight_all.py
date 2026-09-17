@@ -26,6 +26,7 @@ GATES = [
     [sys.executable, "tools/check_phone_target_canonicalization.py"],
     [sys.executable, "tools/check_recent_dispatch_guard.py"],
     [sys.executable, "tools/check_sms_receiver_evidence.py"],
+    [sys.executable, "tools/check_sms_outcome_ack_durability.py"],
     [sys.executable, "tools/check_sms_payload_budget.py"],
     [sys.executable, "tools/check_dependency_surface.py"],
     [sys.executable, "tools/check_failover_configs.py"],
