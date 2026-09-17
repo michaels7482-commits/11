@@ -1,35 +1,34 @@
 workflows:
-  sos-exact-rc-external:
-    name: SOS exact frozen RC reproducible P4
+  t1_exact_e553:
+    name: SOS T1 exact e553 preflight
     instance_type: mac_mini_m2
-    max_build_duration: 60
-    environment:
-      xcode: 26.0
-      java: 17
-      vars:
-        SOS_VERIFY_REPRODUCIBLE: "1"
-        SOS_REQUIRE_FROZEN_RC: "1"
-    cache:
-      cache_paths:
-        - $HOME/.gradle/caches
-        - $HOME/.gradle/wrapper
-        - $HOME/.cache/sos-gradle
+    max_build_duration: 30
     scripts:
-      - name: Verify Codemagic Android image contract
+      - name: Verify exact source identity and run canonical preflight
         script: |
           set -euo pipefail
-          test -n "$ANDROID_SDK_ROOT"
-          test -f "$ANDROID_SDK_ROOT/platforms/android-36/android.jar"
-          test -x "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt2"
-          test -x "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner"
-          test -x "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign"
-          java -version
-          python3 --version
-      - name: Build immutable canonical SOS RC
-        script: |
-          bash ci/external_exact_rc_bootstrap.sh
-          bash ci/package_p4_evidence.sh dist/external-ci dist/SOS_EXACT_RC_P4_EVIDENCE.zip
+          TARGET_BRANCH='exec/t1-e5535c8fed8984402e19840c96571495946f0332'
+          TARGET_SHA='e5535c8fed8984402e19840c96571495946f0332'
+          TARGET_TREE='0403490192c27a1f6b2a5edd6d0573180b13cdc4'
+          OUT="$CM_BUILD_DIR/dist/t1-codemagic"
+          mkdir -p "$OUT"
+          {
+            echo "T1_CODEMAGIC_BEGIN"
+            git fetch --no-tags origin "$TARGET_BRANCH"
+            git checkout --detach "$TARGET_SHA"
+            HEAD_SHA="$(git rev-parse HEAD)"
+            HEAD_TREE="$(git rev-parse 'HEAD^{tree}')"
+            echo "EXACT_HEAD=$HEAD_SHA"
+            echo "EXACT_TREE=$HEAD_TREE"
+            test "$HEAD_SHA" = "$TARGET_SHA"
+            test "$HEAD_TREE" = "$TARGET_TREE"
+            test -z "$(git status --porcelain=v1 --untracked-files=all)"
+            python3 tools/preflight_all.py
+            test -z "$(git status --porcelain=v1 --untracked-files=all)"
+            printf 'result=PASS\nsource_branch=%s\nsource_sha=%s\nroot_tree=%s\nprovider=codemagic\n' "$TARGET_BRANCH" "$HEAD_SHA" "$HEAD_TREE" > "$OUT/T1_RECEIPT.txt"
+            echo "T1_CODEMAGIC_PASS=1"
+            echo "T1_CODEMAGIC_END"
+          } 2>&1 | tee "$OUT/T1.log"
+          test "${PIPESTATUS[0]}" -eq 0
     artifacts:
-      - dist/external-ci/*
-      - dist/SOS_EXACT_RC_P4_EVIDENCE.zip
-      - dist/SOS_EXACT_RC_P4_EVIDENCE.zip.sha256
+      - dist/t1-codemagic/**
