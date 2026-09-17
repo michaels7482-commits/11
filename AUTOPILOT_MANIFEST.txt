@@ -1,0 +1,11 @@
+artifact_branch=artifacts/sos-autopilot-one-time-install-20260917
+artifact_commit=02fa803fdcd9c096448c2731151149846332eb79
+file=SOS_AUTOPILOT_INSTALL_ONCE.cmd
+sha256=6b9549683da84751295566b6be85462e2d9b51a9db92abac8fd957e9cf91f076
+mode=install-once-recurring-worker
+schedule=every-15-minutes-current-user
+control_plane=candidate/sos-integrated-2026-09-12
+rc_selection=state-driven-full-sha
+p4_priority=hard
+p5_no_rebuild=1
+p6_full_pass_requires_physical_carrier_observation=1
