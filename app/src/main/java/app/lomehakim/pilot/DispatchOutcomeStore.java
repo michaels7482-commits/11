@@ -31,10 +31,32 @@ final class DispatchOutcomeStore {
 
     static boolean begin(Context context, String dispatchId) {
         if (!validDispatchId(dispatchId)) return false;
+
+        SharedPreferences p = prefs(context);
+        boolean hasJournalState = p.contains(KEY_DISPATCH_ID)
+                || p.contains(KEY_STATE)
+                || p.contains(KEY_RESULT_CODE)
+                || p.contains(KEY_STARTED_ELAPSED)
+                || p.contains(KEY_BOOT_COUNT);
+        if (hasJournalState) {
+            // Never overwrite a fresh PENDING/SENT/FAILED journal. A completed outcome must
+            // remain durable until the exact UI acknowledgement consumes it. peekFresh()
+            // may delete only stale/malformed/cross-boot state; if that cleanup itself fails,
+            // any residual key below keeps the next direct dispatch fail-closed.
+            Snapshot existing = peekFresh(context);
+            if (existing != null) return false;
+            if (p.contains(KEY_DISPATCH_ID)
+                    || p.contains(KEY_STATE)
+                    || p.contains(KEY_RESULT_CODE)
+                    || p.contains(KEY_STARTED_ELAPSED)
+                    || p.contains(KEY_BOOT_COUNT)) {
+                return false;
+            }
+        }
+
         int bootCount = bootCount(context);
         if (bootCount < 0) return false;
-        return prefs(context).edit()
-                .clear()
+        return p.edit()
                 .putString(KEY_DISPATCH_ID, dispatchId)
                 .putInt(KEY_STATE, STATE_PENDING)
                 .putInt(KEY_RESULT_CODE, Integer.MIN_VALUE)
