@@ -3,6 +3,13 @@ workflows:
     name: SOS exact frozen RC reproducible P4
     instance_type: mac_mini_m2
     max_build_duration: 60
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'build/sos-rc-*'
+          include: true
+          source: true
     environment:
       xcode: 26.0
       java: 17
@@ -25,11 +32,13 @@ workflows:
           test -x "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign"
           java -version
           python3 --version
+      - name: Verify exact frozen RC checkout
+        script: bash ci/assert_provider_checkout.sh
       - name: Build immutable canonical SOS RC
         script: |
-          bash ci/external_exact_rc_bootstrap.sh
-          bash ci/package_p4_evidence.sh dist/external-ci dist/SOS_EXACT_RC_P4_EVIDENCE.zip
+          bash ci/android_candidate_build.sh
+          bash ci/package_p4_evidence.sh dist/ci dist/SOS_EXACT_RC_P4_EVIDENCE.zip
     artifacts:
-      - dist/external-ci/*
+      - dist/ci/*
       - dist/SOS_EXACT_RC_P4_EVIDENCE.zip
       - dist/SOS_EXACT_RC_P4_EVIDENCE.zip.sha256
