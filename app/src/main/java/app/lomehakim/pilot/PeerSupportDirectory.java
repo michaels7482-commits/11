@@ -15,8 +15,6 @@ final class PeerSupportDirectory {
         final String name;
         final String description;
         final String serviceUrl;
-        final boolean published24x7;
-        final boolean bestEffortNoAvailabilityGuarantee;
         final boolean peerVolunteers;
         final boolean whatsappRoutingPublished;
         final boolean locationMatchingPublished;
@@ -29,8 +27,6 @@ final class PeerSupportDirectory {
                 String name,
                 String description,
                 String serviceUrl,
-                boolean published24x7,
-                boolean bestEffortNoAvailabilityGuarantee,
                 boolean peerVolunteers,
                 boolean whatsappRoutingPublished,
                 boolean locationMatchingPublished,
@@ -41,8 +37,6 @@ final class PeerSupportDirectory {
             this.name = name;
             this.description = description;
             this.serviceUrl = serviceUrl;
-            this.published24x7 = published24x7;
-            this.bestEffortNoAvailabilityGuarantee = bestEffortNoAvailabilityGuarantee;
             this.peerVolunteers = peerVolunteers;
             this.whatsappRoutingPublished = whatsappRoutingPublished;
             this.locationMatchingPublished = locationMatchingPublished;
@@ -69,14 +63,12 @@ final class PeerSupportDirectory {
             "הלום בולנס",
             "תמיכה רגשית ראשונית מאנשים שמבינים את החוויה מבפנים.",
             "https://halombulance.com/halom-bulance",
-            true,   // Provider currently publishes the service as 24/7.
-            true,   // Provider terms also say service is best-effort with no response-time guarantee.
             true,
             true,
             true,
-            "",   // Promotional phone exists, but was not independently verified in official sources.
-            "",   // WhatsApp routing is published; a current direct wa.me endpoint was not verified.
-            ""    // No verified video endpoint found in this research pass.
+            "",   // Promotional phone exists, but no current first-party direct-dial endpoint was verified.
+            "",   // WhatsApp routing is verified in operator terms; a current direct wa.me endpoint was not.
+            ""    // No verified video endpoint found in the current research pass.
     );
 
     private PeerSupportDirectory() { }
