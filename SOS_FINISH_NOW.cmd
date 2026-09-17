@@ -17,7 +17,7 @@ if errorlevel 1 (
   exit /b 62
 )
 
-echo [1/5] Running canonical exact-RC local P4 build...
+echo [1/4] Running canonical exact-RC local P4 build...
 call "%~dp0SOS_BUILD_LOCAL_WINDOWS.cmd"
 set "BUILD_RC=%ERRORLEVEL%"
 if not "%BUILD_RC%"=="0" (
@@ -29,7 +29,7 @@ if not "%BUILD_RC%"=="0" (
 )
 
 echo.
-echo [2/5] Publishing immutable APK/AAB evidence and verifying it by fresh remote retrieval...
+echo [2/4] Publishing immutable APK/AAB evidence and verifying it by fresh remote retrieval...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\publish_verify_local_p4.ps1"
 set "VERIFY_RC=%ERRORLEVEL%"
 if not "%VERIFY_RC%"=="0" (
@@ -41,20 +41,16 @@ if not "%VERIFY_RC%"=="0" (
 )
 
 echo.
-echo [3/5] Publishing compact immutable local P4 receipt...
+echo [3/4] Publishing compact immutable local P4 receipt...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\publish_local_p4_receipt.ps1"
 set "RECEIPT_RC=%ERRORLEVEL%"
 if not "%RECEIPT_RC%"=="0" echo Receipt mirror did not complete; independently verified artifact evidence remains authoritative.
 
 echo.
-echo [4/5] Running safe post-P4 device smoke when Android is connected...
+echo [4/4] Running safe post-P4 device smoke when Android is connected...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\post_p4_device_smoke.ps1"
 set "DEVICE_RC=%ERRORLEVEL%"
 if not "%DEVICE_RC%"=="0" echo Device smoke did not PASS. No SMS was sent and P4 PASS remains valid.
-
-echo.
-echo [5/5] Starting trusted Windows runner in background for future evidence...
-start "SOS runner bootstrap" /min powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\start_sos_ci.ps1"
 
 echo.
 echo =================================================
