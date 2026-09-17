@@ -7,6 +7,7 @@ cd "$ROOT"
 P5_RECEIPT="${1:-${SOS_P5_RECEIPT:-}}"
 P4_APK="${2:-${SOS_P4_APK:-}}"
 DIST="${SOS_P6_DIST_DIR:-$ROOT/dist/p6}"
+STATE="$ROOT/docs/SOS_RC_STATE.json"
 EXPECTED_APP_ID="app.lomehakim.sos"
 
 fail() { echo "P6_FAIL: $*" >&2; exit 1; }
@@ -24,22 +25,36 @@ PY
 [ -s "$P5_RECEIPT" ] || fail "P5 receipt missing/empty: $P5_RECEIPT"
 [ -n "$P4_APK" ] || fail "P4 APK path is required"
 [ -s "$P4_APK" ] || fail "P4 APK missing/empty: $P4_APK"
+[ -s "$STATE" ] || fail "current RC state missing: $STATE"
 command -v python3 >/dev/null || fail "python3 is required"
 
 mkdir -p "$DIST"
 rm -f "$DIST"/*
 
 # Identity/binding must fail before any physical-device dependency is required.
-# This keeps the P5→P6 trust boundary independently regression-testable.
-python3 - "$P5_RECEIPT" "$P4_APK" > "$DIST/P5_BINDING.txt" <<'PY'
+# Bind P5 -> exact APK bytes -> current accepted RC source identity so stale P5
+# evidence can never be handed to a newer/different physical-device acceptance.
+python3 - "$P5_RECEIPT" "$P4_APK" "$STATE" > "$DIST/P5_BINDING.txt" <<'PY'
 import hashlib, json, re, sys
-receipt_path, apk_path = sys.argv[1:]
+receipt_path, apk_path, state_path = sys.argv[1:]
 with open(receipt_path, encoding='utf-8') as f:
     r=json.load(f)
-if r.get('result') != 'PASS':
-    raise SystemExit('P5 receipt result is not PASS')
-if r.get('p5Pass') is not True:
-    raise SystemExit('P5 receipt p5Pass is not true')
+with open(state_path, encoding='utf-8') as f:
+    s=json.load(f)
+if r.get('schemaVersion') != 1 or r.get('kind') != 'SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT':
+    raise SystemExit('P5 receipt schema/kind is invalid')
+if r.get('result') != 'PASS' or r.get('p5Pass') is not True:
+    raise SystemExit('P5 receipt is not PASS')
+if r.get('p6Eligible') is not True:
+    raise SystemExit('P5 receipt is not P6 eligible')
+source=r.get('sourceSha')
+if not isinstance(source,str) or re.fullmatch(r'[0-9a-f]{40}', source) is None:
+    raise SystemExit('P5 receipt lacks canonical sourceSha binding')
+current=(s.get('currentRc') or {}).get('sha')
+if not isinstance(current,str) or re.fullmatch(r'[0-9a-f]{40}', current) is None:
+    raise SystemExit('current RC source SHA missing/invalid')
+if source != current:
+    raise SystemExit(f'P5/current-RC source mismatch: {source} != {current}')
 expected=r.get('apkSha256') or r.get('p4ApkSha256')
 if not isinstance(expected,str) or re.fullmatch(r'[0-9a-f]{64}', expected) is None:
     raise SystemExit('P5 receipt lacks canonical APK SHA256 binding')
@@ -50,12 +65,14 @@ actual=h.hexdigest()
 if actual != expected:
     raise SystemExit(f'P5/P4 APK SHA mismatch: expected {expected}, got {actual}')
 print(f'p5_receipt={receipt_path}')
+print(f'source_sha={source}')
 print(f'apk_sha256={actual}')
 print('p5_binding=PASS')
+print('current_rc_binding=PASS')
 PY
 
-# Only after the P5/APK trust boundary passes do we require a physical device.
-command -v adb >/dev/null || fail "adb is required after P5/APK binding PASS"
+# Only after the P5/APK/current-RC trust boundary passes do we require a physical device.
+command -v adb >/dev/null || fail "adb is required after P5/APK/current-RC binding PASS"
 
 mapfile -t DEVICES < <(adb devices -l | awk 'NR>1 && $2=="device" {print $1}')
 [ "${#DEVICES[@]}" -eq 1 ] || fail "exactly one authorized physical Android device is required; found ${#DEVICES[@]}"
@@ -95,6 +112,11 @@ if grep -E "FATAL EXCEPTION|Process: ${EXPECTED_APP_ID}.*has died|ANR in ${EXPEC
   fail "crash/ANR evidence found after physical-device launch"
 fi
 
+SOURCE_SHA="$(python3 - "$P5_RECEIPT" <<'PY'
+import json,sys
+print(json.load(open(sys.argv[1],encoding='utf-8'))['sourceSha'])
+PY
+)"
 cat > "$DIST/P6_DEVICE_FACTS.txt" <<EOF
 serial=$SERIAL
 model=$MODEL
@@ -103,22 +125,26 @@ hardware=$HARDWARE
 sdk=$SDK
 phone_type=$PHONE_TYPE
 sim_state=$SIM_STATE
+source_sha=$SOURCE_SHA
 apk_sha256=$APK_SHA
 physical_device_gate=PASS
 sim_presence_gate=PASS
 install_launch_gate=PASS
+p5_current_rc_binding=PASS
 EOF
 
 # Do NOT auto-claim carrier/SMS acceptance: it requires an actual physical carrier event/observation.
 cat > "$DIST/P6_STATUS.txt" <<EOF
 result=PARTIAL_PASS
 p6_pass=0
+source_sha=$SOURCE_SHA
 physical_device_verified=1
 sim_ready_verified=1
 apk_hash_bound_to_p5=1
+p5_source_bound_to_current_rc=1
 install_launch_verified=1
 carrier_sms_acceptance_verified=0
 next_required_gate=PHYSICAL_CARRIER_SMS_ACCEPTANCE
 EOF
 
-echo "P6_PARTIAL_PASS physical device + SIM + exact APK install/launch verified; carrier/SMS acceptance still required"
+echo "P6_PARTIAL_PASS source_sha=$SOURCE_SHA physical device + SIM + exact APK install/launch verified; carrier/SMS acceptance still required"
