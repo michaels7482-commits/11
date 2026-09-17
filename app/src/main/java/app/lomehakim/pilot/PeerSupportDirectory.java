@@ -15,7 +15,8 @@ final class PeerSupportDirectory {
         final String name;
         final String description;
         final String serviceUrl;
-        final boolean available24x7;
+        final boolean published24x7;
+        final boolean bestEffortNoAvailabilityGuarantee;
         final boolean peerVolunteers;
         final boolean whatsappRoutingPublished;
         final boolean locationMatchingPublished;
@@ -28,7 +29,8 @@ final class PeerSupportDirectory {
                 String name,
                 String description,
                 String serviceUrl,
-                boolean available24x7,
+                boolean published24x7,
+                boolean bestEffortNoAvailabilityGuarantee,
                 boolean peerVolunteers,
                 boolean whatsappRoutingPublished,
                 boolean locationMatchingPublished,
@@ -39,7 +41,8 @@ final class PeerSupportDirectory {
             this.name = name;
             this.description = description;
             this.serviceUrl = serviceUrl;
-            this.available24x7 = available24x7;
+            this.published24x7 = published24x7;
+            this.bestEffortNoAvailabilityGuarantee = bestEffortNoAvailabilityGuarantee;
             this.peerVolunteers = peerVolunteers;
             this.whatsappRoutingPublished = whatsappRoutingPublished;
             this.locationMatchingPublished = locationMatchingPublished;
@@ -66,7 +69,8 @@ final class PeerSupportDirectory {
             "הלום בולנס",
             "תמיכה רגשית ראשונית מאנשים שמבינים את החוויה מבפנים.",
             "https://halombulance.com/halom-bulance",
-            true,
+            true,   // Provider currently publishes the service as 24/7.
+            true,   // Provider terms also say service is best-effort with no response-time guarantee.
             true,
             true,
             true,
