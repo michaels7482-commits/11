@@ -29,6 +29,11 @@ def main() -> None:
     store = STORE.read_text(encoding="utf-8")
     quick = QUICK.read_text(encoding="utf-8")
 
+    begin = method(
+        store,
+        "static boolean begin(Context context, String dispatchId)",
+        "/**\n     * Completes only the currently journaled opaque dispatch.",
+    )
     acknowledge = method(
         store,
         "static boolean acknowledge(Context context, String dispatchId)",
@@ -39,6 +44,18 @@ def main() -> None:
         "static boolean clearIfDispatch(Context context, String dispatchId)",
         "static boolean clear(Context context)",
     )
+
+    # Starting a new direct SMS must never silently consume a fresh PENDING/SENT/FAILED
+    # journal. Only stale/malformed/cross-boot state may be removed by peekFresh(), and
+    # failed cleanup must leave the next direct dispatch blocked rather than overwriting it.
+    require("Snapshot existing = peekFresh(context);" in begin,
+            "begin must inspect existing journal through the bounded recovery gate")
+    require("if (existing != null) return false;" in begin,
+            "begin must refuse to overwrite a fresh journal")
+    require("p.contains(KEY_DISPATCH_ID)" in begin and "p.contains(KEY_STATE)" in begin,
+            "begin must fail closed when stale-journal cleanup leaves residual state")
+    require(".clear()" not in begin,
+            "begin must not consume existing journal state directly")
 
     require("return clearIfDispatch(context, dispatchId);" not in acknowledge,
             "acknowledge must not delegate to pending-only cleanup")
@@ -60,7 +77,7 @@ def main() -> None:
     require("DispatchOutcomeStore.acknowledge(this, outcome.dispatchId)" in quick,
             "recovered outcome UI must retain an explicit acknowledgement path")
 
-    print("SMS OUTCOME ACK DURABILITY PASS: SENT/FAILED journal state survives live callback cleanup and process death until exact explicit UI acknowledgement")
+    print("SMS OUTCOME ACK DURABILITY PASS: fresh PENDING/SENT/FAILED journal cannot be overwritten; completed outcome survives live callback/process death until exact explicit UI acknowledgement")
 
 
 if __name__ == "__main__":
