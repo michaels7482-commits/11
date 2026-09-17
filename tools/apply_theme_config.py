@@ -6,6 +6,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 THEME = ROOT / "org-config/theme-he.json"
 HOME = ROOT / "app/src/main/java/app/lomehakim/pilot/HomeActivity.java"
+MAIN = ROOT / "app/src/main/java/app/lomehakim/pilot/MainActivity.java"
 
 
 def die(message: str) -> None:
@@ -53,8 +54,8 @@ if gap_dp < 8 or gap_dp > 32:
     die("traffic-light gap must stay between 8dp and 32dp")
 
 # Theme application is intentionally scoped to the focused distress Home.
-# MainActivity is a management/setup surface; its layout and palette are reviewed
-# as normal Java source so a config apply step cannot silently rewrite that screen.
+# MainActivity remains a reviewed management/setup surface. The only shared values
+# rewritten there are the three semantic traffic-light colors used by Home as well.
 home = HOME.read_text(encoding="utf-8")
 home = replace_once(home, r'bg = dark \? Color\.rgb\([^;]+;', f'bg = dark ? {rgb(palette["darkSurface"])} : {rgb(palette["surface"])};', "Home background")
 home = replace_once(home, r'text = dark \? Color\.rgb\([^;]+;', f'text = dark ? {rgb(palette["darkTextPrimary"])} : {rgb(palette["textPrimary"])};', "Home primary text")
@@ -70,4 +71,27 @@ home = replace_once(home, r'new LinearLayout\.LayoutParams\(dp\(\d+\), dp\(\d+\)
 home = replace_exact(home, r'shell\.addView\(space\(\d+\)\);', f'shell.addView(space({gap_dp}));', 3, "traffic-light gap")
 HOME.write_text(home, encoding="utf-8")
 
-print(f"THEME APPLY PASS: focused Home synced; lamp={lamp_dp}dp, touch={button_dp}dp, gap={gap_dp}dp, beacon=static-red-blue; management palette remains reviewed source")
+# Keep semantic signal colors config-first without letting theme config rewrite
+# the rest of the management/setup screen palette.
+main = MAIN.read_text(encoding="utf-8")
+main = replace_once(
+    main,
+    r'GREEN\(("[^\n]+?",\s*"[^\n]+?",\s*)Color\.rgb\(\d+,\s*\d+,\s*\d+\)\)',
+    rf'GREEN(\1{rgb(palette["green"])})',
+    "MainActivity green semantic color",
+)
+main = replace_once(
+    main,
+    r'YELLOW\(("[^\n]+?",\s*"[^\n]+?",\s*)Color\.rgb\(\d+,\s*\d+,\s*\d+\)\)',
+    rf'YELLOW(\1{rgb(palette["yellow"])})',
+    "MainActivity yellow semantic color",
+)
+main = replace_once(
+    main,
+    r'RED\(("[^\n]+?",\s*"[^\n]+?",\s*)Color\.rgb\(\d+,\s*\d+,\s*\d+\)\)',
+    rf'RED(\1{rgb(palette["red"])})',
+    "MainActivity red semantic color",
+)
+MAIN.write_text(main, encoding="utf-8")
+
+print(f"THEME APPLY PASS: focused Home + semantic traffic colors synced; lamp={lamp_dp}dp, touch={button_dp}dp, gap={gap_dp}dp, beacon=static-red-blue; management layout palette remains reviewed source")
