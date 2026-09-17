@@ -85,15 +85,21 @@ home = replace_once(home, r'TextView publicBenefit = label\(".*?", 12, sub, Type
 home = replace_once(home, r'"🤝 .*?",', f'{jstr("🤝 " + community["title"])},', "peer-support menu item")
 home = replace_once(home, r'"♿ .*?"\n        \};', f'{jstr("♿ " + access["helpLabel"])}\n        }};', "access/help menu item")
 
-peer_message = (
-    community["description"]
-    + f"\n\n{peer['name']} הוא שירות עמיתים/חירום רגשי שמופעל בידי מתנדבים. דף השירות והמפעיל אומתו. "
-      "מספר הטלפון שנמצא בפרסומים ציבוריים עדיין לא אומת ישירות מול המפעיל ולכן אינו מוצג כאן ואינו מחובר לחיוג."
-      "\n\nפתיחת הלינק היא מעבר לשירות חיצוני עם תנאי פרטיות משלו; SOS אינו מעביר אליו אוטומטית אנשי קשר, מיקום או מידע אישי."
+# Generator-aware integration: the Home entry always routes to the internal hub.
+# The hub owns provider-specific copy and external handoff policy. Re-running this
+# generator must be idempotent and must never regenerate the legacy provider dialog.
+peer_route = (
+    '    private void showPeerSupportInfo() {\n'
+    '        startActivity(new Intent(this, PeerSupportActivity.class));\n'
+    '    }\n\n'
 )
-home = replace_once(home, r'\.setTitle\("אנשים שמבינים / עזרת עמיתים"\)\s*\.setMessage\(".*?"\)', f'.setTitle({jstr(community["title"])})\n                .setMessage({jstr(peer_message)})', "peer-support dialog", flags=re.S)
-# The external landing-page button label stays reviewed Java copy. The pending
-# service name is not allowed to silently rewrite a user-facing action label.
+home = replace_once(
+    home,
+    r'    private void showPeerSupportInfo\(\) \{.*?\n    \}\n\n(?=    private void showAccessInfo\(\))',
+    peer_route,
+    "peer-support internal hub route",
+    flags=re.S,
+)
 
 access_message = (
     "האפליקציה מיועדת לטובת כולם — לכל מי שצריך דרך פשוטה לבקש קשר כשקשה לדבר. "
@@ -104,4 +110,4 @@ access_message = (
 home = replace_once(home, r'\.setTitle\("מידע ונגישות"\)\s*\.setMessage\(".*?"\)', f'.setTitle("מידע ונגישות")\n                .setMessage({jstr(access_message)})', "access dialog", flags=re.S)
 
 HOME.write_text(home, encoding="utf-8")
-print(f"HOME CONFIG PASS: focused Home + peer support + distribution contact ({contact_type}) synced from content-he.json")
+print(f"HOME CONFIG PASS: focused Home + internal peer-support hub + distribution contact ({contact_type}) synced from content-he.json")
