@@ -79,8 +79,16 @@ def main() -> None:
     # The self-hosted workflow is a controller only: it must freshly resolve and
     # build the full-SHA RC through the canonical Windows P4 wrapper, then persist
     # immutable, retrievable PASS evidence. It may never build the moving candidate.
+    # GitHub routes an array only to runners matching every label. The repository's
+    # zero-cost Windows runner contract therefore uses the default platform labels
+    # (self-hosted + Windows + X64) and does not require an unverified custom label
+    # that can leave a valid runner queued forever. Trust remains bounded by the
+    # owner-controlled trigger, no-PR policy, read-only token and exact-RC build.
     require(self_hosted, "candidate/sos-integrated-2026-09-12", "self-hosted controller trigger")
-    require(self_hosted, "runs-on: [self-hosted, Windows, X64, sos-ci]", "trusted self-hosted labels")
+    require(self_hosted, "runs-on: [self-hosted, Windows, X64]", "self-hosted platform labels")
+    forbid(self_hosted, "runs-on: [self-hosted]", "unscoped self-hosted runner selection")
+    require(self_hosted, "permissions:\n  contents: read", "self-hosted read-only token")
+    require(self_hosted, "persist-credentials: false", "self-hosted checkout credential isolation")
     require(self_hosted, "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803", "immutable checkout action")
     require(self_hosted, "tools/local_p4_windows.ps1", "self-hosted frozen-RC P4 entrypoint")
     forbid(self_hosted, "tools/local_ci.ps1", "moving-candidate QA entrypoint in P4 workflow")
@@ -165,7 +173,7 @@ def main() -> None:
             if token in lowered:
                 fail(f"{name}: duplicated build logic detected: {token}")
 
-    print("FAILOVER CONFIG PASS: active P4 providers are frozen-RC-only, canonical exact-source and reproducible; proven immutable Android36/BuildTools36/JDK17 image pinned; signing/detached/dirty boundaries fail closed")
+    print("FAILOVER CONFIG PASS: active P4 providers are frozen-RC-only, canonical exact-source and reproducible; proven immutable Android36/BuildTools36/JDK17 image pinned; self-hosted routing uses verified default Windows/x64 labels with read-only/no-PR credential isolation; signing/detached/dirty boundaries fail closed")
 
 
 if __name__ == "__main__":
