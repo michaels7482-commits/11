@@ -69,7 +69,6 @@ home = replace_once(home, r'TextView blue = beaconDot\(Color\.rgb\(\d+,\s*\d+,\s
 home = replace_once(home, r'row\.setMinimumHeight\(dp\(\d+\)\);', f'row.setMinimumHeight(dp({button_dp}));', "Home row height")
 home = replace_once(home, r'new LinearLayout\.LayoutParams\(dp\(\d+\), dp\(\d+\)\);\n        lightLp\.gravity', f'new LinearLayout.LayoutParams(dp({lamp_dp}), dp({lamp_dp}));\n        lightLp.gravity', "Home lamp size")
 home = replace_exact(home, r'shell\.addView\(space\(\d+\)\);', f'shell.addView(space({gap_dp}));', 3, "traffic-light gap")
-HOME.write_text(home, encoding="utf-8")
 
 # Keep semantic signal colors config-first without letting theme config rewrite
 # the rest of the management/setup screen palette.
@@ -92,6 +91,10 @@ main = replace_once(
     rf'RED(\1{rgb(palette["red"])})',
     "MainActivity red semantic color",
 )
+
+# Validate every managed anchor before mutating either generated source. If any
+# replacement above fails, both files remain untouched rather than half-applied.
+HOME.write_text(home, encoding="utf-8")
 MAIN.write_text(main, encoding="utf-8")
 
 print(f"THEME APPLY PASS: focused Home + semantic traffic colors synced; lamp={lamp_dp}dp, touch={button_dp}dp, gap={gap_dp}dp, beacon=static-red-blue; management layout palette remains reviewed source")
