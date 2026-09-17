@@ -35,6 +35,16 @@ public final class SmsSentReceiver extends BroadcastReceiver {
         }
 
         int resultCode = getResultCode();
+        boolean journaled = DispatchOutcomeStore.complete(context, dispatchId, resultCode);
+        if (!journaled) {
+            // A callback that does not match the current opaque dispatch must never
+            // overwrite newer outcome state. The callback is still relayed so a live
+            // Activity that owns this exact action can process its own result.
+            Log.w(TAG, "ONE_PRESS_SMS_OUTCOME_JOURNAL=STALE_OR_UNAVAILABLE");
+        } else {
+            Log.i(TAG, "ONE_PRESS_SMS_OUTCOME_JOURNAL=RECORDED");
+        }
+
         if (resultCode == Activity.RESULT_OK) {
             // Keep the short duplicate guard after a confirmed successful dispatch.
             Log.i(TAG, "ONE_PRESS_SMS_RESULT=OK;PROCESS_RESILIENT=1;GUARD_RETAINED=1");

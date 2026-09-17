@@ -4,15 +4,19 @@ set -euo pipefail
 ROOT="${SOS_REPO_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 EVIDENCE="${1:?usage: package_p4_evidence.sh EVIDENCE_DIR OUTPUT_ZIP}"
 OUTPUT="${2:?usage: package_p4_evidence.sh EVIDENCE_DIR OUTPUT_ZIP}"
-EXPECTED_SHA="${SOS_EXPECTED_SOURCE_SHA:-2f7488a33ceea6a96c7137765b267ee82b5de3b7}"
-EXPECTED_TREE="${SOS_EXPECTED_ROOT_TREE:-7ef7ed2ec73c3caf98089e33b71b4ff983acfb5e}"
+EXPECTED_SHA="${SOS_EXPECTED_SOURCE_SHA:-}"
+EXPECTED_TREE="${SOS_EXPECTED_ROOT_TREE:-}"
 VERIFIER="${SOS_P4_VERIFIER:-$ROOT/tools/verify_p4_evidence.py}"
+
+fail(){ echo "P4_PACKAGE_FAIL: $*" >&2; exit 2; }
+[[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || fail "SOS_EXPECTED_SOURCE_SHA full 40-char lowercase SHA is required; historical defaults are forbidden"
+[[ "$EXPECTED_TREE" =~ ^[0-9a-f]{40}$ ]] || fail "SOS_EXPECTED_ROOT_TREE full 40-char lowercase tree SHA is required; historical defaults are forbidden"
 
 EVIDENCE="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$EVIDENCE")"
 OUTPUT="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$OUTPUT")"
-[ -d "$EVIDENCE" ] || { echo "P4_PACKAGE_FAIL: evidence dir missing: $EVIDENCE" >&2; exit 2; }
-[ -f "$VERIFIER" ] || { echo "P4_PACKAGE_FAIL: verifier missing: $VERIFIER" >&2; exit 2; }
-case "$OUTPUT" in "$EVIDENCE"/*) echo "P4_PACKAGE_FAIL: output ZIP must be outside evidence dir" >&2; exit 2;; esac
+[ -d "$EVIDENCE" ] || fail "evidence dir missing: $EVIDENCE"
+[ -f "$VERIFIER" ] || fail "verifier missing: $VERIFIER"
+case "$OUTPUT" in "$EVIDENCE"/*) fail "output ZIP must be outside evidence dir";; esac
 mkdir -p "$(dirname "$OUTPUT")"
 rm -f "$OUTPUT" "$OUTPUT.sha256"
 
@@ -57,4 +61,4 @@ with p.open('rb') as f:
 print(f"{h.hexdigest()}  {p.name}")
 PY
 test -s "$OUTPUT.sha256"
-echo "P4_EVIDENCE_PACKAGE_PASS zip=$OUTPUT sha256_file=$OUTPUT.sha256 promotion_claimed=0"
+echo "P4_EVIDENCE_PACKAGE_PASS zip=$OUTPUT sha256_file=$OUTPUT.sha256 promotion_claimed=0 source_sha=$EXPECTED_SHA root_tree=$EXPECTED_TREE"

@@ -8,6 +8,9 @@ on:
 
 permissions:
   contents: read
+  id-token: write
+  attestations: write
+  artifact-metadata: write
 
 jobs:
   build:
@@ -21,6 +24,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Java 17
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
@@ -36,6 +40,18 @@ jobs:
         shell: bash
         run: bash ci/android_candidate_build.sh
 
+      - name: Cross-worktree reproducibility check
+        shell: bash
+        run: bash ci/cross_worktree_reproducibility.sh dist/ci
+
+      - name: Lock merged APK permission surface
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find dist/ci -maxdepth 1 -type f -name 'LO_MEHAKIM_SOS_TEST_*.apk' -print -quit)"
+          test -n "$APK"
+          bash ci/gates/permission_surface_lock.sh "$APK"
+
       - name: Verify same-SHA reproducible evidence exists
         shell: bash
         run: |
@@ -45,17 +61,120 @@ jobs:
           grep -Fxq 'result=PASS' dist/ci/status.txt
           grep -Fxq 'reproducibility_requested=1' dist/ci/status.txt
           grep -Fxq 'REPRODUCIBILITY_PASS=1' dist/ci/REPRODUCIBILITY.txt
+          grep -Fxq 'CROSS_WORKTREE_REPRODUCIBILITY_PASS=1' dist/ci/REPRODUCIBILITY.txt
           test -s dist/ci/build.log
           grep -Fxq "SOS_ANDROID_BUILD_PASS source_sha=$GITHUB_SHA" dist/ci/build.log
           test -s "dist/ci/LO_MEHAKIM_SOS_TEST_${GITHUB_SHA:0:12}.apk"
           test -s "dist/ci/LO_MEHAKIM_SOS_UNSIGNED_TEST_${GITHUB_SHA:0:12}.aab"
           test -s dist/ci/SHA256SUMS.txt
           test -s dist/ci/ARTIFACT_VERIFICATION.json
+          test -s dist/ci/gates/permission_surface_lock.json
+          grep -Fq '"result": "PASS"' dist/ci/gates/permission_surface_lock.json
+
+      - name: Generate signed build provenance for the exact P4 artifacts
+        if: ${{ !github.event.repository.private }}
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: |
+            dist/ci/LO_MEHAKIM_SOS_TEST_*.apk
+            dist/ci/LO_MEHAKIM_SOS_UNSIGNED_TEST_*.aab
+
+      - name: Record public-repository attestation receipt
+        if: ${{ !github.event.repository.private }}
+        shell: bash
+        env:
+          ATTESTATION_ID: ${{ steps.attest.outputs.attestation-id }}
+          ATTESTATION_URL: ${{ steps.attest.outputs.attestation-url }}
+          ATTESTATION_BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          test -n "$ATTESTATION_ID"
+          test -n "$ATTESTATION_URL"
+          test -s "$ATTESTATION_BUNDLE"
+          cp "$ATTESTATION_BUNDLE" dist/ci/ATTESTATION_SIGSTORE_BUNDLE.json
+          python3 - <<'PY'
+          import json, os, pathlib
+          payload = {
+              "attestation_id": os.environ["ATTESTATION_ID"],
+              "attestation_url": os.environ["ATTESTATION_URL"],
+              "source_sha": os.environ["GITHUB_SHA"],
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "workflow": os.environ["GITHUB_WORKFLOW"],
+              "run_id": os.environ["GITHUB_RUN_ID"],
+          }
+          pathlib.Path("dist/ci/ATTESTATION_RECEIPT.json").write_text(
+              json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+          )
+          PY
+
+      - name: Record private-repository provenance mode
+        if: ${{ github.event.repository.private }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' \
+            'GITHUB_ATTESTATION=SKIPPED_PRIVATE_REPO' \
+            'PROVENANCE_MODE=EXACT_SHA+SHA256+CROSS_WORKTREE+FRESH_RUNNER' \
+            > dist/ci/ATTESTATION_STATUS.txt
 
       - name: Upload APK, AAB and build evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: lo-mehakim-sos-android-${{ github.sha }}
           path: dist/ci/
+          if-no-files-found: error
+          retention-days: 7
+
+  independent_provenance_verify:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Download exact P4 artifact package on fresh runner
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: lo-mehakim-sos-android-${{ github.sha }}
+          path: p4
+
+      - name: Verify hashes and provenance without rebuilding
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          set -euo pipefail
+          cd p4
+          test -s SOURCE_COMMIT.txt
+          test "$(tr -d '\r\n' < SOURCE_COMMIT.txt)" = "$GITHUB_SHA"
+          test -s SHA256SUMS.txt
+          grep -Fxq 'CROSS_WORKTREE_REPRODUCIBILITY_PASS=1' REPRODUCIBILITY.txt
+          sed 's#  .*/#  #' SHA256SUMS.txt > SHA256SUMS.relative.txt
+          sha256sum -c SHA256SUMS.relative.txt
+          APK="$(find . -maxdepth 1 -type f -name 'LO_MEHAKIM_SOS_TEST_*.apk' -print -quit)"
+          AAB="$(find . -maxdepth 1 -type f -name 'LO_MEHAKIM_SOS_UNSIGNED_TEST_*.aab' -print -quit)"
+          test -n "$APK" && test -n "$AAB"
+          if [ "$REPO_PRIVATE" = "true" ]; then
+            test -s ATTESTATION_STATUS.txt
+            grep -Fxq 'GITHUB_ATTESTATION=SKIPPED_PRIVATE_REPO' ATTESTATION_STATUS.txt
+            grep -Fxq 'PROVENANCE_MODE=EXACT_SHA+SHA256+CROSS_WORKTREE+FRESH_RUNNER' ATTESTATION_STATUS.txt
+            PROVENANCE_MODE='private-exact-sha-hash-repro'
+          else
+            gh attestation verify "$APK" --repo "$GITHUB_REPOSITORY"
+            gh attestation verify "$AAB" --repo "$GITHUB_REPOSITORY"
+            PROVENANCE_MODE='public-signed-attestation'
+          fi
+          printf 'INDEPENDENT_PROVENANCE_PASS=1\nsource_sha=%s\napk=%s\naab=%s\nmode=%s\n' \
+            "$GITHUB_SHA" "$(sha256sum "$APK" | cut -d' ' -f1)" "$(sha256sum "$AAB" | cut -d' ' -f1)" "$PROVENANCE_MODE" \
+            > INDEPENDENT_PROVENANCE.txt
+
+      - name: Upload independent provenance receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: independent-provenance-${{ github.sha }}
+          path: p4/INDEPENDENT_PROVENANCE.txt
           if-no-files-found: error
           retention-days: 7
