@@ -1,0 +1,194 @@
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/apply_org_config.py
+Organization content applied successfully
+Product: לא מחכים לקצה
+Verified official services: 3
+Pending services quarantined: 1
+Emergency services: 2
+One-tap SOS copy length: 55
+Targets: Android + Web/PWA
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/apply_home_config.py
+HOME CONFIG PASS: focused Home + peer support + distribution contact (none) synced from content-he.json
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/apply_theme_config.py
+THEME APPLY PASS: focused Home + semantic traffic colors synced; lamp=84dp, touch=104dp, gap=14dp, beacon=static-red-blue; management layout palette remains reviewed source
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_generated_sources_clean.py
+GENERATED_SOURCE_SYNC PASS: config apply is idempotent; tracked sources already match exact HEAD
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_source_tree_clean.py
+SOURCE_TREE_CLEAN PASS: all build-relevant non-ignored files are represented by exact HEAD
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_org_sync.py
+ORG SYNC PASS: focused Home + distribution contact + Android management + Web/PWA share approved content; pending peer contacts quarantined
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_distribution_contact.py
+DISTRIBUTION CONTACT PASS: mode=none; no dead/unconfigured contact action can be shown
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_support_directory_verification.py
+SUPPORT DIRECTORY VERIFICATION PASS: verified=3 pending_quarantined=1 emergency=2
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_pwa_update_safety.py
+PWA UPDATE SAFETY PASS: network-first refresh + offline fallback + old-cache retirement + pending-contact quarantine
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_theme_config.py
+THEME GATE PASS: physical traffic-light + static beacon remain editable only within hard SOS safety boundaries
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_focused_home.py
+FOCUSED HOME PASS: managed branding + physical traffic-light, lamp=84dp, touch=104dp, gap=14dp, static beacon, focused TalkBack actions
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_widget_contract.py
+WIDGET CONTRACT PASS: entire widget is one-press; physical dark housing + static red/blue beacon + red SOS surface
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_entrypoint_security.py
+ENTRYPOINT SECURITY PASS: launcher inert; SOS setup internal; exported widget wrapper validates action+provider id and is recreation-safe; RED dispatch stays private/PendingIntent-only
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_operator_editability.py
+OPERATOR EDITABILITY PASS: text/theme/store edits are config-first, one-press copy is release-managed, and safety is bounded
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_store_listing.py
+STORE LISTING GATE PASS: title=13/30, short=56/80, full=1546/4000
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_policy_consistency.py
+POLICY CONSISTENCY PASS: manifest/privacy/Data Safety/store listing match the current SEND_SMS contract and the duplicate guard persists only one monotonic timing anchor + one Android boot counter with a bounded 45-second window
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_play_sms_exception.py
+PLAY SMS GATE PASS: SEND_SMS remains narrow exact-target emergency core functionality; direct SMS uses one canonical target; installed WhatsApp handoff is same-target and user-finalized; Play declaration/video evidence remains required
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_contact_scaling.py
+CONTACT SCALING PASS: no artificial contact cap; levels allow many people while one-press SOS stays exact
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_secure_store_fail_closed.py
+SECURE STORE FAIL-CLOSED PASS: encrypted commits synchronous; load failure locks writes; duplicate private ids fail closed; destructive/reorder mutations roll back; UI reports rollback; reset explicit
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_one_press_contract.py
+ONE_PRESS PASS: exact private target is canonicalized once across emergency channels; automatic handoff counts only installed WhatsApp; browser fallback is user-mediated; background callbacks retain duplicate guard; confirmed failure permits deliberate retry only in the live matching Activity; uncertain timeout cannot resend direct SMS; no automatic duplicate SMS
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_phone_target_canonicalization.py
+PHONE TARGET CANONICALIZATION PASS: model RED routing returns canonical snapshots; calm setup rejects ambiguous targets; international trunk-prefix notation and extension/pause syntax fail closed; one canonical endpoint is frozen through every emergency fallback
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_recent_dispatch_guard.py
+RECENT DISPATCH GUARD PASS: current guard state is wall-clock-free, boot-aware and monotonic; reboot grace is bounded to the normal duplicate window; unavailable boot identity fails closed; explicit resend remains user-controlled
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_sms_receiver_evidence.py
+SMS RECEIVER EVIDENCE PASS: callbacks retain duplicate guard, stale callbacks cannot overwrite newer dispatch state, non-sensitive SENT/FAILED/PENDING outcome survives process death until explicit acknowledgement, and recovered retry re-enters through the duplicate-send gate
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_sms_outcome_ack_durability.py
+SMS OUTCOME ACK DURABILITY PASS: SENT/FAILED journal state survives live callback cleanup and process death until exact explicit UI acknowledgement
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_sms_payload_budget.py
+SMS PAYLOAD BUDGET PASS: oneTapMessage=55 UTF-16 units <=70; no multipart/location expansion inferred
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_dependency_surface.py
+DEPENDENCY SURFACE PASS: AGP=8.11.1 exact, no app dependency block/dynamic versions, project repos locked; verification_metadata=NOT_YET_BOOTSTRAPPED
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_failover_configs.py
+FAILOVER CONFIG PASS: active P4 providers are frozen-RC-only, canonical exact-source and reproducible; proven immutable Android36/BuildTools36/JDK17 image pinned; self-hosted routing uses verified default Windows/x64 labels with read-only/no-PR credential isolation; signing/detached/dirty boundaries fail closed
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_failover_reproducibility.py
+FAILOVER REPRODUCIBILITY PASS: active P4 providers require frozen RC mode and same-run reproducible evidence through the canonical build; dormant GitLab template remains reproducible only
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_local_windows_p4.py
+LOCAL WINDOWS P4 PASS: fresh origin/candidate truth selects the exact RC; Git Bash and Python 3 are validated; Android Studio SDK reuse is reproducible, signing-isolated and canonical-entrypoint delegated
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_full_sha_rc_binding.py
+FULL_SHA_RC_BINDING PASS: frozen SOS RC refs require exact 40-character SHA identity
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_codespaces_artifact_contract.py
+CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; canonical final outputs; mandatory build log; complete nonempty and internally consistent evidence for new/existing immutable branches; full-SHA no-force publication; duplicate same-SHA runs are byte-verified idempotently
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_hosted_rc_workflow.py
+HOSTED RC WORKFLOW PASS: frozen-RC-only canonical build, reproducibility, merged-permission gate, immutable actions, private-safe provenance, optional public signed attestation, and fresh-runner no-rebuild verification
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_p4_research_hardening.py
+P4 RESEARCH HARDENING PASS: T1 identity, cross-worktree reproducibility, permission surface, privacy-preserving repository policy, private-safe provenance, optional public signed attestation, and no-rebuild independent verification are statically locked
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/check_buddy_provider_deferred.py
+BUDDY DEFER PASS: provider cannot build SOS artifacts until immutable container provenance is verified
+
+==> C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/release_gate_77.py
+PASS 01 backup disabled
+PASS 02 cleartext disabled
+PASS 03 data extraction rules present
+PASS 04 legacy backup rules present
+PASS 05 no INTERNET permission
+PASS 06 no broad contacts permission
+PASS 07 SOS has send-only SMS permission
+PASS 08 no direct-call permission
+PASS 09 no precise location permission
+PASS 10 no coarse location permission
+PASS 11 no microphone permission
+PASS 12 inert launcher exported while distress Home stays internal
+PASS 13 quick-help activity private
+PASS 14 widget receiver private
+PASS 15 static shortcut opens inert launcher without external RED action
+PASS 16 AndroidKeyStore used
+PASS 17 AES GCM used
+PASS 18 AES key size 256
+PASS 19 Keystore generates randomized GCM IV
+PASS 20 generated GCM IV is required before persistence
+PASS 21 encrypted payload key
+PASS 22 commit result checked
+PASS 23 failed secure save throws
+PASS 24 no plaintext SharedPreferences fallback
+PASS 25 clear removes encrypted value
+PASS 26 no artificial private contact cap
+PASS 27 scoped system contact picker used
+PASS 28 temporary URI read grant only
+PASS 29 manual number entry available
+PASS 30 duplicate phone protection
+PASS 31 user can remove one contact
+PASS 32 user can clear private circle
+PASS 33 user can choose primary contact
+PASS 34 per-contact green control
+PASS 35 per-contact yellow control
+PASS 36 per-contact red control
+PASS 37 at least one level required
+PASS 38 phone masked in chooser
+PASS 39 traffic light explicitly private-only
+PASS 40 official support is separate hub
+PASS 41 NATAL preset present
+PASS 42 Nefesh Achat preset present
+PASS 43 ERAN preset present
+PASS 44 unverified support line quarantined
+PASS 45 MDA emergency number separate
+PASS 46 police emergency number separate
+PASS 47 official services can be shown/hidden
+PASS 48 release requires verified directory policy
+PASS 49 green prepared message exists
+PASS 50 yellow prepared message exists
+PASS 51 red prepared message exists
+PASS 52 message preview shown before manual external action
+PASS 53 WhatsApp prefill supported
+PASS 54 manual SMS uses SENDTO handoff
+PASS 55 calls use dialer handoff
+PASS 56 manual traffic-light flow states nothing is sent until choice
+PASS 57 one-press SOS sends only to exact private RED target and fails safe
+FAIL 58 one-press SOS setup is explicit, permission-scoped and widget-bound
+PASS 59 RTL enabled in manifest
+PASS 60 focused Home layout is RTL
+PASS 61 focused Home title exposed as heading
+PASS 62 focused Home traffic controls have content descriptions
+PASS 63 physical round lamps are large
+PASS 64 primary traffic rows are very large
+PASS 65 only one secondary Home action remains large
+PASS 66 yellow lamp mark uses non-color contrast cue
+PASS 67 green has explicit text label
+PASS 68 yellow has explicit text label
+PASS 69 red has explicit text label and direct QuickHelp route
+FAIL 70 dark appearance and static non-flashing beacon are supported
+PASS 71 web document is Hebrew RTL
+PASS 72 web level buttons have large targets
+PASS 73 web action controls exceed 48px
+PASS 74 reduced-motion preference respected
+PASS 75 dark-mode preference respected
+PASS 76 web bundle has no common analytics trackers
+PASS 77 PWA is standalone, encrypted-only, and private-light routed
+
+77-GATE RESULT: 75/77 passed
+Failed checks:
+ - 58 one-press SOS setup is explicit, permission-scoped and widget-bound
+ - 70 dark appearance and static non-flashing beacon are supported
+
+PREFLIGHT FAIL: C:\Users\מיכאל חיים\AppData\Local\Programs\Python\Python313\python.exe tools/release_gate_77.py

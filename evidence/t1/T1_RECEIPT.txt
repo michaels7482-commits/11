@@ -1,0 +1,12 @@
+result=FAIL
+exit_code=1
+source_sha=3dbe5d4d681b8b20562513bdc50ffb0148d96710
+source_tree=15137ace377d1b555893f1d76864e37533e87e9c
+branch=exec/t1-3dbe5d4d681b8b20562513bdc50ffb0148d96710
+preflight_marker_ok=0
+preflight_log_sha256=5056e930761f3076b6114f7c0ba06223ddc04b232f7ca49ef2bfae455d536b98
+post_sha=3dbe5d4d681b8b20562513bdc50ffb0148d96710
+post_tree=15137ace377d1b555893f1d76864e37533e87e9c
+worktree_dirty=0
+host=מיכאל-חיים
+executed_at_local=Thu 09/17/2026 15:35:07.56
