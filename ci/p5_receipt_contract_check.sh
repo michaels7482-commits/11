@@ -29,7 +29,19 @@ if r.get('deviceClass') != 'EMULATOR':
 if r.get('p6Eligible') is not True:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: p6Eligible != true')
 checks=r.get('checks') or {}
+required={
+    'installLaunch':'PASS',
+    'privateTargetPersistence':'PASS',
+    'redInAppTarget':'PASS',
+    'permissionDeniedSafeFallback':'PASS',
+    'accessibilityLargeDark':'PASS',
+    'unexpectedSensitivePermissions':'ABSENT',
+    'fatalCrash':'ABSENT',
+}
+for key,value in required.items():
+    if checks.get(key) != value:
+        raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: checks.{key} != {value}')
 if checks.get('realSmsSent') is not False:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: P5 must not claim a real SMS send')
-print(f'P5_RECEIPT_CONTRACT_PASS source_sha={source} apk_sha256={h}')
+print(f'P5_RECEIPT_CONTRACT_PASS source_sha={source} apk_sha256={h} red_in_app=PASS')
 PY
