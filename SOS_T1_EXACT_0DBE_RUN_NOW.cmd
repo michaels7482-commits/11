@@ -98,7 +98,7 @@ if "!DIRTY!"=="1" if "!GATE_RC!"=="0" set "FINAL_RC=29"
 if "!FINAL_RC!"=="0" if "!MARKER_OK!"=="1" if "!DIRTY!"=="0" set "RESULT=PASS"
 
 set "LOG_SHA="
-for /f %%H in ('powershell -NoProfile -Command "(Get-FileHash -Algorithm SHA256 -LiteralPath ''%LOG%'').Hash.ToLower()"') do set "LOG_SHA=%%H"
+for /f %%H in ('powershell -NoProfile -Command "(Get-FileHash -Algorithm SHA256 -LiteralPath $env:LOG).Hash.ToLowerInvariant()"') do set "LOG_SHA=%%H"
 
 > "%RECEIPT%" echo result=!RESULT!
 >>"%RECEIPT%" echo exit_code=!FINAL_RC!
@@ -151,7 +151,7 @@ copy /Y "%LOG%" "!EPATH!\evidence\t1\preflight.log" >nul
 >>"!EPATH!\evidence\t1\EXECUTION_IDENTITY.txt" echo result=!RESULT!
 >>"!EPATH!\evidence\t1\EXECUTION_IDENTITY.txt" echo exit_code=!FINAL_RC!
 
-git -C "!EPATH!" add evidence/t1 >nul 2>nul
+git -C "!EPATH!" add -f evidence/t1/T1_RECEIPT.txt evidence/t1/preflight.log evidence/t1/EXECUTION_IDENTITY.txt >nul 2>nul
 git -C "!EPATH!" -c user.name="SOS T1 Executor" -c user.email="sos-t1@users.noreply.github.com" commit -m "evidence: T1 !RESULT! for 0dbe76505eec" >nul 2>nul
 if errorlevel 1 (
   git -C "%REPO%" worktree remove --force "!EPATH!" >nul 2>nul
