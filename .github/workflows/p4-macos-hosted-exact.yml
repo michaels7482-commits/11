@@ -1,0 +1,115 @@
+name: SOS P4 macOS Hosted Exact RC
+
+on:
+  push:
+    branches:
+      - 'controller/p4-macos-hosted-82e39d0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  p4_macos_exact:
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - name: Checkout exact immutable RC
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup Java 17
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Verify exact RC and macOS Android surface
+        shell: bash
+        run: |
+          set -euo pipefail
+          RC_SHA='82e39d0bb7e064186e1a7609c0374f0527f2305b'
+          RC_TREE='ab58b089efcca6460391070150795a833f19c793'
+          RC_REF='build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b'
+          test "$(git rev-parse HEAD)" = "$RC_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$RC_TREE"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          java -version
+          python3 --version
+          test -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          test -f "$SDK/platforms/android-36/android.jar"
+          test -x "$SDK/build-tools/36.0.0/aapt2"
+          test -x "$SDK/build-tools/36.0.0/apksigner"
+          test -x "$SDK/build-tools/36.0.0/zipalign"
+          env -u GITHUB_SHA -u GITHUB_REF_NAME \
+            SOS_EXPECTED_SOURCE_SHA="$RC_SHA" \
+            SOS_EXPECTED_SOURCE_REF="$RC_REF" \
+            SOS_REQUIRE_FROZEN_RC=1 \
+            bash ci/assert_provider_checkout.sh
+          echo 'MACOS_P4_SURFACE_PASS=1'
+
+      - name: Canonical exact-RC reproducible build
+        shell: bash
+        run: |
+          set -euo pipefail
+          RC_SHA='82e39d0bb7e064186e1a7609c0374f0527f2305b'
+          RC_REF='build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b'
+          env -u GITHUB_SHA -u GITHUB_REF_NAME \
+            SOS_EXPECTED_SOURCE_SHA="$RC_SHA" \
+            SOS_EXPECTED_SOURCE_REF="$RC_REF" \
+            SOS_REQUIRE_FROZEN_RC=1 \
+            SOS_VERIFY_REPRODUCIBLE=1 \
+            bash ci/android_candidate_build.sh
+
+      - name: Publish immutable artifact and independent evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          RC_SHA='82e39d0bb7e064186e1a7609c0374f0527f2305b'
+          RC_TREE='ab58b089efcca6460391070150795a833f19c793'
+          RC_REF='build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b'
+          export SOS_DIST_DIR="$PWD/dist/ci"
+          bash ci/publish_codespaces_artifacts.sh
+          SRC_BRANCH="artifacts/sos-codespaces-$RC_SHA"
+          ALIAS_BRANCH="artifacts/sos-local-p4-$RC_SHA"
+          git fetch --force --no-tags origin "refs/heads/$SRC_BRANCH:refs/remotes/origin/macos-p4-source"
+          ART_COMMIT="$(git rev-parse refs/remotes/origin/macos-p4-source)"
+          EXISTING="$(git ls-remote --heads origin "refs/heads/$ALIAS_BRANCH" | awk '{print $1}')"
+          if [ -z "$EXISTING" ]; then
+            git push origin "$ART_COMMIT:refs/heads/$ALIAS_BRANCH"
+          else
+            test "$EXISTING" = "$ART_COMMIT"
+          fi
+          export SOS_EXPECTED_SOURCE_SHA="$RC_SHA"
+          export SOS_EXPECTED_ROOT_TREE="$RC_TREE"
+          export SOS_EXPECTED_SOURCE_REF="$RC_REF"
+          bash ci/verify_remote_p4_artifact_branch.sh "$ALIAS_BRANCH" /tmp/P4_INDEPENDENT_RECEIPT.json
+          python3 - <<'PY'
+          import json
+          p='/tmp/P4_INDEPENDENT_RECEIPT.json'
+          x=json.load(open(p,encoding='utf-8'))
+          assert x.get('promotionEligible') is True
+          assert x.get('independentRetrievalVerified') is True
+          assert x.get('sourceSha') == '82e39d0bb7e064186e1a7609c0374f0527f2305b'
+          PY
+          EVI_BRANCH="evidence/sos-p4-independent-$RC_SHA"
+          if ! git ls-remote --exit-code --heads origin "refs/heads/$EVI_BRANCH" >/dev/null 2>&1; then
+            WT="$(mktemp -d)"
+            git worktree add --detach "$WT" "$RC_SHA"
+            git -C "$WT" switch -c "$EVI_BRANCH"
+            DEST="$WT/evidence/p4/$RC_SHA"
+            mkdir -p "$DEST"
+            cp /tmp/P4_INDEPENDENT_RECEIPT.json "$DEST/P4_INDEPENDENT_RECEIPT.json"
+            APK_HASH="$(python3 -c 'import json; print(json.load(open("/tmp/P4_INDEPENDENT_RECEIPT.json"))["apk"]["sha256"])')"
+            AAB_HASH="$(python3 -c 'import json; print(json.load(open("/tmp/P4_INDEPENDENT_RECEIPT.json"))["aab"]["sha256"])')"
+            printf 'result=PASS\nsource_ref=%s\nsource_sha=%s\nroot_tree=%s\nartifact_branch=%s\napk_sha256=%s\naab_sha256=%s\nreproducibility=PASS\nindependent_retrieval=PASS\nno_rebuild_substitution=PASS\n' "$RC_REF" "$RC_SHA" "$RC_TREE" "$ALIAS_BRANCH" "$APK_HASH" "$AAB_HASH" > "$DEST/P4_CLOSURE.txt"
+            git -C "$WT" add "evidence/p4/$RC_SHA"
+            git -C "$WT" -c user.name='SOS macOS P4 Verifier' -c user.email='sos-p4-verifier@users.noreply.github.com' commit -m "evidence: independent P4 PASS $RC_SHA"
+            git -C "$WT" push origin "HEAD:refs/heads/$EVI_BRANCH"
+            git worktree remove --force "$WT"
+          fi
+          echo 'MACOS_HOSTED_P4_DURABLE_PASS=1'
