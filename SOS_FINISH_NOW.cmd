@@ -21,10 +21,10 @@ echo [1/5] Running canonical exact-RC local P4 build...
 call "%~dp0SOS_BUILD_LOCAL_WINDOWS.cmd"
 set "BUILD_RC=%ERRORLEVEL%"
 if not "%BUILD_RC%"=="0" (
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\publish_local_p4_failure.ps1" -OriginalExitCode %BUILD_RC%
   echo.
   echo SOS FINISH NOW STOPPED - BUILD DID NOT PASS. NO P4 PASS WAS CLAIMED.
-  echo Failure evidence, when produced, is under:
-  echo %%USERPROFILE%%\LO_MEHAKIM_SOS_OUTPUT\[exact-sha]
+  echo Failure evidence was preserved locally and publication was attempted without binaries.
   exit /b %BUILD_RC%
 )
 
@@ -33,6 +33,7 @@ echo [2/5] Publishing immutable APK/AAB evidence and verifying it by fresh remot
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\publish_verify_local_p4.ps1"
 set "VERIFY_RC=%ERRORLEVEL%"
 if not "%VERIFY_RC%"=="0" (
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\publish_local_p4_failure.ps1" -OriginalExitCode %VERIFY_RC%
   echo.
   echo SOS FINISH NOW STOPPED - INDEPENDENT ARTIFACT VERIFICATION DID NOT PASS.
   echo The local build is preserved, but P4 PASS is NOT claimed.
