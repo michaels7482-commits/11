@@ -4,6 +4,8 @@ Effective: 2026-09-17 (Asia/Jerusalem)
 
 This project is Priority 1 in the SHMIDT portfolio until the active P4 → P5 → P6 release path closes.
 
+Before meaningful work, also read `docs/RESEARCH_INTELLIGENCE_PROTOCOL.md`. Research depth must be chosen automatically: no web when project truth is sufficient, current official verification when freshness matters, and practitioner/community/deep research when real-world evidence can materially change the decision.
+
 ## Allocation
 
 Target approximately **90% of practical execution capacity to SOS** while the release path is open. Studio may continue only non-conflicting LIGHT work.
@@ -18,9 +20,18 @@ The lanes must not manufacture activity. Every cycle must close or materially ad
 
 ## Execution law
 
-SYNC exact project truth → identify one critical delta → execute the shortest safe micro-task(s) → verify independently → record evidence → prepare NEXT.
+SYNC exact project truth → identify one critical delta → choose research depth only if it can change the decision → execute the shortest safe micro-task(s) → verify independently → record evidence → prepare NEXT.
 
 No blind retry on runner/provider/quota failures. `runner_id=0`, zero steps or no usable logs are infrastructure signals until proven otherwise.
+
+## Research intelligence boundary
+
+- Michael does not need to request `@Web search`; decide autonomously whether research is useful.
+- Search beyond official docs when practitioner reality matters: upstream GitHub Issues/Discussions/PRs, vendor forums, Android/dev communities, Reddit and other public field reports.
+- Never imply access to private/closed chats unless an authorized connected source actually exposes them.
+- Use connected tools automatically when appropriate; discover a new connector/plugin only when current tools are insufficient. Any new connection/install/authorization still requires Michael's explicit platform approval.
+- Every substantial research round ends in **APPLY / REJECT / DEFER** and must reduce uncertainty or produce a concrete next delta.
+- Surface unusually useful new tools/sources proactively, but do not create novelty-driven work or distract from the SOS critical path.
 
 ## Global Heavy boundary
 
@@ -51,4 +62,4 @@ For development verification, obsolete runs may be canceled when safe. Release/e
 
 ## Human interface
 
-When Michael writes `תמשיך` in the SOS project chat, read `AGENTS.md`, this governor, the current project Source of Truth, active PR/Issue state and latest exact evidence, then continue automatically from the next executable delta. Do not ask him to restate routine technical instructions already encoded here.
+When Michael writes `תמשיך` in the SOS project chat, read `AGENTS.md`, this governor, `docs/RESEARCH_INTELLIGENCE_PROTOCOL.md`, the current project Source of Truth, active PR/Issue state and latest exact evidence, then continue automatically from the next executable delta. Do not ask him to restate routine technical instructions already encoded here.
