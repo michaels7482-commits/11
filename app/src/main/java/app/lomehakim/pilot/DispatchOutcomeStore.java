@@ -95,14 +95,30 @@ final class DispatchOutcomeStore {
         return new Snapshot(dispatchId, state, resultCode, ageMs);
     }
 
+    /**
+     * Explicit UI acknowledgement is the only normal path that may consume a completed
+     * SENT/FAILED outcome. The exact opaque dispatch id must still match so an old screen
+     * cannot clear a newer dispatch journal.
+     */
     static boolean acknowledge(Context context, String dispatchId) {
-        return clearIfDispatch(context, dispatchId);
-    }
-
-    static boolean clearIfDispatch(Context context, String dispatchId) {
         if (!validDispatchId(dispatchId)) return false;
         String currentId = prefs(context).getString(KEY_DISPATCH_ID, null);
         if (!dispatchId.equals(currentId)) return false;
+        return clear(context);
+    }
+
+    /**
+     * Cleanup for a dispatch that never reached a platform result (for example an exception
+     * thrown while requesting send). Once the receiver has completed the journal to SENT or
+     * FAILED, this method deliberately refuses to clear it; that completed outcome must stay
+     * durable until acknowledge() is called by explicit UI handling.
+     */
+    static boolean clearIfDispatch(Context context, String dispatchId) {
+        if (!validDispatchId(dispatchId)) return false;
+        SharedPreferences p = prefs(context);
+        String currentId = p.getString(KEY_DISPATCH_ID, null);
+        if (!dispatchId.equals(currentId)) return false;
+        if (p.getInt(KEY_STATE, 0) != STATE_PENDING) return false;
         return clear(context);
     }
 
