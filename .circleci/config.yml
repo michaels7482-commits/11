@@ -1,42 +1,48 @@
 version: 2.1
 
 jobs:
-  exact_rc_android:
+  t1_exact_e553:
     docker:
-      - image: ghcr.io/redmadrobot/android/android-sdk:36-ndk-26.2.11394342-20260805@sha256:5ba2f1b929d3792784c451ccf05ad48bcd2662d05110ef557d693148e570c6f7
+      - image: cimg/python:3.13
     resource_class: medium
     steps:
       - checkout
-      - restore_cache:
-          keys:
-            - v2-sos-external-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
-            - v2-sos-external-gradle-
       - run:
-          name: Build immutable canonical SOS RC
+          name: Verify exact e553 identity and run canonical preflight
           command: |
-            bash ci/external_exact_rc_bootstrap.sh
-            bash ci/package_p4_evidence.sh dist/external-ci dist/SOS_EXACT_RC_P4_EVIDENCE.zip
-      - save_cache:
-          key: v2-sos-external-gradle-{{ checksum "build.gradle" }}-{{ checksum "app/build.gradle" }}
-          paths:
-            - ~/.gradle/caches
-            - ~/.gradle/wrapper
-            - ~/.cache/sos-gradle
+            set -euo pipefail
+            TARGET_BRANCH='exec/t1-e5535c8fed8984402e19840c96571495946f0332'
+            TARGET_SHA='e5535c8fed8984402e19840c96571495946f0332'
+            TARGET_TREE='0403490192c27a1f6b2a5edd6d0573180b13cdc4'
+            OUT='/tmp/t1-circleci'
+            rm -rf "$OUT" && mkdir -p "$OUT"
+            {
+              echo T1_CIRCLECI_BEGIN
+              git fetch --no-tags origin "$TARGET_BRANCH"
+              git checkout --detach "$TARGET_SHA"
+              HEAD_SHA="$(git rev-parse HEAD)"
+              HEAD_TREE="$(git rev-parse 'HEAD^{tree}')"
+              echo "EXACT_HEAD=$HEAD_SHA"
+              echo "EXACT_TREE=$HEAD_TREE"
+              test "$HEAD_SHA" = "$TARGET_SHA"
+              test "$HEAD_TREE" = "$TARGET_TREE"
+              test -z "$(git status --porcelain=v1 --untracked-files=all)"
+              python3 tools/preflight_all.py
+              test -z "$(git status --porcelain=v1 --untracked-files=all)"
+              printf 'result=PASS\nsource_branch=%s\nsource_sha=%s\nroot_tree=%s\nprovider=circleci\n' "$TARGET_BRANCH" "$HEAD_SHA" "$HEAD_TREE" > "$OUT/T1_RECEIPT.txt"
+              echo T1_CIRCLECI_PASS=1
+              echo T1_CIRCLECI_END
+            } 2>&1 | tee "$OUT/T1.log"
+            test "${PIPESTATUS[0]}" -eq 0
       - store_artifacts:
-          path: dist/external-ci
-          destination: sos-exact-rc-evidence-raw
-      - store_artifacts:
-          path: dist/SOS_EXACT_RC_P4_EVIDENCE.zip
-          destination: SOS_EXACT_RC_P4_EVIDENCE.zip
-      - store_artifacts:
-          path: dist/SOS_EXACT_RC_P4_EVIDENCE.zip.sha256
-          destination: SOS_EXACT_RC_P4_EVIDENCE.zip.sha256
+          path: /tmp/t1-circleci
+          destination: t1-circleci
 
 workflows:
-  sos_exact_rc_failover:
+  t1_exact_e553_workflow:
     jobs:
-      - exact_rc_android:
+      - t1_exact_e553:
           filters:
             branches:
               only:
-                - candidate/sos-integrated-2026-09-12
+                - provider/free-ci-t1-e553-20260917
