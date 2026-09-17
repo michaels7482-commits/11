@@ -65,7 +65,7 @@ def main() -> None:
     required_pass = [
         'install_launch',
         'private_target_persistence',
-        'red_deeplink_target',
+        'red_in_app_target',
         'permission_denied_safe_fallback',
         'accessibility_large_dark',
     ]
@@ -109,7 +109,7 @@ def main() -> None:
         'checks': {
             'installLaunch': 'PASS',
             'privateTargetPersistence': 'PASS',
-            'redDeeplinkTarget': 'PASS',
+            'redInAppTarget': 'PASS',
             'permissionDeniedSafeFallback': 'PASS',
             'accessibilityLargeDark': 'PASS',
             'unexpectedSensitivePermissions': 'ABSENT',
