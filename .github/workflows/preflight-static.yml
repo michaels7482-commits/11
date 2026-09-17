@@ -3,7 +3,9 @@ name: Static Product Preflight
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      - integration/p4-pr16-pr17-20260917
   pull_request:
     branches: [ main ]
 
