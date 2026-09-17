@@ -1,9 +1,6 @@
 name: build-self-hosted-zero-cost
 
 on:
-  push:
-    branches:
-      - 'candidate/sos-integrated-2026-09-12'
   workflow_dispatch:
 
 permissions:
@@ -11,15 +8,15 @@ permissions:
 
 concurrency:
   group: sos-self-hosted-p4
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     name: SOS exact-RC zero-cost self-hosted P4
-    # Use only GitHub's default self-hosted labels here. Existing trusted Windows
-    # runners may have been registered before the custom `sos-ci` label existed;
-    # requiring that extra label can leave a perfectly valid repo-level runner
-    # queued forever. GitHub automatically assigns self-hosted + OS + architecture.
+    # Manual failover only. The repo currently has no verified online runner for
+    # [self-hosted, Windows, X64]; auto-triggering on every controller push created
+    # queued/cancelled noise without executing a single step. Re-enable push only
+    # after runner allocation is independently verified.
     runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 120
     steps:
@@ -92,7 +89,8 @@ jobs:
           retention-days: 7
           compression-level: 0
 
-# Deliberately no pull_request trigger: a trusted self-hosted machine must never
-# execute untrusted PR code automatically. Candidate pushes are owner-controlled.
+# Deliberately no push or pull_request trigger: a trusted self-hosted machine
+# must never execute untrusted code automatically, and an offline/unallocated
+# runner must not create endless queued runs. This is a manual failover path only.
 # The moving candidate is controller-only; the build runs from the live full-SHA
 # frozen RC and delegates to ci/android_candidate_build.sh inside that RC.
