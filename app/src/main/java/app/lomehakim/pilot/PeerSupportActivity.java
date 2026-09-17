@@ -59,11 +59,10 @@ public class PeerSupportActivity extends Activity {
         providerCard.addView(cardTitle(provider.name));
         providerCard.addView(cardBody(provider.description));
         providerCard.addView(cardBody(
-                (provider.published24x7 ? "• הספק מפרסם את השירות כ־24/7\n" : "")
-                        + (provider.bestEffortNoAvailabilityGuarantee ? "• השירות ניתן במאמץ מיטבי; אין הבטחה למענה או לזמן תגובה\n" : "")
-                        + (provider.peerVolunteers ? "• מתנדבים/ות עם תמיכת עמיתים\n" : "")
-                        + (provider.whatsappRoutingPublished ? "• הספק מפרסם חיבור דרך WhatsApp/צ'אט\n" : "")
-                        + (provider.locationMatchingPublished ? "• הספק מפרסם התאמת מתנדב לפי מיקום, בכפוף להסכמה במסלול החיצוני\n" : "")
+                (provider.peerVolunteers ? "• מסלול תמיכה עם מתנדבים/ות אנושיים\n" : "")
+                        + (provider.whatsappRoutingPublished ? "• תנאי המפעיל מתארים חיבור למתנדבים דרך WhatsApp\n" : "")
+                        + (provider.locationMatchingPublished ? "• מדיניות המפעיל מתארת התאמת מתנדב לפי מיקום, בכפוף להסכמה במסלול החיצוני\n" : "")
+                        + "• זמינות בפועל וזמן תגובה אינם מובטחים על ידי רמזור SOS\n"
                         + "• לא מחליף מוקד חירום או טיפול מקצועי"));
 
         Button openProvider = action("פתח חיבור אנושי דרך " + provider.name, Color.rgb(14, 105, 100));
@@ -82,13 +81,13 @@ public class PeerSupportActivity extends Activity {
         root.addView(providerCard, cardLp);
 
         LinearLayout verification = card();
-        verification.addView(cardTitle("מה מחובר כרגע"));
+        verification.addView(cardTitle("מה אומת כרגע"));
         verification.addView(cardBody(
                 "✓ דף שירות חיצוני מאומת\n"
-                        + "✓ מסלול אנושי/מתנדבים פורסם על ידי הספק\n"
-                        + "✓ WhatsApp/צ'אט פורסמו על ידי הספק\n"
-                        + "✓ התאמת מתנדב לפי מיקום מתבצעת בצד הספק ורק לאחר מעבר מפורש\n"
-                        + "△ מספר חיוג ישיר לא הוכנס עד אימות עצמאי\n"
+                        + "✓ מסלול למתנדבים אנושיים מתואר בתנאי המפעיל\n"
+                        + "✓ WhatsApp כערוץ ניתוב למתנדבים מתואר בתנאי המפעיל\n"
+                        + "✓ התאמת מתנדב לפי מיקום מתוארת במדיניות הפרטיות של המפעיל\n"
+                        + "△ מספר חיוג ישיר לא מחובר עד אימות first-party של הערוץ\n"
                         + "△ וידאו לא יוצג עד שנמצא endpoint מאומת\n"
                         + "△ רמזור SOS לא שולח אוטומטית מיקום או מידע רפואי לספק חיצוני"));
         root.addView(verification, cardLp);
