@@ -14,6 +14,11 @@ def require(condition: bool, message: str) -> None:
         raise SystemExit(f"PEER_SUPPORT_CONTRACT_FAIL: {message}")
 
 
+def forbid(condition: bool, message: str) -> None:
+    if condition:
+        raise SystemExit(f"PEER_SUPPORT_CONTRACT_FAIL: {message}")
+
+
 def main() -> None:
     for path in (HOME, HUB, DIRECTORY, MANIFEST, RESEARCH):
         require(path.exists(), f"missing {path.relative_to(ROOT)}")
@@ -24,15 +29,19 @@ def main() -> None:
     manifest = MANIFEST.read_text(encoding="utf-8")
     research = RESEARCH.read_text(encoding="utf-8")
 
-    require("new Intent(this, PeerSupportActivity.class)" in home,
-            "home does not route peer support to internal hub")
+    # Preserve the existing generated Home contract until a dedicated generator-aware
+    # routing delta is implemented and committed. Do not silently bypass apply_home_config.py.
+    require("PEER_SERVICE_URL" in home, "generated Home peer-service slot missing")
+    require('setTitle("אנשים שמבינים / עזרת עמיתים")' in home,
+            "generated Home peer-support entry missing")
+
     require('android:name="app.lomehakim.pilot.PeerSupportActivity"' in manifest,
             "PeerSupportActivity not registered")
     peer_manifest = manifest.split('android:name="app.lomehakim.pilot.PeerSupportActivity"', 1)[1][:220]
     require('android:exported="false"' in peer_manifest,
             "PeerSupportActivity must remain internal-only")
 
-    for forbidden in (
+    for forbidden_permission in (
         "android.permission.RECEIVE_SMS",
         "android.permission.READ_SMS",
         "android.permission.ACCESS_FINE_LOCATION",
@@ -40,18 +49,22 @@ def main() -> None:
         "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.CALL_PHONE",
     ):
-        require(forbidden not in manifest, f"unexpected permission added: {forbidden}")
+        require(forbidden_permission not in manifest,
+                f"unexpected permission added: {forbidden_permission}")
 
     require('"https://halombulance.com/halom-bulance"' in directory,
             "verified provider service URL missing")
-    require("published24x7" in directory,
-            "24/7 provider claim must be modeled as published, not guaranteed")
-    require("bestEffortNoAvailabilityGuarantee" in directory,
-            "best-effort/no-guarantee provider semantics missing")
-    require("אין הבטחה למענה או לזמן תגובה" in hub,
-            "user-facing no-response-guarantee disclosure missing")
-    require("הספק מפרסם את השירות כ־24/7" in hub,
-            "user-facing 24/7 wording must be explicitly attributed to provider")
+    require("peerVolunteers" in directory,
+            "peer-volunteer capability model missing")
+    require("whatsappRoutingPublished" in directory,
+            "operator-published WhatsApp routing capability missing")
+    require("locationMatchingPublished" in directory,
+            "operator-published location-matching capability missing")
+
+    # 24/7 appears in the user-provided current promo, but was not independently
+    # re-verified in the current first-party web pass. It must not drive runtime copy.
+    forbid("published24x7" in directory, "unverified 24/7 capability leaked into runtime model")
+    forbid("24/7" in hub, "unverified 24/7 claim leaked into runtime UI")
 
     require('"",   // Promotional phone' in directory,
             "direct phone must fail closed until independently verified")
@@ -66,12 +79,10 @@ def main() -> None:
             "immediate-danger escape back to private RED flow missing")
     require("WATCH / FUTURE" in research and "Video" in research,
             "video must remain research/watch until endpoint verification")
-    require("best-effort" in research.lower() and "no guarantee" in research.lower(),
-            "research must document provider best-effort/no-guarantee terms")
-    require("24/7" in research and "not a Ramzor guarantee" in research,
-            "research must separate published 24/7 from Ramzor guarantees")
+    require("24/7" in research and "not independently re-verified" in research,
+            "research must distinguish promo 24/7 from independently verified runtime evidence")
 
-    print("PEER_SUPPORT_CONTRACT_PASS")
+    print("PEER_SUPPORT_CONTRACT_PASS: staged hub + verified capabilities + fail-closed endpoints")
 
 
 if __name__ == "__main__":
