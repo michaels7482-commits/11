@@ -3,9 +3,7 @@ name: Static Product Preflight
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - integration/p4-pr16-pr17-20260917
+    branches: [ main ]
   pull_request:
     branches: [ main ]
 
@@ -14,7 +12,7 @@ permissions:
 
 jobs:
   preflight:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - name: Checkout
