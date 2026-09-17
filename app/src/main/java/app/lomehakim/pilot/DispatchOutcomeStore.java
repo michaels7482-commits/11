@@ -33,25 +33,26 @@ final class DispatchOutcomeStore {
         if (!validDispatchId(dispatchId)) return false;
 
         SharedPreferences p = prefs(context);
-        boolean hasJournalState = p.contains(KEY_DISPATCH_ID)
-                || p.contains(KEY_STATE)
-                || p.contains(KEY_RESULT_CODE)
-                || p.contains(KEY_STARTED_ELAPSED)
-                || p.contains(KEY_BOOT_COUNT);
-        if (hasJournalState) {
-            // Never overwrite a fresh PENDING/SENT/FAILED journal. A completed outcome must
-            // remain durable until the exact UI acknowledgement consumes it. peekFresh()
-            // may delete only stale/malformed/cross-boot state; if that cleanup itself fails,
-            // any residual key below keeps the next direct dispatch fail-closed.
+        if (hasJournalState(p)) {
             Snapshot existing = peekFresh(context);
-            if (existing != null) return false;
-            if (p.contains(KEY_DISPATCH_ID)
-                    || p.contains(KEY_STATE)
-                    || p.contains(KEY_RESULT_CODE)
-                    || p.contains(KEY_STARTED_ELAPSED)
-                    || p.contains(KEY_BOOT_COUNT)) {
-                return false;
+            if (existing != null) {
+                long startedElapsed = p.getLong(KEY_STARTED_ELAPSED, -1L);
+                int startedBoot = p.getInt(KEY_BOOT_COUNT, -1);
+
+                // Never supersede PENDING or SENT. A confirmed FAILED outcome may be
+                // superseded only by a brand-new duplicate guard that was synchronously
+                // recorded after that failed dispatch began, on the same verified boot.
+                // This proves a fresh guarded attempt exists instead of treating unknown
+                // boot/clock state as permission to retry.
+                boolean explicitGuardedRetry = existing.state == STATE_FAILED
+                        && RecentDispatchGuard.hasFreshRecordAfter(
+                                context, startedElapsed, startedBoot);
+                if (!explicitGuardedRetry || !clear(context)) return false;
             }
+
+            // peekFresh() may clear only stale/malformed/cross-boot state. If that cleanup
+            // fails, any residual key keeps the next direct dispatch fail-closed.
+            if (hasJournalState(p)) return false;
         }
 
         int bootCount = bootCount(context);
@@ -133,7 +134,8 @@ final class DispatchOutcomeStore {
      * Cleanup for a dispatch that never reached a platform result (for example an exception
      * thrown while requesting send). Once the receiver has completed the journal to SENT or
      * FAILED, this method deliberately refuses to clear it; that completed outcome must stay
-     * durable until acknowledge() is called by explicit UI handling.
+     * durable until acknowledge() is called or a separately proven explicit guarded retry
+     * supersedes a confirmed FAILED outcome.
      */
     static boolean clearIfDispatch(Context context, String dispatchId) {
         if (!validDispatchId(dispatchId)) return false;
@@ -146,6 +148,14 @@ final class DispatchOutcomeStore {
 
     static boolean clear(Context context) {
         return prefs(context).edit().clear().commit();
+    }
+
+    private static boolean hasJournalState(SharedPreferences p) {
+        return p.contains(KEY_DISPATCH_ID)
+                || p.contains(KEY_STATE)
+                || p.contains(KEY_RESULT_CODE)
+                || p.contains(KEY_STARTED_ELAPSED)
+                || p.contains(KEY_BOOT_COUNT);
     }
 
     private static SharedPreferences prefs(Context context) {
