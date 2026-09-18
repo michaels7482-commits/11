@@ -191,7 +191,7 @@ step "APK identity + SDK + permission verification"
 BADGING="$DIST/APK_BADGING.txt"
 "$AAPT2" dump badging "$APK_SRC" | tee "$BADGING"
 grep -Eq "^package: name='${EXPECTED_APP_ID}' .*versionCode='${EXPECTED_VERSION_CODE}' .*versionName='${EXPECTED_VERSION_NAME}'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: APK package/version identity mismatch." >&2; exit 41; }
-grep -Fq "sdkVersion:'${EXPECTED_MIN_SDK}'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: APK minSdk mismatch." >&2; exit 42; }
+grep -Eq "^(sdkVersion|minSdkVersion):'${EXPECTED_MIN_SDK}'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: APK minSdk mismatch." >&2; exit 42; }
 grep -Fq "targetSdkVersion:'${EXPECTED_TARGET_SDK}'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: APK targetSdk mismatch." >&2; exit 43; }
 grep -Fq "uses-permission: name='android.permission.SEND_SMS'" "$BADGING" || { echo "ARTIFACT_VERIFY_FAIL: required SEND_SMS missing from merged APK." >&2; exit 44; }
 for forbidden in android.permission.READ_SMS android.permission.RECEIVE_SMS android.permission.READ_CONTACTS android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.RECORD_AUDIO android.permission.CALL_PHONE android.permission.INTERNET; do
