@@ -87,7 +87,7 @@ def verify_zip(path: Path, label: str):
     return names
 
 
-def parse_badging(text: str):
+def parse_badging(text: str, manifest_text: str = ""):
     package = re.search(r"^package: name='([^']+)'[^\n]*versionCode='([^']+)'[^\n]*versionName='([^']+)'", text, re.M)
     if not package:
         fail("aapt2 badging did not expose package/version identity")
@@ -101,9 +101,22 @@ def parse_badging(text: str):
 
     min_sdk = re.search(r"^sdkVersion:'([^']+)'", text, re.M)
     target_sdk = re.search(r"^targetSdkVersion:'([^']+)'", text, re.M)
-    if not min_sdk or min_sdk.group(1) != EXPECTED_MIN_SDK:
+    min_sdk_value = min_sdk.group(1) if min_sdk else None
+    target_sdk_value = target_sdk.group(1) if target_sdk else None
+
+    # Build Tools 36 may omit sdkVersion from aapt2 badging output.
+    # Fall back to the binary manifest xmltree while keeping badging as the
+    # authoritative package/version/permission surface.
+    if min_sdk_value is None:
+        match = re.search(r"android:minSdkVersion\\([^)]*\\)=([0-9]+)", manifest_text)
+        min_sdk_value = match.group(1) if match else None
+    if target_sdk_value is None:
+        match = re.search(r"android:targetSdkVersion\\([^)]*\\)=([0-9]+)", manifest_text)
+        target_sdk_value = match.group(1) if match else None
+
+    if min_sdk_value != EXPECTED_MIN_SDK:
         fail(f"minSdk mismatch or absent; expected {EXPECTED_MIN_SDK}")
-    if not target_sdk or target_sdk.group(1) != EXPECTED_TARGET_SDK:
+    if target_sdk_value != EXPECTED_TARGET_SDK:
         fail(f"targetSdk mismatch or absent; expected {EXPECTED_TARGET_SDK}")
 
     permissions = set(re.findall(r"^uses-permission: name='([^']+)'", text, re.M))
@@ -149,8 +162,11 @@ def main() -> None:
 
     badging_result = run_tool(aapt2, ["dump", "badging", str(apk)])
     badging = badging_result.stdout
-    permissions = parse_badging(badging)
+    manifest_result = run_tool(aapt2, ["dump", "xmltree", str(apk), "--file", "AndroidManifest.xml"])
+    manifest_text = manifest_result.stdout
+    permissions = parse_badging(badging, manifest_text)
     (evidence / "APK_BADGING.txt").write_text(badging, encoding="utf-8")
+    (evidence / "APK_MANIFEST_XMLTREE.txt").write_text(manifest_text, encoding="utf-8")
 
     signature_result = run_tool(apksigner, ["verify", "--verbose", "--print-certs", str(apk)])
     signature_text = signature_result.stdout + signature_result.stderr
