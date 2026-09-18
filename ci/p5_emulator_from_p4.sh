@@ -135,8 +135,7 @@ sleep 2
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
 python3 "$ROOT/tools/ui_smoke.py" tap-text 'צריך עזרה עכשיו'
 sleep 1
-python3 "$ROOT/tools/ui_smoke.py" wait-text 'עבור: SmokeFriend'
-python3 "$ROOT/tools/ui_smoke.py" wait-text 'WhatsApp — הודעה מוכנה'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'שלח עזרה ל־SmokeFriend'
 python3 "$ROOT/tools/ui_smoke.py" not-text 'נט״ל'
 python3 "$ROOT/tools/ui_smoke.py" not-text 'נפש אחת'
 python3 "$ROOT/tools/ui_smoke.py" not-text 'ער״ן'
@@ -151,6 +150,8 @@ adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
 sleep 2
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
 python3 "$ROOT/tools/ui_smoke.py" tap-text 'צריך עזרה עכשיו'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'שלח עזרה ל־SmokeFriend'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'שלח עזרה ל־SmokeFriend'
 sleep 2
 adb logcat -d -s LoMehakimSOS:I '*:S' > "$OUT/fallback-logcat.txt" || true
 adb shell dumpsys activity activities > "$OUT/fallback-activity.txt"
@@ -160,7 +161,7 @@ grep -q 'ONE_PRESS_FALLBACK=SMS_COMPOSER' "$OUT/fallback-logcat.txt" || fail "sa
 # Accessibility sanity on the same hash-bound P4 APK through the public launcher.
 adb shell am force-stop com.android.messaging >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1 || true
-adb shell settings put system font_scale 1.30
+adb shell settings put system font_scale 2.0
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
 sleep 3
