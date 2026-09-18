@@ -1,0 +1,642 @@
+
+===== Exact provider checkout =====
+PROVIDER_CHECKOUT_PASS provider=explicit head=af6f71cc14e8721022f0e1aa442d11b9b4d52223 ref=build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223 signing_isolation=PASS clean_tree=PASS full_sha_rc_binding=PASS frozen_rc_required=1
+
+===== Host architecture =====
+host_os=Linux
+host_arch=x86_64
+
+===== Environment =====
+openjdk version "17.0.19" 2026-04-21
+OpenJDK Runtime Environment Temurin-17.0.19+10 (build 17.0.19+10)
+OpenJDK 64-Bit Server VM Temurin-17.0.19+10 (build 17.0.19+10, mixed mode, sharing)
+Python 3.10.12
+
+===== Gradle 8.13 =====
+
+Welcome to Gradle 8.13!
+
+Here are the highlights of this release:
+ - Daemon JVM auto-provisioning
+ - Enhancements for Scala plugin and JUnit testing
+ - Improvements for build authors and plugin developers
+
+For more details see https://docs.gradle.org/8.13/release-notes.html
+
+
+------------------------------------------------------------
+Gradle 8.13
+------------------------------------------------------------
+
+Build time:    2025-02-25 09:22:14 UTC
+Revision:      073314332697ba45c16c0a0ce1891fa6794179ff
+
+Kotlin:        2.0.21
+Groovy:        3.0.22
+Ant:           Apache Ant(TM) version 1.10.15 compiled on August 25 2024
+Launcher JVM:  17.0.19 (Eclipse Adoptium 17.0.19+10)
+Daemon JVM:    /opt/java/openjdk (no JDK specified, using current Java home)
+OS:            Linux 6.1.158+ amd64
+
+
+===== Canonical product preflight =====
+
+==> /usr/bin/python3 tools/apply_org_config.py
+Organization content applied successfully
+Product: לא מחכים לקצה
+Verified official services: 3
+Pending services quarantined: 1
+Emergency services: 2
+One-tap SOS copy length: 55
+Targets: Android + Web/PWA
+
+==> /usr/bin/python3 tools/apply_home_config.py
+HOME CONFIG PASS: focused Home + peer support + distribution contact (none) synced from content-he.json
+
+==> /usr/bin/python3 tools/apply_theme_config.py
+THEME APPLY PASS: focused Home + semantic traffic colors synced; lamp=84dp, touch=104dp, gap=14dp, beacon=static-red-blue; management layout palette remains reviewed source
+
+==> /usr/bin/python3 tools/check_generated_sources_clean.py
+GENERATED_SOURCE_SYNC PASS: config apply is idempotent; tracked sources already match exact HEAD
+
+==> /usr/bin/python3 tools/check_source_tree_clean.py
+SOURCE_TREE_CLEAN PASS: all build-relevant non-ignored files are represented by exact HEAD
+
+==> /usr/bin/python3 tools/check_org_sync.py
+ORG SYNC PASS: focused Home + distribution contact + Android management + Web/PWA share approved content; pending peer contacts quarantined
+
+==> /usr/bin/python3 tools/check_distribution_contact.py
+DISTRIBUTION CONTACT PASS: mode=none; no dead/unconfigured contact action can be shown
+
+==> /usr/bin/python3 tools/check_support_directory_verification.py
+SUPPORT DIRECTORY VERIFICATION PASS: verified=3 pending_quarantined=1 emergency=2
+
+==> /usr/bin/python3 tools/check_pwa_update_safety.py
+PWA UPDATE SAFETY PASS: network-first refresh + offline fallback + old-cache retirement + pending-contact quarantine
+
+==> /usr/bin/python3 tools/check_theme_config.py
+THEME GATE PASS: physical traffic-light + static beacon remain editable only within hard SOS safety boundaries
+
+==> /usr/bin/python3 tools/check_focused_home.py
+FOCUSED HOME PASS: managed branding + physical traffic-light, lamp=84dp, touch=104dp, gap=14dp, static beacon, focused TalkBack actions
+
+==> /usr/bin/python3 tools/check_widget_contract.py
+WIDGET CONTRACT PASS: entire widget is one-press; physical dark housing + static red/blue beacon + red SOS surface
+
+==> /usr/bin/python3 tools/check_entrypoint_security.py
+ENTRYPOINT SECURITY PASS: launcher inert; SOS setup internal; exported widget wrapper validates action+provider id and is recreation-safe; RED dispatch stays private/PendingIntent-only
+
+==> /usr/bin/python3 tools/check_operator_editability.py
+OPERATOR EDITABILITY PASS: text/theme/store edits are config-first, one-press copy is release-managed, and safety is bounded
+
+==> /usr/bin/python3 tools/check_store_listing.py
+STORE LISTING GATE PASS: title=13/30, short=56/80, full=1546/4000
+
+==> /usr/bin/python3 tools/check_policy_consistency.py
+POLICY CONSISTENCY PASS: manifest/privacy/Data Safety/store listing match the current SEND_SMS contract and the duplicate guard persists only one monotonic timing anchor + one Android boot counter with a bounded 45-second window
+
+==> /usr/bin/python3 tools/check_play_sms_exception.py
+PLAY SMS GATE PASS: SEND_SMS remains narrow exact-target emergency core functionality; direct SMS uses one canonical target; installed WhatsApp handoff is same-target and user-finalized; Play declaration/video evidence remains required
+
+==> /usr/bin/python3 tools/check_contact_scaling.py
+CONTACT SCALING PASS: no artificial contact cap; levels allow many people while one-press SOS stays exact
+
+==> /usr/bin/python3 tools/check_secure_store_fail_closed.py
+SECURE STORE FAIL-CLOSED PASS: encrypted commits synchronous; load failure locks writes; duplicate private ids fail closed; destructive/reorder mutations roll back; UI reports rollback; reset explicit
+
+==> /usr/bin/python3 tools/check_one_press_contract.py
+ONE_PRESS PASS: exact private target is canonicalized once across emergency channels; automatic handoff counts only installed WhatsApp; browser fallback is user-mediated; background callbacks retain duplicate guard; confirmed failure permits deliberate retry only in the live matching Activity; uncertain timeout cannot resend direct SMS; no automatic duplicate SMS
+
+==> /usr/bin/python3 tools/check_phone_target_canonicalization.py
+PHONE TARGET CANONICALIZATION PASS: model RED routing returns canonical snapshots; calm setup rejects ambiguous targets; international trunk-prefix notation and extension/pause syntax fail closed; one canonical endpoint is frozen through every emergency fallback
+
+==> /usr/bin/python3 tools/check_recent_dispatch_guard.py
+RECENT DISPATCH GUARD PASS: current guard state is wall-clock-free, boot-aware and monotonic; reboot grace is bounded to the normal duplicate window; unavailable boot identity fails closed; explicit resend remains user-controlled
+
+==> /usr/bin/python3 tools/check_sms_receiver_evidence.py
+SMS RECEIVER EVIDENCE PASS: callbacks retain duplicate guard, stale callbacks cannot overwrite newer dispatch state, non-sensitive SENT/FAILED/PENDING outcome survives process death until explicit acknowledgement, and recovered retry re-enters through the duplicate-send gate
+
+==> /usr/bin/python3 tools/check_sms_outcome_ack_durability.py
+SMS OUTCOME ACK DURABILITY PASS: SENT/PENDING cannot be overwritten; FAILED survives until exact acknowledgement or a separately proven fresh same-boot guarded retry
+
+==> /usr/bin/python3 tools/check_sms_payload_budget.py
+SMS PAYLOAD BUDGET PASS: oneTapMessage=55 UTF-16 units <=70; no multipart/location expansion inferred
+
+==> /usr/bin/python3 tools/check_dependency_surface.py
+DEPENDENCY SURFACE PASS: AGP=8.11.1 exact, no app dependency block/dynamic versions, project repos locked; verification_metadata=NOT_YET_BOOTSTRAPPED
+
+==> /usr/bin/python3 tools/check_failover_configs.py
+FAILOVER CONFIG PASS: active P4 providers are frozen-RC-only, canonical exact-source and reproducible; proven immutable Android36/BuildTools36/JDK17 image pinned; self-hosted routing uses verified default Windows/x64 labels with read-only/no-PR credential isolation; signing/detached/dirty boundaries fail closed
+
+==> /usr/bin/python3 tools/check_failover_reproducibility.py
+FAILOVER REPRODUCIBILITY PASS: active P4 providers require frozen RC mode and same-run reproducible evidence through the canonical build; dormant GitLab template remains reproducible only
+
+==> /usr/bin/python3 tools/check_local_windows_p4.py
+LOCAL WINDOWS P4 PASS: fresh origin/candidate truth selects the exact RC; Git Bash and Python 3 are validated; Android Studio SDK reuse is reproducible, signing-isolated and canonical-entrypoint delegated
+
+==> /usr/bin/python3 tools/check_full_sha_rc_binding.py
+FULL_SHA_RC_BINDING PASS: frozen SOS RC refs require exact 40-character SHA identity
+
+==> /usr/bin/python3 tools/check_codespaces_artifact_contract.py
+CODESPACES ARTIFACT CONTRACT PASS: one-click reproducible build; canonical final outputs; mandatory build log; complete nonempty and internally consistent evidence for new/existing immutable branches; full-SHA no-force publication; duplicate same-SHA runs are byte-verified idempotently
+
+==> /usr/bin/python3 tools/check_hosted_rc_workflow.py
+HOSTED RC WORKFLOW PASS: frozen-RC-only canonical build, reproducibility, merged-permission gate, immutable actions, private-safe provenance, optional public signed attestation, and fresh-runner no-rebuild verification
+
+==> /usr/bin/python3 tools/check_p4_research_hardening.py
+P4 RESEARCH HARDENING PASS: T1 identity, cross-worktree reproducibility, permission surface, privacy-preserving repository policy, private-safe provenance, optional public signed attestation, and no-rebuild independent verification are statically locked
+
+==> /usr/bin/python3 tools/check_buddy_provider_deferred.py
+BUDDY DEFER PASS: provider cannot build SOS artifacts until immutable container provenance is verified
+
+==> /usr/bin/python3 tools/release_gate_77.py
+PASS 01 backup disabled
+PASS 02 cleartext disabled
+PASS 03 data extraction rules present
+PASS 04 legacy backup rules present
+PASS 05 no INTERNET permission
+PASS 06 no broad contacts permission
+PASS 07 SOS has send-only SMS permission
+PASS 08 no direct-call permission
+PASS 09 no precise location permission
+PASS 10 no coarse location permission
+PASS 11 no microphone permission
+PASS 12 inert launcher exported while distress Home stays internal
+PASS 13 quick-help activity private
+PASS 14 widget receiver private
+PASS 15 static shortcut opens inert launcher without external RED action
+PASS 16 AndroidKeyStore used
+PASS 17 AES GCM used
+PASS 18 AES key size 256
+PASS 19 Keystore generates randomized GCM IV
+PASS 20 generated GCM IV is required before persistence
+PASS 21 encrypted payload key
+PASS 22 commit result checked
+PASS 23 failed secure save throws
+PASS 24 no plaintext SharedPreferences fallback
+PASS 25 clear removes encrypted value
+PASS 26 no artificial private contact cap
+PASS 27 scoped system contact picker used
+PASS 28 temporary URI read grant only
+PASS 29 manual number entry available
+PASS 30 duplicate phone protection
+PASS 31 user can remove one contact
+PASS 32 user can clear private circle
+PASS 33 user can choose primary contact
+PASS 34 per-contact green control
+PASS 35 per-contact yellow control
+PASS 36 per-contact red control
+PASS 37 at least one level required
+PASS 38 phone masked in chooser
+PASS 39 traffic light explicitly private-only
+PASS 40 official support is separate hub
+PASS 41 NATAL preset present
+PASS 42 Nefesh Achat preset present
+PASS 43 ERAN preset present
+PASS 44 unverified support line quarantined
+PASS 45 MDA emergency number separate
+PASS 46 police emergency number separate
+PASS 47 official services can be shown/hidden
+PASS 48 release requires verified directory policy
+PASS 49 green prepared message exists
+PASS 50 yellow prepared message exists
+PASS 51 red prepared message exists
+PASS 52 message preview shown before manual external action
+PASS 53 WhatsApp prefill supported
+PASS 54 manual SMS uses SENDTO handoff
+PASS 55 calls use dialer handoff
+PASS 56 manual traffic-light flow states nothing is sent until choice
+PASS 57 one-press SOS sends only to exact private RED target and fails safe
+PASS 58 one-press SOS setup is explicit, permission-scoped and widget-bound
+PASS 59 RTL enabled in manifest
+PASS 60 focused Home layout is RTL
+PASS 61 focused Home title exposed as heading
+PASS 62 focused Home traffic controls have content descriptions
+PASS 63 physical round lamps are large
+PASS 64 primary traffic rows are very large
+PASS 65 only one secondary Home action remains large
+PASS 66 yellow lamp mark uses non-color contrast cue
+PASS 67 green has explicit text label
+PASS 68 yellow has explicit text label
+PASS 69 red has explicit text label and direct QuickHelp route
+PASS 70 dark appearance and static non-flashing beacon are supported
+PASS 71 web document is Hebrew RTL
+PASS 72 web level buttons have large targets
+PASS 73 web action controls exceed 48px
+PASS 74 reduced-motion preference respected
+PASS 75 dark-mode preference respected
+PASS 76 web bundle has no common analytics trackers
+PASS 77 PWA is standalone, encrypted-only, and private-light routed
+
+77-GATE RESULT: 77/77 passed
+
+==> /usr/bin/python3 tools/check_toolchain_contract.py
+TOOLCHAIN PASS: Android36/BT36/JDK17 + Gradle8.13 + mandatory16KB + unsigned-verified AAB + machine-RC-gated exact-SHA Codespaces + immutable evidence + protected signed release locked
+
+==> /usr/bin/python3 tools/check_android16_ui_readiness.py
+ANDROID 16 UI READINESS PASS: focused Home + management screen protected by persistent API35+ insets
+
+==> /usr/bin/python3 tools/check_play_future_readiness.py
+PLAY FUTURE READINESS STATIC PASS: API 36 + Build Tools 36.0.0 verified; APK-specific checks deferred until build artifact exists
+
+PREFLIGHT PASS: all static product/release gates passed
+
+===== Android debug APK + unsigned structural test AAB =====
+Starting a Gradle Daemon (subsequent builds will be faster)
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:javaPreCompileDebug
+> Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:generateReleaseResValues
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:mergeReleaseResources
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processApplicationManifestReleaseForBundle
+> Task :app:checkReleaseAarMetadata
+> Task :app:packageReleaseResources
+> Task :app:processDebugManifestForPackage
+> Task :app:parseReleaseLocalResources
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:javaPreCompileRelease
+> Task :app:desugarReleaseFileDependencies
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeExtDexRelease
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:stripReleaseDebugSymbols NO-SOURCE
+> Task :app:writeReleaseAppMetadata
+> Task :app:mergeReleaseArtProfile
+> Task :app:collectReleaseDependencies
+> Task :app:configureReleaseDependencies
+> Task :app:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :app:extractProguardFiles
+> Task :app:processReleaseManifestForPackage
+> Task :app:parseReleaseIntegrityConfig
+> Task :app:processDebugResources
+> Task :app:processReleaseResources
+
+> Task :app:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:bundleReleaseResources
+> Task :app:mergeProjectDexDebug
+
+> Task :app:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderRelease
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:mergeDexRelease
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:buildReleasePreBundle
+> Task :app:compileReleaseArtProfile
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:packageReleaseBundle
+> Task :app:signReleaseBundle
+> Task :app:produceReleaseBundleIdeListingFile
+> Task :app:createReleaseBundleListingFileRedirect
+> Task :app:bundleRelease
+
+[Incubating] Problems report is available at: file:///workspace/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 35s
+77 actionable tasks: 77 executed
+
+===== Shared cross-platform APK/AAB artifact contract =====
+ANDROID ARTIFACT VERIFY PASS: app-debug.apk + app-release.aab; Build Tools 36.0.0; AAB unsigned verified; identity/SDK/permissions/signature/native-libs/16KB checked
+
+===== Android lint =====
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResValues
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:generateDebugLintReportModel
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:generateReleaseResValues UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :app:processReleaseMainManifest UP-TO-DATE
+> Task :app:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseManifestForPackage UP-TO-DATE
+> Task :app:processReleaseResources UP-TO-DATE
+> Task :app:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :app:generateReleaseLintReportModel
+> Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:bundleReleaseClassesToCompileJar
+> Task :app:generateReleaseUnitTestLintModel
+> Task :app:lintAnalyzeDebugUnitTest
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeReleaseUnitTest
+> Task :app:lintAnalyzeDebug
+> Task :app:lintAnalyzeRelease
+
+> Task :app:lintReportRelease
+Wrote HTML report to file:///workspace/app/build/reports/lint-results-release.html
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///workspace/app/build/reports/lint-results-debug.html
+
+> Task :app:lintDebug
+> Task :app:lintRelease
+
+[Incubating] Problems report is available at: file:///workspace/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 5s
+48 actionable tasks: 17 executed, 31 up-to-date
+
+===== Artifact integrity =====
+APK_NATIVE_SO=0
+AAB_NATIVE_SO=0
+
+===== APK identity + SDK + permission verification =====
+package: name='app.lomehakim.sos' versionCode='10000' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'26'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.SEND_SMS'
+application-label:'לא מחכים לקצה'
+application-icon-160:'res/mipmap-anydpi-v21/ic_launcher.xml'
+application-icon-65534:'res/mipmap-anydpi-v21/ic_launcher.xml'
+application: label='לא מחכים לקצה' icon='res/mipmap-anydpi-v21/ic_launcher.xml'
+application-debuggable
+launchable-activity: name='app.lomehakim.pilot.LauncherActivity'  label='' icon=''
+feature-group: label=''
+  uses-feature-not-required: name='android.hardware.telephony'
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+provides-component:'app-widget'
+main
+other-activities
+other-receivers
+supports-screens: 'small' 'normal' 'large' 'xlarge'
+supports-any-density: 'true'
+locales: '--_--'
+densities: '160' '65534'
+application_id=app.lomehakim.sos
+version_code=10000
+version_name=1.0.0
+min_sdk=26
+target_sdk=36
+build_tools_version=36.0.0
+required_permission=android.permission.SEND_SMS
+forbidden_sensitive_permissions=ABSENT
+apk_native_so=0
+aab_native_so=0
+aab_play_upload_ready=0
+
+===== APK signature verification =====
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 77317b0227670eed87102197ade67b4a2d6f065479eb46d2ef299573101d7d34
+Signer #1 certificate SHA-1 digest: 44ca0e1591765b36294343ec6d20d80cb3d9a175
+Signer #1 certificate MD5 digest: 04ba1a4308ded6eb65c022d250649b8e
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 40fdd6e497be0db4e01a36c9df75a364a42b91f36cb7a059a35dae777af1f687
+Signer #1 public key SHA-1 digest: 2895204b71dd5d4235fabf292898c686262a3604
+Signer #1 public key MD5 digest: dfc907d596783fc6e5ba7cccdc9ef0c2
+
+===== 16 KB APK zip alignment =====
+Verifying alignment of /workspace/app/build/outputs/apk/debug/app-debug.apk (4)...
+      87 META-INF/com/android/build/gradle/app-metadata.properties (OK - compressed)
+     179 classes.dex (OK - compressed)
+    1733 classes2.dex (OK - compressed)
+   66010 AndroidManifest.xml (OK - compressed)
+   67605 res/drawable/ic_launcher_foreground.xml (OK - compressed)
+   68283 res/drawable/widget_beacon_blue.xml (OK - compressed)
+   68579 res/drawable/widget_beacon_red.xml (OK - compressed)
+   68879 res/drawable/widget_sos_background.xml (OK - compressed)
+   69213 res/drawable/widget_sos_button.xml (OK - compressed)
+   69546 res/layout/widget_quick_help.xml (OK - compressed)
+   70300 res/mipmap-anydpi-v21/ic_launcher.xml (OK - compressed)
+   70588 res/xml-v28/quick_help_widget_info.xml (OK - compressed)
+   71007 res/xml-v31/quick_help_widget_info.xml (OK - compressed)
+   71442 res/xml/backup_rules.xml (OK - compressed)
+   71749 res/xml/backup_rules_legacy.xml (OK - compressed)
+   71999 res/xml/quick_help_widget_info.xml (OK - compressed)
+   72389 res/xml/shortcuts.xml (OK - compressed)
+   72860 resources.arsc (OK)
+Verification successful
+
+===== Copy first-build evidence =====
+c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734  /out/evidence/LO_MEHAKIM_SOS_TEST_af6f71cc14e8.apk
+c16610450c9b88d041978e00064a65ebda7a021f2eb3aa30377e6657923176a7  /out/evidence/LO_MEHAKIM_SOS_UNSIGNED_TEST_af6f71cc14e8.aab
+af6f71cc14e8721022f0e1aa442d11b9b4d52223
+
+===== Reproducibility: second clean build =====
+> Task :app:clean
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:javaPreCompileDebug
+> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:mergeDebugShaders
+> Task :app:processDebugManifestForPackage
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeExtDexDebug
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:mergeLibDexDebug
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:generateReleaseResValues
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:mergeReleaseResources
+> Task :app:processReleaseManifest
+> Task :app:processApplicationManifestReleaseForBundle
+> Task :app:checkReleaseAarMetadata
+> Task :app:packageReleaseResources
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:javaPreCompileRelease
+> Task :app:desugarReleaseFileDependencies
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:parseReleaseLocalResources
+> Task :app:mergeExtDexRelease
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:stripReleaseDebugSymbols NO-SOURCE
+> Task :app:writeReleaseAppMetadata
+> Task :app:mergeReleaseArtProfile UP-TO-DATE
+> Task :app:processDebugResources
+> Task :app:collectReleaseDependencies
+
+> Task :app:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:configureReleaseDependencies
+> Task :app:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :app:processReleaseManifestForPackage
+> Task :app:extractProguardFiles
+> Task :app:parseReleaseIntegrityConfig UP-TO-DATE
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:processReleaseResources
+> Task :app:bundleReleaseResources
+
+> Task :app:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderRelease
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:mergeDexRelease
+> Task :app:buildReleasePreBundle
+> Task :app:compileReleaseArtProfile
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:packageReleaseBundle
+> Task :app:signReleaseBundle
+> Task :app:produceReleaseBundleIdeListingFile
+> Task :app:createReleaseBundleListingFileRedirect
+> Task :app:bundleRelease
+
+[Incubating] Problems report is available at: file:///workspace/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2s
+78 actionable tasks: 75 executed, 3 up-to-date
+first_apk_sha256=c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734
+second_apk_sha256=c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734
+first_aab_sha256=c16610450c9b88d041978e00064a65ebda7a021f2eb3aa30377e6657923176a7
+second_aab_sha256=c16610450c9b88d041978e00064a65ebda7a021f2eb3aa30377e6657923176a7
+
+===== PASS =====
+SOS_ANDROID_BUILD_PASS source_sha=af6f71cc14e8721022f0e1aa442d11b9b4d52223

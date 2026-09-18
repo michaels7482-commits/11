@@ -1,0 +1,7 @@
+SOS Android P4 artifact evidence
+provider=HIGGSFIELD_SANDBOX
+source_ref=build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223
+source_sha=af6f71cc14e8721022f0e1aa442d11b9b4d52223
+root_tree=f9876a3bdf54a40a4db5e030995915c23f3bd1ea
+reproducibility=PASS
+independent_remote_retrieval=REQUIRED_NEXT

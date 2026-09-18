@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 3,
+  "result": "PASS",
+  "buildToolsVersion": "36.0.0",
+  "applicationId": "app.lomehakim.sos",
+  "versionCode": 10000,
+  "versionName": "1.0.0",
+  "minSdk": 26,
+  "targetSdk": 36,
+  "requiredPermission": "android.permission.SEND_SMS",
+  "forbiddenSensitivePermissions": "ABSENT",
+  "mergedPermissions": [
+    "android.permission.SEND_SMS"
+  ],
+  "apkNativeSo": 0,
+  "aabNativeSo": 0,
+  "apkSignatureVerified": true,
+  "zipalign16k": "PASS",
+  "apk": {
+    "path": "/workspace/app/build/outputs/apk/debug/app-debug.apk",
+    "sha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "bytes": 82578
+  },
+  "aab": {
+    "path": "/workspace/app/build/outputs/bundle/release/app-release.aab",
+    "sha256": "c16610450c9b88d041978e00064a65ebda7a021f2eb3aa30377e6657923176a7",
+    "bytes": 66693
+  },
+  "aabKind": "UNSIGNED_STRUCTURAL_TEST",
+  "aabSignatureState": "UNSIGNED_VERIFIED",
+  "playUploadReady": false
+}

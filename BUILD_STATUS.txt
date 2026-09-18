@@ -1,0 +1,6 @@
+timestamp_utc=2026-09-18T15:21:43Z
+source_branch=build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223
+source_sha=af6f71cc14e8721022f0e1aa442d11b9b4d52223
+reproducibility_requested=1
+exit_code=0
+result=PASS
