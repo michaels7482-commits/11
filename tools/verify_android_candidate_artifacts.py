@@ -99,7 +99,7 @@ def parse_badging(text: str):
     if version_name != EXPECTED_VERSION_NAME:
         fail(f"versionName mismatch: {version_name} != {EXPECTED_VERSION_NAME}")
 
-    min_sdk = re.search(r"^sdkVersion:'([^']+)'", text, re.M)
+    min_sdk = re.search(r"^(?:sdkVersion|minSdkVersion):'([^']+)'", text, re.M)
     target_sdk = re.search(r"^targetSdkVersion:'([^']+)'", text, re.M)
     if not min_sdk or min_sdk.group(1) != EXPECTED_MIN_SDK:
         fail(f"minSdk mismatch or absent; expected {EXPECTED_MIN_SDK}")
