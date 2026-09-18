@@ -247,3 +247,5 @@ P5/P6 לעולם אינם rebuild.
 - artifact עבר verification;
 - P4/P5/P6 קודמו לפי אותו artifact;
 - או נמצאה פעולה יחידה שבאמת מחייבת owner/physical authorization לאחר מיצוי המסלולים האוטונומיים.
+
+<!-- P4 source-build heartbeat: 2026-09-18T16:27+03; product RC unchanged 82e39d0bb7e064186e1a7609c0374f0527f2305b -->
