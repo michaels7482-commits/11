@@ -78,9 +78,18 @@ def verify_and_collect(capsule_dir: Path) -> Tuple[Dict[str, Any], List[Dict[str
 
     target_sha = str(target.get("sha", ""))
     target_tree = str(target.get("tree", ""))
+    target_ref = str(target.get("ref", ""))
     raw_commit = target.get("rawCommitContent")
     if len(target_sha) != 40 or len(target_tree) != 40 or not isinstance(raw_commit, str):
         die("invalid target SHA/tree/rawCommitContent")
+    if (
+        not target_ref.startswith("build/sos-rc-")
+        or not target_ref.endswith("-" + target_sha)
+        or target_ref.startswith("/")
+        or ".." in target_ref
+        or "\\" in target_ref
+    ):
+        die("invalid/non-canonical frozen target ref: {!r}".format(target_ref))
 
     if git_object_sha("commit", raw_commit.encode("utf-8")) != target_sha:
         die("raw commit bytes do not hash to target SHA")
@@ -183,6 +192,7 @@ def materialize(index: Dict[str, Any], entries: List[Dict[str, Any]], dest: Path
     target = index["target"]
     target_sha = str(target["sha"])
     target_tree = str(target["tree"])
+    target_ref = str(target["ref"])
     raw_commit = str(target["rawCommitContent"]).encode("utf-8")
 
     if dest.exists():
@@ -240,13 +250,23 @@ def materialize(index: Dict[str, Any], entries: List[Dict[str, Any]], dest: Path
     if written_commit != target_sha:
         die("commit mismatch {} != {}".format(written_commit, target_sha))
 
-    run_git(dest, "update-ref", "refs/heads/exact-rc", target_sha)
-    run_git(dest, "symbolic-ref", "HEAD", "refs/heads/exact-rc")
+    # The canonical provider assertion binds frozen P4 to the immutable RC ref
+    # name itself. Reconstruct that exact local ref rather than a helper branch
+    # such as "exact-rc"; otherwise assert_provider_checkout.sh correctly fails
+    # before Gradle even when the source tree bytes are perfect.
+    local_ref = "refs/heads/" + target_ref
+    run_git(dest, "update-ref", local_ref, target_sha)
+    run_git(dest, "symbolic-ref", "HEAD", local_ref)
 
     head = run_git(dest, "rev-parse", "HEAD")
     tree = run_git(dest, "rev-parse", "HEAD^{tree}")
-    if head != target_sha or tree != target_tree:
-        die("HEAD/tree read-back mismatch")
+    actual_ref = run_git(dest, "symbolic-ref", "--quiet", "--short", "HEAD")
+    if head != target_sha or tree != target_tree or actual_ref != target_ref:
+        die(
+            "HEAD/tree/ref read-back mismatch: head={} tree={} ref={}".format(
+                head, tree, actual_ref
+            )
+        )
 
     status = run_git(dest, "status", "--porcelain=v1", "--untracked-files=all")
     if status:
@@ -254,6 +274,7 @@ def materialize(index: Dict[str, Any], entries: List[Dict[str, Any]], dest: Path
 
     print("SOS_CAPSULE_PASS source_sha={}".format(target_sha))
     print("source_tree={}".format(target_tree))
+    print("source_ref={}".format(target_ref))
     print("files={}".format(len(entries)))
     print("source_bytes={}".format(index["sourceBytes"]))
     print("worktree_clean=1")
