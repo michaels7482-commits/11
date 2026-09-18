@@ -1,53 +1,45 @@
 {
   "schemaVersion": 3,
-  "updatedAt": "2026-09-17",
-  "status": "FROZEN_ACCEPTED_P4_OPEN",
-  "promotionAllowed": false,
+  "updatedAt": "2026-09-18",
+  "status": "P4_PASS_P5_OPEN",
+  "promotionAllowed": true,
   "currentRc": {
-    "ref": "build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b",
-    "sha": "82e39d0bb7e064186e1a7609c0374f0527f2305b",
-    "tree": "ab58b089efcca6460391070150795a833f19c793",
+    "ref": "build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "sha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "tree": "f9876a3bdf54a40a4db5e030995915c23f3bd1ea",
     "immutable": true,
     "fullShaBound": true,
-    "t1EvidenceBranch": "evidence/t1-82e39d0bb7e0-PASS-1137212470",
-    "t1LogSha256": "4ca2bbac74d46cc47659aab948f7147201d08ed7c3737119de8e5a744758a109",
-    "t1Result": "PASS",
-    "independentSafetyRedTeam": "PASS"
+    "p4ArtifactBranch": "artifacts/sos-local-p4-af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "p4ArtifactCommit": "99803e00d19d897495d131bacc5b27b080b18c5a",
+    "p4IndependentEvidenceBranch": "evidence/sos-p4-independent-af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "p4IndependentEvidenceCommit": "d263e2632bfba35e48e6716684f77691e43f5d8b",
+    "p4Result": "PASS",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "aabSha256": "c16610450c9b88d041978e00064a65ebda7a021f2eb3aa30377e6657923176a7",
+    "reproducibility": "PASS",
+    "buildToolsVersion": "36.0.0",
+    "zipalign16k": "PASS",
+    "aabSignatureState": "UNSIGNED_VERIFIED",
+    "playUploadReady": false
   },
-  "supersededRejectedRc": {
-    "ref": "build/sos-rc-2026-09-13-81af875",
-    "sha": "81af875c04ef0e4342820c6f9415ee8ec52c1f3b",
-    "classification": "RC_REJECTED_SAFETY_PROVENANCE",
-    "reasons": [
-      "Rejected RC lacks later safety/provenance hardening carried by the accepted 2026-09-17 RC",
-      "It must never be used for new P4 evidence"
-    ]
+  "previousRc": {
+    "ref": "build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b",
+    "sha": "82e39d0bb7e064186e1a7609c0374f0527f2305b",
+    "classification": "SUPERSEDED_BY_P4_VERIFIED_RC"
   },
-  "freezeEligibility": {
-    "freshCandidateIdentity": "PASS",
-    "staticPreflightExecution": "PASS",
-    "releaseGate77": "77/77_PASS",
-    "android16Readiness": "PASS",
-    "independentSafetyRedTeam": "PASS",
-    "refShaTreeVerification": "PASS"
-  },
-  "nextGate": "P4_CANONICAL_BUILD_AND_INDEPENDENT_ARTIFACT_VERIFICATION",
-  "requiredForP4Pass": [
-    "build exact currentRc through ci/android_candidate_build.sh",
-    "same-run reproducibility PASS",
-    "nonempty APK and AAB",
-    "SOURCE_COMMIT exact currentRc SHA",
-    "nonempty build.log and status PASS",
-    "package/version/minSdk/targetSdk/permissions verification",
-    "Build Tools 36.0.0 exact",
-    "APK signature verification",
-    "mandatory 16KB zipalign PASS",
-    "no unexpected native .so",
-    "ARTIFACT_VERIFICATION.json schemaVersion 3",
-    "AAB UNSIGNED_VERIFIED and playUploadReady=false",
-    "APK/AAB SHA-256 bindings",
-    "independent no-rebuild retrieval verification"
+  "nextGate": "P5_EMULATOR_ACCEPTANCE_SAME_EXACT_APK",
+  "requiredForP5Pass": [
+    "use exact P4 APK hash without rebuild substitution",
+    "install and launch through exported LauncherActivity",
+    "create and persist one private test target through real UI",
+    "verify RED selects the exact private target",
+    "permission-denied direct SMS path fails safely to user-mediated fallback",
+    "accessibility/dark/large-font acceptance",
+    "unexpected sensitive permissions absent",
+    "fatal app crash absent",
+    "real SMS sent = 0"
   ],
-  "doNotBuildRejectedRc": true,
-  "doNotTreatInfrastructureFailureAsProductFailure": true
+  "p6ReservedForPhysicalDeviceSimCarrier": true,
+  "doNotTreatInfrastructureFailureAsProductFailure": true,
+  "doNotRebuildForP5": true
 }
