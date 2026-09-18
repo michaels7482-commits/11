@@ -1,26 +1,53 @@
 {
-  "schemaVersion": 1,
-  "updatedAt": "2026-09-15",
-  "status": "REFREEZE_REQUIRED",
+  "schemaVersion": 3,
+  "updatedAt": "2026-09-17",
+  "status": "FROZEN_ACCEPTED_P4_OPEN",
   "promotionAllowed": false,
-  "rejectedRc": {
+  "currentRc": {
+    "ref": "build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b",
+    "sha": "82e39d0bb7e064186e1a7609c0374f0527f2305b",
+    "tree": "ab58b089efcca6460391070150795a833f19c793",
+    "immutable": true,
+    "fullShaBound": true,
+    "t1EvidenceBranch": "evidence/t1-82e39d0bb7e0-PASS-1137212470",
+    "t1LogSha256": "4ca2bbac74d46cc47659aab948f7147201d08ed7c3737119de8e5a744758a109",
+    "t1Result": "PASS",
+    "independentSafetyRedTeam": "PASS"
+  },
+  "supersededRejectedRc": {
     "ref": "build/sos-rc-2026-09-13-81af875",
     "sha": "81af875c04ef0e4342820c6f9415ee8ec52c1f3b",
     "classification": "RC_REJECTED_SAFETY_PROVENANCE",
     "reasons": [
-      "Rejected RC does not contain RecentDispatchGuard.java",
-      "Rejected RC does not contain PhoneTargetCanonicalizer.java",
-      "Current candidate contains required safety mechanisms that must pass static and independent review before refreeze"
+      "Rejected RC lacks later safety/provenance hardening carried by the accepted 2026-09-17 RC",
+      "It must never be used for new P4 evidence"
     ]
   },
-  "nextGate": "CANDIDATE_FREEZE_ELIGIBILITY",
-  "requiredBeforePromotion": [
-    "fresh candidate sync",
-    "python3 tools/preflight_all.py PASS evidence on intended freeze candidate",
-    "independent safety-critical Red Team",
-    "new immutable full-SHA RC ref",
-    "ref-SHA-tree provenance verification",
-    "truth-doc reconciliation and read-back"
+  "freezeEligibility": {
+    "freshCandidateIdentity": "PASS",
+    "staticPreflightExecution": "PASS",
+    "releaseGate77": "77/77_PASS",
+    "android16Readiness": "PASS",
+    "independentSafetyRedTeam": "PASS",
+    "refShaTreeVerification": "PASS"
+  },
+  "nextGate": "P4_CANONICAL_BUILD_AND_INDEPENDENT_ARTIFACT_VERIFICATION",
+  "requiredForP4Pass": [
+    "build exact currentRc through ci/android_candidate_build.sh",
+    "same-run reproducibility PASS",
+    "nonempty APK and AAB",
+    "SOURCE_COMMIT exact currentRc SHA",
+    "nonempty build.log and status PASS",
+    "package/version/minSdk/targetSdk/permissions verification",
+    "Build Tools 36.0.0 exact",
+    "APK signature verification",
+    "mandatory 16KB zipalign PASS",
+    "no unexpected native .so",
+    "ARTIFACT_VERIFICATION.json schemaVersion 3",
+    "AAB UNSIGNED_VERIFIED and playUploadReady=false",
+    "APK/AAB SHA-256 bindings",
+    "independent no-rebuild retrieval verification"
   ],
-  "doNotBuildRejectedRc": true
+  "doNotBuildRejectedRc": true,
+  "doNotTreatInfrastructureFailureAsProductFailure": true
 }

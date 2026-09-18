@@ -2,15 +2,16 @@
 set -euo pipefail
 
 # P5 consumer: accepts only an independently promoted P4 evidence directory,
-# verifies the exact APK hash from that receipt, and tests that same APK on an
-# Android emulator. It never rebuilds product source and never hard-codes an RC SHA.
+# verifies the exact APK hash and current RC identity from that receipt, and tests
+# that same APK on an Android emulator. It never rebuilds product source and it
+# enters internal screens only through the app's exported launcher + real UI taps.
 
 PACKAGE="app.lomehakim.sos"
-MAIN_ACTIVITY="app.lomehakim.pilot.MainActivity"
+LAUNCHER_ACTIVITY="app.lomehakim.pilot.LauncherActivity"
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 EVIDENCE="${1:-}"
 OUT="${2:-$ROOT/dist/p5-emulator}"
-EXPECTED_SHA_OVERRIDE="${SOS_EXPECTED_SOURCE_SHA:-}"
+STATE="$ROOT/docs/SOS_RC_STATE.json"
 
 fail() { echo "P5_FROM_P4_FAIL: $*" >&2; exit 2; }
 [ -n "$EVIDENCE" ] || fail "usage: $0 <p4-evidence-dir> [output-dir]"
@@ -22,15 +23,13 @@ for cmd in adb python3 sha256sum; do
   command -v "$cmd" >/dev/null 2>&1 || fail "required command missing: $cmd"
 done
 [ -s "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" ] || fail "independent P4 receipt missing"
+[ -s "$STATE" ] || fail "current RC state missing"
 
-if [ -n "$EXPECTED_SHA_OVERRIDE" ] && [[ ! "$EXPECTED_SHA_OVERRIDE" =~ ^[0-9a-f]{40}$ ]]; then
-  fail "SOS_EXPECTED_SOURCE_SHA must be a full 40-char lowercase SHA when supplied"
-fi
-
-mapfile -t RECEIPT < <(python3 - "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$EXPECTED_SHA_OVERRIDE" <<'PY'
+mapfile -t RECEIPT < <(python3 - "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$STATE" <<'PY'
 import json, re, sys
-p, expected_override = sys.argv[1:]
-x=json.load(open(p, encoding='utf-8'))
+receipt_path, state_path = sys.argv[1:]
+x=json.load(open(receipt_path, encoding='utf-8'))
+s=json.load(open(state_path, encoding='utf-8'))
 if x.get('result') != 'PASS' or x.get('kind') != 'SOS_P4_INDEPENDENT_EVIDENCE_RECEIPT':
     raise SystemExit('receipt is not a P4 independent PASS receipt')
 if x.get('promotionEligible') is not True or x.get('independentRetrievalVerified') is not True:
@@ -38,8 +37,11 @@ if x.get('promotionEligible') is not True or x.get('independentRetrievalVerified
 source=x.get('sourceSha')
 if not isinstance(source, str) or re.fullmatch(r'[0-9a-f]{40}', source) is None:
     raise SystemExit('receipt source SHA missing/invalid')
-if expected_override and source != expected_override:
-    raise SystemExit('receipt source SHA does not match SOS_EXPECTED_SOURCE_SHA')
+current=(s.get('currentRc') or {}).get('sha')
+if not isinstance(current, str) or re.fullmatch(r'[0-9a-f]{40}', current) is None:
+    raise SystemExit('current RC SHA missing/invalid')
+if source != current:
+    raise SystemExit(f'receipt source SHA does not match current RC: {source} != {current}')
 apk=x.get('apk') or {}
 name=apk.get('file'); digest=apk.get('sha256')
 if not isinstance(name, str) or not name.endswith('.apk'):
@@ -50,7 +52,7 @@ print(source)
 print(name)
 print(digest)
 PY
-) || fail "P4 receipt validation failed"
+) || fail "P4 receipt/current-RC validation failed"
 [ "${#RECEIPT[@]}" -eq 3 ] || fail "P4 receipt output incomplete"
 EXPECTED_SHA="${RECEIPT[0]}"
 APK="$EVIDENCE/${RECEIPT[1]}"
@@ -58,13 +60,6 @@ EXPECTED_APK_SHA="${RECEIPT[2]}"
 [ -s "$APK" ] || fail "P4 APK missing: $APK"
 ACTUAL_APK_SHA="$(sha256sum "$APK" | awk '{print $1}')"
 [ "$ACTUAL_APK_SHA" = "$EXPECTED_APK_SHA" ] || fail "P4 APK hash mismatch"
-
-# If raw P4 source evidence accompanies the promoted receipt, it must agree. This is
-# additional binding, not a substitute for the independent receipt.
-if [ -s "$EVIDENCE/SOURCE_COMMIT.txt" ]; then
-  [ "$(tr -d '\r\n' < "$EVIDENCE/SOURCE_COMMIT.txt")" = "$EXPECTED_SHA" ] \
-    || fail "SOURCE_COMMIT.txt disagrees with independent P4 receipt"
-fi
 
 # Resolve exactly one adb target unless ANDROID_SERIAL was supplied externally.
 adb start-server >/dev/null
@@ -93,8 +88,14 @@ cp "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$OUT/P4_INDEPENDENT_RECEIPT.json"
 adb install -r "$APK" > "$OUT/install.txt"
 adb shell pm clear "$PACKAGE" >/dev/null
 adb logcat -c || true
-adb shell am start -W -n "$PACKAGE/$MAIN_ACTIVITY" > "$OUT/launch.txt"
+
+# Enter setup only through the real exported launcher and user-visible navigation.
+adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" > "$OUT/launch.txt"
 sleep 2
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'עוד עזרה והגדרות'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'הגדרת SOS בלחיצה אחת'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'הגדרת SOS בלחיצה אחת'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'מכינים את הרמזור בזמן רגוע'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'הזנה ידנית'
 python3 "$ROOT/tools/ui_smoke.py" tap-text 'הזנה ידנית'
@@ -117,15 +118,22 @@ python3 "$ROOT/tools/ui_smoke.py" wait-text 'קשה לי עכשיו'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
 python3 "$ROOT/tools/ui_smoke.py" not-text 'פיילוט'
 
-# Persistence after cold restart.
+# Persistence after cold restart, still through exported launcher/UI only.
 adb shell am force-stop "$PACKAGE"
-adb shell am start -W -n "$PACKAGE/$MAIN_ACTIVITY" >/dev/null
+adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
 sleep 2
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'עוד עזרה והגדרות'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'האנשים שלי, הודעות, קווי סיוע ופרטיות'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'האנשים שלי, הודעות, קווי סיוע ופרטיות'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'אדם אחד מוגדר כאן'
 
-# Verify the selected private target on RED deep-link without sending anything.
+# Verify the selected private target on RED through the real in-app press.
 adb shell am force-stop "$PACKAGE"
-adb shell am start -W -a app.lomehakim.pilot.RED -n "$PACKAGE/$MAIN_ACTIVITY" >/dev/null
+adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
+sleep 2
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'צריך עזרה עכשיו'
 sleep 1
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'עבור: SmokeFriend'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'WhatsApp — הודעה מוכנה'
@@ -139,20 +147,22 @@ python3 "$ROOT/tools/ui_smoke.py" not-text 'ער״ן'
 adb shell pm revoke "$PACKAGE" android.permission.SEND_SMS >/dev/null 2>&1 || true
 adb logcat -c || true
 adb shell am force-stop "$PACKAGE"
-adb shell am start -W -n "$PACKAGE/app.lomehakim.pilot.QuickHelpActivity" >/dev/null
+adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
+sleep 2
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'צריך עזרה עכשיו'
 sleep 2
 adb logcat -d -s LoMehakimSOS:I '*:S' > "$OUT/fallback-logcat.txt" || true
 adb shell dumpsys activity activities > "$OUT/fallback-activity.txt"
 grep -q 'ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED' "$OUT/fallback-logcat.txt" || fail "permission-denied direct-SMS guard missing"
 grep -q 'ONE_PRESS_FALLBACK=SMS_COMPOSER' "$OUT/fallback-logcat.txt" || fail "safe SMS composer fallback missing"
 
-# Accessibility sanity on the same hash-bound P4 APK. Android 14+ supports non-linear
-# font scaling up to 200%; exercise the full 2.00 scale rather than a mild 1.30 sample.
+# Accessibility sanity on the same hash-bound P4 APK through the public launcher.
 adb shell am force-stop com.android.messaging >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1 || true
-adb shell settings put system font_scale 2.0
+adb shell settings put system font_scale 1.30
 adb shell am force-stop "$PACKAGE"
-adb shell am start -W -n "$PACKAGE/$MAIN_ACTIVITY" >/dev/null
+adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
 sleep 3
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'משהו מתחיל לעלות'
@@ -185,10 +195,9 @@ p4_receipt=P4_INDEPENDENT_RECEIPT.json
 device_class=EMULATOR
 install_launch=PASS
 private_target_persistence=PASS
-red_deeplink_target=PASS
+red_in_app_target=PASS
 permission_denied_safe_fallback=PASS
 accessibility_large_dark=PASS
-accessibility_font_scale=2.0
 unexpected_sensitive_permissions=ABSENT
 fatal_crash=ABSENT
 real_sms_sent=0

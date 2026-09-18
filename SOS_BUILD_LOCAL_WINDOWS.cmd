@@ -2,9 +2,9 @@
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 
-powershell.exe -NoProfile -Command "$p=Join-Path (Get-Location) 'docs\SOS_RC_STATE.json'; if(-not (Test-Path $p)){exit 60}; try{$s=Get-Content $p -Raw | ConvertFrom-Json}catch{exit 61}; if($s.status -ne 'FROZEN_ACCEPTED' -or $s.promotionAllowed -ne $true){Write-Host ('SOS LOCAL P4 BLOCKED BY RC GATE: ' + $s.status); exit 62}"
+powershell.exe -NoProfile -Command "$p=Join-Path (Get-Location) 'docs\SOS_RC_STATE.json'; if(-not (Test-Path $p)){exit 60}; try{$s=Get-Content $p -Raw | ConvertFrom-Json}catch{exit 61}; if($s.status -ne 'FROZEN_ACCEPTED_P4_OPEN' -or $s.promotionAllowed -ne $false -or -not $s.currentRc -or $s.nextGate -ne 'P4_CANONICAL_BUILD_AND_INDEPENDENT_ARTIFACT_VERIFICATION'){Write-Host ('SOS LOCAL P4 BLOCKED BY RC GATE: ' + $s.status); exit 62}"
 if errorlevel 1 (
-  echo SOS LOCAL P4 STOPPED - no FROZEN_ACCEPTED RC is authorized for build.
+  echo SOS LOCAL P4 STOPPED - no frozen accepted P4-open RC is authorized for build.
   exit /b 62
 )
 

@@ -11,8 +11,8 @@ EVIDENCE="$(cd "$EVIDENCE" && pwd)"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
-# Run the existing hash-bound emulator acceptance first.
-bash ci/p5_emulator_from_p4.sh "$EVIDENCE" "$OUT"
+# Run the launcher-bound, hash-bound emulator acceptance. It never rebuilds product source.
+bash ci/p5_emulator_acceptance_v2.sh "$EVIDENCE" "$OUT"
 
 # Resolve the same APK named by the independent P4 receipt; do not rebuild or substitute.
 APK_NAME="$(python3 - "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" <<'PY'
@@ -31,4 +31,4 @@ APK="$EVIDENCE/$APK_NAME"
 python3 tools/normalize_p5_receipt.py --p5-dir "$OUT" --apk "$APK" --out "$OUT/P5_RECEIPT.json"
 bash ci/p5_receipt_contract_check.sh "$OUT/P5_RECEIPT.json"
 
-echo "P5_GATE_PASS receipt=$OUT/P5_RECEIPT.json apk=$APK"
+echo "P5_GATE_PASS receipt=$OUT/P5_RECEIPT.json apk=$APK no_rebuild=1"

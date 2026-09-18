@@ -1,6 +1,17 @@
 # SOS — סדר ביצוע קנוני עד Android APK/AAB מאומתים
 
-עודכן: 15.09.2026
+עודכן: 17.09.2026
+
+## CURRENT ACCEPTED RC — P4 BUILD OPEN
+
+- BUILD TARGET קפוא: `build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b`
+- exact SHA: `82e39d0bb7e064186e1a7609c0374f0527f2305b`
+- exact tree: `ab58b089efcca6460391070150795a833f19c793`
+- T1 exact execution: **PASS**, evidence `evidence/t1-82e39d0bb7e0-PASS-1137212470`, 77/77 + canonical `PREFLIGHT PASS`, clean worktree, exact post-run SHA/tree.
+- independent combined Red Team: **PASS**. The release-changing SMS guarded-retry/durable-outcome gap was fixed before this RC and locked by regression gate.
+- REFREEZE: **COMPLETE**. This RC is immutable; P4 build must use this exact ref/SHA and must not rebuild from another source identity.
+- P4: **OPEN — BUILD/ARTIFACT EVIDENCE REQUIRED**. No APK/AAB PASS is claimed until the canonical build and independent retrieval verification pass.
+- `docs/SOS_RELEASE_TRUTH_HE.md` חייב להצביע לאותו RC בדיוק.
 
 המטרה: להגיע מהר ככל האפשר ל-APK/AAB מקצועיים ומאומתים, בלי להקריב בטיחות, פרטיות, נגישות או provenance. היסטוריית החלטות נשמרת ב-Git; המסמך הזה מתאר רק את סדר העבודה החי.
 
@@ -82,14 +93,15 @@ PASS דורש exact same SHA + same-run reproducibility + APK + AAB + lint + bui
 
 ### מצב עכשיו
 
-- אין עדיין APK/AAB מאומתים ל-RC הקנוני `81af875c04ef0e4342820c6f9415ee8ec52c1f3b`; P4 נשאר OPEN.
+- אין עדיין APK/AAB מאומתים ל-RC הקנוני `82e39d0bb7e064186e1a7609c0374f0527f2305b`; P4 נשאר OPEN.
+- RC קודם `81af875c04ef0e4342820c6f9415ee8ec52c1f3b` וכל RC/ארטיפקט שקדם ל-RC הנוכחי הם historical בלבד ואינם רשאים לקדם P4 של `82e39d0...`.
 - כל runs/artifacts שנקשרו ל-`2f7488a...` הם היסטוריים/דיאגנוסטיים בלבד ואסור להשתמש בהם לקידום P4 של ה-RC הנוכחי.
 - Railway Free/Trial repoless נבדק בפועל ב-15.09.2026 על snapshot ישן לצורך capability בלבד: source transport + verifier עברו, אך build נפל בזמן `AAPT2/processDebugResources`; limit שנמדד היה ~1.0GB ו-peak ~0.965GB. הסיווג הקנוני הוא `REJECTED_RESOURCE_1GB / INFRASTRUCTURE`, לא code failure. אין retry נוסף שם אלא אם resource limit משתנה מהותית.
 - GitHub-hosted runs שנעצרו לפני runner/steps/logs (`runner_id=0`, `steps=[]`) מסווגים Infrastructure/Quota בלבד, לא code failure.
 - self-hosted Windows controller fresh-resolves את ה-RC, מפעיל `tools/local_p4_windows.ps1` ואת `ci/android_candidate_build.sh`, ודורש artifact immutable עם PASS/reproducibility/schema 3/build log. `runner_id=null` + `steps=[]` פירושו runner offline/unallocated, לא code failure.
 - `runs-on` של ה-controller נשאר `[self-hosted, Windows, X64]`; custom label אינו תנאי לקבלת העבודה.
 - אין לבצע retry עיוור של queued path ואין לשנות workflow שוב בלי execution evidence חדש.
-- `ci/codespaces_resume_exact_rc.sh` קורא את שני מסמכי האמת בזמן ריצה ולכן לאחר הסנכרון חייב לפתור `81af875...`; PASS/FAIL branches ישנים של SHA אחר אינם authority.
+- `ci/codespaces_resume_exact_rc.sh` קורא את שני מסמכי האמת בזמן ריצה ולכן חייב לפתור `82e39d0bb7e064186e1a7609c0374f0527f2305b`; PASS/FAIL branches ישנים של SHA אחר אינם authority.
 
 ### Value Gate לפני כל זרוע חדשה
 

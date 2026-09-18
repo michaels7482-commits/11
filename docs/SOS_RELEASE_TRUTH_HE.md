@@ -1,6 +1,16 @@
 # SOS — מקור אמת לשחרור
 
-עודכן: 15.09.2026
+עודכן: 17.09.2026
+
+## CURRENT ACCEPTED RC — P4 BUILD OPEN
+
+- BUILD TARGET הקפוא הנוכחי: `build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b`
+- exact SHA: `82e39d0bb7e064186e1a7609c0374f0527f2305b`
+- exact tree: `ab58b089efcca6460391070150795a833f19c793`
+- T1 exact execution: **PASS** — `evidence/t1-82e39d0bb7e0-PASS-1137212470`, canonical preflight PASS, 77/77, clean post-run worktree and exact SHA/tree identity.
+- independent combined Red Team: **PASS**. A release-changing confirmed-failure retry/durable-outcome gap was found and fixed before freeze; regression gate now enforces same-boot monotonic guarded explicit retry only.
+- REFREEZE: **COMPLETE**. RC is immutable and must not move.
+- P4: **OPEN** until real APK+AAB, same-run reproducibility and independent artifact verification pass on this exact SHA.
 
 מסמך זה הוא מקור האמת התפעולי החי לפרויקט „לא מחכים לקצה”. היסטוריית ההחלטות המלאה נשמרת ב-Git; קוד וראיות Build קודמות תמיד לניסוח במסמך.
 
@@ -15,11 +25,12 @@
 - שינוי controller חיצוני שמבצע fresh resolution ובונה את ה-RC ב-worktree מבודד אינו נכנס ל-bytes של המוצר ואינו מזיז את ה-RC.
 - artifact תקף רק אם `SOURCE_COMMIT.txt` והראיות קושרים בדיוק ל-SHA הקפוא שנבנה בפועל.
 - לפני כל עבודה יש למשוך HEAD/refs טריים; אין להסתמך על SHA ישן מהשיחה.
-- `2f7488a33ceea6a96c7137765b267ee82b5de3b7` וכל source ZIP / artifacts / Railway runs שנקשרו אליו הם **SUPERSEDED / DIAGNOSTIC HISTORY ONLY**. הם אינם ראיות שחרור של ה-RC הנוכחי ולעולם אינם יכולים לקדם P4 של `81af875...`.
+- `2f7488a33ceea6a96c7137765b267ee82b5de3b7` וכל source ZIP / artifacts / Railway runs שנקשרו אליו הם **SUPERSEDED / DIAGNOSTIC HISTORY ONLY**. הם אינם ראיות שחרור של ה-RC הנוכחי ולעולם אינם יכולים לקדם P4 של `82e39d0...`.
 
 ### היסטוריית RC ולקחים שנשמרים
 
-- `81af875...` הוא ה-RC הקנוני הנוכחי; הוא כולל בידוד של support contact שלא אומת מתוך PWA runtime. אין להחזיר contact לא-מאומת למסלול runtime בלי מקור רשמי מתאים.
+- `82e39d0...` הוא ה-RC הקנוני הנוכחי אחרי T1 PASS מלא ו-Red Team PASS. הוא כולל durable SENT/FAILED outcome recovery, explicit guarded retry proof, failover/config hardening, WidgetSetup exported-wrapper validation ו-static non-flashing beacon contract.
+- `81af875...` הוא RC קודם ומעתה historical בלבד; אין להשתמש בו לקידום P4 הנוכחי.
 - `2f7488a...` הוא RC קודם ומעתה נשמר להיסטוריה/אבחון בלבד.
 - `fc8f1018...` הוחלף לאחר Red-Team של false-success UI + gate drift: המסלול האוטומטי יכול היה להתייחס לפתיחת `wa.me` בדפדפן כאילו WhatsApp עצמו פתוח, ובמקביל gate ישן עדיין דרש מ-`SmsSentReceiver` לנקות duplicate guard למרות שה-runtime הבטוח כבר אוסר זאת. רק WhatsApp/Business מותקנים נספרים כהצלחת handoff אוטומטי; browser/handler נשאר fallback user-mediated בלבד; הודעת הצלחת SMS מציינת WhatsApp רק אם הוא באמת נפתח; וה-gate דורש `GUARD_RETAINED=1` ואוסר `RecentDispatchGuard.clear` במקלט הרקע.
 - `1fafe8b1...` הוחלף לאחר Red-Team של duplicate guard אחרי reboot. הקוד עבר ל-`elapsedRealtime + BOOT_COUNT` כדי לא להיות תלוי בשעון הקיר, וה-grace לאחר reboot הוגבל לחלון הכפילות הרגיל, 45 שניות.
@@ -32,7 +43,7 @@
 
 - 🔴 מתוך Home וה-home-screen widget → `QuickHelpActivity`.
 - static shortcut אינו מפעיל SOS ישירות; הוא פותח Launcher/Home אינרטי.
-- `HomeActivity`, `QuickHelpActivity`, `MainActivity` ו-`SmsSentReceiver` הם internal (`exported=false`), למעט boundary ה-Launcher המוגבל.
+- `HomeActivity`, `QuickHelpActivity`, `MainActivity` ו-`SmsSentReceiver` הם internal (`exported=false`), למעט boundary ה-Launcher המוגבל ו-`WidgetSetupActivity` exported צר שמאמת `ACTION_APPWIDGET_CONFIGURE` + widget ID ששייך ל-provider לפני delegation למסך setup הלא-exported.
 - יעד RED הוא אדם פרטי מדויק שנבחר מראש בזמן רגוע. גופים רשמיים נשארים באזור נפרד ולעולם אינם target substitution.
 - יעד חירום חייב להיות canonicalizable לפני persistence/dispatch.
 - מספר ישראלי מקומי מוכר (`0...`) מומר ל-`+972...`; international חייב `+country...` או `00country...`.
@@ -45,7 +56,7 @@
 
 ### Duplicate guard / callback
 
-- מצב guard חדש שומר רק שני עוגנים טכניים לא-רגישים: `SystemClock.elapsedRealtime()` ו-`Settings.Global.BOOT_COUNT`; אין מספר/שם/הודעה ואין wall-clock חדש.
+- מצב guard שומר רק שני עוגנים טכניים לא-רגישים: `SystemClock.elapsedRealtime()` ו-`Settings.Global.BOOT_COUNT`; אין מספר/שם/הודעה ואין wall-clock חדש.
 - חלון הכפילות הרגיל הוא 45 שניות. אחרי reboot מוכח, grace שמרני הוא אותו חלון 45 שניות; לאחריו clear חייב להישמר סינכרונית או שנשארים guarded.
 - guard נשמר סינכרונית לפני direct SMS; כשל persistence מבטל direct SMS ומשאיר רק fallbacks user-mediated.
 - same-boot expiry מבוסס על monotonic time בלבד; שינוי שעה ידני/רשת אינו מקצר או מאריך את החלון.
@@ -53,7 +64,7 @@
 - uncertain timeout לעולם אינו משחרר direct retry אוטומטי.
 - explicit resend הוא פעולה מודעת ועובר שוב במסלול שחייב לשמור fresh guard לפני direct SMS.
 - `SmsSentReceiver` process-resilient אינו מנקה guard בשום result ואינו שולח/מנסה SMS. הוא מעביר רק opaque dispatch id + result בתוך package.
-- Activity חיה רשאית לנקות guard רק לאחר relay של failure מאומת ששייך ל-dispatch שהיא מחזיקה.
+- durable outcome journal שומר `PENDING/SENT/FAILED` ללא מידע אישי. `PENDING/SENT` אינם נדרסים; `FAILED` יכול להתחלף רק לאחר הוכחה של fresh same-boot monotonic duplicate guard שנרשם אחרי תחילת ה-dispatch הישן ובתוך חלון 45 שניות. ambiguity → fail-closed.
 
 ## 3. פרטיות / אחסון / הרשאות
 
@@ -67,24 +78,7 @@
 
 שער סטטי קנוני: `python3 tools/preflight_all.py`.
 
-הוא חייב לכלול, בין היתר:
-- generated/source cleanliness;
-- entrypoint/exported security;
-- SecureStore fail-closed + transactional feedback;
-- one-press exact target;
-- installed-WhatsApp-only automatic success truth + browser fallback user-mediated;
-- phone canonicalization + RED canonical snapshots + trunk-prefix fail-closed;
-- duplicate guard monotonic/boot-aware + reboot grace bounded to the normal duplicate window;
-- background SMS receiver guard-retention + no retry/send + no guard clear;
-- provider/signing isolation;
-- frozen full-SHA RC binding;
-- reproducible provider contracts;
-- Codespaces publication completeness/consistency;
-- exact Build Tools 36.0.0 + mandatory 16KB zipalign;
-- unsigned candidate AAB byte-level proof;
-- Android 16 / Play readiness.
-
-אין PASS על סמך static gates בלבד; P4 דורש execution evidence על אותו SHA.
+T1 PASS מאומת ל-RC הנוכחי על exact SHA/tree, 77/77 + כל static product/release gates, clean tree ו-idempotent config apply. Static PASS לבדו עדיין אינו P4 PASS.
 
 ## 5. P4 — Build truth
 
@@ -107,12 +101,12 @@ PASS דורש באותה ריצה ובאותו SHA:
 
 ### מצב execution כרגע
 
-- אין עדיין APK/AAB מאומתים ל-`81af875c04ef0e4342820c6f9415ee8ec52c1f3b`, ולכן אסור להכריז P4 PASS.
-- כל execution evidence שקשור ל-`2f7488a...` הוא historical/diagnostic בלבד.
-- Railway repoless Free/Trial נבדק בפועל לצורך capability בלבד: transport + source verifier עברו, אבל Android build נפל סביב AAPT2/processDebugResources. service limit שנמדד ~1.0GB ו-peak ~0.965GB; הסיווג הוא `REJECTED_RESOURCE_1GB / INFRASTRUCTURE`, לא code failure. stale source variables נוקו ואין לבצע retry שם אלא אם resource limit משתנה.
-- GitHub-hosted על RC קודם הסתיים בעבר לפני הקצאת runner (`steps=[]`, `runner_id=0`, ללא artifact). סיווג: Infrastructure/Quota בלבד, לא code failure. אין להסיק ממנו דבר על `81af875...`.
-- self-hosted Windows controller בנוי כ-controller בלבד: הוא fresh-resolves את שני מסמכי האמת, בונה את ה-full-SHA RC הנוכחי ב-worktree מבודד דרך `tools/local_p4_windows.ps1` → `ci/android_candidate_build.sh`, מאמת PASS/reproducibility/schema 3 ומעלה artifact immutable רק אם runner באמת מבצע את העבודה.
-- `ci/codespaces_resume_exact_rc.sh` פותר RC בזמן ריצה משני מסמכי האמת ומפסיק fail-closed אם הם אינם זהים. לאחר הסנכרון הנוכחי יעדו חייב להיות `81af875...`.
+- אין עדיין APK/AAB מאומתים ל-`82e39d0bb7e064186e1a7609c0374f0527f2305b`, ולכן P4 נשאר OPEN.
+- RC/Artifact של SHA אחר הוא historical/diagnostic בלבד ואסור להשתמש בו לקידום P4 של ה-RC הנוכחי.
+- Railway repoless = REJECT until resource limit materially changes.
+- GitHub-hosted infra-only runs (`steps=[]`, `runner_id=0`) אינם code evidence.
+- self-hosted Windows controller fresh-resolves את שני מסמכי האמת, בונה את ה-full-SHA RC הנוכחי ב-worktree מבודד דרך `tools/local_p4_windows.ps1` → `ci/android_candidate_build.sh`, מאמת PASS/reproducibility/schema 3 ומעלה artifact immutable רק אם runner באמת מבצע את העבודה.
+- `ci/codespaces_resume_exact_rc.sh` פותר RC בזמן ריצה משני מסמכי האמת ומפסיק fail-closed אם הם אינם זהים. יעדו כעת חייב להיות `82e39d0...`.
 - אין retry עיוור של queued/infra-only path ואין לשנות runtime כדי להסתיר כשל תשתיתי.
 
 ### מסלולי P4 מאושרים וסדר חי
@@ -131,7 +125,6 @@ PASS דורש באותה ריצה ובאותו SHA:
 Additional decisions:
 - Local Windows P4: exact remote RC, detached exact-SHA worktree, Java 17, SDK 36 + Build Tools 36.0.0, Gradle 8.13, signing isolation וה-build הקנוני בלבד.
 - GitHub self-hosted Windows הוא controller בלבד לאותו Local P4: candidate משמש להפעלה, אך ה-build עצמו מתבצע רק מה-RC הקפוא; artifact upload נעול ל-action SHA מלא, `if-no-files-found=error` ו-`overwrite=false`.
-- Railway repoless = REJECT until resource limit materially changes.
 - Floot ARM64 / `tools/arm64_cloud_build.sh` = diagnostic only / NOT P4.
 - Semaphore = DEFER תחת NO-PAYG; אין execute עד strictly-free hard billing block.
 - אין כרטיס אשראי, אין repo ציבורי ואין החלשת gates כדי להשיג build.

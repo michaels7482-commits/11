@@ -51,6 +51,10 @@ def main() -> None:
     if kv.get('real_sms_sent') != '0':
         raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: P5 must not claim real SMS send')
 
+    source_sha = kv.get('source_sha', '')
+    if re.fullmatch(r'[0-9a-f]{40}', source_sha) is None:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: invalid/missing source_sha')
+
     expected = kv.get('apk_sha256', '')
     actual = sha256(apk)
     if re.fullmatch(r'[0-9a-f]{64}', expected) is None:
@@ -61,7 +65,7 @@ def main() -> None:
     required_pass = [
         'install_launch',
         'private_target_persistence',
-        'red_deeplink_target',
+        'red_in_app_target',
         'permission_denied_safe_fallback',
         'accessibility_large_dark',
     ]
@@ -74,8 +78,21 @@ def main() -> None:
         raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: fatal crash not ABSENT')
 
     p4_receipt = p5_dir / kv.get('p4_receipt', 'P4_INDEPENDENT_RECEIPT.json')
-    if not p4_receipt.is_file():
-        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: copied P4 receipt missing')
+    if not p4_receipt.is_file() or p4_receipt.stat().st_size == 0:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: copied P4 receipt missing/empty')
+    try:
+        p4 = json.loads(p4_receipt.read_text(encoding='utf-8'))
+    except Exception as exc:
+        raise SystemExit(f'P5_RECEIPT_NORMALIZE_FAIL: invalid P4 receipt: {exc}') from exc
+    if p4.get('result') != 'PASS' or p4.get('kind') != 'SOS_P4_INDEPENDENT_EVIDENCE_RECEIPT':
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: copied P4 receipt is not independent PASS')
+    if p4.get('promotionEligible') is not True or p4.get('independentRetrievalVerified') is not True:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: copied P4 receipt is not promotion eligible')
+    if p4.get('sourceSha') != source_sha:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: P5 source_sha != P4 sourceSha')
+    p4_apk = p4.get('apk') or {}
+    if p4_apk.get('sha256') != actual:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: APK bytes do not match independent P4 receipt')
     p4_sha = sha256(p4_receipt)
 
     receipt = {
@@ -83,7 +100,7 @@ def main() -> None:
         'kind': 'SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT',
         'result': 'PASS',
         'p5Pass': True,
-        'sourceSha': kv.get('source_sha'),
+        'sourceSha': source_sha,
         'apkFile': apk.name,
         'apkSha256': actual,
         'p4ReceiptFile': p4_receipt.name,
@@ -92,7 +109,7 @@ def main() -> None:
         'checks': {
             'installLaunch': 'PASS',
             'privateTargetPersistence': 'PASS',
-            'redDeeplinkTarget': 'PASS',
+            'redInAppTarget': 'PASS',
             'permissionDeniedSafeFallback': 'PASS',
             'accessibilityLargeDark': 'PASS',
             'unexpectedSensitivePermissions': 'ABSENT',
@@ -105,7 +122,7 @@ def main() -> None:
 
     out = Path(args.out).resolve() if args.out else p5_dir / 'P5_RECEIPT.json'
     out.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(f'P5_RECEIPT_NORMALIZE_PASS out={out} apk_sha256={actual}')
+    print(f'P5_RECEIPT_NORMALIZE_PASS source_sha={source_sha} out={out} apk_sha256={actual}')
 
 
 if __name__ == '__main__':

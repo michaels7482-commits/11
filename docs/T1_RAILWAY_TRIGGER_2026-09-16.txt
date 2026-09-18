@@ -1,0 +1,8 @@
+Controller-only trigger for Railway static T1 execution.
+
+Authoritative freeze candidate remains pinned independently at:
+freeze-candidate/sos-2026-09-16-e5535c8fed8984402e19840c96571495946f0332
+SHA e5535c8fed8984402e19840c96571495946f0332
+TREE 0403490192c27a1f6b2a5edd6d0573180b13cdc4
+
+This file is not product/runtime input and must never be used as promotion evidence. Railway T1 must checkout the exact SHA above before executing python3 tools/preflight_all.py.

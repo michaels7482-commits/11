@@ -16,17 +16,19 @@ TRUTH_B="$ROOT/docs/SOS_RELEASE_TRUTH_HE.md"
 [ -s "$TRUTH_B" ] || { echo "CODESPACES_RESUME_FAIL: missing $TRUTH_B" >&2; exit 5; }
 
 readarray -t STATE_DATA < <(python3 - "$STATE" <<'PY'
-import json, sys
+import json, re, sys
 s=json.load(open(sys.argv[1], encoding='utf-8'))
-if s.get('status') != 'FROZEN_ACCEPTED' or s.get('promotionAllowed') is not True:
+if s.get('schemaVersion') != 3 or s.get('status') != 'FROZEN_ACCEPTED_P4_OPEN' or s.get('promotionAllowed') is not False:
     print('BLOCKED')
     print(s.get('status','UNKNOWN'))
     raise SystemExit(0)
-a=s.get('acceptedRc') or {}
+a=s.get('currentRc') or {}
 ref=a.get('ref','')
 sha=a.get('sha','')
-if not ref or len(sha) != 40 or not ref.endswith(sha):
+if not re.fullmatch(r'build/sos-rc-[0-9-]+-[0-9a-f]{40}', ref) or not re.fullmatch(r'[0-9a-f]{40}', sha) or not ref.endswith(sha):
     raise SystemExit(2)
+if a.get('immutable') is not True or a.get('fullShaBound') is not True or a.get('t1Result') != 'PASS' or a.get('independentSafetyRedTeam') != 'PASS':
+    raise SystemExit(3)
 print('READY')
 print(ref)
 print(sha)
@@ -34,7 +36,7 @@ PY
 )
 [ "${#STATE_DATA[@]}" -ge 2 ] || { echo "CODESPACES_RESUME_FAIL: RC state resolution failed" >&2; exit 6; }
 if [ "${STATE_DATA[0]}" != "READY" ]; then
-  echo "CODESPACES_RESUME_BLOCKED_BY_RC_GATE: ${STATE_DATA[1]} — no FROZEN_ACCEPTED RC may be built" >&2
+  echo "CODESPACES_RESUME_BLOCKED_BY_RC_GATE: ${STATE_DATA[1]} — no frozen P4-open RC may be built" >&2
   exit 6
 fi
 STATE_REF="${STATE_DATA[1]}"
@@ -87,5 +89,5 @@ if ! mkdir "$LOCK" 2>/dev/null; then
 fi
 trap 'rmdir "$LOCK" >/dev/null 2>&1 || true' EXIT
 
-echo "CODESPACES_RESUME_EXECUTE: FROZEN_ACCEPTED exact RC; starting bootstrap for $RC_REF / $RC_SHA"
+echo "CODESPACES_RESUME_EXECUTE: frozen P4-open exact RC; starting bootstrap for $RC_REF / $RC_SHA"
 exec bash "$ROOT/ci/codespaces_exact_rc_bootstrap.sh"
