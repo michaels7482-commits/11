@@ -1,0 +1,843 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Floot exact-RC reconstruction delta manifest",
+  "baseline": {
+    "sha": "2f7488a33ceea6a96c7137765b267ee82b5de3b7",
+    "tree": null
+  },
+  "target": {
+    "sha": "82e39d0bb7e064186e1a7609c0374f0527f2305b",
+    "tree": "ab58b089efcca6460391070150795a833f19c793",
+    "ref": "build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b"
+  },
+  "changedFileCount": 118,
+  "invariant": "Apply this entire delta to an exact baseline checkout, preserving deletes/adds/modifications and modes, then verify git tree equals target.tree before canonical P4. A partial subset may be build-relevant but is not exact-tree evidence.",
+  "entries": [
+    {
+      "path": ".buildkite/pipeline.yml",
+      "action": "modified",
+      "blob_sha": "72925075d61b6fa8e4201de6e7bb50259ef973c0",
+      "mode": "100644",
+      "size": 830
+    },
+    {
+      "path": ".circleci/config.yml",
+      "action": "modified",
+      "blob_sha": "9d8a1fac1d2d300f9a70613d75daf2a823019ddd",
+      "mode": "100644",
+      "size": 1628
+    },
+    {
+      "path": ".devcontainer/devcontainer.json",
+      "action": "modified",
+      "blob_sha": "bd371c7427f5d0b150457a8fca9134102a7d966f",
+      "mode": "100644",
+      "size": 532
+    },
+    {
+      "path": ".github/workflows/build-apk.yml",
+      "action": "modified",
+      "blob_sha": "3d1696c93eec7fff56436f2414e99a411c847ece",
+      "mode": "100644",
+      "size": 7037
+    },
+    {
+      "path": ".github/workflows/verify-self-hosted.yml",
+      "action": "modified",
+      "blob_sha": "437020ca3bdff3db00da6ef43e8add475a2d1a1f",
+      "mode": "100644",
+      "size": 4347
+    },
+    {
+      "path": ".semaphore/semaphore.yml",
+      "action": "modified",
+      "blob_sha": "1bb4a5b67dd4c6179cea398734059e42ece92e66",
+      "mode": "100644",
+      "size": 1018
+    },
+    {
+      "path": ".travis.yml",
+      "action": "added",
+      "blob_sha": "4e24f11b08ba3bc13513c29b4da0376b41d6bfb2",
+      "mode": "100644",
+      "size": 1090
+    },
+    {
+      "path": "SOS_BUILD_LOCAL_WINDOWS.cmd",
+      "action": "modified",
+      "blob_sha": "ce48d6014242594cb4b1a7013c0deef2fa7319e5",
+      "mode": "100644",
+      "size": 2935
+    },
+    {
+      "path": "SOS_FINISH_NOW.cmd",
+      "action": "added",
+      "blob_sha": "7f600d722f81b7eb62bf08d1e83b7411dde5f100",
+      "mode": "100644",
+      "size": 2413
+    },
+    {
+      "path": "SOS_FULL_CHAIN.cmd",
+      "action": "added",
+      "blob_sha": "61df62adfb8a0d9732e997240e9203f951ad4234",
+      "mode": "100644",
+      "size": 1840
+    },
+    {
+      "path": "SOS_RUN_NOW.cmd",
+      "action": "added",
+      "blob_sha": "d5f3dc8d552b20071dface943364601d542203e8",
+      "mode": "100644",
+      "size": 1760
+    },
+    {
+      "path": "SOS_START_HERE.cmd",
+      "action": "added",
+      "blob_sha": "df99c5b84cb0ab1ca6a83b066690feeb50680372",
+      "mode": "100644",
+      "size": 7166
+    },
+    {
+      "path": "START_SOS_CI.cmd",
+      "action": "added",
+      "blob_sha": "afa9232feb8a4c08cef73df7c4444089844fc911",
+      "mode": "100644",
+      "size": 450
+    },
+    {
+      "path": "app/src/main/java/app/lomehakim/pilot/DispatchOutcomeStore.java",
+      "action": "added",
+      "blob_sha": "f4a357281a785e8347060966665764ff0691802d",
+      "mode": "100644",
+      "size": 8090
+    },
+    {
+      "path": "app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java",
+      "action": "modified",
+      "blob_sha": "b9e3b4a17907946e35e88db0ebe77ec7da3ae550",
+      "mode": "100644",
+      "size": 31645
+    },
+    {
+      "path": "app/src/main/java/app/lomehakim/pilot/RecentDispatchGuard.java",
+      "action": "modified",
+      "blob_sha": "0d41473667b78e96c62a45fd5b185a5a14c70047",
+      "mode": "100644",
+      "size": 5716
+    },
+    {
+      "path": "app/src/main/java/app/lomehakim/pilot/SmsSentReceiver.java",
+      "action": "modified",
+      "blob_sha": "acf8b7c982b7d0cda25187281d4359c2db21522f",
+      "mode": "100644",
+      "size": 3200
+    },
+    {
+      "path": "bitrise.yml",
+      "action": "added",
+      "blob_sha": "c35024e345dd8654c7c9f76f509bc14eb140065a",
+      "mode": "100644",
+      "size": 1412
+    },
+    {
+      "path": "ci/bitrise_trigger_exact_rc.txt",
+      "action": "added",
+      "blob_sha": "111dca3c06f7a4f5239e1ea17714530853b9a7bc",
+      "mode": "100644",
+      "size": 358
+    },
+    {
+      "path": "ci/buildkite_exact_rc_bootstrap.sh",
+      "action": "added",
+      "blob_sha": "661f2016c8d6c63010ccf627ab61f56bf0729133",
+      "mode": "100644",
+      "size": 5216
+    },
+    {
+      "path": "ci/codespaces_exact_rc_bootstrap.sh",
+      "action": "added",
+      "blob_sha": "3406dfb79d7740bb4c42e4ae8d8fb00bcc1297f2",
+      "mode": "100644",
+      "size": 5833
+    },
+    {
+      "path": "ci/codespaces_resume_exact_rc.sh",
+      "action": "added",
+      "blob_sha": "7f56de686fcc0de7486a118b47b7bbfcff3af43b",
+      "mode": "100644",
+      "size": 3104
+    },
+    {
+      "path": "ci/cross_worktree_reproducibility.sh",
+      "action": "added",
+      "blob_sha": "b2e609df0332d663f7efb9afc7bed19aef96471c",
+      "mode": "100644",
+      "size": 3110
+    },
+    {
+      "path": "ci/docker_host_exact_rc_bootstrap.sh",
+      "action": "added",
+      "blob_sha": "46662601dd0585e62c86e9f5580c4be42f997505",
+      "mode": "100644",
+      "size": 1933
+    },
+    {
+      "path": "ci/external_exact_rc_bootstrap.sh",
+      "action": "added",
+      "blob_sha": "9ca7754c4f6858f0264ac495fbaf4234894e1101",
+      "mode": "100644",
+      "size": 5866
+    },
+    {
+      "path": "ci/gates/permission_surface_lock.sh",
+      "action": "added",
+      "blob_sha": "6b74d253005c55d9ebea9d2079dbb22f109cb153",
+      "mode": "100644",
+      "size": 4700
+    },
+    {
+      "path": "ci/gates/public_visibility_preflight.sh",
+      "action": "added",
+      "blob_sha": "8bd6cff90485cebabd599c5afbfbee443374880d",
+      "mode": "100644",
+      "size": 5266
+    },
+    {
+      "path": "ci/gates/t1_canonical_state.sh",
+      "action": "added",
+      "blob_sha": "1f9adae3576923c7af39b99bafcc8a05c94e6fe8",
+      "mode": "100644",
+      "size": 5063
+    },
+    {
+      "path": "ci/p5_emulator_acceptance.sh",
+      "action": "added",
+      "blob_sha": "2e30e269a6a4ecb9629cadcd712cbc02cc27badb",
+      "mode": "100644",
+      "size": 13692
+    },
+    {
+      "path": "ci/p5_emulator_from_p4.sh",
+      "action": "added",
+      "blob_sha": "483373297239204162e29e916725b487e4cc1757",
+      "mode": "100644",
+      "size": 9611
+    },
+    {
+      "path": "ci/p5_gate_from_p4.sh",
+      "action": "added",
+      "blob_sha": "d6ac4b1368a1d22e720e74656c24028cfca5c3b7",
+      "mode": "100644",
+      "size": 1205
+    },
+    {
+      "path": "ci/p5_no_sim_acceptance.sh",
+      "action": "added",
+      "blob_sha": "a3e2cb89df491d542c3599776c8f24294286537e",
+      "mode": "100644",
+      "size": 2824
+    },
+    {
+      "path": "ci/p5_receipt_contract_check.sh",
+      "action": "added",
+      "blob_sha": "a9e529ff4e3fc07f28a983a9baa52c649c1ecd1c",
+      "mode": "100644",
+      "size": 806
+    },
+    {
+      "path": "ci/p5_route_acceptance.sh",
+      "action": "added",
+      "blob_sha": "e56d261134b0a6b6a947b9354643ff029dbfdc00",
+      "mode": "100644",
+      "size": 5122
+    },
+    {
+      "path": "ci/p5_to_p6_handoff.sh",
+      "action": "added",
+      "blob_sha": "45b5d677665099553f75f95ffca70632c4c8c904",
+      "mode": "100644",
+      "size": 451
+    },
+    {
+      "path": "ci/p6_physical_from_p5.sh",
+      "action": "added",
+      "blob_sha": "b7265819e57915c27833609e6129a59cd47a4e04",
+      "mode": "100644",
+      "size": 4992
+    },
+    {
+      "path": "ci/package_p4_evidence.sh",
+      "action": "added",
+      "blob_sha": "1646ed8ca729ddb21ce9cb7104aa6b15bda023d9",
+      "mode": "100644",
+      "size": 2986
+    },
+    {
+      "path": "ci/publish_codespaces_failure_evidence.sh",
+      "action": "added",
+      "blob_sha": "b875c8430808a93c58663484291fefe030bdfeff",
+      "mode": "100644",
+      "size": 3480
+    },
+    {
+      "path": "ci/verify_remote_p4_artifact_branch.sh",
+      "action": "added",
+      "blob_sha": "bf1457212e48832c44ecaa4ef4329d12019df17b",
+      "mode": "100644",
+      "size": 5126
+    },
+    {
+      "path": "codemagic.yaml",
+      "action": "modified",
+      "blob_sha": "bc0e35e3e51573f5a3bb56c303169b0c07410f89",
+      "mode": "100644",
+      "size": 1437
+    },
+    {
+      "path": "docs/CODESPACES_ONE_CLICK_HE.md",
+      "action": "modified",
+      "blob_sha": "d04c7eb634f572e5bf452c6a083cf20e549aefe2",
+      "mode": "100644",
+      "size": 2704
+    },
+    {
+      "path": "docs/EXECUTION_PRIORITY.md",
+      "action": "modified",
+      "blob_sha": "673599d3c115853e2d98d43301e5da4fb499b9b7",
+      "mode": "100644",
+      "size": 12208
+    },
+    {
+      "path": "docs/GOOGLE_PLAY_DATA_SAFETY_HE.md",
+      "action": "modified",
+      "blob_sha": "9f367d43d8d198805992d3b5761e2521059c05db",
+      "mode": "100644",
+      "size": 6461
+    },
+    {
+      "path": "docs/NO_STANDBY_PROVIDER_DECISIONS.md",
+      "action": "modified",
+      "blob_sha": "3ba604efa76b694d1cff47e860563879c6b61157",
+      "mode": "100644",
+      "size": 13145
+    },
+    {
+      "path": "docs/ONA_EXACT_RC_EXECUTOR_HE.md",
+      "action": "added",
+      "blob_sha": "18441bca94a69409bcff60e1f45ab5664d297381",
+      "mode": "100644",
+      "size": 3691
+    },
+    {
+      "path": "docs/P5_P6_ACCEPTANCE_CONTRACT_HE.md",
+      "action": "added",
+      "blob_sha": "9cd6c6402ccf730dc2629a1d5ac0cdeb44faad5a",
+      "mode": "100644",
+      "size": 1667
+    },
+    {
+      "path": "docs/PRIVACY_HE.md",
+      "action": "modified",
+      "blob_sha": "f8ecf89a85bbb0307f74c02c022988000b4df182",
+      "mode": "100644",
+      "size": 5806
+    },
+    {
+      "path": "docs/REAL_DEVICE_ACCEPTANCE_HE.md",
+      "action": "modified",
+      "blob_sha": "55f26ec6434d04dad9809a1fe0f1d57f1c86925b",
+      "mode": "100644",
+      "size": 11098
+    },
+    {
+      "path": "docs/RESEARCH_DECISIONS_2026-09-16.md",
+      "action": "added",
+      "blob_sha": "d559fa19f44199ee48f549f92eef72e72ce0f243",
+      "mode": "100644",
+      "size": 8256
+    },
+    {
+      "path": "docs/SOS_ARMS_STATE.json",
+      "action": "added",
+      "blob_sha": "8eef1c7c25e516ab505dfd1507570968f5209d20",
+      "mode": "100644",
+      "size": 7350
+    },
+    {
+      "path": "docs/SOS_CONNECTION_MATRIX_HE.md",
+      "action": "added",
+      "blob_sha": "87381f79b4e089fa601c9e19a002682d0138557f",
+      "mode": "100644",
+      "size": 1911
+    },
+    {
+      "path": "docs/SOS_CONNECT_IMPLEMENT_BUILD_ARMS.md",
+      "action": "added",
+      "blob_sha": "bf7183712d1835fc77e5640c3b55b251ff213706",
+      "mode": "100644",
+      "size": 10323
+    },
+    {
+      "path": "docs/SOS_EXECUTOR_REQUIREMENTS_HE.md",
+      "action": "added",
+      "blob_sha": "9571f7e8ba18dcb099b472ebb3bacff2d38741ba",
+      "mode": "100644",
+      "size": 633
+    },
+    {
+      "path": "docs/SOS_GATE_OWNERS_HE.md",
+      "action": "added",
+      "blob_sha": "a70272e9efe7184b933d00dd0ce7c3ff03b68b0f",
+      "mode": "100644",
+      "size": 523
+    },
+    {
+      "path": "docs/SOS_HANDOFF_CHAIN_HE.md",
+      "action": "added",
+      "blob_sha": "ba2b12b402c52a9c496b4ded2a057e0cbb283aca",
+      "mode": "100644",
+      "size": 332
+    },
+    {
+      "path": "docs/SOS_LIVE_WORK_ONLY_HE.md",
+      "action": "added",
+      "blob_sha": "2c4ba9715bed3f50e95c30a8a1d12a22f63190c9",
+      "mode": "100644",
+      "size": 93
+    },
+    {
+      "path": "docs/SOS_MANAGER_DASHBOARD_HE.md",
+      "action": "added",
+      "blob_sha": "b63a6bd50ac561392d0c27faf3801b35a123811d",
+      "mode": "100644",
+      "size": 616
+    },
+    {
+      "path": "docs/SOS_NOW_EXECUTE_HE.md",
+      "action": "added",
+      "blob_sha": "8f6c6f2437cd0d2882747b04c18b7fb27a8e87c8",
+      "mode": "100644",
+      "size": 66
+    },
+    {
+      "path": "docs/SOS_NO_DOC_WRITES_UNTIL_EVIDENCE_HE.md",
+      "action": "added",
+      "blob_sha": "73ee467ccb62a3fbbf02621e6175e10877589c31",
+      "mode": "100644",
+      "size": 125
+    },
+    {
+      "path": "docs/SOS_NO_MORE_DOCS_HE.md",
+      "action": "added",
+      "blob_sha": "409155b71af7fa87c0d2afb6fde0079dbc84409b",
+      "mode": "100644",
+      "size": 121
+    },
+    {
+      "path": "docs/SOS_NO_MORE_DOC_CHURN_HE.md",
+      "action": "added",
+      "blob_sha": "9c07bbe15d1aa324b6b97b1bd67d4db72e41508a",
+      "mode": "100644",
+      "size": 250
+    },
+    {
+      "path": "docs/SOS_NO_MORE_GOVERNANCE_HE.md",
+      "action": "added",
+      "blob_sha": "d32cdfd9cabff3f3b43c568f134b4a6f263ee897",
+      "mode": "100644",
+      "size": 123
+    },
+    {
+      "path": "docs/SOS_ORG_DISPATCH_HE.md",
+      "action": "added",
+      "blob_sha": "8f0aaa26609ec63cf655e1edf758f806975a0be4",
+      "mode": "100644",
+      "size": 5079
+    },
+    {
+      "path": "docs/SOS_ORG_OPERATING_SYSTEM_HE.md",
+      "action": "added",
+      "blob_sha": "bd95c8bcf01831c7edb1964f13f1c7ef079a644a",
+      "mode": "100644",
+      "size": 6073
+    },
+    {
+      "path": "docs/SOS_RC_STATE.json",
+      "action": "added",
+      "blob_sha": "1aae049bb67915a240ca11a6d8a91b01950f9d49",
+      "mode": "100644",
+      "size": 965
+    },
+    {
+      "path": "docs/SOS_RELEASE_TRUTH_HE.md",
+      "action": "modified",
+      "blob_sha": "74898f4edde7e5ca154b1203da2c83e83cb42109",
+      "mode": "100644",
+      "size": 14008
+    },
+    {
+      "path": "docs/SOS_RUNTIME_EXECUTION_PRIORITY_HE.md",
+      "action": "added",
+      "blob_sha": "25faaa0768b760ac149227c72ba23ba49797ad1d",
+      "mode": "100644",
+      "size": 139
+    },
+    {
+      "path": "docs/SOS_SECURITY_RECOVERY_PLAYBOOK_HE.md",
+      "action": "added",
+      "blob_sha": "42824846c22e84398ea88dbd0d134f00de0e1c99",
+      "mode": "100644",
+      "size": 1977
+    },
+    {
+      "path": "docs/SOS_STAGE_READINESS_MATRIX_HE.md",
+      "action": "added",
+      "blob_sha": "ff6a8a9a526099a9b7691b802f650ade2a3202cc",
+      "mode": "100644",
+      "size": 2019
+    },
+    {
+      "path": "docs/SOS_STOP_DOC_CREATION_HE.md",
+      "action": "added",
+      "blob_sha": "245f5f6788347ecdcd9a21b934ec56c5e4468e69",
+      "mode": "100644",
+      "size": 153
+    },
+    {
+      "path": "docs/SOS_STOP_GOVERNANCE_WRITES_HE.md",
+      "action": "added",
+      "blob_sha": "4116f9a4072d6659fe663d68e9ef82f9336e161b",
+      "mode": "100644",
+      "size": 188
+    },
+    {
+      "path": "docs/SOS_TRAUMA_ACCESSIBILITY_TRANSFER_HE.md",
+      "action": "added",
+      "blob_sha": "a7105a7477cb5a1356328f2ea4498b841a347036",
+      "mode": "100644",
+      "size": 5294
+    },
+    {
+      "path": "docs/SOS_WORKFORCE_FRONTIER_HE.md",
+      "action": "added",
+      "blob_sha": "ef7626cb68202432f4685be9a2f96e2b2853e2f4",
+      "mode": "100644",
+      "size": 1850
+    },
+    {
+      "path": "docs/SOS_ZERO_STANDBY_POLICY_HE.md",
+      "action": "added",
+      "blob_sha": "dcf589981caa82bfd4b8ea0a54dbfee57585451b",
+      "mode": "100644",
+      "size": 1187
+    },
+    {
+      "path": "docs/TEST_STRATEGY_2026_HE.md",
+      "action": "modified",
+      "blob_sha": "ca9dc2b000d5c6ec869787d9a48302eef6180cda",
+      "mode": "100644",
+      "size": 7092
+    },
+    {
+      "path": "org-config/theme-he.json",
+      "action": "modified",
+      "blob_sha": "6c431a85def34f0cdfd4fa56ed4b73566ee71d35",
+      "mode": "100644",
+      "size": 3650
+    },
+    {
+      "path": "tools/apply_home_config.py",
+      "action": "modified",
+      "blob_sha": "51738c912620153ff988e25477b4f80d5f0bfc33",
+      "mode": "100755",
+      "size": 7290
+    },
+    {
+      "path": "tools/apply_org_config.py",
+      "action": "modified",
+      "blob_sha": "bebbe201e697633c39b606f6bdb214440cdac36c",
+      "mode": "100755",
+      "size": 12548
+    },
+    {
+      "path": "tools/apply_theme_config.py",
+      "action": "modified",
+      "blob_sha": "23d8b6da1b6c6033b12c9a5a2433f856b3d51fd8",
+      "mode": "100755",
+      "size": 5545
+    },
+    {
+      "path": "tools/check_dependency_surface.py",
+      "action": "added",
+      "blob_sha": "6862078622a85d9a776c9ce0c340beb0fa53109f",
+      "mode": "100644",
+      "size": 2632
+    },
+    {
+      "path": "tools/check_failover_configs.py",
+      "action": "modified",
+      "blob_sha": "9e69d7ae2ddef1798b98547362275e319496d2cb",
+      "mode": "100755",
+      "size": 11633
+    },
+    {
+      "path": "tools/check_hosted_rc_workflow.py",
+      "action": "modified",
+      "blob_sha": "73fc7494cef1f9e2fcc19672d7f38f520e023ddd",
+      "mode": "100644",
+      "size": 5936
+    },
+    {
+      "path": "tools/check_p4_research_hardening.py",
+      "action": "added",
+      "blob_sha": "1307c2112313454b4cce6cb0936acba05033fa1f",
+      "mode": "100644",
+      "size": 6666
+    },
+    {
+      "path": "tools/check_phone_target_canonicalization.py",
+      "action": "modified",
+      "blob_sha": "badcb53bf7decc36913cacf540d8227194ebabd5",
+      "mode": "100644",
+      "size": 11683
+    },
+    {
+      "path": "tools/check_play_sms_exception.py",
+      "action": "modified",
+      "blob_sha": "3f37dd5a665b1c66217f5f6c7d0957ca19bdbc0f",
+      "mode": "100644",
+      "size": 6788
+    },
+    {
+      "path": "tools/check_policy_consistency.py",
+      "action": "modified",
+      "blob_sha": "8a686d557345bf6be6fecc9e88b24931f8be2f21",
+      "mode": "100644",
+      "size": 8518
+    },
+    {
+      "path": "tools/check_recent_dispatch_guard.py",
+      "action": "modified",
+      "blob_sha": "d941cf9f95f2e4ea0b934afc97d94391e9dafa5b",
+      "mode": "100755",
+      "size": 8116
+    },
+    {
+      "path": "tools/check_sms_outcome_ack_durability.py",
+      "action": "added",
+      "blob_sha": "434899733dd983d22478c6954153d260541ce304",
+      "mode": "100644",
+      "size": 5488
+    },
+    {
+      "path": "tools/check_sms_payload_budget.py",
+      "action": "added",
+      "blob_sha": "00617077c03b5ab073afa4338edff2eaf76bc3bc",
+      "mode": "100644",
+      "size": 2409
+    },
+    {
+      "path": "tools/check_sms_receiver_evidence.py",
+      "action": "modified",
+      "blob_sha": "e86f11ae870c17c54d7ae8b8099a9a82408652cc",
+      "mode": "100644",
+      "size": 7558
+    },
+    {
+      "path": "tools/check_sos_rc_state.py",
+      "action": "added",
+      "blob_sha": "29a612ac42eb03d26d5dfb469d2edcac07eb250b",
+      "mode": "100644",
+      "size": 2922
+    },
+    {
+      "path": "tools/check_store_listing.py",
+      "action": "modified",
+      "blob_sha": "79bda2c5e2594e60d770caec9d4adf9d614782ff",
+      "mode": "100644",
+      "size": 2201
+    },
+    {
+      "path": "tools/check_toolchain_contract.py",
+      "action": "modified",
+      "blob_sha": "f5330c440f1e76dd0e8a81e25cd6901041dee95f",
+      "mode": "100644",
+      "size": 14020
+    },
+    {
+      "path": "tools/ensure_checkpoint_prereqs.ps1",
+      "action": "added",
+      "blob_sha": "509baaf1bdc006351a43e864dfe93663f66dd5bf",
+      "mode": "100644",
+      "size": 2032
+    },
+    {
+      "path": "tools/ensure_local_p4_prereqs.ps1",
+      "action": "added",
+      "blob_sha": "ed60e545cca752dd4213510c4bf31f7f0f058b0b",
+      "mode": "100644",
+      "size": 6653
+    },
+    {
+      "path": "tools/finalize_p5_full_acceptance.py",
+      "action": "added",
+      "blob_sha": "55f4c55fc3c7e9a146e03832ca72d1a2046b2991",
+      "mode": "100644",
+      "size": 5781
+    },
+    {
+      "path": "tools/finalize_p5_receipt.py",
+      "action": "added",
+      "blob_sha": "124fa353c6c20a75a42ca9cbc624d22a5d291c33",
+      "mode": "100644",
+      "size": 2609
+    },
+    {
+      "path": "tools/make_exact_git_capsule.py",
+      "action": "added",
+      "blob_sha": "a41e13dda796e3338214dd02928313999c8da880",
+      "mode": "100644",
+      "size": 8457
+    },
+    {
+      "path": "tools/make_verified_git_bundle.py",
+      "action": "added",
+      "blob_sha": "c5f2842c41f2033bbbd486560dcd1849804eee89",
+      "mode": "100644",
+      "size": 5760
+    },
+    {
+      "path": "tools/make_verified_source_zip.py",
+      "action": "added",
+      "blob_sha": "62553ccb66901b7e8409dfb93a8834b955f40f14",
+      "mode": "100644",
+      "size": 7500
+    },
+    {
+      "path": "tools/normalize_p5_receipt.py",
+      "action": "added",
+      "blob_sha": "1d0837fa45afd5c464417b9caf5baf2a60c6f535",
+      "mode": "100644",
+      "size": 4136
+    },
+    {
+      "path": "tools/post_p4_device_smoke.ps1",
+      "action": "added",
+      "blob_sha": "66d576455bd6dda5792eb69f9dceb7ca67683f85",
+      "mode": "100644",
+      "size": 10996
+    },
+    {
+      "path": "tools/preflight_all.py",
+      "action": "modified",
+      "blob_sha": "ae429be9c49440027f8dfb603776d3b1539ee6a7",
+      "mode": "100755",
+      "size": 2740
+    },
+    {
+      "path": "tools/prepare_p6_physical_handoff.ps1",
+      "action": "added",
+      "blob_sha": "39cb4f670fe74d6c1aadc6f4e61c40551f0b2ca6",
+      "mode": "100644",
+      "size": 6258
+    },
+    {
+      "path": "tools/publish_local_p4_receipt.ps1",
+      "action": "added",
+      "blob_sha": "55442dced9cecf606125917ce64976af4974a77e",
+      "mode": "100644",
+      "size": 6036
+    },
+    {
+      "path": "tools/release_gate_77.py",
+      "action": "modified",
+      "blob_sha": "15cd4e43cdbc7b585147f6265192dae40288cd5a",
+      "mode": "100644",
+      "size": 14725
+    },
+    {
+      "path": "tools/restore_exact_git_capsule.py",
+      "action": "added",
+      "blob_sha": "bf4c69540268ed6192f774ee251b8690569faacd",
+      "mode": "100644",
+      "size": 11012
+    },
+    {
+      "path": "tools/run_p5_emulator_if_available.ps1",
+      "action": "added",
+      "blob_sha": "f6f2cae143f0d107208d8b67331154fe12deaf92",
+      "mode": "100644",
+      "size": 6138
+    },
+    {
+      "path": "tools/setup_self_hosted_runner.ps1",
+      "action": "modified",
+      "blob_sha": "f3ff6466c27ada57aa549cef38eede2fbb757b6a",
+      "mode": "100644",
+      "size": 3912
+    },
+    {
+      "path": "tools/setup_zero_cost_ci.ps1",
+      "action": "modified",
+      "blob_sha": "9733f51437f1958ca9935b20d9a784b2b698bc2b",
+      "mode": "100644",
+      "size": 6813
+    },
+    {
+      "path": "tools/start_sos_ci.ps1",
+      "action": "added",
+      "blob_sha": "bea9ed215297f5ceeafc19593b8b72eb15946d6f",
+      "mode": "100644",
+      "size": 3492
+    },
+    {
+      "path": "tools/test_p6_physical_from_p5.py",
+      "action": "added",
+      "blob_sha": "36c267f6830ce6066744d4f169d039c163d0c362",
+      "mode": "100644",
+      "size": 2208
+    },
+    {
+      "path": "tools/test_verify_p4_evidence.py",
+      "action": "added",
+      "blob_sha": "144187eee8f78f9f95d5c09b2b5b5c7d9844838f",
+      "mode": "100644",
+      "size": 5339
+    },
+    {
+      "path": "tools/verify_git_bundle.py",
+      "action": "added",
+      "blob_sha": "9c939211864954d0b9d0bb2ee9c1d0201c4387b6",
+      "mode": "100644",
+      "size": 5676
+    },
+    {
+      "path": "tools/verify_p4_evidence.py",
+      "action": "added",
+      "blob_sha": "dd3053ba8505e1715d3f5f26c464503cac029383",
+      "mode": "100644",
+      "size": 11489
+    },
+    {
+      "path": "tools/verify_p4_evidence_zip.py",
+      "action": "added",
+      "blob_sha": "79002412a9e3ba3bca80f8d085c8f62381c768ee",
+      "mode": "100644",
+      "size": 5221
+    },
+    {
+      "path": "tools/verify_source_snapshot.py",
+      "action": "added",
+      "blob_sha": "40875802b919324b044649d3b745e42257607923",
+      "mode": "100644",
+      "size": 6406
+    },
+    {
+      "path": "web/privacy.html",
+      "action": "modified",
+      "blob_sha": "7b42c51a7265cc34e4094abac47f2e6a1f4c7f3d",
+      "mode": "100644",
+      "size": 5901
+    }
+  ]
+}
