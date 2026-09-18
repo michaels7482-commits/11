@@ -1,0 +1,8 @@
+SOS_P4_SOURCE_BUILD_TRIGGER_V2
+controller-only trigger after Railway buildCommand capability delta
+time=2026-09-18T12:20Z
+rc_sha=82e39d0bb7e064186e1a7609c0374f0527f2305b
+rc_tree=ab58b089efcca6460391070150795a833f19c793
+rc_ref=build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b
+purpose=force genuine fresh Railway source build using current exact-RC buildCommand
+product_bytes_changed=0
