@@ -68,8 +68,12 @@ def node_is_safely_visible(node):
     if right <= 0 or bottom <= 0 or left >= width or top >= height:
         return False
     x, y = center(node.attrib['bounds'])
-    # Leave room for status/navigation bars and partially clipped controls.
-    return 24 <= x <= width - 24 and 90 <= y <= height - 170
+    # Keep generous margins on large screens without making small test devices
+    # impossible to use. Fixed 170px bottom padding rejected valid controls on
+    # 320x640 emulators even when fully visible.
+    top_margin = min(90, max(24, height // 20))
+    bottom_margin = min(170, max(48, height // 10))
+    return 24 <= x <= width - 24 and top_margin <= y <= height - bottom_margin
 
 
 def scroll_toward(node):
