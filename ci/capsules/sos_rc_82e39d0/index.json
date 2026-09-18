@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_EXACT_RC_CAPSULE_INDEX",
+  "target": {
+    "ref": "build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b",
+    "sha": "82e39d0bb7e064186e1a7609c0374f0527f2305b",
+    "tree": "ab58b089efcca6460391070150795a833f19c793",
+    "parent": "75847fa037a416efa030ca8d487937342edda295",
+    "rawCommitContent": "tree ab58b089efcca6460391070150795a833f19c793\nparent 75847fa037a416efa030ca8d487937342edda295\nauthor michaels7482-commits <michael.s7482@gmail.com> 1789651476 +0300\ncommitter michaels7482-commits <michael.s7482@gmail.com> 1789651476 +0300\n\nqa: lock durable outcome and guarded explicit retry contract"
+  },
+  "blobCount": 229,
+  "sourceBytes": 1077954,
+  "chunkCount": 16,
+  "chunks": [
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_00.json",
+      "blobSha": "237916f2acda2ae5c4e7e7b07055d59e7b01df41",
+      "start": 0,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_01.json",
+      "blobSha": "bedb0193e600e72d4c28a835e5ad23c973e88728",
+      "start": 15,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_02.json",
+      "blobSha": "ecc6de9f486be3db9cb1a2a14b47385329b89ecf",
+      "start": 30,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_03.json",
+      "blobSha": "0da92b831358274b00a9116703ef44a3de826cc1",
+      "start": 45,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_04.json",
+      "blobSha": "144cec570bda144c853226e0a83a37b1380164c3",
+      "start": 60,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_05.json",
+      "blobSha": "b7e823b9dc4efef5b325720e543bce8af2217ca4",
+      "start": 75,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_06.json",
+      "blobSha": "fd5a7011c57ce039033808030c824059a99b8c1f",
+      "start": 90,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_07.json",
+      "blobSha": "dabc13cb6217abb04dd28d57d6805be03fbb67d2",
+      "start": 105,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_08.json",
+      "blobSha": "65b0b8fa19b594fad04c1c21329cec701608931b",
+      "start": 120,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_09.json",
+      "blobSha": "8e813e20c22ed8789d3aae2ffcb91657c0dd7497",
+      "start": 135,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_10.json",
+      "blobSha": "2a2e5eb93a7134c9cd99cfd3726017efe9b0a957",
+      "start": 150,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_11.json",
+      "blobSha": "a17a16ad9a05512ec3ab8b2ba21987286c4de5fa",
+      "start": 165,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_12.json",
+      "blobSha": "4e539a7f824a21a2dfe100355794a003407691aa",
+      "start": 180,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_13.json",
+      "blobSha": "3a7320a18007a6a75eafd7431f7793b9b0be2390",
+      "start": 195,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_14.json",
+      "blobSha": "b1bf413033bfc344f7e5c416fe1e740174dae98f",
+      "start": 210,
+      "count": 15
+    },
+    {
+      "path": "ci/capsules/sos_rc_82e39d0/chunk_15.json",
+      "blobSha": "eb5c6886786526511686cb49c6ec204c5ca26029",
+      "start": 225,
+      "count": 4
+    }
+  ],
+  "verificationContract": [
+    "All 16 chunk blob SHAs must match this index before extraction.",
+    "Extract exactly 229 unique paths and exact UTF-8 contents/modes.",
+    "For every extracted file, git hash-object must equal entry.blobSha.",
+    "git write-tree must equal target.tree.",
+    "git hash-object -t commit -w over target.rawCommitContent must equal target.sha.",
+    "HEAD must be set to target.sha and worktree/index must be clean before canonical build.",
+    "Source-under-test must contain no controller-only overlays."
+  ],
+  "publicationContract": [
+    "Build exact RC only.",
+    "Require real APK+AAB, reproducibility PASS, Build Tools 36.0.0, signature, permissions, 16KB, schema-v3 and hashes.",
+    "Binary outputs can be transferred out of Floot then published through GitHub create_blob(base64)+tree+commit+artifact branch; Floot does not need GitHub credentials.",
+    "Independent verifier must freshly retrieve published GitHub blobs/branch and must not rebuild."
+  ]
+}
