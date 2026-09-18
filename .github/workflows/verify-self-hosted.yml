@@ -1,9 +1,6 @@
 name: build-self-hosted-zero-cost
 
 on:
-  push:
-    branches:
-      - 'candidate/sos-integrated-2026-09-12'
   workflow_dispatch:
 
 permissions:
@@ -11,14 +8,13 @@ permissions:
 
 concurrency:
   group: sos-self-hosted-p4
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     name: SOS exact-RC zero-cost self-hosted P4
-    # One-shot current-controller trigger. This commit exists only to replace the
-    # stale queued controller run; the workflow is returned to manual-only
-    # immediately afterward. No ongoing push-trigger policy is being restored.
+    # Manual failover only. A current-controller run is already queued separately;
+    # keep push disabled so further controller changes cannot create queue churn.
     runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 120
     steps:
@@ -91,7 +87,7 @@ jobs:
           retention-days: 7
           compression-level: 0
 
-# Temporary one-shot push trigger: immediately reverted to manual-only after
-# GitHub creates the current-controller run. No pull_request trigger is allowed.
+# Deliberately no push or pull_request trigger. The current-controller queued
+# run is already armed; additional controller commits must not create retries.
 # The moving candidate is controller-only; the build runs from the live full-SHA
 # frozen RC and delegates to ci/android_candidate_build.sh inside that RC.
