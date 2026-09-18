@@ -208,17 +208,27 @@ def materialize(index: Dict[str, Any], entries: List[Dict[str, Any]], dest: Path
     run_git(dest, "init", "-q")
     run_git(dest, "config", "core.autocrlf", "false")
     run_git(dest, "config", "core.filemode", "true")
-    run_git(dest, "add", "-A")
 
+    # Do NOT use git add here. The frozen tree intentionally contains a small
+    # set of historical CRLF .cmd blobs while .gitattributes says text=auto.
+    # A normal add can run clean filters/line-ending normalization and silently
+    # stage different blob bytes. Write each already-proven raw blob directly
+    # and bind that exact object+mode+path into the index instead.
     for entry in entries:
         rel = str(entry["path"])
-        actual = run_git(dest, "hash-object", "--", rel)
-        if actual != str(entry["blobSha"]):
+        data = str(entry["content"]).encode("utf-8")
+        expected_blob = str(entry["blobSha"])
+        written_blob = run_git(
+            dest, "hash-object", "-w", "--stdin", input_bytes=data
+        )
+        if written_blob != expected_blob:
             die(
-                "{}: git hash-object mismatch {} != {}".format(
-                    rel, actual, entry["blobSha"]
+                "{}: written raw blob mismatch {} != {}".format(
+                    rel, written_blob, expected_blob
                 )
             )
+        cacheinfo = "{},{},{}".format(entry["mode"], written_blob, rel)
+        run_git(dest, "update-index", "--add", "--cacheinfo", cacheinfo)
 
     actual_tree = run_git(dest, "write-tree")
     if actual_tree != target_tree:
