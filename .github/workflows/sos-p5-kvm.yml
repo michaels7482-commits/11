@@ -1,0 +1,99 @@
+name: SOS P5 KVM exact APK
+
+on:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/sos-p5-kvm.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  p5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact frozen RC
+        uses: actions/checkout@v6
+        with:
+          ref: build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223
+          path: src
+          fetch-depth: 1
+
+      - name: Checkout immutable P4 artifacts
+        uses: actions/checkout@v6
+        with:
+          ref: artifacts/sos-local-p4-af6f71cc14e8721022f0e1aa442d11b9b4d52223
+          path: p4-artifacts
+          fetch-depth: 1
+
+      - name: Checkout independent P4 receipt
+        uses: actions/checkout@v6
+        with:
+          ref: evidence/sos-p4-independent-af6f71cc14e8721022f0e1aa442d11b9b4d52223
+          path: p4-evidence
+          fetch-depth: 1
+
+      - name: Bind exact P4 input
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p p5-input p5-output
+          cp p4-artifacts/SOS_CURRENT_TEST.apk p5-input/SOS_CURRENT_TEST.apk
+          cp p4-evidence/evidence/p4/af6f71cc14e8721022f0e1aa442d11b9b4d52223/P4_INDEPENDENT_RECEIPT.json p5-input/P4_INDEPENDENT_RECEIPT.json
+          echo 'af6f71cc14e8721022f0e1aa442d11b9b4d52223' > p5-input/SOURCE_COMMIT.txt
+          echo 'c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734  p5-input/SOS_CURRENT_TEST.apk' | sha256sum -c -
+
+      - name: Enable KVM
+        shell: bash
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -e /dev/kvm
+          ls -l /dev/kvm
+
+      - name: Run P5 on exact P4 APK
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_5
+          cores: 2
+          ram-size: 2048M
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: src
+          script: SOS_EXPECTED_SOURCE_SHA=af6f71cc14e8721022f0e1aa442d11b9b4d52223 bash ci/p5_gate_from_p4.sh ../p5-input ../p5-output
+
+      - name: Verify P5 receipt
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s p5-output/P5_RECEIPT.json
+          python3 - <<'PY'
+          import json
+          p='p5-output/P5_RECEIPT.json'
+          x=json.load(open(p,encoding='utf-8'))
+          assert x['result']=='PASS'
+          assert x['p5Pass'] is True
+          assert x['apkSha256']=='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
+          assert x['deviceClass']=='EMULATOR'
+          assert x['checks']['realSmsSent'] is False
+          print('P5_WORKFLOW_PASS')
+          PY
+
+      - name: Upload P5 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SOS_P5_af6f71cc
+          path: p5-output/
+          if-no-files-found: warn
+          retention-days: 7
