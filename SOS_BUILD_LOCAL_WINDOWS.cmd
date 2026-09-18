@@ -2,6 +2,12 @@
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 
+set "SOS_GRADLE_USER_HOME=%LOCALAPPDATA%\RamzorSOS\gradle-user-home"
+if not exist "%SOS_GRADLE_USER_HOME%" mkdir "%SOS_GRADLE_USER_HOME%" >nul 2>nul
+> "%SOS_GRADLE_USER_HOME%\gradle.properties" echo org.gradle.caching=false
+>>"%SOS_GRADLE_USER_HOME%\gradle.properties" echo org.gradle.daemon=false
+set "GRADLE_USER_HOME=%SOS_GRADLE_USER_HOME%"
+
 powershell.exe -NoProfile -Command "$p=Join-Path (Get-Location) 'docs\SOS_RC_STATE.json'; if(-not (Test-Path $p)){exit 60}; try{$s=Get-Content $p -Raw | ConvertFrom-Json}catch{exit 61}; if($s.status -ne 'FROZEN_ACCEPTED_P4_OPEN' -or $s.promotionAllowed -ne $false -or -not $s.currentRc -or $s.nextGate -ne 'P4_CANONICAL_BUILD_AND_INDEPENDENT_ARTIFACT_VERIFICATION'){Write-Host ('SOS LOCAL P4 BLOCKED BY RC GATE: ' + $s.status); exit 62}"
 if errorlevel 1 (
   echo SOS LOCAL P4 STOPPED - no frozen accepted P4-open RC is authorized for build.
