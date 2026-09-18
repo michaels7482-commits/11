@@ -29,6 +29,10 @@ if errorlevel 1 (
   set "PATH=%ProgramFiles%\Git\cmd;%ProgramFiles%\Git\bin;%PATH%"
 )
 
+rem Prefer normal browser OAuth through Git Credential Manager; no device-code/PAT copy burden.
+git credential-manager configure >nul 2>nul
+git config --global credential.gitHubAuthModes browser >nul 2>nul
+
 if not exist "%REPO%\.git" (
   echo [1/8] Cloning the private SOS controller...
   if exist "%REPO%" rmdir /s /q "%REPO%"
