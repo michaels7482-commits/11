@@ -37,20 +37,36 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference='Stop'
+          $started=[DateTime]::UtcNow.ToString('o')
+          "SOS_P5_RUN_STARTED_UTC=$started" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\run_p5_from_p4_windows.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Collect P5 evidence
+      - name: Collect current-run P5 evidence only
         if: always()
         shell: powershell
         run: |
+          $ErrorActionPreference='Stop'
           $root=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT'
-          if(Test-Path $root){
-            $latest=Get-ChildItem $root -Directory -Filter 'P5-*' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-            if($latest){
-              New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\p5-evidence" | Out-Null
-              Copy-Item -Recurse -Force (Join-Path $latest.FullName '*') "$env:RUNNER_TEMP\p5-evidence\"
-            }
+          if(-not $env:SOS_P5_RUN_STARTED_UTC){ throw 'Current-run start timestamp missing.' }
+          $started=[DateTime]::Parse($env:SOS_P5_RUN_STARTED_UTC).ToUniversalTime()
+          if(-not (Test-Path $root)){ throw 'P5 output root missing for current run.' }
+          $current=@(
+            Get-ChildItem $root -Directory -Filter 'P5-*' |
+              Where-Object { $_.CreationTimeUtc -ge $started.AddSeconds(-5) -or $_.LastWriteTimeUtc -ge $started.AddSeconds(-5) } |
+              Sort-Object LastWriteTimeUtc -Descending
+          )
+          if($current.Count -ne 1){
+            throw "Expected exactly one current-run P5 evidence directory; found $($current.Count). Refusing stale evidence."
+          }
+          $latest=$current[0]
+          $dest="$env:RUNNER_TEMP\p5-evidence"
+          Remove-Item -Recurse -Force $dest -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Copy-Item -Recurse -Force (Join-Path $latest.FullName '*') "$dest\"
+          $receipt=Join-Path $dest 'p5\P5_RECEIPT.json'
+          if(-not (Test-Path $receipt)){
+            Write-Host 'Current run produced no PASS receipt; evidence remains failure/debug evidence only.' -ForegroundColor Yellow
           }
 
       - name: Upload P5 evidence
