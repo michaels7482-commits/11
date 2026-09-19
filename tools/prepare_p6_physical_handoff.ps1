@@ -66,6 +66,7 @@ foreach($dir in $candidates){
   if([string]$r.apkSha256 -ne $CanonicalApkSha){ continue }
   if([string]$r.p4ApkSha256 -ne $CanonicalApkSha){ continue }
   if([string]$r.installedApkSha256 -ne $CanonicalApkSha){ continue }
+  if($r.checks.permissionDeniedFallbackExactTargetMessage -ne 'PASS'){ continue }
   if($r.checks.realSmsSent -ne $false){ continue }
 
   $actual=Sha256 $apk
