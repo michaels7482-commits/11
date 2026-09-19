@@ -49,27 +49,38 @@ Package:
 
 ## Preferred execution decision tree
 
-1. If exactly one healthy adb emulator already exists and `getprop ro.kernel.qemu` is `1`:
-   run `ci/p5_emulator_from_p4.sh <p4-evidence-dir> <output-dir>`.
+1. **Canonical local/runtime authority**  
+   If exactly one healthy Android emulator exists and `getprop ro.kernel.qemu` is `1`, run:
+   `ci/p5_emulator_from_p4.sh <p4-evidence-dir> <output-dir>`.
 
-2. Else if the official Android CLI is available:
-   - run `android init` if the Android CLI skill is not installed;
-   - discover devices;
-   - when a suitable emulator is online, deploy the supplied canonical APK only with `android run --apks=<apk> --activity=app.lomehakim.pilot.LauncherActivity` or `android install`;
-   - never invoke a product build;
-   - use `android layout --full --no-idle` and `android screen capture` for structured evidence when useful;
-   - if Android CLI cannot create an emulator on the current host, move immediately to the next executor instead of retrying the same limitation.
+2. **Windows local executor**  
+   Use `SOS_FINISH_P5_P6_ONE_CLICK.cmd` / `tools/run_p5_from_p4_windows.ps1`.  
+   This path may repair emulator runtime components using already-accepted Android SDK license state, but it must never rebuild or re-sign the product APK.
 
-3. Else if authenticated Firebase Test Lab is available and remains inside an authorized zero-cost path:
-   run `ci/p5_firebase_robo_from_p4.sh <p4-evidence-dir> <output-dir>`.
-   The runner must retain `--no-resign`.
-   Default virtual device is `MediumPhone.arm`, Android `35`, unless the current Test Lab catalog requires an override.
+3. **External/cloud executor**  
+   An external executor is acceptable only if it can prove the same atomic contract as the canonical harness, including:
+   - exact promoted APK SHA before install;
+   - exact installed APK SHA after install;
+   - Android 15 / API 35 emulator;
+   - exported Launcher-only entry;
+   - persisted private RED target;
+   - explicit SEND_SMS denied proof immediately before send-capable interaction;
+   - exact fallback target and exact message;
+   - no direct SMS marker / real SMS;
+   - accessibility, permission and crash evidence;
+   - a schema-v1 receipt that passes `ci/p5_receipt_contract_check.sh`.
 
-4. Else if Mobile MCP, Maestro MCP, Appium MCP, or Android Studio Agent Mode controls an already-available emulator:
-   use it only as the control surface and reproduce the same acceptance contract below. Prefer structured UI/accessibility hierarchy over screenshot coordinates.
+   The historical Firebase Robo lane is **retired** because Robo alone cannot prove the full current installed-APK + denied-permission fallback-identity contract. A future Firebase Test Lab lane must use a purpose-built instrumentation/probe executor and still satisfy the same canonical receipt contract.
 
-5. If an executor is unavailable because of quota, missing KVM, missing auth, or pre-run infrastructure failure:
-   record that executor truth once and move to a materially distinct executor. Do not perform a third same-root retry under a new label.
+4. **No alternate receipt authority**  
+   Historical `p5_emulator_acceptance*`, route/no-SIM sub-oracles, automated-core finalizers and receipt normalizers are not allowed to mint or upgrade a current P5 PASS. They either delegate to the canonical harness or fail closed.
+
+5. **Executor unavailable**  
+   If the current executor is blocked by quota, KVM, auth, account allocation or missing host capability:
+   - classify the failure accurately;
+   - preserve the evidence once;
+   - pivot to a materially distinct executor or harden the canonical runtime path;
+   - never rebuild P4 and never weaken the acceptance contract.
 
 ## Atomic P5 acceptance contract
 
