@@ -5,7 +5,7 @@ This file applies to the entire repository.
 ## Active product scope — LOCKED
 - Current product target is **Android only** until a professional Android release path exists: verified APK, verified AAB, real-device/SIM acceptance, and Google Play submission readiness.
 - iPhone/iOS/Apple is a future phase only. Do not spend current implementation, QA, CI or design effort on iOS unless Michael explicitly reopens that scope after the Android goals above are met.
-- Canonical source of truth is the private repository `michaels7482-commits/11`, branch `candidate/sos-integrated-2026-09-12`, using its fresh HEAD. Do not assume an old PR or fixed SHA remains canonical after new commits.
+- Private repository: `michaels7482-commits/11`. The moving controller/harness branch is `candidate/sos-integrated-2026-09-12`. Release truth is **not** the moving controller HEAD: the current immutable product RC is `build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223` at source SHA `af6f71cc14e8721022f0e1aa442d11b9b4d52223`. P4 is PASS. P5 and P6 must consume the exact promoted APK with SHA-256 `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734` without rebuilding or re-signing it.
 - Keep Studio Shmidt separate. Only generic engineering mechanisms may be adapted; never mix product code, branches, APKs, requirements or release truth.
 
 ## Product outcome — LOCKED
@@ -67,4 +67,40 @@ This project must remain operable without asking Michael for payment credentials
 - If Google Play rejects the SEND_SMS exception, do not bypass policy. Use the safe prepared-message route for the Play-distributed variant.
 
 ## Physical acceptance boundary
-The final SOS product still requires real-device Android testing with SIM/carrier behavior before public release. CI or emulator evidence never substitutes for that physical acceptance boundary. Required cases include permission grant/denial, send success/failure/timeout, no default SMS subscription, dual-SIM, widget one-press routing, static-shortcut safe Home routing, WhatsApp availability/unavailability, RTL, Dark Mode, 130% font and TalkBack.
+The final SOS product still requires real-device Android testing with SIM/carrier behavior before public release. CI or emulator evidence never substitutes for that physical acceptance boundary. Required cases include permission grant/denial, send success/failure/timeout, no default SMS subscription, dual-SIM, widget one-press routing, static-shortcut safe Home routing, WhatsApp availability/unavailability, RTL, Dark Mode, large text (P5 is locked to `font_scale=2.0`) and TalkBack.
+
+
+## AGENTIC ANDROID TOOLCHAIN — P5/P6 EXECUTION
+Use agent/device tooling to reduce manual work, but never weaken the evidence contract.
+
+1. **Android CLI (preferred official agent surface when available):**
+   - Run `android init` so the official Android CLI skill is available to the active agent.
+   - For the immutable P5 artifact, never invoke a product build. Use the already-built APK only. `android run --apks=<path> --activity=app.lomehakim.pilot.LauncherActivity` can deploy/launch a supplied APK without a build step; `android install` may be used for install-only workflows.
+   - Prefer `android layout --full --no-idle --device=<serial>` for machine-readable UI state and `android screen capture --device=<serial>` for visual evidence.
+   - Android CLI can manage SDK packages and AVDs on supported hosts. As of September 2026, the `android emulator` command is disabled on Windows; on Windows use an already-running Android Studio/SDK emulator instead of pretending the CLI created one.
+
+2. **Android Studio Agent Mode:**
+   - The agent may deploy to a connected device, inspect the screen, take screenshots, inspect Logcat and interact through device tools.
+   - Repository `AGENTS.md` rules are binding context. Grant only the permissions needed for the task. Device interaction is acceptable; rebuilding/re-signing the immutable P5 APK is not.
+
+3. **Firebase Test Lab Robo lane:**
+   - Spark is a valid zero-cost candidate within its quota.
+   - P5 Robo must run in strict mode and terminate after the scripted acceptance path.
+   - Robo grants permissions at crawl start, so the script must explicitly revoke `android.permission.SEND_SMS` before the denied-permission acceptance step.
+   - Always pass `--no-resign`; Robo re-signing is enabled by default and would violate the same-APK gate.
+   - `ADB_SHELL_COMMAND` + `expectedOutputRegex` may be used as hard assertions for logcat, permission, foreground-activity and crash evidence.
+   - Canonical controller files: `ci/p5_firebase_robo_script.json` and `ci/p5_firebase_robo_from_p4.sh`.
+
+4. **Mobile MCP / Maestro MCP / Appium MCP (optional control surfaces):**
+   - These tools may control an already-available Android emulator or physical device: install/launch app, inspect accessibility/UI hierarchy, tap/type/swipe, screenshots, logs and crash reports.
+   - They are control surfaces, not evidence by themselves. The same P5/P6 acceptance contract and exact APK hash remain mandatory.
+   - Prefer structured UI/accessibility hierarchy over screenshot-coordinate guessing.
+   - Do not install helper APKs or alter the AUT if doing so would invalidate acceptance evidence.
+
+5. **Android Device Streaming / remote physical devices:**
+   - Useful for additional real-hardware UI/device verification and agent-driven inspection.
+   - It does **not** replace P6 SIM/carrier acceptance unless the exact required carrier/SMS behavior is genuinely available and evidenced.
+
+6. **Do not spend release-critical time on Lightbuild now.** It is still limited-access/pre-release and does not solve the P5 same-APK runtime gate.
+
+7. **NO-STANDBY executor order:** use an already-connected capable emulator/device first; then Android CLI/Android Studio agent surfaces; then Firebase Test Lab strict Robo with `--no-resign`; then another materially distinct authorized zero-cost device executor. Do not repeat the same infrastructure failure under a new label.
