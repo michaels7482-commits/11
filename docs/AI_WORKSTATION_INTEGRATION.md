@@ -58,8 +58,41 @@ A Leader may delegate bounded engineering work to:
 - Builder — isolated, smallest safe implementation delta.
 - QA / Red Team — independent verification and failure-mode review.
 - Ops — local tooling, logs, build environment and zero-cost failover.
+- Synthesizer — reconcile independent branches without upgrading evidence class.
 
 Every agent must read the repository instructions before material work.
+
+## Work modes
+
+The operator layer may select a bounded work mode automatically:
+
+- `SOS_READONLY` — default; read/inspect/analyze without changes.
+- `SOS_RELEASE_SAFE` — release assistance that preserves exact SHA and exact artifact; no rebuild substitution.
+- `SOS_RED_TEAM` — independent safety/privacy/evidence review.
+- `BUILD` — only when project truth permits an implementation delta, followed by separate QA.
+- `CONSENSUS` — independent branches + Synthesizer for decision support only.
+
+No work mode can bypass P4/P5/P6, same-artifact requirements or physical device/SIM evidence.
+
+## Automatic team bootstrap
+
+SHMIDT AI ONE V3 may create a local AionUi team named `SHMIDT — Ramzor SOS` after all of the following are true:
+
+- AionUi backend is running on localhost;
+- the existing private SOS repository directory is found;
+- required SHMIDT assistants exist and are team-selectable;
+- no existing SOS team with the same workspace already exists.
+
+The proposed SOS team is:
+
+- Leader
+- Research
+- Builder
+- QA / Red Team
+- Ops
+- Synthesizer
+
+Bootstrap is idempotent: it does not delete or overwrite an existing team. It probes localhost only and does not enable Remote/LAN access. Team creation performs no Android build, no SMS/contact action, no runtime modification and no release promotion.
 
 ## Privacy and safety
 
@@ -80,8 +113,9 @@ Before SHMIDT AI ONE becomes the default operator interface for SOS engineering,
 - AionUi starts reliably on the target Windows machine;
 - Ollama local inference works;
 - read-only repository analysis is correct;
+- `SHMIDT — Ramzor SOS` can be created or verified without duplicate/overwrite behavior;
 - workspace separation prevents Studio/SOS truth leakage;
-- a documentation-only branch change can be produced and independently reviewed;
+- a documentation-only isolated-branch change can be produced and independently reviewed;
 - no secrets are written to logs;
 - no runtime Android manifest/network/privacy behavior changes;
 - no PASS state is inferred from agent success text.
@@ -90,11 +124,12 @@ This validates only the developer workstation, not the SOS product.
 
 ## Safe adoption order
 
-1. Read-only SOS analysis.
-2. Local Hebrew inference smoke.
-3. Documentation-only isolated-branch task.
-4. Independent diff/evidence review.
-5. Bounded code assistance only where the active SOS Source of Truth permits it.
-6. Physical device/SIM acceptance remains physical evidence according to the existing release protocol.
+1. Local Hebrew inference smoke.
+2. Read-only SOS analysis.
+3. Verify automatic SOS team creation without repository mutation.
+4. Documentation-only isolated-branch task.
+5. Independent diff/evidence review.
+6. Bounded code assistance only where the active SOS Source of Truth permits it.
+7. Physical device/SIM acceptance remains physical evidence according to the existing release protocol.
 
 A provider blocker is a failover signal, not a reason to introduce payment or weaken privacy/safety.
