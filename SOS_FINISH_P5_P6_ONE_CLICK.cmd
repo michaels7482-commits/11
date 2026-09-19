@@ -71,8 +71,8 @@ if errorlevel 1 exit /b 14
 git -C "%REPO%" reset --hard "origin/%BRANCH%"
 if errorlevel 1 exit /b 15
 
-echo [3/5] Repairing local prerequisites without accepting Android terms automatically...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\ensure_local_p4_prereqs.ps1"
+echo [3/5] Repairing P5-only local prerequisites without rebuilding or accepting Android terms...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\ensure_local_p5_prereqs.ps1"
 if errorlevel 1 (
   echo Local prerequisites are not ready. No P5 PASS was claimed.
   exit /b 30
