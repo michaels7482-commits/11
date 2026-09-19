@@ -109,6 +109,25 @@ Write-Utf8NoBom $status @(
   'next=RUN_P6_PHYSICAL.cmd'
 )
 
+$handoffJson=Join-Path $handoffDir 'P6_HANDOFF_PREPARED.json'
+$handoffObject=[ordered]@{
+  schemaVersion=1
+  kind='SOS_P6_HANDOFF_PREPARED'
+  result='READY_FOR_PHYSICAL_DEVICE'
+  p6Pass=$false
+  p5Prerequisite='PASS'
+  sourceSha=$RcSha
+  apkSha256=$CanonicalApkSha
+  p5Receipt=$handoffReceipt
+  exactApk=$handoffApk
+  sameApkRequired=$true
+  physicalAndroidRequired=$true
+  simCarrierRequired=$true
+  carrierSmsAcceptanceVerified=$false
+}
+$json=$handoffObject | ConvertTo-Json -Depth 4
+[IO.File]::WriteAllText($handoffJson,$json,$Utf8NoBom)
+
 $bash=Resolve-GitBash
 if(-not $bash){ Fail 'Git Bash is required to prepare the P6 one-click launcher.' 11 }
 $cygpath=Resolve-Cygpath $bash
