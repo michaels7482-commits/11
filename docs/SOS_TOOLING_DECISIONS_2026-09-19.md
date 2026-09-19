@@ -96,3 +96,12 @@
 - no-cost/free tier מועדף.
 - אין card/PAYG/Blaze/paid plan בלי review כלכלי ואישור מפורש של מיכאל.
 - Firebase App Distribution/FCM הם no-cost; Test Lab quotas מוגבלים; backend/Functions/Run יכולים לדרוש billing.
+
+
+### Superdesign — SELECTED FOR VISUAL EXPLORATION
+- תפקיד: שלב exploration לפני Visual Freeze.
+- יתרון: infinite canvas, כמה כיווני UI/flows במקביל, design-system extraction מה-codebase, comparison בין מודלים/וריאציות.
+- Figma נשאר מקום ה-Final Visual Freeze וה-design system המאושר.
+- GitHub נשאר Source of Truth לקוד/runtime.
+- Superdesign אינו release gate ואינו מעכב P5/P6.
+- בדיקת 2026-09-19: ה-skill מותקן והחיבור קיים, אבל CLI preflight דרך `npx --yes @superdesign/cli@latest` timed out פעמיים בסביבת ChatGPT הנוכחית. אין retries נוספים היום; חוזרים אליו כאשר CLI execution זמין.
