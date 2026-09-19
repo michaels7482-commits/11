@@ -16,8 +16,9 @@ SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 [ -n "$SDK_ROOT" ] || fail 'ANDROID_SDK_ROOT/ANDROID_HOME is not set'
 export ANDROID_HOME="$SDK_ROOT" ANDROID_SDK_ROOT="$SDK_ROOT"
 export PATH="$SDK_ROOT/platform-tools:$SDK_ROOT/emulator:$PATH"
+LICENSE_FILE="$SDK_ROOT/licenses/android-sdk-license"
+[ -s "$LICENSE_FILE" ] || fail "pre-accepted Android SDK license state missing: $LICENSE_FILE"
 if ! command -v adb >/dev/null 2>&1 || ! command -v emulator >/dev/null 2>&1; then
-  yes | sdkmanager --licenses >/dev/null 2>&1 || true
   sdkmanager "platform-tools" "emulator"
   export PATH="$SDK_ROOT/platform-tools:$SDK_ROOT/emulator:$PATH"
 fi
@@ -69,7 +70,6 @@ PY
 echo "CODESPACES_P5_INPUT_PASS source_sha=$SOURCE_SHA apk_sha256=$APK_SHA256"
 
 if [ ! -f "$SDK_ROOT/system-images/android-35/google_apis/x86_64/package.xml" ]; then
-  yes | sdkmanager --licenses >/dev/null 2>&1 || true
   sdkmanager "$IMAGE"
 fi
 if ! emulator -list-avds | grep -Fxq "$AVD_NAME"; then
