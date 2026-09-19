@@ -5,8 +5,11 @@ cd "$ROOT"
 STATE="$ROOT/docs/SOS_RC_STATE.json"
 OUT="$ROOT/dist/p5-codespaces"
 P4="$ROOT/dist/p5-codespaces-input"
-AVD_NAME="sos_p5_codespaces_api35"
-IMAGE="system-images;android-35;google_apis;x86_64"
+AVD_NAME=""
+IMAGE=""
+API_LEVEL=""
+ACCEL_MODE=""
+BOOT_POLLS=""
 
 fail(){ echo "CODESPACES_P5_FAIL: $*" >&2; exit 1; }
 need(){ command -v "$1" >/dev/null 2>&1 || fail "required command missing: $1"; }
@@ -44,7 +47,24 @@ ARTIFACT_BRANCH="${META[2]}"
 EVIDENCE_BRANCH="${META[3]}"
 P4_RECEIPT_REL="evidence/p4/$SOURCE_SHA/P4_INDEPENDENT_RECEIPT.json"
 
-[ -c /dev/kvm ] && [ -r /dev/kvm ] && [ -w /dev/kvm ] || fail 'KVM device unavailable; P5 Codespaces lane requires /dev/kvm'
+if [ -c /dev/kvm ] && [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+  API_LEVEL="35"
+  IMAGE="system-images;android-35;google_apis;x86_64"
+  AVD_NAME="sos_p5_codespaces_api35"
+  ACCEL_MODE="on"
+  BOOT_POLLS="180"
+  KVM_AVAILABLE="1"
+else
+  # Official Android Emulator supports -accel off. Use a lighter API 28 image
+  # when Codespaces does not expose nested KVM; P5 is a functional same-APK
+  # acceptance gate and the canonical app minSdk is 26.
+  API_LEVEL="28"
+  IMAGE="system-images;android-28;google_apis;x86_64"
+  AVD_NAME="sos_p5_codespaces_api28_sw"
+  ACCEL_MODE="off"
+  BOOT_POLLS="600"
+  KVM_AVAILABLE="0"
+fi
 
 rm -rf "$P4" "$OUT"
 mkdir -p "$P4" "$OUT"
@@ -69,16 +89,25 @@ PY
 
 echo "CODESPACES_P5_INPUT_PASS source_sha=$SOURCE_SHA apk_sha256=$APK_SHA256"
 
-if [ ! -f "$SDK_ROOT/system-images/android-35/google_apis/x86_64/package.xml" ]; then
+IMAGE_DIR="$SDK_ROOT/system-images/android-$API_LEVEL/google_apis/x86_64"
+if [ ! -f "$IMAGE_DIR/package.xml" ]; then
   sdkmanager "$IMAGE"
 fi
 if ! emulator -list-avds | grep -Fxq "$AVD_NAME"; then
   echo no | avdmanager create avd --force --name "$AVD_NAME" --package "$IMAGE" --device 'pixel_6'
 fi
 
+{
+  echo "kvm_available=$KVM_AVAILABLE"
+  echo "api_level=$API_LEVEL"
+  echo "system_image=$IMAGE"
+  echo "accel_mode=$ACCEL_MODE"
+  echo "avd_name=$AVD_NAME"
+} > "$OUT/P5_EXECUTOR_MODE.txt"
+
 adb start-server >/dev/null
 EMU_LOG="$OUT/emulator.log"
-emulator -avd "$AVD_NAME" -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -accel on >"$EMU_LOG" 2>&1 &
+emulator -avd "$AVD_NAME" -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -memory 1536 -accel "$ACCEL_MODE" >"$EMU_LOG" 2>&1 &
 EMU_PID=$!
 cleanup(){
   set +e
@@ -88,7 +117,7 @@ cleanup(){
 trap cleanup EXIT
 
 SERIAL=''
-for _ in $(seq 1 180); do
+for _ in $(seq 1 "$BOOT_POLLS"); do
   while read -r candidate state _; do
     [ "$state" = device ] || continue
     qemu="$(adb -s "$candidate" shell getprop ro.kernel.qemu 2>/dev/null | tr -d '\r')"
@@ -124,7 +153,7 @@ if ! grep -Eqi 'com\.google\.android\.apps\.messaging|com\.android\.messaging|co
 fi
 echo "sms_handler_gate=PASS" >> "$SMS_HANDLER_FILE"
 
-echo "CODESPACES_P5_EMULATOR_READY serial=$ANDROID_SERIAL sms_handler=PASS"
+echo "CODESPACES_P5_EMULATOR_READY serial=$ANDROID_SERIAL api=$API_LEVEL accel=$ACCEL_MODE sms_handler=PASS"
 bash "$ROOT/ci/p5_emulator_from_p4.sh" "$P4" "$OUT"
 test -s "$OUT/P5_RECEIPT.json" || fail 'P5 receipt missing after harness'
 bash "$ROOT/ci/p5_receipt_contract_check.sh" "$OUT/P5_RECEIPT.json"
