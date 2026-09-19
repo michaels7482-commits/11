@@ -33,6 +33,39 @@ function Resolve-AndroidHome {
 function Require([string]$Command,[string]$Hint) {
   if(-not (Get-Command $Command -ErrorAction SilentlyContinue)){ Fail "$Command missing. $Hint" 20 }
 }
+function Resolve-SdkManager([string]$Sdk) {
+  $latest=Join-Path $Sdk 'cmdline-tools\latest\bin\sdkmanager.bat'
+  if(Test-Path $latest){ return $latest }
+  $root=Join-Path $Sdk 'cmdline-tools'
+  if(Test-Path $root){
+    return (Get-ChildItem $root -Recurse -Filter sdkmanager.bat -File -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName)
+  }
+  return $null
+}
+function Repair-P5EmulatorToolchain([string]$Sdk) {
+  $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
+  $Emulator=Join-Path $Sdk 'emulator\emulator.exe'
+  $AvdManager=Join-Path $Sdk 'cmdline-tools\latest\bin\avdmanager.bat'
+  $SystemImage=Join-Path $Sdk 'system-images\android-35\google_apis\x86_64\package.xml'
+  $needRepair=(-not (Test-Path $Adb)) -or (-not (Test-Path $Emulator)) -or (-not (Test-Path $AvdManager)) -or (-not (Test-Path $SystemImage))
+  if(-not $needRepair){ return }
+
+  $SdkManager=Resolve-SdkManager $Sdk
+  $LicenseFile=Join-Path $Sdk 'licenses\android-sdk-license'
+  if(-not $SdkManager -or -not (Test-Path $LicenseFile)){
+    Fail 'P5 emulator components are missing and no existing Android SDK license/tooling state is available. No Android SDK license was accepted automatically.' 31
+  }
+
+  Write-Host 'Repairing P5 emulator components using existing Android SDK license state only...' -ForegroundColor Cyan
+  & $SdkManager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
+  if($LASTEXITCODE -ne 0){
+    Fail 'P5 emulator component repair failed. No Android SDK license was accepted automatically.' 32
+  }
+
+  foreach($p in @($Adb,$Emulator,$AvdManager,$SystemImage)){
+    if(-not (Test-Path $p)){ Fail "P5 emulator repair completed but required component is still missing: $p" 33 }
+  }
+}
 function CmdBinaryRedirect([string]$GitObject,[string]$Destination) {
   $destEsc=$Destination.Replace('"','\"')
   $objEsc=$GitObject.Replace('"','\"')
@@ -81,26 +114,14 @@ Write-Host 'P4 exact-byte identity PASS.' -ForegroundColor Green
 Write-Host '[2/6] Resolving local Android emulator toolchain...' -ForegroundColor Cyan
 $Sdk=Resolve-AndroidHome
 if(-not $Sdk){ Fail 'Android SDK not found. P5_LOCAL_NEEDS_ANDROID_SETUP=1' 30 }
+Repair-P5EmulatorToolchain $Sdk
 $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
 $Emulator=Join-Path $Sdk 'emulator\emulator.exe'
 $AvdManager=Join-Path $Sdk 'cmdline-tools\latest\bin\avdmanager.bat'
-$SdkManager=Join-Path $Sdk 'cmdline-tools\latest\bin\sdkmanager.bat'
-foreach($p in @($Adb,$Emulator,$AvdManager)){ if(-not (Test-Path $p)){ Fail "Missing Android emulator component: $p" 31 } }
 
 $env:ANDROID_HOME=$Sdk
 $env:ANDROID_SDK_ROOT=$Sdk
 $env:Path="$(Join-Path $Sdk 'platform-tools');$(Join-Path $Sdk 'emulator');$env:Path"
-
-$SystemImage=Join-Path $Sdk 'system-images\android-35\google_apis\x86_64\package.xml'
-if(-not (Test-Path $SystemImage)){
-  $LicenseFile=Join-Path $Sdk 'licenses\android-sdk-license'
-  if(-not (Test-Path $SdkManager) -or -not (Test-Path $LicenseFile)){
-    Fail 'API 35 x86_64 system image missing and no prior Android SDK license state is available. P5_LOCAL_NEEDS_ANDROID_SETUP=1' 32
-  }
-  Write-Host 'Installing API 35 emulator image using existing Android SDK license state only...' -ForegroundColor Cyan
-  & $SdkManager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
-  if($LASTEXITCODE -ne 0){ Fail 'System image installation failed; no license was accepted automatically.' 33 }
-}
 
 Write-Host '[3/6] Preparing dedicated P5 AVD...' -ForegroundColor Cyan
 $avds=(& $Emulator -list-avds) -join "`n"
