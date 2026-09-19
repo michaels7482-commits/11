@@ -20,6 +20,10 @@
     "command": "pm clear __%APP_PACKAGE_NAME%__"
   },
   {
+    "eventType": "DISABLE_KEYBOARD",
+    "description": "Keep deterministic UI geometry during manual contact entry"
+  },
+  {
     "eventType": "ADB_SHELL_COMMAND",
     "description": "Launch only through exported launcher",
     "command": "am start -W -n __%APP_PACKAGE_NAME%__/app.lomehakim.pilot.LauncherActivity"
@@ -126,15 +130,15 @@
   },
   {
     "eventType": "ASSERTION",
-    "contextDescriptor": {"condition": "element_present", "negateCondition": true, "visionText": "נט״ל"}
+    "contextDescriptor": {"condition": "element_present", "negateCondition": true, "elementDescriptors": [{"textRegex": ".*נט״ל.*"}]}
   },
   {
     "eventType": "ASSERTION",
-    "contextDescriptor": {"condition": "element_present", "negateCondition": true, "visionText": "נפש אחת"}
+    "contextDescriptor": {"condition": "element_present", "negateCondition": true, "elementDescriptors": [{"textRegex": ".*נפש אחת.*"}]}
   },
   {
     "eventType": "ASSERTION",
-    "contextDescriptor": {"condition": "element_present", "negateCondition": true, "visionText": "ער״ן"}
+    "contextDescriptor": {"condition": "element_present", "negateCondition": true, "elementDescriptors": [{"textRegex": ".*ער״ן.*"}]}
   },
   {
     "eventType": "TAKE_SCREENSHOT",
@@ -143,7 +147,7 @@
   {
     "eventType": "ADB_SHELL_COMMAND",
     "description": "Force SEND_SMS denied and clear log evidence",
-    "command": "pm revoke __%APP_PACKAGE_NAME%__ android.permission.SEND_SMS; logcat -c"
+    "command": "sh -c 'pm revoke __%APP_PACKAGE_NAME%__ android.permission.SEND_SMS >/dev/null 2>&1 || true; logcat -c'"
   },
   {
     "eventType": "ADB_SHELL_COMMAND",
