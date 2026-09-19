@@ -12,21 +12,21 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout current P5 controller harness
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: candidate/sos-integrated-2026-09-12
           path: controller
           fetch-depth: 1
 
       - name: Checkout immutable P4 artifacts
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: artifacts/sos-local-p4-af6f71cc14e8721022f0e1aa442d11b9b4d52223
           path: p4-artifacts
           fetch-depth: 1
 
       - name: Checkout independent P4 receipt
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: evidence/sos-p4-independent-af6f71cc14e8721022f0e1aa442d11b9b4d52223
           path: p4-evidence
@@ -62,19 +62,19 @@ jobs:
           ls -l /dev/kvm
 
       - name: Run P5 on exact P4 APK
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a
         with:
-          api-level: 34
-          target: default
+          api-level: 35
+          target: google_apis
           arch: x86_64
-          profile: pixel_5
+          profile: pixel_7
           cores: 2
           ram-size: 2048M
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: controller
-          script: SOS_EXPECTED_SOURCE_SHA=af6f71cc14e8721022f0e1aa442d11b9b4d52223 bash ci/p5_gate_from_p4.sh ../p5-input ../p5-output
+          script: bash ci/p5_emulator_from_p4.sh ../p5-input ../p5-output
 
       - name: Verify P5 receipt
         if: success()
@@ -88,17 +88,24 @@ jobs:
           x=json.load(open(p,encoding='utf-8'))
           assert x['result']=='PASS'
           assert x['p5Pass'] is True
-          assert x['apkSha256']=='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
+          apk='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
+          assert x['sourceSha']=='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
+          assert x['apkSha256']==apk
+          assert x['p4ApkSha256']==apk
+          assert x['installedApkSha256']==apk
           assert x['deviceClass']=='EMULATOR'
+          assert x['p6Eligible'] is True
+          assert x['checks']['installedExactApk']=='PASS'
+          assert x['checks']['permissionDeniedFallbackExactTargetMessage']=='PASS'
           assert x['checks']['realSmsSent'] is False
           print('P5_WORKFLOW_PASS')
           PY
 
       - name: Upload P5 evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: SOS_P5_af6f71cc
           path: p5-output/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
