@@ -6,6 +6,12 @@ on:
       - candidate/sos-integrated-2026-09-12
     paths:
       - .github/workflows/sos-p5-kvm.yml
+      - ci/p5_emulator_acceptance_v2.sh
+      - ci/p5_gate_from_p4.sh
+      - ci/p5_receipt_contract_check.sh
+      - tools/normalize_p5_receipt.py
+      - tools/ui_smoke.py
+      - docs/SOS_RC_STATE.json
   workflow_dispatch:
 
 permissions:
@@ -16,11 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Checkout exact frozen RC
+      - name: Checkout current P5 controller harness
         uses: actions/checkout@v6
         with:
-          ref: build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223
-          path: src
+          ref: candidate/sos-integrated-2026-09-12
+          path: controller
           fetch-depth: 1
 
       - name: Checkout immutable P4 artifacts
@@ -46,6 +52,16 @@ jobs:
           cp p4-evidence/evidence/p4/af6f71cc14e8721022f0e1aa442d11b9b4d52223/P4_INDEPENDENT_RECEIPT.json p5-input/P4_INDEPENDENT_RECEIPT.json
           echo 'af6f71cc14e8721022f0e1aa442d11b9b4d52223' > p5-input/SOURCE_COMMIT.txt
           echo 'c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734  p5-input/SOS_CURRENT_TEST.apk' | sha256sum -c -
+          git -C controller rev-parse HEAD > p5-input/P5_CONTROLLER_SHA.txt
+          python3 - <<'PY'
+          import json
+          s=json.load(open('controller/docs/SOS_RC_STATE.json',encoding='utf-8'))
+          rc=s.get('currentRc') or {}
+          assert rc.get('sha')=='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
+          assert rc.get('apkSha256')=='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
+          assert rc.get('p4Result')=='PASS'
+          print('P5_CONTROLLER_BINDING_PASS')
+          PY
 
       - name: Enable KVM
         shell: bash
@@ -68,7 +84,7 @@ jobs:
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          working-directory: src
+          working-directory: controller
           script: SOS_EXPECTED_SOURCE_SHA=af6f71cc14e8721022f0e1aa442d11b9b4d52223 bash ci/p5_gate_from_p4.sh ../p5-input ../p5-output
 
       - name: Verify P5 receipt
