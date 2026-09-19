@@ -71,7 +71,14 @@ if errorlevel 1 exit /b 14
 git -C "%REPO%" reset --hard "origin/%BRANCH%"
 if errorlevel 1 exit /b 15
 
-echo [3/4] Running P5 on exact promoted APK...
+echo [3/5] Repairing local prerequisites without accepting Android terms automatically...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\ensure_local_p4_prereqs.ps1"
+if errorlevel 1 (
+  echo Local prerequisites are not ready. No P5 PASS was claimed.
+  exit /b 30
+)
+
+echo [4/5] Running P5 on exact promoted APK...
 call "%REPO%\SOS_P5_RUN_NOW.cmd"
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (
@@ -82,7 +89,7 @@ if not "%RC%"=="0" (
   exit /b %RC%
 )
 
-echo [4/4] P5 PASS confirmed by local controller. Locating P6 handoff...
+echo [5/5] P5 PASS confirmed by local controller. Locating P6 handoff...
 set "P6CMD="
 for /f "delims=" %%F in ('powershell.exe -NoProfile -Command "$r=Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT') -Directory -Filter 'P5-*' -ErrorAction SilentlyContinue ^| Sort-Object LastWriteTimeUtc -Descending; foreach($d in $r){$p=Join-Path $d.FullName 'P6_HANDOFF\RUN_P6_PHYSICAL.cmd'; if(Test-Path $p){Write-Output $p; break}}"') do (
   set "P6CMD=%%F"
