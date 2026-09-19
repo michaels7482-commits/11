@@ -1,16 +1,12 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title SOS RAMZOR - P5 TO P6 ONE CLICK
+title SOS RAMZOR - CANONICAL FINISH PATH
 echo =================================================
-echo SOS RAMZOR - P5 SAME APK ^> P6 SAME APK
+echo SOS RAMZOR - CURRENT CANONICAL FINISH PATH
+echo P4 IS CLOSED/PASS. CONTINUING WITH P5 THEN P6.
+echo SAME CANONICAL APK - NO REBUILD
 echo =================================================
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\run_p5_p6_one_click.ps1"
-set "RC=%ERRORLEVEL%"
 echo.
-if "%RC%"=="0" (
-  echo SOS chain completed as far as the currently connected hardware allows.
-) else (
-  echo SOS chain stopped fail-closed with code %RC%.
-)
-exit /b %RC%
+call "%~dp0SOS_FINISH_P5_P6_ONE_CLICK.cmd"
+exit /b %ERRORLEVEL%
