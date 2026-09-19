@@ -86,6 +86,7 @@ echo P6 handoff ready on the SAME APK.
 echo !P6CMD!
 echo.
 
+if exist "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" set "PATH=%LOCALAPPDATA%\Android\Sdk\platform-tools;%PATH%"
 where adb >nul 2>nul
 if errorlevel 1 (
   echo No adb-visible physical device is available right now.
