@@ -57,6 +57,14 @@ def main() -> None:
     require(self_hosted, "if-no-files-found: error", "self-hosted missing evidence rejection")
     require(self_hosted, "ci/p5_emulator_from_p4.sh", "self-hosted harness trigger")
 
+    # Self-hosted evidence must be from the current workflow run only; never
+    # upload an arbitrary "latest" directory from previous executions.
+    require(self_hosted, "ref: candidate/sos-integrated-2026-09-12", "self-hosted canonical controller ref")
+    require(self_hosted, "SOS_P5_RUN_STARTED_UTC", "self-hosted current-run timestamp")
+    require(self_hosted, "Expected exactly one current-run P5 evidence directory", "self-hosted stale evidence rejection")
+    require(self_hosted, "CreationTimeUtc -ge $started.AddSeconds(-5)", "self-hosted current-run evidence window")
+    forbid(self_hosted, "Sort-Object LastWriteTime -Descending | Select-Object -First 1", "self-hosted arbitrary latest evidence")
+
     # The canonical Bash harness requires python3, while common Windows Python
     # installations expose only python.exe. The direct local critical path must
     # validate Python 3 and bridge it ephemerally, without machine-wide installs.
