@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "purpose": "RED emergency responder network for trusted people and explicitly opted-in organizations/volunteers",
+  "responderTypes": [
+    "PRIVATE_PERSON",
+    "FAMILY",
+    "FRIEND",
+    "TRAINED_VOLUNTEER",
+    "PARTNER_ORGANIZATION"
+  ],
+  "redOnly": true,
+  "activation": {
+    "requiresUserPreselection": true,
+    "requiresResponderOptIn": true,
+    "requiresPairingOrVerifiedEndpoint": true,
+    "neverAutoAddOfficialService": true,
+    "neverAutoEscalateToUnknownRecipient": true
+  },
+  "privateResponder": {
+    "channels": ["APP_ALERT", "SMS", "WHATSAPP_PREPARED"],
+    "canReceiveLocationIfUserPreauthorized": true
+  },
+  "organizationResponder": {
+    "defaultChannels": ["APP_ALERT", "VERIFIED_EMERGENCY_ENDPOINT"],
+    "requiresWrittenOperationalAgreement": true,
+    "requiresAvailabilityDeclaration": true,
+    "requiresEscalationProtocol": true,
+    "requiresPrivacyTerms": true,
+    "requiresDataRetentionTerms": true,
+    "requiresTestEndpoint": true,
+    "mustNotBePresentedAs911Equivalent": true
+  },
+  "alertPayload": {
+    "minimum": [
+      "red_alert",
+      "sender_display_name_or_alias",
+      "event_id",
+      "event_time",
+      "callback_action"
+    ],
+    "optional": [
+      "one_shot_location",
+      "map_link",
+      "short_preconfigured_message"
+    ],
+    "neverIncludeByDefault": [
+      "diagnosis",
+      "medical_record",
+      "full_contact_book",
+      "usage_history"
+    ]
+  },
+  "acknowledgement": {
+    "acceptedByBackend": true,
+    "receivedByDevice": true,
+    "responderAcceptedCase": true,
+    "humanReadClaimRequiresExplicitAction": true,
+    "noAckIsNotSafety": true
+  },
+  "escalation": {
+    "parallelNotSerial": true,
+    "primaryAlertMustNotWaitForVolunteer": true,
+    "sameTrustedTargetPolicy": true,
+    "allowMultiplePreauthorizedResponders": true,
+    "maxParallelRespondersConfigurable": true
+  },
+  "safety": {
+    "notMedicalDiagnosis": true,
+    "notGuaranteedRescue": true,
+    "notReplacementForEmergencyServices": true,
+    "noSilentRecipientSubstitution": true,
+    "noLocationWithoutPriorOptIn": true
+  }
+}
