@@ -67,6 +67,7 @@ def main() -> None:
         'private_target_persistence',
         'red_in_app_target',
         'permission_denied_safe_fallback',
+        'permission_denied_fallback_activity',
         'accessibility_large_dark',
     ]
     for key in required_pass:
@@ -111,6 +112,7 @@ def main() -> None:
             'privateTargetPersistence': 'PASS',
             'redInAppTarget': 'PASS',
             'permissionDeniedSafeFallback': 'PASS',
+            'permissionDeniedFallbackActivity': 'PASS',
             'accessibilityLargeDark': 'PASS',
             'unexpectedSensitivePermissions': 'ABSENT',
             'fatalCrash': 'ABSENT',
