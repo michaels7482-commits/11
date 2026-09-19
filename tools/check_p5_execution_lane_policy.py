@@ -6,6 +6,7 @@ MAC = ROOT / ".github/workflows/p5-macos-same-apk.yml"
 SELF = ROOT / ".github/workflows/p5-self-hosted-same-apk.yml"
 KVM = ROOT / ".github/workflows/sos-p5-kvm.yml"
 WINDOWS = ROOT / "tools/run_p5_from_p4_windows.ps1"
+LEGACY_CHAIN = ROOT / "tools/run_p5_p6_one_click.ps1"
 
 CHECKOUT_PIN = "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
 UPLOAD_PIN = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
@@ -31,6 +32,7 @@ def main() -> None:
     self_hosted = SELF.read_text(encoding="utf-8")
     kvm = KVM.read_text(encoding="utf-8")
     windows = WINDOWS.read_text(encoding="utf-8")
+    legacy_chain = LEGACY_CHAIN.read_text(encoding="utf-8")
 
     # GitHub-hosted P5 already failed before runner allocation on Linux and macOS.
     # Keep both lanes manual-only until a recorded capability/account delta exists.
@@ -81,6 +83,13 @@ def main() -> None:
     require(windows, "Get-ChildItem $root -Recurse -Filter avdmanager.bat", "Windows versioned avdmanager fallback")
     require(windows, "$AvdManager=Resolve-AvdManager $Sdk", "Windows resolved avdmanager use")
     forbid(windows, "$AvdManager=Join-Path $Sdk 'cmdline-tools\\latest\\bin\\avdmanager.bat'", "Windows latest-only avdmanager")
+
+    # Legacy orchestration must delegate to the single canonical root entrypoint;
+    # it must not carry an independently drifting prerequisite/P5/P6 implementation.
+    require(legacy_chain, "SOS_FINISH_P5_P6_ONE_CLICK.cmd", "legacy chain canonical delegation")
+    require(legacy_chain, "Delegating to canonical SOS P5->P6 one-click entrypoint.", "legacy chain delegation evidence")
+    forbid(legacy_chain, "Resolve-AndroidHome", "legacy chain duplicate Android prerequisite logic")
+    forbid(legacy_chain, "run_p5_from_p4_windows.ps1", "legacy chain duplicate P5 orchestration")
 
     # Dedicated AVD identity must be proven. A stale user AVD with the same name
     # must never silently become P5 evidence for a different API/image.
