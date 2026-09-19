@@ -46,6 +46,7 @@ GATES = [
     [sys.executable, "tools/check_p5_no_real_sms_order.py"],
     [sys.executable, "tools/check_p5_harness_contract.py"],
     [sys.executable, "tools/check_p5_single_authority.py"],
+    [sys.executable, "tools/check_p5_ui_resilience.py"],
     [sys.executable, "tools/check_p5_execution_lane_policy.py"],
     [sys.executable, "tools/check_p6_windows_wrapper_contract.py"],
     [sys.executable, "tools/check_p6_handoff_preparation_contract.py"],
