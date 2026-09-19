@@ -21,9 +21,14 @@ if r.get('p5Pass') is not True:
 source=r.get('sourceSha')
 if not isinstance(source,str) or re.fullmatch(r'[0-9a-f]{40}', source) is None:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: sourceSha binding missing/invalid')
-h=r.get('apkSha256') or r.get('p4ApkSha256')
-if not isinstance(h,str) or re.fullmatch(r'[0-9a-f]{64}', h) is None:
-    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: apkSha256 binding missing/invalid')
+h=r.get('apkSha256')
+p4h=r.get('p4ApkSha256')
+installed=r.get('installedApkSha256')
+for label,value in (('apkSha256',h),('p4ApkSha256',p4h),('installedApkSha256',installed)):
+    if not isinstance(value,str) or re.fullmatch(r'[0-9a-f]{64}', value) is None:
+        raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: {label} binding missing/invalid')
+if not (h == p4h == installed):
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: promoted/P4/installed APK hashes are not identical')
 if r.get('deviceClass') != 'EMULATOR':
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: deviceClass != EMULATOR')
 if r.get('p6Eligible') is not True:
@@ -31,6 +36,7 @@ if r.get('p6Eligible') is not True:
 checks=r.get('checks') or {}
 required={
     'installLaunch':'PASS',
+    'installedExactApk':'PASS',
     'privateTargetPersistence':'PASS',
     'redInAppTarget':'PASS',
     'permissionDeniedSafeFallback':'PASS',
@@ -44,5 +50,5 @@ for key,value in required.items():
         raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: checks.{key} != {value}')
 if checks.get('realSmsSent') is not False:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: P5 must not claim a real SMS send')
-print(f'P5_RECEIPT_CONTRACT_PASS source_sha={source} apk_sha256={h} red_in_app=PASS')
+print(f'P5_RECEIPT_CONTRACT_PASS source_sha={source} apk_sha256={h} installed_exact=PASS red_in_app=PASS')
 PY
