@@ -2,11 +2,6 @@ name: SOS P5 KVM exact APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - candidate/sos-integrated-2026-09-12
-    paths:
-      - p5-kvm-trigger/RUN.txt
 
 permissions:
   contents: read
