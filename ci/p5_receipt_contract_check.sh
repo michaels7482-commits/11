@@ -41,6 +41,7 @@ required={
     'redInAppTarget':'PASS',
     'permissionDeniedSafeFallback':'PASS',
     'permissionDeniedFallbackActivity':'PASS',
+    'permissionDeniedFallbackExactTargetMessage':'PASS',
     'accessibilityLargeDark':'PASS',
     'unexpectedSensitivePermissions':'ABSENT',
     'fatalCrash':'ABSENT',
@@ -50,5 +51,5 @@ for key,value in required.items():
         raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: checks.{key} != {value}')
 if checks.get('realSmsSent') is not False:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: P5 must not claim a real SMS send')
-print(f'P5_RECEIPT_CONTRACT_PASS source_sha={source} apk_sha256={h} installed_exact=PASS red_in_app=PASS')
+print(f'P5_RECEIPT_CONTRACT_PASS source_sha={source} apk_sha256={h} installed_exact=PASS red_in_app=PASS fallback_identity=PASS')
 PY
