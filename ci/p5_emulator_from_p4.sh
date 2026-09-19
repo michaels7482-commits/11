@@ -50,6 +50,11 @@ if not isinstance(name, str) or not name.endswith('.apk'):
     raise SystemExit('receipt APK filename missing')
 if not isinstance(digest, str) or re.fullmatch(r'[0-9a-f]{64}', digest) is None:
     raise SystemExit('receipt APK SHA256 missing/invalid')
+canonical_digest=(s.get('currentRc') or {}).get('apkSha256')
+if not isinstance(canonical_digest, str) or re.fullmatch(r'[0-9a-f]{64}', canonical_digest) is None:
+    raise SystemExit('current RC APK SHA256 missing/invalid')
+if digest != canonical_digest:
+    raise SystemExit('receipt APK SHA256 does not match current RC')
 print(source)
 print(name)
 print(digest)
@@ -254,6 +259,9 @@ adb shell cmd uimode night no >/dev/null 2>&1 || true
 ! grep -q 'android.permission.RECEIVE_SMS' "$OUT/package.txt" || fail "unexpected RECEIVE_SMS"
 ! grep -q 'android.permission.CALL_PHONE' "$OUT/package.txt" || fail "unexpected CALL_PHONE"
 ! grep -q 'android.permission.ACCESS_FINE_LOCATION' "$OUT/package.txt" || fail "unexpected fine location"
+for permission in INTERNET ACCESS_COARSE_LOCATION ACCESS_BACKGROUND_LOCATION RECORD_AUDIO POST_NOTIFICATIONS; do
+  ! grep -Fq "android.permission.$permission" "$OUT/package.txt" || fail "unexpected $permission"
+done
 grep -q 'android.permission.SEND_SMS' "$OUT/package.txt" || fail "SEND_SMS declaration missing"
 if grep -E 'FATAL EXCEPTION|AndroidRuntime.*app\.lomehakim' "$OUT/logcat.txt" >/dev/null; then
   fail "fatal app crash detected"
