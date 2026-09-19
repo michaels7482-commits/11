@@ -27,9 +27,14 @@ PY
 [ -s "$P4_APK" ] || fail "P4 APK missing/empty: $P4_APK"
 [ -s "$STATE" ] || fail "current RC state missing: $STATE"
 command -v python3 >/dev/null || fail "python3 is required"
-
 mkdir -p "$DIST"
 rm -f "$DIST"/*
+[ -x "$ROOT/ci/p5_receipt_contract_check.sh" ] || fail "P5 receipt contract validator missing"
+bash "$ROOT/ci/p5_receipt_contract_check.sh" "$P5_RECEIPT" > "$DIST/P5_RECEIPT_CONTRACT.txt" 2>&1 || {
+  cat "$DIST/P5_RECEIPT_CONTRACT.txt" >&2 || true
+  fail "P5 receipt contract validation failed"
+}
+
 
 # Identity/binding must fail before any physical-device dependency is required.
 # Bind P5 -> exact APK bytes -> current accepted RC source identity so stale P5
@@ -55,9 +60,14 @@ if not isinstance(current,str) or re.fullmatch(r'[0-9a-f]{40}', current) is None
     raise SystemExit('current RC source SHA missing/invalid')
 if source != current:
     raise SystemExit(f'P5/current-RC source mismatch: {source} != {current}')
-expected=r.get('apkSha256') or r.get('p4ApkSha256')
-if not isinstance(expected,str) or re.fullmatch(r'[0-9a-f]{64}', expected) is None:
-    raise SystemExit('P5 receipt lacks canonical APK SHA256 binding')
+expected=r.get('apkSha256')
+p4h=r.get('p4ApkSha256')
+installed=r.get('installedApkSha256')
+for label,value in (('apkSha256', expected), ('p4ApkSha256', p4h), ('installedApkSha256', installed)):
+    if not isinstance(value,str) or re.fullmatch(r'[0-9a-f]{64}', value) is None:
+        raise SystemExit(f'P5 receipt lacks valid {label} binding')
+if not (expected == p4h == installed):
+    raise SystemExit('P5 receipt APK identities are not identical')
 h=hashlib.sha256()
 with open(apk_path,'rb') as f:
     for c in iter(lambda:f.read(1024*1024),b''): h.update(c)
@@ -102,7 +112,13 @@ esac
 
 APK_SHA="$(sha256_digest "$P4_APK")"
 adb -s "$SERIAL" install -r "$P4_APK" | tee "$DIST/ADB_INSTALL.txt"
-adb -s "$SERIAL" shell pm path "$EXPECTED_APP_ID" | tee "$DIST/PACKAGE_PATH.txt" | grep -Fq "package:" || fail "package not installed"
+REMOTE_APK_PATH="$(adb -s "$SERIAL" shell pm path "$EXPECTED_APP_ID" | tr -d '\r' | sed -n 's/^package://p' | head -n 1)"
+[ -n "$REMOTE_APK_PATH" ] || fail "package not installed / installed APK path missing"
+printf 'package:%s\n' "$REMOTE_APK_PATH" > "$DIST/PACKAGE_PATH.txt"
+adb -s "$SERIAL" pull "$REMOTE_APK_PATH" "$DIST/installed-base.apk" > "$DIST/INSTALLED_APK_PULL.txt" 2>&1 || fail "could not pull installed physical-device APK"
+INSTALLED_APK_SHA="$(sha256_digest "$DIST/installed-base.apk")"
+[ "$INSTALLED_APK_SHA" = "$APK_SHA" ] || fail "physical-device installed APK differs from canonical APK: $INSTALLED_APK_SHA != $APK_SHA"
+printf '%s\n' "$INSTALLED_APK_SHA" > "$DIST/INSTALLED_APK_SHA256.txt"
 
 # Launch only. Human-visible/SMS carrier acceptance remains an explicit physical observation gate.
 adb -s "$SERIAL" shell monkey -p "$EXPECTED_APP_ID" -c android.intent.category.LAUNCHER 1 | tee "$DIST/LAUNCH.txt"
@@ -142,6 +158,7 @@ physical_device_verified=1
 sim_ready_verified=1
 apk_hash_bound_to_p5=1
 p5_source_bound_to_current_rc=1
+physical_installed_exact_apk_verified=1
 install_launch_verified=1
 carrier_sms_acceptance_verified=0
 next_required_gate=PHYSICAL_CARRIER_SMS_ACCEPTANCE
