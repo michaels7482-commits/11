@@ -102,21 +102,9 @@ if($LASTEXITCODE -ne 0){ Fail 'python exists but is not an executable Python 3 i
 
 $PythonShimDir=$null
 $PythonShimPosix=$null
+$NeedsPythonShim=$false
 & $Bash -lc "python3 -c 'import sys; raise SystemExit(0 if sys.version_info.major == 3 else 1)' >/dev/null 2>&1"
-if($LASTEXITCODE -ne 0){
-  $PythonPosix=(& $Cygpath -u $PythonCommand).Trim()
-  if(-not $PythonPosix){ Fail 'Could not map python.exe into Git Bash.' 29 }
-  $PythonShimDir=Join-Path $env:TEMP "sos-p5-python3-$PID"
-  New-Item -ItemType Directory -Force -Path $PythonShimDir | Out-Null
-  $PythonShim=Join-Path $PythonShimDir 'python3'
-  $ShimText="#!/usr/bin/env bash`nexec `"$PythonPosix`" `"`$@`"`n"
-  [IO.File]::WriteAllText($PythonShim,$ShimText,[Text.UTF8Encoding]::new($false))
-  $PythonShimPosix=(& $Cygpath -u $PythonShimDir).Trim()
-  if(-not $PythonShimPosix){ Fail 'Could not map the per-run Python 3 shim into Git Bash.' 29 }
-  & $Bash -lc "PATH='$PythonShimPosix':`$PATH python3 -c 'import sys; raise SystemExit(0 if sys.version_info.major == 3 else 1)'"
-  if($LASTEXITCODE -ne 0){ Fail 'Per-run Python 3 bridge failed validation.' 29 }
-  Write-Host 'Using an ephemeral python3 bridge for the canonical Git Bash harness.' -ForegroundColor Cyan
-}
+if($LASTEXITCODE -ne 0){ $NeedsPythonShim=$true }
 
 Write-Host '[1/6] Fetching immutable P4 artifact/evidence refs...' -ForegroundColor Cyan
 & git fetch --no-tags origin `
@@ -185,6 +173,20 @@ try {
   if(-not $ready){ Fail 'Android emulator did not finish booting.' 37 }
 
   Write-Host '[5/6] Running canonical P5 harness on exact P4 APK...' -ForegroundColor Cyan
+  if($NeedsPythonShim){
+    $PythonPosix=(& $Cygpath -u $PythonCommand).Trim()
+    if(-not $PythonPosix){ Fail 'Could not map python.exe into Git Bash.' 29 }
+    $PythonShimDir=Join-Path $env:TEMP "sos-p5-python3-$PID"
+    New-Item -ItemType Directory -Force -Path $PythonShimDir | Out-Null
+    $PythonShim=Join-Path $PythonShimDir 'python3'
+    $ShimText="#!/usr/bin/env bash`nexec `"$PythonPosix`" `"`$@`"`n"
+    [IO.File]::WriteAllText($PythonShim,$ShimText,[Text.UTF8Encoding]::new($false))
+    $PythonShimPosix=(& $Cygpath -u $PythonShimDir).Trim()
+    if(-not $PythonShimPosix){ Fail 'Could not map the per-run Python 3 shim into Git Bash.' 29 }
+    & $Bash -lc "PATH='$PythonShimPosix':`$PATH python3 -c 'import sys; raise SystemExit(0 if sys.version_info.major == 3 else 1)'"
+    if($LASTEXITCODE -ne 0){ Fail 'Per-run Python 3 bridge failed validation.' 29 }
+    Write-Host 'Using an ephemeral python3 bridge for the canonical Git Bash harness.' -ForegroundColor Cyan
+  }
   $RepoPosix=(& $Cygpath -u $RepoRoot).Trim()
   $P4Posix=(& $Cygpath -u $P4).Trim()
   $P5Posix=(& $Cygpath -u $P5).Trim()
