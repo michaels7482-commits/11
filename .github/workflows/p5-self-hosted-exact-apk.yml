@@ -1,0 +1,185 @@
+name: SOS P5 exact APK self-hosted Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/p5-self-hosted-exact-apk.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sos-p5-self-hosted-exact-apk
+  cancel-in-progress: false
+
+jobs:
+  p5:
+    name: P5 exact promoted APK on Windows emulator
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 45
+    env:
+      SOS_RC_SHA: af6f71cc14e8721022f0e1aa442d11b9b4d52223
+      SOS_APK_SHA256: c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734
+      SOS_ARTIFACT_REF: artifacts/sos-local-p4-af6f71cc14e8721022f0e1aa442d11b9b4d52223
+      SOS_EVIDENCE_REF: evidence/sos-p4-independent-af6f71cc14e8721022f0e1aa442d11b9b4d52223
+      SOS_EVIDENCE_REL: evidence/p4/af6f71cc14e8721022f0e1aa442d11b9b4d52223/P4_INDEPENDENT_RECEIPT.json
+
+    steps:
+      - name: Checkout P5 controller only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: candidate/sos-integrated-2026-09-12
+          path: controller
+          clean: true
+          persist-credentials: false
+
+      - name: Checkout immutable P4 artifact branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOS_ARTIFACT_REF }}
+          path: p4-artifact
+          clean: true
+          persist-credentials: false
+          sparse-checkout: |
+            SOS_CURRENT_TEST.apk
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout independent P4 evidence branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOS_EVIDENCE_REF }}
+          path: p4-evidence
+          clean: true
+          persist-credentials: false
+          sparse-checkout: |
+            evidence/p4/af6f71cc14e8721022f0e1aa442d11b9b4d52223/P4_INDEPENDENT_RECEIPT.json
+          sparse-checkout-cone-mode: false
+
+      - name: Assemble immutable P5 input without build
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $input = Join-Path $env:GITHUB_WORKSPACE 'p5-input'
+          Remove-Item -Recurse -Force $input -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $input | Out-Null
+          $apk = Join-Path $env:GITHUB_WORKSPACE 'p4-artifact\SOS_CURRENT_TEST.apk'
+          $receipt = Join-Path $env:GITHUB_WORKSPACE ('p4-evidence\' + $env:SOS_EVIDENCE_REL.Replace('/','\'))
+          if (-not (Test-Path $apk)) { throw "Canonical P4 APK missing: $apk" }
+          if (-not (Test-Path $receipt)) { throw "Independent P4 receipt missing: $receipt" }
+          $actual = (Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $env:SOS_APK_SHA256) { throw "Canonical APK hash mismatch: $actual" }
+          Copy-Item $apk (Join-Path $input 'SOS_CURRENT_TEST.apk')
+          Copy-Item $receipt (Join-Path $input 'P4_INDEPENDENT_RECEIPT.json')
+          Write-Host "P5_INPUT_PASS apk_sha256=$actual source_sha=$env:SOS_RC_SHA"
+
+      - name: Resolve existing Android SDK and start emulator
+        id: emulator
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $sdkCandidates = @($env:ANDROID_HOME,$env:ANDROID_SDK_ROOT,(Join-Path $env:LOCALAPPDATA 'Android\Sdk')) | Where-Object { $_ }
+          $sdk = $sdkCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $sdk) { throw 'P5_EXECUTOR_UNAVAILABLE: Android SDK not found on self-hosted runner.' }
+          $adb = Join-Path $sdk 'platform-tools\adb.exe'
+          $emu = Join-Path $sdk 'emulator\emulator.exe'
+          if (-not (Test-Path $adb)) { throw 'P5_EXECUTOR_UNAVAILABLE: adb.exe missing.' }
+          if (-not (Test-Path $emu)) { throw 'P5_EXECUTOR_UNAVAILABLE: emulator.exe missing.' }
+          "ANDROID_HOME=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ANDROID_SDK_ROOT=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          (Join-Path $sdk 'platform-tools') | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          (Join-Path $sdk 'emulator') | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+          & $adb start-server | Out-Null
+          $online=@()
+          foreach($line in (& $adb devices)) {
+            if($line -match '^([^\s]+)\s+device(?:\s|$)') {
+              $serial=$Matches[1]
+              $qemu=((& $adb -s $serial shell getprop ro.kernel.qemu 2>$null) | Out-String).Trim()
+              if($qemu -eq '1') { $online += $serial }
+            }
+          }
+          if($online.Count -gt 1) { throw "P5_EXECUTOR_AMBIGUOUS: multiple emulators online: $($online -join ',')" }
+
+          $started=$false
+          if($online.Count -eq 0) {
+            $avds=@(& $emu -list-avds | Where-Object { $_ -and $_.Trim() })
+            if($avds.Count -eq 0) {
+              $image = Join-Path $sdk 'system-images\android-35\google_apis\x86_64\system.img'
+              $avdmanager = Get-ChildItem (Join-Path $sdk 'cmdline-tools') -Recurse -Filter avdmanager.bat -File -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+              if((Test-Path $image) -and $avdmanager) {
+                'no' | & $avdmanager create avd -n sos_p5_api35 -k 'system-images;android-35;google_apis;x86_64' --force
+                if($LASTEXITCODE -ne 0) { throw 'P5_EXECUTOR_UNAVAILABLE: preinstalled API35 image exists but AVD creation failed.' }
+                $avds=@('sos_p5_api35')
+              } else {
+                throw 'P5_EXECUTOR_UNAVAILABLE: no existing AVD and no already-installed API35 google_apis x86_64 system image. No SDK license or package download was performed.'
+              }
+            }
+            $avd=$avds[0].Trim()
+            Write-Host "Starting existing/preinstalled AVD: $avd"
+            Start-Process -FilePath $emu -ArgumentList @('-avd',$avd,'-no-window','-no-audio','-no-boot-anim','-no-snapshot','-wipe-data','-gpu','swiftshader_indirect') | Out-Null
+            $started=$true
+            $serial=$null
+            for($i=0;$i -lt 120;$i++) {
+              Start-Sleep -Seconds 2
+              foreach($line in (& $adb devices)) {
+                if($line -match '^([^\s]+)\s+device(?:\s|$)') {
+                  $candidate=$Matches[1]
+                  $qemu=((& $adb -s $candidate shell getprop ro.kernel.qemu 2>$null) | Out-String).Trim()
+                  $boot=((& $adb -s $candidate shell getprop sys.boot_completed 2>$null) | Out-String).Trim()
+                  if($qemu -eq '1' -and $boot -eq '1') { $serial=$candidate; break }
+                }
+              }
+              if($serial) { break }
+            }
+            if(-not $serial) { throw 'P5_EXECUTOR_UNAVAILABLE: emulator did not reach boot_completed=1.' }
+            $online=@($serial)
+          }
+          $serial=$online[0]
+          "ANDROID_SERIAL=$serial" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "serial=$serial" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "started=$($started.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "P5_EMULATOR_READY serial=$serial"
+
+      - name: Run exact-APK P5 acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd controller
+          bash ci/p5_emulator_from_p4.sh ../p5-input ../p5-output
+
+      - name: Verify canonical P5 receipt
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $receipt=Join-Path $env:GITHUB_WORKSPACE 'p5-output\P5_RECEIPT.json'
+          if(-not (Test-Path $receipt)) { throw 'P5 receipt missing.' }
+          $r=Get-Content $receipt -Raw | ConvertFrom-Json
+          if($r.result -ne 'PASS' -or $r.p5Pass -ne $true -or $r.p6Eligible -ne $true) { throw 'P5 receipt is not PASS/P6-eligible.' }
+          if($r.sourceSha -ne $env:SOS_RC_SHA) { throw 'P5 source SHA mismatch.' }
+          if($r.apkSha256 -ne $env:SOS_APK_SHA256) { throw 'P5 APK SHA mismatch.' }
+          if($r.deviceClass -ne 'EMULATOR') { throw 'P5 did not run on an emulator.' }
+          if($r.checks.realSmsSent -ne $false) { throw 'P5 must not send a real SMS.' }
+          Write-Host "P5_SELF_HOSTED_PASS source_sha=$($r.sourceSha) apk_sha256=$($r.apkSha256)"
+
+      - name: Upload P5 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sos-p5-self-hosted-${{ env.SOS_RC_SHA }}
+          path: |
+            p5-output/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
+
+      - name: Stop workflow-started emulator
+        if: always() && steps.emulator.outputs.started == 'true'
+        shell: powershell
+        run: |
+          $adb=Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'
+          if((Test-Path $adb) -and $env:ANDROID_SERIAL) {
+            & $adb -s $env:ANDROID_SERIAL emu kill 2>$null
+          }
