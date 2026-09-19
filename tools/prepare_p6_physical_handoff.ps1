@@ -66,7 +66,16 @@ foreach($dir in $candidates){
   if([string]$r.apkSha256 -ne $CanonicalApkSha){ continue }
   if([string]$r.p4ApkSha256 -ne $CanonicalApkSha){ continue }
   if([string]$r.installedApkSha256 -ne $CanonicalApkSha){ continue }
+  if($r.checks.installLaunch -ne 'PASS'){ continue }
+  if($r.checks.installedExactApk -ne 'PASS'){ continue }
+  if($r.checks.privateTargetPersistence -ne 'PASS'){ continue }
+  if($r.checks.redInAppTarget -ne 'PASS'){ continue }
+  if($r.checks.permissionDeniedSafeFallback -ne 'PASS'){ continue }
+  if($r.checks.permissionDeniedFallbackActivity -ne 'PASS'){ continue }
   if($r.checks.permissionDeniedFallbackExactTargetMessage -ne 'PASS'){ continue }
+  if($r.checks.accessibilityLargeDark -ne 'PASS'){ continue }
+  if($r.checks.unexpectedSensitivePermissions -ne 'ABSENT'){ continue }
+  if($r.checks.fatalCrash -ne 'ABSENT'){ continue }
   if($r.checks.realSmsSent -ne $false){ continue }
 
   $actual=Sha256 $apk
@@ -85,6 +94,16 @@ foreach($dir in $candidates){
 if(-not $selected){
   Fail 'No current-contract P5 PASS bound to the exact canonical APK was found. P6 handoff cannot be prepared.' 9
 }
+
+$bash=Resolve-GitBash
+if(-not $bash){ Fail 'Git Bash is required to validate the canonical P5 receipt before P6 handoff.' 11 }
+$cygpath=Resolve-Cygpath $bash
+if(-not $cygpath){ Fail 'cygpath.exe is required to validate the canonical P5 receipt.' 12 }
+$repoPosix=(& $cygpath -u $RepoRoot).Trim()
+$selectedReceiptPosix=(& $cygpath -u $selected.Receipt).Trim()
+if(-not $repoPosix -or -not $selectedReceiptPosix){ Fail 'Could not map selected P5 receipt into Git Bash.' 12 }
+& $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$selectedReceiptPosix'"
+if($LASTEXITCODE -ne 0){ Fail 'Selected P5 receipt failed the canonical receipt contract validator.' 9 }
 
 $handoffDir=Join-Path $selected.Dir 'P6_HANDOFF'
 New-Item -ItemType Directory -Force -Path $handoffDir | Out-Null
@@ -128,11 +147,6 @@ $handoffObject=[ordered]@{
 }
 $json=$handoffObject | ConvertTo-Json -Depth 4
 [IO.File]::WriteAllText($handoffJson,$json,$Utf8NoBom)
-
-$bash=Resolve-GitBash
-if(-not $bash){ Fail 'Git Bash is required to prepare the P6 one-click launcher.' 11 }
-$cygpath=Resolve-Cygpath $bash
-if(-not $cygpath){ Fail 'cygpath.exe is required to prepare the P6 one-click launcher.' 12 }
 
 $repoPosix=(& $cygpath -u $RepoRoot).Trim()
 $receiptPosix=(& $cygpath -u $handoffReceipt).Trim()
