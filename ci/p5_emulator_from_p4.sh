@@ -231,7 +231,7 @@ adb pull /sdcard/p5-fallback.xml "$OUT/p5-fallback.xml" >/dev/null 2>&1 || true
 adb exec-out screencap -p > "$OUT/p5-fallback.png" || true
 
 # Accessibility sanity on the same hash-bound P4 APK through the public launcher.
-adb shell am force-stop com.android.messaging >/dev/null 2>&1 || true
+adb shell am force-stop "$SMS_HANDLER_PACKAGE" >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1 || true
 adb shell settings put system font_scale 2.0
 adb shell am force-stop "$PACKAGE"
