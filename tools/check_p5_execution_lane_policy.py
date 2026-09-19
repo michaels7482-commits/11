@@ -8,6 +8,8 @@ KVM = ROOT / ".github/workflows/sos-p5-kvm.yml"
 WINDOWS = ROOT / "tools/run_p5_from_p4_windows.ps1"
 LEGACY_CHAIN = ROOT / "tools/run_p5_p6_one_click.ps1"
 LEGACY_CORE = ROOT / "tools/run_p5_emulator_if_available.ps1"
+P5_PREREQS = ROOT / "tools/ensure_local_p5_prereqs.ps1"
+CANONICAL_ONE_CLICK = ROOT / "SOS_FINISH_P5_P6_ONE_CLICK.cmd"
 ROOT_LAUNCHERS = [
     ROOT / "SOS_RUN_NOW.cmd",
     ROOT / "SOS_START_HERE.cmd",
@@ -44,6 +46,8 @@ def main() -> None:
     legacy_chain = LEGACY_CHAIN.read_text(encoding="utf-8")
     legacy_core = LEGACY_CORE.read_text(encoding="utf-8")
     root_launchers = [(p, p.read_text(encoding="utf-8")) for p in ROOT_LAUNCHERS]
+    p5_prereqs = P5_PREREQS.read_text(encoding="utf-8")
+    canonical_one_click = CANONICAL_ONE_CLICK.read_text(encoding="utf-8")
 
     # GitHub-hosted P5 already failed before runner allocation on Linux and macOS.
     # Keep both lanes manual-only until a recorded capability/account delta exists.
@@ -115,6 +119,17 @@ def main() -> None:
     require(legacy_core, "run_p5_from_p4_windows.ps1", "legacy core canonical delegation")
     require(legacy_core, "Legacy P5 automated-core entrypoint retired", "legacy core retirement evidence")
     forbid(legacy_core, "P5_AUTOMATED_CORE_PASS", "legacy core partial-pass authority")
+
+    # P5 consumes an already-promoted APK and must not depend on P4 build
+    # prerequisites such as Java/Gradle/platform 36/Build Tools 36.
+    require(canonical_one_click, "tools\\ensure_local_p5_prereqs.ps1", "canonical P5-only prerequisite self-heal")
+    forbid(canonical_one_click, "tools\\ensure_local_p4_prereqs.ps1", "canonical one-click P4 build prerequisite")
+    require(p5_prereqs, "P5_PREREQS_PASS=1", "P5 prerequisite completion marker")
+    require(p5_prereqs, "performs no product build", "P5 no-build prerequisite boundary")
+    forbid(p5_prereqs, "Ensure-Java17", "P5 Java build prerequisite")
+    forbid(p5_prereqs, "platforms;android-36", "P5 Android 36 build prerequisite")
+    forbid(p5_prereqs, "build-tools;36.0.0", "P5 build-tools prerequisite")
+    forbid(p5_prereqs, "gradle", "P5 Gradle build prerequisite")
 
     # Every human-facing root launcher must converge on the one current P5->P6
     # entrypoint. P4 is closed and must not be reopened by a stale bootstrap.
