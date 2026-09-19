@@ -100,19 +100,17 @@ ui tap-text 'שלח עזרה ל־SmokeFriend'
 sleep 2
 adb logcat -d -s LoMehakimSOS:I '*:S' > "$OUT/fallback-logcat.txt" || true
 grep -q 'ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED' "$OUT/fallback-logcat.txt" || fail "permission-denied direct-SMS guard missing"
-if grep -q 'ONE_PRESS_FALLBACK=SMS_COMPOSER' "$OUT/fallback-logcat.txt"; then
-  echo 'fallback_channel=SMS_COMPOSER' > "$OUT/FALLBACK_CHANNEL.txt"
-elif grep -q 'ONE_PRESS_CHANNELS=WHATSAPP_PREFILLED_ONLY' "$OUT/fallback-logcat.txt"; then
-  echo 'fallback_channel=WHATSAPP_PREFILLED_ONLY' > "$OUT/FALLBACK_CHANNEL.txt"
-else
-  fail "no approved user-mediated fallback observed"
-fi
-! grep -q 'ONE_PRESS_SMS_DISPATCH_REQUESTED' "$OUT/fallback-logcat.txt" || fail "P5 must not request direct SMS"
+grep -q 'ONE_PRESS_FALLBACK=SMS_COMPOSER' "$OUT/fallback-logcat.txt" || fail "safe SMS composer fallback missing"
+! grep -Eq 'ONE_PRESS_SMS_DISPATCH_REQUESTED|ONE_PRESS_SMS_RESULT=OK' "$OUT/fallback-logcat.txt" || fail "P5 must not request/report direct SMS"
+adb shell dumpsys activity activities > "$OUT/fallback-activity.txt"
+grep -Eq 'topResumedActivity=.*(com\.android\.messaging|com\.google\.android\.apps\.messaging|com\.android\.mms|messaging)' "$OUT/fallback-activity.txt" || fail "SMS composer activity not foregrounded after denied SEND_SMS"
+adb exec-out screencap -p > "$OUT/fallback-composer.png" || true
+echo 'fallback_channel=SMS_COMPOSER' > "$OUT/FALLBACK_CHANNEL.txt"
 
 # Accessibility + permission/crash sanity on same hash-bound APK.
 adb shell am force-stop com.android.messaging >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1 || true
-adb shell settings put system font_scale 1.30
+adb shell settings put system font_scale 2.0
 launch_home
 ui wait-text 'משהו מתחיל לעלות'; ui wait-text 'קשה לי עכשיו'; ui wait-text 'צריך עזרה עכשיו'
 adb shell uiautomator dump /sdcard/p5-final.xml >/dev/null 2>&1 || true
