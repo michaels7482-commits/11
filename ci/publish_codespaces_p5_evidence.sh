@@ -22,6 +22,7 @@ REMOTE_REQUIRED_FILES=(
   P5_SEND_SMS_PRE_SEND.txt
   fallback-logcat.txt
   fallback-activity.txt
+  P5_EXECUTOR_SMS_HANDLER.txt
   package.txt
   logcat.txt
   SOURCE_SHA.txt
