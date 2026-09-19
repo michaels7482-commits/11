@@ -1,24 +1,17 @@
 # P5_MACOS_TRIGGER_2026_09_19_1210
 name: P5 macOS same APK
 
+# GitHub-hosted P5 failed before runner/steps on Linux and macOS.
+# Manual-only until a recorded provider/account capability change exists.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - candidate/sos-integrated-2026-09-12
-    paths:
-      - .github/workflows/p5-macos-same-apk.yml
-      - ci/p5_emulator_from_p4.sh
-      - ci/p5_receipt_contract_check.sh
-      - tools/ui_smoke.py
-      - docs/SOS_RC_STATE.json
 
 permissions:
   contents: read
 
 concurrency:
   group: sos-p5-macos-same-apk
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   p5:
@@ -33,7 +26,7 @@ jobs:
 
     steps:
       - name: Checkout controller only
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           fetch-depth: 1
 
@@ -72,7 +65,7 @@ jobs:
           "$(brew --prefix)/bin/bash" --version
 
       - name: Run exact APK on Android 15 emulator
-        uses: reactivecircus/android-emulator-runner@v2.37.0
+        uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a
         with:
           api-level: 35
           target: google_apis
@@ -108,9 +101,9 @@ jobs:
 
       - name: Upload P5 evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: sos-p5-macos-${{ github.run_id }}
           path: ${{ runner.temp }}/p5
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
