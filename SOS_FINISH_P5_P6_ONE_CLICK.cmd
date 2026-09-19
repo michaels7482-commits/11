@@ -5,6 +5,7 @@ color 0A
 
 set "EXECROOT=%LOCALAPPDATA%\RamzorSOS"
 set "REPO=%EXECROOT%\P5Exec"
+set "LOCAL_SEED=%USERPROFILE%\SOS_Ramzor_Build"
 set "REMOTE=https://github.com/michaels7482-commits/11.git"
 set "BRANCH=candidate/sos-integrated-2026-09-12"
 set "OWNED_MARKER=.sos-p5-executor-owned"
@@ -37,9 +38,21 @@ git credential-manager configure >nul 2>nul
 git config --global credential.gitHubAuthModes browser >nul 2>nul
 
 if not exist "%REPO%\.git" (
-  echo [1/4] Cloning isolated private SOS executor...
-  git clone --branch "%BRANCH%" --single-branch "%REMOTE%" "%REPO%"
-  if errorlevel 1 exit /b 12
+  if exist "%LOCAL_SEED%\.git" (
+    echo [1/4] Seeding isolated executor from existing local SOS clone...
+    git clone --no-hardlinks --branch "%BRANCH%" --single-branch "%LOCAL_SEED%" "%REPO%"
+    if errorlevel 1 (
+      echo Local seed failed; falling back to private GitHub clone...
+      git clone --branch "%BRANCH%" --single-branch "%REMOTE%" "%REPO%"
+      if errorlevel 1 exit /b 12
+    ) else (
+      git -C "%REPO%" remote set-url origin "%REMOTE%"
+    )
+  ) else (
+    echo [1/4] Cloning isolated private SOS executor...
+    git clone --branch "%BRANCH%" --single-branch "%REMOTE%" "%REPO%"
+    if errorlevel 1 exit /b 12
+  )
   >"%REPO%\%OWNED_MARKER%" echo SOS P5 executor-owned directory. Safe for automated controller sync only.
 ) else (
   if not exist "%REPO%\%OWNED_MARKER%" (
