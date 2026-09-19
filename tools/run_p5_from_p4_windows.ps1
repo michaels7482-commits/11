@@ -217,18 +217,14 @@ $emu=$null
 try {
   Write-Host "[4/6] Starting $EffectiveAvdName as $Serial..." -ForegroundColor Cyan
   $baseArgs=@('-avd',$EffectiveAvdName,'-port',"$port",'-no-snapshot','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-camera-back','none','-camera-front','none')
-  $accelArgs=@()
   $bootLimit=240
   $UiSmokeTimeout=20
   $AccelCheck=@(& $Emulator -accel-check 2>&1)
   [IO.File]::WriteAllLines((Join-Path $P5 'EMULATOR_ACCEL_CHECK.txt'),@($AccelCheck | ForEach-Object { $_.ToString() }),[Text.UTF8Encoding]::new($false))
   if($LASTEXITCODE -ne 0){
-    Write-Host 'Hardware virtualization is unavailable; using emulator software acceleration fallback.' -ForegroundColor Yellow
-    $accelArgs=@('-accel','off')
-    $bootLimit=600
-    $UiSmokeTimeout=30
+    Fail 'Hardware virtualization is unavailable. Software-emulated Android is a rejected P5 lane after repeated no-KVM failures; no slow fallback was started.' 38
   }
-  $args=@($baseArgs + $accelArgs)
+  $args=@($baseArgs)
   $emu=Start-Process -FilePath $Emulator -ArgumentList $args -PassThru -WindowStyle Hidden
 
   $ready=$false
