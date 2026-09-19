@@ -73,6 +73,26 @@ if(-not (Test-Path $status)){ Fail 'P6_STATUS.txt missing after gate.' 16 }
 $raw=Get-Content -Raw -LiteralPath $status
 if($raw -notmatch '(?m)^result=PARTIAL_PASS\s*$'){ Fail 'physical pre-carrier gate did not reach PARTIAL_PASS.' 17 }
 if($raw -notmatch '(?m)^physical_installed_exact_apk_verified=1\s*
+if($raw -notmatch '(?m)^carrier_sms_acceptance_verified=0\s*
+
+Write-Host 'P6 PHYSICAL PRE-CARRIER PASS.' -ForegroundColor Green
+Write-Host 'Same APK installed/launched on physical Android with SIM READY.' -ForegroundColor Green
+Write-Host 'P6 is NOT complete yet: real carrier/SMS cases still require evidence.' -ForegroundColor Yellow
+exit 0
+){ Fail 'physical installed exact-APK proof missing.' 18 }
+if($raw -notmatch '(?m)^carrier_sms_acceptance_verified=0\s*
+Write-Host 'P6 PHYSICAL PRE-CARRIER PASS.' -ForegroundColor Green
+Write-Host 'Same APK installed/launched on physical Android with SIM READY.' -ForegroundColor Green
+Write-Host 'P6 is NOT complete yet: real carrier/SMS cases still require evidence.' -ForegroundColor Yellow
+exit 0
+){ Fail 'carrier acceptance truth boundary missing.' 19 }
+
+Write-Host 'P6 PHYSICAL PRE-CARRIER PASS.' -ForegroundColor Green
+Write-Host 'Same APK installed/launched on physical Android with SIM READY.' -ForegroundColor Green
+Write-Host 'P6 is NOT complete yet: real carrier/SMS cases still require evidence.' -ForegroundColor Yellow
+exit 0
+){ Fail 'carrier acceptance truth boundary missing.' 19 }
+
 Write-Host 'P6 PHYSICAL PRE-CARRIER PASS.' -ForegroundColor Green
 Write-Host 'Same APK installed/launched on physical Android with SIM READY.' -ForegroundColor Green
 Write-Host 'P6 is NOT complete yet: real carrier/SMS cases still require evidence.' -ForegroundColor Yellow
