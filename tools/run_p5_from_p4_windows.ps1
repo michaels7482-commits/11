@@ -67,10 +67,20 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
   }
 }
 function CmdBinaryRedirect([string]$GitObject,[string]$Destination) {
-  $destEsc=$Destination.Replace('"','\"')
-  $objEsc=$GitObject.Replace('"','\"')
-  & cmd.exe /d /s /c "git show \"$objEsc\" > \"$destEsc\""
+  # cmd.exe performs the byte-preserving redirection. Build the command with
+  # PowerShell's format operator; backslash is not a PowerShell quote escape.
+  $command='git show "{0}" > "{1}"' -f $GitObject,$Destination
+  & cmd.exe /d /s /c $command
   if($LASTEXITCODE -ne 0 -or -not (Test-Path $Destination)){ Fail "git extraction failed: $GitObject" 21 }
+}
+function GitTextUtf8NoBom([string]$GitObject,[string]$Destination) {
+  $lines=@(& git show $GitObject)
+  if($LASTEXITCODE -ne 0){ Fail "git text extraction failed: $GitObject" 25 }
+  $text=($lines -join "`n") + "`n"
+  [IO.File]::WriteAllText($Destination,$text,[Text.UTF8Encoding]::new($false))
+  if(-not (Test-Path $Destination) -or (Get-Item -LiteralPath $Destination).Length -eq 0){
+    Fail "git text extraction produced no evidence: $GitObject" 25
+  }
 }
 
 Write-Host 'SOS P5 — exact same canonical APK / NO REBUILD' -ForegroundColor Cyan
@@ -115,8 +125,7 @@ if($LASTEXITCODE -ne 0){ Fail 'Could not fetch canonical P4 artifact/evidence br
 $Apk=Join-Path $P4 'SOS_CURRENT_TEST.apk'
 $Receipt=Join-Path $P4 'P4_INDEPENDENT_RECEIPT.json'
 CmdBinaryRedirect 'refs/remotes/origin/p5-artifact:SOS_CURRENT_TEST.apk' $Apk
-& git show "refs/remotes/origin/p5-evidence`:$EvidencePath" | Set-Content -LiteralPath $Receipt -Encoding UTF8
-if($LASTEXITCODE -ne 0 -or -not (Test-Path $Receipt)){ Fail 'Could not materialize independent P4 receipt.' 25 }
+GitTextUtf8NoBom "refs/remotes/origin/p5-evidence`:$EvidencePath" $Receipt
 
 $actual=(Get-FileHash -LiteralPath $Apk -Algorithm SHA256).Hash.ToLowerInvariant()
 if($actual -ne $ApkSha){ Fail "Canonical APK hash mismatch: $actual" 26 }
