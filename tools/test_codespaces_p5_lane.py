@@ -24,18 +24,18 @@ def main():
     require('sdkmanager \"platform-tools\" \"emulator\"' in r, 'runner must bootstrap Android runtime tools without rebuilding product')
     require('sdkmanager --licenses' not in r, 'runner may not auto-accept Android SDK legal terms')
     require('licenses/android-sdk-license' in r, 'runner must require pre-accepted Android SDK license state')
-    for needle in ('SOS_CURRENT_TEST.apk','P4_INDEPENDENT_RECEIPT.json','p5_emulator_from_p4.sh','/dev/kvm','P5_RECEIPT.json','P5_EXECUTOR_SMS_HANDLER.txt','android.intent.action.SENDTO','EXECUTOR_CAPABILITY_NO_SMS_HANDLER'):
+    for needle in ('SOS_CURRENT_TEST.apk','P4_INDEPENDENT_RECEIPT.json','p5_emulator_from_p4.sh','/dev/kvm','-accel off','android-28','P5_EXECUTOR_MODE.txt','P5_RECEIPT.json','P5_EXECUTOR_SMS_HANDLER.txt','android.intent.action.SENDTO','EXECUTOR_CAPABILITY_NO_SMS_HANDLER'):
         require(needle in r, f'runner missing {needle}')
     for forbidden in ('android_candidate_build.sh','gradle ',':assemble','bundleRelease','--resign'):
         require(forbidden not in r, f'runner may not rebuild/re-sign product: {forbidden}')
 
     p=publisher.read_text()
-    for needle in ('p5_receipt_contract_check.sh','evidence/sos-p5-codespaces-$SOURCE_SHA','P5_RECEIPT.json','git push origin','REMOTE_REQUIRED_FILES','EVIDENCE_SHA256SUMS.txt','EVIDENCE_MANIFEST.txt','P5_DEVICE.txt','INSTALLED_APK_SHA256.txt','fallback-logcat.txt','fallback-activity.txt','P5_EXECUTOR_SMS_HANDLER.txt','package.txt','logcat.txt','EVIDENCE_BUNDLE_VERIFIED'):
+    for needle in ('p5_receipt_contract_check.sh','evidence/sos-p5-codespaces-$SOURCE_SHA','P5_RECEIPT.json','git push origin','REMOTE_REQUIRED_FILES','EVIDENCE_SHA256SUMS.txt','EVIDENCE_MANIFEST.txt','P5_DEVICE.txt','INSTALLED_APK_SHA256.txt','fallback-logcat.txt','fallback-activity.txt','P5_EXECUTOR_MODE.txt','P5_EXECUTOR_SMS_HANDLER.txt','package.txt','logcat.txt','EVIDENCE_BUNDLE_VERIFIED'):
         require(needle in p, f'publisher missing {needle}')
     require('git push --force' not in p and 'git push -f' not in p, 'publisher must never force push')
 
     cfg=json.loads(config.read_text())
-    require(cfg['runArgs']==['--device=/dev/kvm'], 'P5 config must request KVM device explicitly')
+    require('runArgs' not in cfg or '--device=/dev/kvm' not in cfg.get('runArgs',[]), 'default P5 Codespaces config must not hard-require host KVM')
     require('codespaces_resume_current_gate.sh' in cfg['postCreateCommand'], 'P5 config missing dispatcher postCreate')
     require('codespaces_resume_current_gate.sh' in cfg['postStartCommand'], 'P5 config missing dispatcher postStart')
 
