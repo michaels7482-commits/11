@@ -1,9 +1,61 @@
 #!/usr/bin/env python3
+import os
+from pathlib import Path
 import re
 import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+
+DEFAULT_TIMEOUT = float(os.environ.get("SOS_UI_SMOKE_TIMEOUT", "20"))
+DEBUG_DIR = os.environ.get("SOS_UI_SMOKE_DEBUG_DIR", "").strip()
+
+
+def capture_debug(reason: str) -> None:
+    if not DEBUG_DIR:
+        return
+    try:
+        root = Path(DEBUG_DIR)
+        root.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        label = re.sub(r"[^A-Za-z0-9_.-]+", "_", reason)[:80] or "failure"
+        prefix = root / f"{stamp}-{label}"
+
+        remote = "/sdcard/ui-smoke-debug.xml"
+        subprocess.run(
+            ["adb", "shell", "uiautomator", "dump", remote],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        with (Path(str(prefix) + ".xml")).open("wb") as fh:
+            subprocess.run(
+                ["adb", "exec-out", "cat", remote],
+                check=False,
+                stdout=fh,
+                stderr=subprocess.DEVNULL,
+            )
+        with (Path(str(prefix) + ".png")).open("wb") as fh:
+            subprocess.run(
+                ["adb", "exec-out", "screencap", "-p"],
+                check=False,
+                stdout=fh,
+                stderr=subprocess.DEVNULL,
+            )
+        with (Path(str(prefix) + "-window.txt")).open("wb") as fh:
+            subprocess.run(
+                ["adb", "shell", "dumpsys", "window", "windows"],
+                check=False,
+                stdout=fh,
+                stderr=subprocess.DEVNULL,
+            )
+    except Exception:
+        pass
+
+
+def abort(message: str) -> None:
+    capture_debug(message)
+    raise SystemExit(message)
 
 
 def dump(path='/sdcard/ui.xml'):
@@ -16,13 +68,13 @@ def dump(path='/sdcard/ui.xml'):
         except Exception as exc:
             last_error = exc
             time.sleep(0.5)
-    raise SystemExit('unable to dump UI: ' + str(last_error))
+    abort('unable to dump UI: ' + str(last_error))
 
 
 def bounds_tuple(bounds):
     nums = list(map(int, re.findall(r'\d+', bounds)))
     if len(nums) != 4:
-        raise SystemExit('bad bounds: ' + bounds)
+        abort('bad bounds: ' + bounds)
     return nums
 
 
@@ -101,17 +153,19 @@ def preferred_match(matches):
     return (clickable or matches)[0]
 
 
-def wait_for_text(value, timeout=12.0):
+def wait_for_text(value, timeout=None):
+    timeout = DEFAULT_TIMEOUT if timeout is None else timeout
     deadline = time.time() + timeout
     while time.time() < deadline:
         ns = nodes()
         if has_text(ns, value):
             return ns
         time.sleep(0.5)
-    raise SystemExit('text not found after wait: ' + value)
+    abort('text not found after wait: ' + value)
 
 
-def wait_for_tappable_text(value, timeout=12.0):
+def wait_for_tappable_text(value, timeout=None):
+    timeout = DEFAULT_TIMEOUT if timeout is None else timeout
     deadline = time.time() + timeout
     last_match = None
     while time.time() < deadline:
@@ -125,11 +179,12 @@ def wait_for_tappable_text(value, timeout=12.0):
                 continue
         time.sleep(0.5)
     if last_match is not None:
-        raise SystemExit('text found but could not be brought safely on-screen for tap: ' + value)
-    raise SystemExit('text not found for tap after wait: ' + value)
+        abort('text found but could not be brought safely on-screen for tap: ' + value)
+    abort('text not found for tap after wait: ' + value)
 
 
-def wait_for_edit(idx, timeout=12.0):
+def wait_for_edit(idx, timeout=None):
+    timeout = DEFAULT_TIMEOUT if timeout is None else timeout
     deadline = time.time() + timeout
     last_count = 0
     while time.time() < deadline:
@@ -142,7 +197,7 @@ def wait_for_edit(idx, timeout=12.0):
             if scroll_toward(candidate):
                 continue
         time.sleep(0.5)
-    raise SystemExit(f'edit index {idx} missing or off-screen after wait; found {last_count}')
+    abort(f'edit index {idx} missing or off-screen after wait; found {last_count}')
 
 
 def tap_if_text(value):
@@ -168,7 +223,7 @@ def main():
     if command == 'not-text':
         ns = nodes()
         if has_text(ns, value):
-            raise SystemExit('unexpected text found: ' + value)
+            abort('unexpected text found: ' + value)
         return
 
     if command == 'tap-text':
@@ -184,7 +239,7 @@ def main():
         tap_node(wait_for_edit(int(value)))
         return
 
-    raise SystemExit('unknown command: ' + command)
+    abort('unknown command: ' + command)
 
 
 if __name__ == '__main__':
