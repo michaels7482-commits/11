@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "60b409566ea3ee74ba48608c1c21ea04155d1cc0",
+  "controllerSha": "2e3803536b531fd6c18ebc01ed7cca0b168d4d7c",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -19,11 +19,12 @@
     "noRealSms": true,
     "uiFailureEvidence": true,
     "accelerationEvidence": true,
-    "adaptiveUiTimeout": true,
     "runtimePrereqsNoBuild": true,
     "harnessGate": true,
     "uiResilienceGate": true,
-    "lanePolicyGate": true
+    "lanePolicyGate": true,
+    "hardwareAccelerationRequired": true,
+    "softwareEmulationRetryForbidden": true
   },
   "liveExecution": {
     "provider": "github-hosted-ubuntu-kvm",
