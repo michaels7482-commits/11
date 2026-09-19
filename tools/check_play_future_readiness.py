@@ -20,6 +20,8 @@ def require(cond: bool, msg: str) -> None:
 
 def main() -> None:
     gradle = BUILD_GRADLE.read_text(encoding="utf-8")
+    require(Path("tools/install_play_policy_skill.ps1").is_file(), "official Play policy skill installer wrapper missing")
+    require(Path("docs/PLAY_POLICY_INSIGHTS_GATE_HE.md").is_file(), "Play policy skill gate documentation missing")
     require("compileSdk 36" in gradle, "compileSdk must remain 36+")
     require("targetSdk 36" in gradle, "targetSdk must remain 36+")
     require("buildToolsVersion '36.0.0'" in gradle, "Build Tools must stay pinned to 36.0.0 for reproducible API-36 x86_64/ARM64 builds")
