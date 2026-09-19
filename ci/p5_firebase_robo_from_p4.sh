@@ -22,6 +22,19 @@ OUT="$(cd "$OUT" && pwd)"
 for cmd in gcloud python3 sha256sum; do
   command -v "$cmd" >/dev/null 2>&1 || fail "required command missing: $cmd"
 done
+
+# Zero-cost guard: this executor is allowed to run automatically only when the
+# active Google Cloud/Firebase project is verifiably not linked to billing.
+PROJECT="${SOS_FIREBASE_PROJECT:-$(gcloud config get-value project 2>/dev/null || true)}"
+PROJECT="$(printf '%s' "$PROJECT" | tr -d '\r\n')"
+[ -n "$PROJECT" ] && [ "$PROJECT" != "(unset)" ] || fail "Firebase/GCloud project is not configured"
+ACTIVE_ACCOUNT="$(gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null | head -n 1)"
+[ -n "$ACTIVE_ACCOUNT" ] || fail "no active gcloud account"
+BILLING_ENABLED="$(gcloud billing projects describe "$PROJECT" --format='value(billingEnabled)' 2>/dev/null || true)"
+case "$BILLING_ENABLED" in
+  False|false|FALSE) ;;
+  *) fail "zero-cost policy: project billing is enabled or could not be verified as disabled" ;;
+esac
 [ -s "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" ] || fail "independent P4 receipt missing"
 [ -s "$STATE" ] || fail "current RC state missing"
 [ -s "$SCRIPT" ] || fail "Firebase Robo script missing"
@@ -66,10 +79,11 @@ cp "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$OUT/P4_INDEPENDENT_RECEIPT.json"
 printf '%s\n' "$SOURCE_SHA" > "$OUT/SOURCE_SHA.txt"
 printf '%s\n' "$ACTUAL_APK_SHA" > "$OUT/APK_SHA256.txt"
 printf '%s\n' "$MODEL" > "$OUT/FIREBASE_MODEL.txt"
+printf '%s\n' "$PROJECT" > "$OUT/FIREBASE_PROJECT.txt"
 printf '%s\n' "$VERSION" > "$OUT/FIREBASE_VERSION.txt"
 
 set +e
-gcloud firebase test android run   --type=robo   --no-resign   --app="$APK"   --robo-script="$SCRIPT"   --device="model=$MODEL,version=$VERSION,orientation=portrait"   --timeout=12m   --no-auto-google-login   --client-details="matrixLabel=SOS-P5-$SOURCE_SHA"   2>&1 | tee "$OUT/gcloud-test-lab.txt"
+gcloud firebase test android run   --project="$PROJECT"   --type=robo   --no-resign   --app="$APK"   --robo-script="$SCRIPT"   --device="model=$MODEL,version=$VERSION,orientation=portrait"   --timeout=12m   --no-auto-google-login   --client-details="matrixLabel=SOS-P5-$SOURCE_SHA"   2>&1 | tee "$OUT/gcloud-test-lab.txt"
 RC=${PIPESTATUS[0]}
 set -e
 [ "$RC" -eq 0 ] || fail "Firebase Test Lab matrix did not PASS (exit=$RC)"
