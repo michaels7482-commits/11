@@ -102,7 +102,29 @@ done
 [ -n "$SERIAL" ] || fail 'Android emulator did not reach boot_completed=1'
 export ANDROID_SERIAL="$SERIAL"
 
-echo "CODESPACES_P5_EMULATOR_READY serial=$ANDROID_SERIAL"
+# Executor capability probe: P5 denied-SEND_SMS acceptance requires a real
+# SMS composer/handler. Missing messaging capability is an executor failure,
+# not product evidence.
+SMS_HANDLER_FILE="$OUT/P5_EXECUTOR_SMS_HANDLER.txt"
+SMS_RESOLVE="$(adb -s "$ANDROID_SERIAL" shell cmd package resolve-activity --brief -a android.intent.action.SENDTO -d sms:0501234567 2>&1 | tr -d '\r' || true)"
+SMS_PACKAGES="$(adb -s "$ANDROID_SERIAL" shell pm list packages 2>/dev/null | tr -d '\r' | grep -Ei '(^|\.)(messaging|mms)([.:]|$)|com\.google\.android\.apps\.messaging|com\.android\.messaging|com\.android\.mms' || true)"
+{
+  echo "intent=android.intent.action.SENDTO"
+  echo "uri=sms:0501234567"
+  echo "resolved=$SMS_RESOLVE"
+  echo "matching_packages_begin"
+  printf '%s\n' "$SMS_PACKAGES"
+  echo "matching_packages_end"
+} > "$SMS_HANDLER_FILE"
+if [ -z "$SMS_RESOLVE" ] || grep -Eqi 'No activity found|unable to resolve|ResolverActivity' <<<"$SMS_RESOLVE"; then
+  fail "EXECUTOR_CAPABILITY_NO_SMS_HANDLER: SENDTO sms: has no concrete handler; evidence=$SMS_HANDLER_FILE"
+fi
+if ! grep -Eqi 'com\.google\.android\.apps\.messaging|com\.android\.messaging|com\.android\.mms|messaging|mms' <<<"$SMS_RESOLVE $SMS_PACKAGES"; then
+  fail "EXECUTOR_CAPABILITY_NO_SMS_HANDLER: no verified messaging package for P5 composer fallback; evidence=$SMS_HANDLER_FILE"
+fi
+echo "sms_handler_gate=PASS" >> "$SMS_HANDLER_FILE"
+
+echo "CODESPACES_P5_EMULATOR_READY serial=$ANDROID_SERIAL sms_handler=PASS"
 bash "$ROOT/ci/p5_emulator_from_p4.sh" "$P4" "$OUT"
 test -s "$OUT/P5_RECEIPT.json" || fail 'P5 receipt missing after harness'
 bash "$ROOT/ci/p5_receipt_contract_check.sh" "$OUT/P5_RECEIPT.json"
