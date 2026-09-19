@@ -50,3 +50,17 @@ E. להריץ מחדש את שערי build/P4/P5/P6 על ה-Final Visual RC לפ
 
 ## כלל שחרור
 אין לפרסם v1.0 לציבור כמוצר סופי אם המראה הציבורי המאושר עדיין לא הוטמע ונבדק על אותו artifact שמוגש ל-Google Play.
+
+
+## הרחבת חירום שנכנסת ל-Final Visual RC
+
+מסך ההגדרות הסופי צריך לאפשר בזמן רגוע:
+- בחירת מסלול RED: SMS / WhatsApp מוכן / שניהם / התראת SOS באפליקציה / כל הערוצים הזמינים.
+- בחירת "צרף מיקום ב-🔴" כ-opt-in נפרד.
+- בדיקת מוכנות לאיש קשר שמקבל App Emergency Alert: pairing, notifications, sound/vibration, channel importance.
+- הצגת אמת לכל ערוץ: SMS sent callback ≠ read; WhatsApp opened prepared ≠ sent; Push device ACK ≠ read.
+- אין להסתיר מהמשתמש איזה ערוץ פעיל ואיזה חסום.
+
+מקור האמת למסלולים: `org-config/emergency-channels-he.json`.
+חקר והחלטות: `docs/SOS_RED_EMERGENCY_CHANNELS_RESEARCH_HE.md`.
+Gate: `tools/check_emergency_channels_config.py`.
