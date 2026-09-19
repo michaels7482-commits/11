@@ -19,6 +19,7 @@ REQUIRED_CHECKS = {
     "redInAppTarget": "PASS",
     "permissionDeniedSafeFallback": "PASS",
     "permissionDeniedFallbackActivity": "PASS",
+    "permissionDeniedFallbackExactTargetMessage": "PASS",
     "accessibilityLargeDark": "PASS",
     "unexpectedSensitivePermissions": "ABSENT",
     "fatalCrash": "ABSENT",
