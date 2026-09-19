@@ -219,11 +219,14 @@ try {
   $baseArgs=@('-avd',$EffectiveAvdName,'-port',"$port",'-no-snapshot','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-camera-back','none','-camera-front','none')
   $accelArgs=@()
   $bootLimit=240
-  & $Emulator -accel-check *> $null
+  $UiSmokeTimeout=20
+  $AccelCheck=@(& $Emulator -accel-check 2>&1)
+  [IO.File]::WriteAllLines((Join-Path $P5 'EMULATOR_ACCEL_CHECK.txt'),@($AccelCheck | ForEach-Object { $_.ToString() }),[Text.UTF8Encoding]::new($false))
   if($LASTEXITCODE -ne 0){
     Write-Host 'Hardware virtualization is unavailable; using emulator software acceleration fallback.' -ForegroundColor Yellow
     $accelArgs=@('-accel','off')
     $bootLimit=600
+    $UiSmokeTimeout=30
   }
   $args=@($baseArgs + $accelArgs)
   $emu=Start-Process -FilePath $Emulator -ArgumentList $args -PassThru -WindowStyle Hidden
@@ -267,7 +270,7 @@ try {
   $env:ANDROID_SERIAL=$Serial
   $PythonPathPrefix=''
   if($PythonShimPosix){ $PythonPathPrefix="export PATH='$PythonShimPosix':`$PATH && " }
-  & $Bash -lc "cd '$RepoPosix' && $PythonPathPrefix export ANDROID_SERIAL='$Serial' && bash ci/p5_emulator_from_p4.sh '$P4Posix' '$P5Posix'"
+  & $Bash -lc "cd '$RepoPosix' && $PythonPathPrefix export ANDROID_SERIAL='$Serial' && export SOS_UI_SMOKE_TIMEOUT='$UiSmokeTimeout' && bash ci/p5_emulator_from_p4.sh '$P4Posix' '$P5Posix'"
   if($LASTEXITCODE -ne 0){ Fail "Canonical P5 harness failed with exit code $LASTEXITCODE. Evidence: $P5" 40 }
 
   $P5Receipt=Join-Path $P5 'P5_RECEIPT.json'
