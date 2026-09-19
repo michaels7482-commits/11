@@ -86,6 +86,17 @@ rm -rf "$OUT"/*
 cp "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$OUT/P4_INDEPENDENT_RECEIPT.json"
 
 adb install -r "$APK" > "$OUT/install.txt"
+
+# Prove the installed package bytes are the exact promoted APK, not a re-signed
+# or patched derivative produced by an executor. pm path is Android's package
+# manager query for the installed APK location.
+REMOTE_APK_PATH="$(adb shell pm path "$PACKAGE" | tr -d '\r' | sed -n 's/^package://p' | head -n 1)"
+[ -n "$REMOTE_APK_PATH" ] || fail "installed APK path missing after adb install"
+adb pull "$REMOTE_APK_PATH" "$OUT/installed-base.apk" > "$OUT/installed-apk-pull.txt" 2>&1 || fail "could not pull installed APK for exact-byte verification"
+INSTALLED_APK_SHA="$(sha256sum "$OUT/installed-base.apk" | awk '{print $1}')"
+[ "$INSTALLED_APK_SHA" = "$EXPECTED_APK_SHA" ] || fail "installed APK bytes differ from promoted P4 APK: $INSTALLED_APK_SHA != $EXPECTED_APK_SHA"
+printf '%s\n' "$INSTALLED_APK_SHA" > "$OUT/INSTALLED_APK_SHA256.txt"
+
 adb shell pm clear "$PACKAGE" >/dev/null
 adb logcat -c || true
 
@@ -192,9 +203,9 @@ if grep -E 'FATAL EXCEPTION|AndroidRuntime.*app\.lomehakim' "$OUT/logcat.txt" >/
   fail "fatal app crash detected"
 fi
 
-python3 - "$OUT/P5_RECEIPT.json" "$EXPECTED_SHA" "$ACTUAL_APK_SHA" "$ANDROID_SERIAL" "$QEMU" <<'PY'
+python3 - "$OUT/P5_RECEIPT.json" "$EXPECTED_SHA" "$ACTUAL_APK_SHA" "$INSTALLED_APK_SHA" "$ANDROID_SERIAL" "$QEMU" <<'PY'
 import json, sys
-out, source_sha, apk_sha256, serial, qemu = sys.argv[1:]
+out, source_sha, apk_sha256, installed_apk_sha256, serial, qemu = sys.argv[1:]
 receipt = {
     "schemaVersion": 1,
     "kind": "SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT",
@@ -203,6 +214,7 @@ receipt = {
     "sourceSha": source_sha,
     "apkSha256": apk_sha256,
     "p4ApkSha256": apk_sha256,
+    "installedApkSha256": installed_apk_sha256,
     "deviceClass": "EMULATOR",
     "androidSerial": serial,
     "roKernelQemu": qemu,
@@ -210,6 +222,7 @@ receipt = {
     "p6Eligible": True,
     "checks": {
         "installLaunch": "PASS",
+        "installedExactApk": "PASS",
         "privateTargetPersistence": "PASS",
         "redInAppTarget": "PASS",
         "permissionDeniedSafeFallback": "PASS",
