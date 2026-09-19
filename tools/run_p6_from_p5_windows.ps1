@@ -24,6 +24,14 @@ try { $h=Get-Content -Raw -LiteralPath $Handoff | ConvertFrom-Json } catch { Fai
 
 if($h.schemaVersion -ne 1 -or $h.kind -ne 'SOS_P6_HANDOFF_PREPARED'){ Fail 'unexpected handoff contract' 5 }
 if($h.result -ne 'READY_FOR_PHYSICAL_DEVICE' -or $h.p6Pass -ne $false){ Fail 'handoff is not ready/fail-closed' 6 }
+if(
+  $h.sameApkRequired -ne $true -or
+  $h.physicalAndroidRequired -ne $true -or
+  $h.simCarrierRequired -ne $true -or
+  $h.carrierSmsAcceptanceVerified -ne $false
+){
+  Fail 'handoff safety requirements are missing or already over-claimed' 6
+}
 if($h.sourceSha -ne $RcSha -or $h.apkSha256 -ne $ApkSha){ Fail 'handoff identity mismatch' 7 }
 
 $receipt=[string]$h.p5Receipt
