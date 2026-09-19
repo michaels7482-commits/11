@@ -65,11 +65,20 @@ def main() -> None:
     require(windows, "$PythonPathPrefix", "Windows bridge injection into canonical harness")
     forbid(windows, "winget install Python", "Windows machine-wide Python mutation")
 
+    # powershell.exe is Windows PowerShell 5.1: Set-Content -Encoding UTF8 adds
+    # a BOM, which Python json.load(..., encoding='utf-8') rejects. APK bytes
+    # must also use cmd.exe redirection without C-style backslash quoting.
+    require(windows, "function GitTextUtf8NoBom", "Windows BOM-free evidence extraction")
+    require(windows, "[Text.UTF8Encoding]::new($false)", "Windows UTF-8 without BOM")
+    require(windows, "$command='git show \"{0}\" > \"{1}\"' -f", "Windows binary redirect quoting")
+    forbid(windows, "| Set-Content -LiteralPath $Receipt -Encoding UTF8", "Windows BOM-producing receipt")
+    forbid(windows, 'cmd.exe /d /s /c "git show \\"', "Windows C-style quote escape")
+
     print(
         "P5 EXECUTION LANE POLICY PASS: hosted lanes are manual-only after repeated "
         "pre-runner failures; self-hosted supersedes stale queues; active actions "
         "are pinned and missing evidence fails closed; direct Windows execution "
-        "provides a validated ephemeral python3 bridge when required"
+        "provides a validated ephemeral python3 bridge and BOM-free evidence extraction"
     )
 
 
