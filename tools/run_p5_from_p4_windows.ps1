@@ -33,6 +33,27 @@ function Resolve-AndroidHome {
 function Require([string]$Command,[string]$Hint) {
   if(-not (Get-Command $Command -ErrorAction SilentlyContinue)){ Fail "$Command missing. $Hint" 20 }
 }
+function Resolve-Python3 {
+  $python=Get-Command python -ErrorAction SilentlyContinue
+  if($python){
+    try {
+      & $python.Source -c 'import sys; raise SystemExit(0 if sys.version_info.major == 3 else 1)'
+      if($LASTEXITCODE -eq 0){
+        return [pscustomobject]@{ Exe=$python.Source; PrefixArgs=@(); Label='python' }
+      }
+    } catch {}
+  }
+  $py=Get-Command py -ErrorAction SilentlyContinue
+  if($py){
+    try {
+      & $py.Source -3 -c 'import sys; raise SystemExit(0 if sys.version_info.major == 3 else 1)'
+      if($LASTEXITCODE -eq 0){
+        return [pscustomobject]@{ Exe=$py.Source; PrefixArgs=@('-3'); Label='py -3' }
+      }
+    } catch {}
+  }
+  return $null
+}
 function Resolve-SdkManager([string]$Sdk) {
   $latest=Join-Path $Sdk 'cmdline-tools\latest\bin\sdkmanager.bat'
   if(Test-Path $latest){ return $latest }
@@ -110,15 +131,14 @@ if(-not (Test-Path $Cygpath)){
 }
 if(-not (Test-Path $Cygpath)){ Fail 'cygpath.exe not found with Git Bash.' 23 }
 
-Require python 'Python 3 is required by the canonical UI harness.'
+$Python3=Resolve-Python3
+if(-not $Python3){ Fail 'A real Python 3 interpreter is required by the canonical UI harness.' 29 }
 
-# The canonical Bash harness intentionally calls python3. On Windows, a valid
-# Python 3 installation commonly exposes only python.exe. Prove the interpreter
-# first, then create a per-run POSIX shim instead of installing or mutating
-# machine-wide tooling.
-$PythonCommand=(Get-Command python -ErrorAction SilentlyContinue).Source
-& $PythonCommand -c 'import sys; raise SystemExit(0 if sys.version_info.major == 3 else 1)'
-if($LASTEXITCODE -ne 0){ Fail 'python exists but is not an executable Python 3 interpreter.' 29 }
+# The canonical Bash harness intentionally calls python3. Windows may expose
+# Python 3 as python.exe or only through the py -3 launcher. Resolve either
+# form, then create a per-run POSIX shim instead of mutating machine-wide tooling.
+$PythonCommand=[string]$Python3.Exe
+$PythonPrefixArgs=@($Python3.PrefixArgs)
 
 $PythonShimDir=$null
 $PythonShimPosix=$null
@@ -195,11 +215,16 @@ try {
   Write-Host '[5/6] Running canonical P5 harness on exact P4 APK...' -ForegroundColor Cyan
   if($NeedsPythonShim){
     $PythonPosix=(& $Cygpath -u $PythonCommand).Trim()
-    if(-not $PythonPosix){ Fail 'Could not map python.exe into Git Bash.' 29 }
+    if(-not $PythonPosix){ Fail 'Could not map the resolved Python 3 executable into Git Bash.' 29 }
     $PythonShimDir=Join-Path $env:TEMP "sos-p5-python3-$PID"
     New-Item -ItemType Directory -Force -Path $PythonShimDir | Out-Null
     $PythonShim=Join-Path $PythonShimDir 'python3'
-    $ShimText="#!/usr/bin/env bash`nexec `"$PythonPosix`" `"`$@`"`n"
+    $PrefixText=''
+    if($PythonPrefixArgs.Count -gt 0){
+      $PrefixText=($PythonPrefixArgs | ForEach-Object { "'" + ($_ -replace "'","'\\''") + "'" }) -join ' '
+      $PrefixText=$PrefixText + ' '
+    }
+    $ShimText="#!/usr/bin/env bash`nexec `"$PythonPosix`" $PrefixText`"`$@`"`n"
     [IO.File]::WriteAllText($PythonShim,$ShimText,[Text.UTF8Encoding]::new($false))
     $PythonShimPosix=(& $Cygpath -u $PythonShimDir).Trim()
     if(-not $PythonShimPosix){ Fail 'Could not map the per-run Python 3 shim into Git Bash.' 29 }
