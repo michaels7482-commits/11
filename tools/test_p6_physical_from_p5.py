@@ -14,6 +14,7 @@ STATE = ROOT / "docs" / "SOS_RC_STATE.json"
 
 REQUIRED_CHECKS = {
     "installLaunch": "PASS",
+    "installedExactApk": "PASS",
     "privateTargetPersistence": "PASS",
     "redInAppTarget": "PASS",
     "permissionDeniedSafeFallback": "PASS",
@@ -84,15 +85,16 @@ def main() -> None:
     bad_result = good_receipt(good_hash, source)
     bad_result["result"] = "FAIL"
     bad_result["p5Pass"] = False
-    run_case(bad_result, apk, "P5 receipt is not PASS")
+    run_case(bad_result, apk, "P5_RECEIPT_CONTRACT_FAIL: result != PASS")
 
     bad_hash = good_receipt("0" * 64, source)
-    run_case(bad_hash, apk, "P5/P4 APK SHA mismatch")
+    run_case(bad_hash, apk, "P5_RECEIPT_CONTRACT_FAIL: promoted/P4/installed APK hashes are not identical")
 
     no_hash = good_receipt(good_hash, source)
     no_hash.pop("apkSha256", None)
     no_hash.pop("p4ApkSha256", None)
-    run_case(no_hash, apk, "P5 receipt lacks canonical APK SHA256 binding")
+    no_hash.pop("installedApkSha256", None)
+    run_case(no_hash, apk, "P5_RECEIPT_CONTRACT_FAIL: apkSha256 binding missing/invalid")
 
     stale_source = good_receipt(good_hash, "0" * 40)
     run_case(stale_source, apk, "P5/current-RC source mismatch")
