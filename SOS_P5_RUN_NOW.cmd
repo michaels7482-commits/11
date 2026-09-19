@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 title SOS RAMZOR - P5 SAME APK
 echo =================================================
@@ -11,8 +11,8 @@ echo.
 if "%RC%"=="0" (
   echo P5 PASS - preparing P6 same-APK handoff automatically...
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\prepare_p6_physical_handoff.ps1"
-  set "P6PREP=%ERRORLEVEL%"
-  if "%P6PREP%"=="0" (
+  set "P6PREP=!ERRORLEVEL!"
+  if "!P6PREP!"=="0" (
     echo P6 HANDOFF READY - no P6 PASS claimed until physical SIM/carrier acceptance.
   ) else (
     echo P5 PASS is preserved, but P6 handoff preparation needs review.
