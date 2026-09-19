@@ -21,6 +21,7 @@ def main():
     require('codespaces_p5_from_p4.sh' in d, 'dispatcher missing P5 route')
 
     r=runner.read_text()
+    require('sdkmanager \"platform-tools\" \"emulator\"' in r, 'runner must bootstrap Android runtime tools without rebuilding product')
     for needle in ('SOS_CURRENT_TEST.apk','P4_INDEPENDENT_RECEIPT.json','p5_emulator_from_p4.sh','/dev/kvm','P5_RECEIPT.json'):
         require(needle in r, f'runner missing {needle}')
     for forbidden in ('android_candidate_build.sh','gradle ',':assemble','bundleRelease','--resign'):
