@@ -87,7 +87,7 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
   }
 
   Write-Host 'Repairing P5 emulator components using existing Android SDK license state only...' -ForegroundColor Cyan
-  & $SdkManager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
+  'N' | & $SdkManager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
   if($LASTEXITCODE -ne 0){
     Fail 'P5 emulator component repair failed. No Android SDK license was accepted automatically.' 32
   }
