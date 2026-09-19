@@ -1,18 +1,13 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title SOS RAMZOR - P5 CODESPACES EXACT APK
+title SOS RAMZOR - CANONICAL FINISH PATH
 echo =================================================
-echo SOS P5 - CODESPACES - SAME CANONICAL APK
-echo ZERO-COST GUARD / NO REBUILD / NO RESIGN
+echo SOS RAMZOR - CURRENT CANONICAL FINISH PATH
+echo CODESPACES IS NOT THE ACTIVE P5 EXECUTOR.
+echo P4 IS CLOSED/PASS. CONTINUING WITH LOCAL P5 THEN P6.
+echo SAME CANONICAL APK - NO REBUILD
 echo =================================================
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\start_p5_codespace.ps1"
-set "RC=%ERRORLEVEL%"
 echo.
-if "%RC%"=="0" (
-  echo Codespace created. P5 runs automatically inside the P5 devcontainer.
-  echo PASS is valid only after immutable evidence is published.
-) else (
-  echo Codespaces route stopped safely. No paid fallback was enabled.
-)
-exit /b %RC%
+call "%~dp0SOS_FINISH_P5_P6_ONE_CLICK.cmd"
+exit /b %ERRORLEVEL%
