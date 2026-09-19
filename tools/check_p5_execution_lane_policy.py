@@ -74,7 +74,11 @@ def main() -> None:
 
     # Self-hosted evidence must be from the current workflow run only; never
     # upload an arbitrary "latest" directory from previous executions.
-    require(self_hosted, "ref: candidate/sos-integrated-2026-09-12", "self-hosted canonical controller ref")
+    require(self_hosted, "ref: ${{ github.sha }}", "self-hosted immutable event controller ref")
+    forbid(self_hosted, "ref: candidate/sos-integrated-2026-09-12", "self-hosted mutable controller ref")
+    require(self_hosted, "git rev-parse HEAD", "self-hosted checked-out controller proof")
+    require(self_hosted, "SOS_P5_CONTROLLER_SHA", "self-hosted controller evidence")
+    require(self_hosted, "CONTROLLER_COMMIT.txt", "self-hosted persisted controller evidence")
     require(self_hosted, "SOS_P5_RUN_STARTED_UTC", "self-hosted current-run timestamp")
     require(self_hosted, "Expected exactly one current-run P5 evidence directory", "self-hosted stale evidence rejection")
     require(self_hosted, "CreationTimeUtc -ge $started.AddSeconds(-5)", "self-hosted current-run evidence window")
