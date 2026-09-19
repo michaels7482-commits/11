@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAC = ROOT / ".github/workflows/p5-macos-same-apk.yml"
 SELF = ROOT / ".github/workflows/p5-self-hosted-same-apk.yml"
 KVM = ROOT / ".github/workflows/sos-p5-kvm.yml"
+WINDOWS = ROOT / "tools/run_p5_from_p4_windows.ps1"
 
 CHECKOUT_PIN = "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
 UPLOAD_PIN = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
@@ -29,6 +30,7 @@ def main() -> None:
     mac = MAC.read_text(encoding="utf-8")
     self_hosted = SELF.read_text(encoding="utf-8")
     kvm = KVM.read_text(encoding="utf-8")
+    windows = WINDOWS.read_text(encoding="utf-8")
 
     # GitHub-hosted P5 already failed before runner allocation on Linux and macOS.
     # Keep both lanes manual-only until a recorded capability/account delta exists.
@@ -53,10 +55,21 @@ def main() -> None:
     require(self_hosted, "if-no-files-found: error", "self-hosted missing evidence rejection")
     require(self_hosted, "ci/p5_emulator_from_p4.sh", "self-hosted harness trigger")
 
+    # The canonical Bash harness requires python3, while common Windows Python
+    # installations expose only python.exe. The direct local critical path must
+    # validate Python 3 and bridge it ephemerally, without machine-wide installs.
+    require(windows, "sys.version_info.major == 3", "Windows executable Python 3 proof")
+    require(windows, "sos-p5-python3-$PID", "Windows per-run python3 bridge")
+    require(windows, "Using an ephemeral python3 bridge", "Windows bridge evidence")
+    require(windows, "Remove-Item -LiteralPath $PythonShimDir", "Windows bridge cleanup")
+    require(windows, "$PythonPathPrefix", "Windows bridge injection into canonical harness")
+    forbid(windows, "winget install Python", "Windows machine-wide Python mutation")
+
     print(
         "P5 EXECUTION LANE POLICY PASS: hosted lanes are manual-only after repeated "
         "pre-runner failures; self-hosted supersedes stale queues; active actions "
-        "are pinned and missing evidence fails closed"
+        "are pinned and missing evidence fails closed; direct Windows execution "
+        "provides a validated ephemeral python3 bridge when required"
     )
 
 
