@@ -62,8 +62,13 @@ def main() -> None:
         require(bool(levels[level].get("icon")), f"missing icon for {level}")
 
     beacon = data.get("sosBeacon", {})
-    require(beacon.get("style") == "static-red-blue", "SOS beacon must use the approved red/blue static style")
-    require(beacon.get("redBlueVisible") is True, "SOS beacon red/blue cue must remain visible")
+    require(beacon.get("style") in {"soft-rescue-red", "static-red-blue"}, "SOS beacon must use an approved non-flashing rescue style")
+    if beacon.get("style") == "soft-rescue-red":
+        require(beacon.get("rescueVisual") is True, "soft rescue beacon must remain recognizable as a rescue cue")
+        require(isinstance(beacon.get("defaultColor"), str) and HEX.fullmatch(beacon.get("defaultColor")), "rescue beacon defaultColor must be #RRGGBB")
+        require(beacon.get("intensity") == "subtle", "rescue beacon must remain visually subtle")
+    else:
+        require(beacon.get("redBlueVisible") is True, "red/blue beacon cue must remain visible")
     require(beacon.get("flashing") is False, "SOS beacon must never flash")
     require(beacon.get("animated") is False, "SOS beacon must never auto-animate")
     require(beacon.get("decorativeOnly") is True, "SOS beacon must not become a routing control")
@@ -98,7 +103,7 @@ def main() -> None:
     }
     require(must_block.issubset(blocked), "theme boundary is missing safety-critical fields")
 
-    print("THEME GATE PASS: physical traffic-light + static beacon remain editable only within hard SOS safety boundaries")
+    print("THEME GATE PASS: physical traffic-light + non-flashing rescue beacon remain editable only within hard SOS safety boundaries")
 
 
 if __name__ == "__main__":
