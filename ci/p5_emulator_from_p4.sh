@@ -74,6 +74,17 @@ adb get-state >/dev/null || fail "adb target is not online"
 QEMU="$(adb shell getprop ro.kernel.qemu | tr -d '\r')"
 [ "$QEMU" = "1" ] || fail "P5 requires an emulator; physical device is reserved for P6"
 
+# Resolve the emulator's actual SMS SENDTO handler up front. This prevents a
+# product false-negative when a valid image uses a messaging package name we
+# did not hardcode. If no handler exists, classify the executor/image before
+# exercising the product fallback path.
+SMS_HANDLER_COMPONENT="$(adb shell cmd package resolve-activity --brief -a android.intent.action.SENDTO -d smsto:0501234567 2>/dev/null | tr -d '\r' | tail -n 1)"
+case "$SMS_HANDLER_COMPONENT" in
+  ""|*"No activity found"*|*"unable to resolve"*) fail "P5 executor image has no SMS SENDTO handler; choose a messaging-capable emulator image" ;;
+esac
+SMS_HANDLER_PACKAGE="${SMS_HANDLER_COMPONENT%%/*}"
+[ -n "$SMS_HANDLER_PACKAGE" ] || fail "P5 could not parse SMS handler package from: $SMS_HANDLER_COMPONENT"
+
 rm -rf "$OUT"/*
 {
   echo "source_sha=$EXPECTED_SHA"
@@ -81,6 +92,8 @@ rm -rf "$OUT"/*
   echo "apk_sha256=$ACTUAL_APK_SHA"
   echo "android_serial=$ANDROID_SERIAL"
   echo "ro.kernel.qemu=$QEMU"
+  echo "sms_handler_component=$SMS_HANDLER_COMPONENT"
+  echo "sms_handler_package=$SMS_HANDLER_PACKAGE"
   adb shell getprop ro.build.version.release | tr -d '\r' | sed 's/^/android_release=/'
   adb shell getprop ro.build.version.sdk | tr -d '\r' | sed 's/^/android_sdk=/'
   adb shell getprop ro.product.cpu.abi | tr -d '\r' | sed 's/^/device_abi=/'
@@ -199,7 +212,7 @@ if grep -Eq 'ONE_PRESS_SMS_DISPATCH_REQUESTED|ONE_PRESS_SMS_RESULT=OK' "$OUT/fal
   fail "P5 permission-denied path attempted or reported a real direct SMS send"
 fi
 grep -E 'topResumedActivity|mResumedActivity|SENDTO|sms:' "$OUT/fallback-activity.txt" > "$OUT/fallback-activity-summary.txt" || true
-grep -Eq 'topResumedActivity=.*(com\.android\.messaging|com\.google\.android\.apps\.messaging|com\.android\.mms|messaging)' "$OUT/fallback-activity.txt" || fail "SMS composer activity not foregrounded after denied SEND_SMS"
+grep -E 'topResumedActivity|mResumedActivity' "$OUT/fallback-activity.txt" | grep -Fq "$SMS_HANDLER_PACKAGE" || fail "resolved SMS composer activity not foregrounded after denied SEND_SMS (expected package: $SMS_HANDLER_PACKAGE)"
 
 # Opening any SMS app is not enough: the user-mediated draft must preserve the
 # same canonical RED endpoint and exact message. The synthetic setup target is
