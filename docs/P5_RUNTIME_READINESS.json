@@ -27,15 +27,15 @@
     "softwareEmulationRetryForbidden": true
   },
   "liveExecution": {
-    "provider": "github-hosted-ubuntu-kvm",
-    "runId": 35465455078,
-    "jobId": 105956838892,
-    "status": "completed",
-    "conclusion": "failure",
+    "provider": "github-self-hosted-windows",
+    "runId": 35468020101,
+    "jobId": 105963803641,
+    "status": "queued",
+    "conclusion": null,
     "runnerAllocated": false,
     "steps": null,
     "logsPresent": false,
-    "evidenceClassification": "INFRASTRUCTURE_PRE_RUNNER_NO_RUNTIME_EVIDENCE",
+    "evidenceClassification": "QUEUED_WAITING_FOR_TRUSTED_RUNNER",
     "productFailure": false,
     "blindRetryAllowed": false
   },
@@ -48,5 +48,25 @@
     "conclusion": "cancelled",
     "steps": null,
     "evidenceClassification": "NO_RUNTIME_EVIDENCE"
+  },
+  "previousHostedExecution": {
+    "provider": "github-hosted-ubuntu-kvm",
+    "runId": 35465455078,
+    "jobId": 105956838892,
+    "status": "completed",
+    "conclusion": "failure",
+    "runnerAllocated": false,
+    "steps": null,
+    "evidenceClassification": "INFRASTRUCTURE_PRE_RUNNER_NO_RUNTIME_EVIDENCE"
+  },
+  "rejectedRuntimeLanes": {
+    "higgsfieldLinuxNoKvm": {
+      "status": "DO_NOT_REPEAT_WITHOUT_CAPABILITY_DELTA",
+      "reason": "Android 15 x86_64 emulator remained adb-offline under TCG/no-KVM despite live emulator process; no product failure."
+    },
+    "flootArmVm": {
+      "status": "NOT_CAPABLE",
+      "reason": "aarch64 Linux VM; no /dev/kvm; no Java/Android SDK; insufficient current P5 executor contract."
+    }
   }
 }
