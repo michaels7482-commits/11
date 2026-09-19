@@ -4,6 +4,7 @@ param(
 
 $ErrorActionPreference='Stop'
 $Utf8NoBom=[Text.UTF8Encoding]::new($false)
+$RepoRoot=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 
 $RcSha='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
 $ApkSha='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
