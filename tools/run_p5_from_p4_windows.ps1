@@ -42,12 +42,21 @@ function Resolve-SdkManager([string]$Sdk) {
   }
   return $null
 }
+function Resolve-AvdManager([string]$Sdk) {
+  $latest=Join-Path $Sdk 'cmdline-tools\latest\bin\avdmanager.bat'
+  if(Test-Path $latest){ return $latest }
+  $root=Join-Path $Sdk 'cmdline-tools'
+  if(Test-Path $root){
+    return (Get-ChildItem $root -Recurse -Filter avdmanager.bat -File -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName)
+  }
+  return $null
+}
 function Repair-P5EmulatorToolchain([string]$Sdk) {
   $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
   $Emulator=Join-Path $Sdk 'emulator\emulator.exe'
-  $AvdManager=Join-Path $Sdk 'cmdline-tools\latest\bin\avdmanager.bat'
+  $AvdManager=Resolve-AvdManager $Sdk
   $SystemImage=Join-Path $Sdk 'system-images\android-35\google_apis\x86_64\package.xml'
-  $needRepair=(-not (Test-Path $Adb)) -or (-not (Test-Path $Emulator)) -or (-not (Test-Path $AvdManager)) -or (-not (Test-Path $SystemImage))
+  $needRepair=(-not (Test-Path $Adb)) -or (-not (Test-Path $Emulator)) -or (-not $AvdManager) -or (-not (Test-Path $SystemImage))
   if(-not $needRepair){ return }
 
   $SdkManager=Resolve-SdkManager $Sdk
@@ -62,8 +71,9 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
     Fail 'P5 emulator component repair failed. No Android SDK license was accepted automatically.' 32
   }
 
+  $AvdManager=Resolve-AvdManager $Sdk
   foreach($p in @($Adb,$Emulator,$AvdManager,$SystemImage)){
-    if(-not (Test-Path $p)){ Fail "P5 emulator repair completed but required component is still missing: $p" 33 }
+    if(-not $p -or -not (Test-Path $p)){ Fail "P5 emulator repair completed but required component is still missing: $p" 33 }
   }
 }
 function CmdBinaryRedirect([string]$GitObject,[string]$Destination) {
@@ -140,7 +150,8 @@ if(-not $Sdk){ Fail 'Android SDK not found. P5_LOCAL_NEEDS_ANDROID_SETUP=1' 30 }
 Repair-P5EmulatorToolchain $Sdk
 $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
 $Emulator=Join-Path $Sdk 'emulator\emulator.exe'
-$AvdManager=Join-Path $Sdk 'cmdline-tools\latest\bin\avdmanager.bat'
+$AvdManager=Resolve-AvdManager $Sdk
+if(-not $AvdManager -or -not (Test-Path $AvdManager)){ Fail 'avdmanager.bat not found after toolchain resolution.' 33 }
 
 $env:ANDROID_HOME=$Sdk
 $env:ANDROID_SDK_ROOT=$Sdk
