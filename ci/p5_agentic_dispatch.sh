@@ -29,10 +29,12 @@ record "arch=$(uname -m 2>/dev/null || echo unknown)"
 # local route because ci/p5_emulator_from_p4.sh already implements the full gate.
 if command -v adb >/dev/null 2>&1; then
   adb start-server >/dev/null 2>&1 || true
-  mapfile -t ONLINE < <(adb devices | awk 'NR>1 && $2=="device" {print $1}')
+  ONLINE=()
+  while IFS= read -r serial; do
+    [ -n "$serial" ] && ONLINE+=("$serial")
+  done < <(adb devices | awk 'NR>1 && $2=="device" {print $1}')
   EMULATORS=()
-  for serial in "${ONLINE[@]:-}"; do
-    [ -n "$serial" ] || continue
+  for serial in "${ONLINE[@]}"; do
     qemu="$(adb -s "$serial" shell getprop ro.kernel.qemu 2>/dev/null | tr -d '\r' || true)"
     if [ "$qemu" = "1" ]; then EMULATORS+=("$serial"); fi
   done
@@ -74,9 +76,11 @@ if command -v android >/dev/null 2>&1; then
         for _ in $(seq 1 90); do
           sleep 2
           if command -v adb >/dev/null 2>&1; then
-            mapfile -t CANDIDATES < <(adb devices | awk 'NR>1 && $2=="device" {print $1}')
-            for serial in "${CANDIDATES[@]:-}"; do
-              [ -n "$serial" ] || continue
+            CANDIDATES=()
+            while IFS= read -r serial; do
+              [ -n "$serial" ] && CANDIDATES+=("$serial")
+            done < <(adb devices | awk 'NR>1 && $2=="device" {print $1}')
+            for serial in "${CANDIDATES[@]}"; do
               qemu="$(adb -s "$serial" shell getprop ro.kernel.qemu 2>/dev/null | tr -d '\r' || true)"
               boot="$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
               if [ "$qemu" = "1" ] && [ "$boot" = "1" ]; then
