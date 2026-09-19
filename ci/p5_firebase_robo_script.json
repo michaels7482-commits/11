@@ -1,0 +1,255 @@
+"roboscript": {
+  "executionMode": {
+    "strict": true,
+    "notify": false
+  },
+  "postscript": {
+    "terminate": true
+  }
+}
+[
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Prove Test Lab target is an emulator",
+    "command": "getprop ro.kernel.qemu",
+    "expectedOutputRegex": "(?s).*1.*"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Reset AUT state before deterministic P5 flow",
+    "command": "pm clear __%APP_PACKAGE_NAME%__"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Launch only through exported launcher",
+    "command": "am start -W -n __%APP_PACKAGE_NAME%__/app.lomehakim.pilot.LauncherActivity"
+  },
+  {
+    "eventType": "WAIT_FOR_ELEMENT",
+    "delayTime": 15000,
+    "elementDescriptors": [{"text": "לא מחכים לקצה"}]
+  },
+  {
+    "eventType": "VIEW_CLICKED",
+    "elementDescriptors": [{"textRegex": ".*עוד עזרה והגדרות.*"}]
+  },
+  {
+    "eventType": "VIEW_CLICKED",
+    "elementDescriptors": [{"textRegex": ".*הגדרת SOS בלחיצה אחת.*"}]
+  },
+  {
+    "eventType": "WAIT_FOR_ELEMENT",
+    "delayTime": 10000,
+    "elementDescriptors": [{"text": "מכינים את הרמזור בזמן רגוע"}]
+  },
+  {
+    "eventType": "VIEW_CLICKED",
+    "elementDescriptors": [{"text": "הזנה ידנית"}]
+  },
+  {
+    "eventType": "WAIT_FOR_ELEMENT",
+    "delayTime": 10000,
+    "elementDescriptors": [{"text": "הוספת אדם"}]
+  },
+  {
+    "eventType": "VIEW_TEXT_CHANGED",
+    "replacementText": "SmokeFriend",
+    "elementDescriptors": [
+      {"className": "android.widget.EditText", "groupViewChildPosition": 0}
+    ]
+  },
+  {
+    "eventType": "VIEW_TEXT_CHANGED",
+    "replacementText": "0501234567",
+    "elementDescriptors": [
+      {"className": "android.widget.EditText", "groupViewChildPosition": 2}
+    ]
+  },
+  {
+    "eventType": "VIEW_CLICKED",
+    "elementDescriptors": [{"text": "הוסף"}]
+  },
+  {
+    "eventType": "WAIT_FOR_ELEMENT",
+    "delayTime": 10000,
+    "elementDescriptors": [{"text": "באילו כפתורי רמזור האדם הזה יופיע?"}]
+  },
+  {
+    "eventType": "VIEW_CLICKED",
+    "elementDescriptors": [{"text": "שמור"}]
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Cold restart after persistence write",
+    "command": "am force-stop __%APP_PACKAGE_NAME__; am start -W -n __%APP_PACKAGE_NAME%__/app.lomehakim.pilot.LauncherActivity"
+  },
+  {
+    "eventType": "WAIT_FOR_ELEMENT",
+    "delayTime": 15000,
+    "elementDescriptors": [{"text": "לא מחכים לקצה"}]
+  },
+  {
+    "eventType": "VIEW_CLICKED",
+    "elementDescriptors": [{"textRegex": ".*עוד עזרה והגדרות.*"}]
+  },
+  {
+    "eventType": "VIEW_CLICKED",
+    "elementDescriptors": [{"textRegex": ".*האנשים שלי, הודעות, קווי סיוע ופרטיות.*"}]
+  },
+  {
+    "eventType": "WAIT_FOR_ELEMENT",
+    "delayTime": 10000,
+    "elementDescriptors": [{"text": "אדם אחד מוגדר כאן"}]
+  },
+  {
+    "eventType": "TAKE_SCREENSHOT",
+    "screenshotName": "p5_persistence"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Return to launcher for RED target validation",
+    "command": "am force-stop __%APP_PACKAGE_NAME__; am start -W -n __%APP_PACKAGE_NAME%__/app.lomehakim.pilot.LauncherActivity"
+  },
+  {
+    "eventType": "WAIT_FOR_ELEMENT",
+    "delayTime": 10000,
+    "elementDescriptors": [{"contentDescriptionRegex": ".*צריך עזרה עכשיו.*"}]
+  },
+  {
+    "eventType": "VIEW_CLICKED",
+    "elementDescriptors": [{"contentDescriptionRegex": ".*צריך עזרה עכשיו.*"}]
+  },
+  {
+    "eventType": "WAIT_FOR_ELEMENT",
+    "delayTime": 10000,
+    "elementDescriptors": [{"text": "שלח עזרה ל־SmokeFriend"}]
+  },
+  {
+    "eventType": "ASSERTION",
+    "contextDescriptor": {"condition": "element_present", "negateCondition": true, "visionText": "נט״ל"}
+  },
+  {
+    "eventType": "ASSERTION",
+    "contextDescriptor": {"condition": "element_present", "negateCondition": true, "visionText": "נפש אחת"}
+  },
+  {
+    "eventType": "ASSERTION",
+    "contextDescriptor": {"condition": "element_present", "negateCondition": true, "visionText": "ער״ן"}
+  },
+  {
+    "eventType": "TAKE_SCREENSHOT",
+    "screenshotName": "p5_red_private_target"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Force SEND_SMS denied and clear log evidence",
+    "command": "pm revoke __%APP_PACKAGE_NAME%__ android.permission.SEND_SMS; logcat -c"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Cold restart before denied-permission RED dispatch",
+    "command": "am force-stop __%APP_PACKAGE_NAME__; am start -W -n __%APP_PACKAGE_NAME%__/app.lomehakim.pilot.LauncherActivity"
+  },
+  {
+    "eventType": "WAIT_FOR_ELEMENT",
+    "delayTime": 10000,
+    "elementDescriptors": [{"contentDescriptionRegex": ".*צריך עזרה עכשיו.*"}]
+  },
+  {
+    "eventType": "VIEW_CLICKED",
+    "elementDescriptors": [{"contentDescriptionRegex": ".*צריך עזרה עכשיו.*"}]
+  },
+  {
+    "eventType": "WAIT_FOR_ELEMENT",
+    "delayTime": 10000,
+    "elementDescriptors": [{"text": "שלח עזרה ל־SmokeFriend"}]
+  },
+  {
+    "eventType": "VIEW_CLICKED",
+    "elementDescriptors": [{"text": "שלח עזרה ל־SmokeFriend"}]
+  },
+  {
+    "eventType": "WAIT",
+    "delayTime": 2500
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Denied SEND_SMS guard evidence",
+    "command": "logcat -d -s LoMehakimSOS:I '*:S'",
+    "expectedOutputRegex": "(?s).*ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED.*"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "SMS composer fallback evidence",
+    "command": "logcat -d -s LoMehakimSOS:I '*:S'",
+    "expectedOutputRegex": "(?s).*ONE_PRESS_FALLBACK=SMS_COMPOSER.*"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Prove no direct SMS dispatch was requested or reported OK",
+    "command": "sh -c \"if logcat -d | grep -Eq 'ONE_PRESS_SMS_DISPATCH_REQUESTED|ONE_PRESS_SMS_RESULT=OK'; then echo FAIL_DIRECT_SMS; else echo PASS_NO_DIRECT_SMS; fi\"",
+    "expectedOutputRegex": "(?s).*PASS_NO_DIRECT_SMS.*"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Prove an SMS composer is foreground",
+    "command": "sh -c \"dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -n 8\"",
+    "expectedOutputRegex": "(?is).*(messaging|mms|sms).*"
+  },
+  {
+    "eventType": "TAKE_SCREENSHOT",
+    "screenshotName": "p5_permission_denied_sms_composer"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Enable dark mode and locked 2.0 font scale",
+    "command": "cmd uimode night yes; settings put system font_scale 2.0; am force-stop __%APP_PACKAGE_NAME%; am start -W -n __%APP_PACKAGE_NAME%__/app.lomehakim.pilot.LauncherActivity"
+  },
+  {
+    "eventType": "WAIT_FOR_ELEMENT",
+    "delayTime": 15000,
+    "elementDescriptors": [{"text": "לא מחכים לקצה"}]
+  },
+  {
+    "eventType": "ASSERTION",
+    "contextDescriptor": {"condition": "element_present", "elementDescriptors": [{"contentDescriptionRegex": ".*משהו מתחיל לעלות.*"}]}
+  },
+  {
+    "eventType": "ASSERTION",
+    "contextDescriptor": {"condition": "element_present", "elementDescriptors": [{"contentDescriptionRegex": ".*קשה לי עכשיו.*"}]}
+  },
+  {
+    "eventType": "ASSERTION",
+    "contextDescriptor": {"condition": "element_present", "elementDescriptors": [{"contentDescriptionRegex": ".*צריך עזרה עכשיו.*"}]}
+  },
+  {
+    "eventType": "TAKE_SCREENSHOT",
+    "screenshotName": "p5_dark_font_2_0"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "SEND_SMS must remain the only expected SMS-sensitive requested permission",
+    "command": "sh -c \"dumpsys package __%APP_PACKAGE_NAME%__ | grep -q 'android.permission.SEND_SMS' && echo PASS_SEND_SMS_DECLARED || echo FAIL_SEND_SMS_MISSING\"",
+    "expectedOutputRegex": "(?s).*PASS_SEND_SMS_DECLARED.*"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Reject unexpected sensitive permission surface",
+    "command": "sh -c \"if dumpsys package __%APP_PACKAGE_NAME%__ | grep -Eq 'android.permission.(READ_CONTACTS|READ_SMS|RECEIVE_SMS|CALL_PHONE|ACCESS_FINE_LOCATION)'; then echo FAIL_UNEXPECTED_PERMISSION; else echo PASS_PERMISSION_AUDIT; fi\"",
+    "expectedOutputRegex": "(?s).*PASS_PERMISSION_AUDIT.*"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Reject fatal AUT crash evidence",
+    "command": "sh -c \"if logcat -d | grep -E 'FATAL EXCEPTION|AndroidRuntime.*app\\.lomehakim' >/dev/null; then echo FAIL_FATAL_CRASH; else echo PASS_NO_FATAL_CRASH; fi\"",
+    "expectedOutputRegex": "(?s).*PASS_NO_FATAL_CRASH.*"
+  },
+  {
+    "eventType": "ADB_SHELL_COMMAND",
+    "description": "Restore device presentation settings",
+    "command": "settings put system font_scale 1.0; cmd uimode night no"
+  },
+  {
+    "eventType": "TERMINATE_CRAWL"
+  }
+]
