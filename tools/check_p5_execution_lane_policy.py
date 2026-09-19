@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MAC = ROOT / ".github/workflows/p5-macos-same-apk.yml"
+SELF = ROOT / ".github/workflows/p5-self-hosted-same-apk.yml"
+KVM = ROOT / ".github/workflows/sos-p5-kvm.yml"
+
+CHECKOUT_PIN = "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
+UPLOAD_PIN = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+EMULATOR_PIN = "reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a"
+
+
+def fail(message: str) -> None:
+    raise SystemExit("P5 EXECUTION LANE POLICY FAIL: " + message)
+
+
+def require(text: str, needle: str, label: str) -> None:
+    if needle not in text:
+        fail(f"{label}: missing {needle}")
+
+
+def forbid(text: str, needle: str, label: str) -> None:
+    if needle in text:
+        fail(f"{label}: forbidden {needle}")
+
+
+def main() -> None:
+    mac = MAC.read_text(encoding="utf-8")
+    self_hosted = SELF.read_text(encoding="utf-8")
+    kvm = KVM.read_text(encoding="utf-8")
+
+    # GitHub-hosted P5 already failed before runner allocation on Linux and macOS.
+    # Keep both lanes manual-only until a recorded capability/account delta exists.
+    require(mac, "workflow_dispatch:", "macOS manual gate")
+    forbid(mac, "  push:", "macOS blind automatic retry")
+    require(kvm, "workflow_dispatch:", "Linux KVM manual gate")
+    forbid(kvm, "  push:", "Linux KVM blind automatic retry")
+
+    # If the macOS lane is deliberately reopened, all third-party actions remain
+    # immutable and missing evidence fails closed.
+    require(mac, CHECKOUT_PIN, "macOS checkout pin")
+    require(mac, UPLOAD_PIN, "macOS upload pin")
+    require(mac, EMULATOR_PIN, "macOS emulator runner pin")
+    require(mac, "if-no-files-found: error", "macOS missing evidence rejection")
+
+    # Self-hosted is the sole automatically queued lane. New safety commits must
+    # supersede stale queued controllers, and only immutable actions may run.
+    require(self_hosted, "cancel-in-progress: true", "self-hosted stale queue cancellation")
+    require(self_hosted, CHECKOUT_PIN, "self-hosted checkout pin")
+    require(self_hosted, "persist-credentials: false", "self-hosted credential isolation")
+    require(self_hosted, UPLOAD_PIN, "self-hosted upload pin")
+    require(self_hosted, "if-no-files-found: error", "self-hosted missing evidence rejection")
+    require(self_hosted, "ci/p5_emulator_from_p4.sh", "self-hosted harness trigger")
+
+    print(
+        "P5 EXECUTION LANE POLICY PASS: hosted lanes are manual-only after repeated "
+        "pre-runner failures; self-hosted supersedes stale queues; active actions "
+        "are pinned and missing evidence fails closed"
+    )
+
+
+if __name__ == "__main__":
+    main()
