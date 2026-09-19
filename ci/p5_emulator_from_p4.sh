@@ -161,6 +161,7 @@ if grep -Eq 'ONE_PRESS_SMS_DISPATCH_REQUESTED|ONE_PRESS_SMS_RESULT=OK' "$OUT/fal
   fail "P5 permission-denied path attempted or reported a real direct SMS send"
 fi
 grep -E 'topResumedActivity|mResumedActivity|SENDTO|sms:' "$OUT/fallback-activity.txt" > "$OUT/fallback-activity-summary.txt" || true
+grep -Eq 'topResumedActivity=.*(com\.android\.messaging|com\.google\.android\.apps\.messaging|com\.android\.mms|messaging)' "$OUT/fallback-activity.txt" || fail "SMS composer activity not foregrounded after denied SEND_SMS"
 
 # Accessibility sanity on the same hash-bound P4 APK through the public launcher.
 adb shell am force-stop com.android.messaging >/dev/null 2>&1 || true
@@ -212,6 +213,7 @@ receipt = {
         "privateTargetPersistence": "PASS",
         "redInAppTarget": "PASS",
         "permissionDeniedSafeFallback": "PASS",
+        "permissionDeniedFallbackActivity": "PASS",
         "accessibilityLargeDark": "PASS",
         "unexpectedSensitivePermissions": "ABSENT",
         "fatalCrash": "ABSENT",
