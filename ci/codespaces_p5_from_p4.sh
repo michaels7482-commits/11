@@ -10,7 +10,19 @@ IMAGE="system-images;android-35;google_apis;x86_64"
 
 fail(){ echo "CODESPACES_P5_FAIL: $*" >&2; exit 1; }
 need(){ command -v "$1" >/dev/null 2>&1 || fail "required command missing: $1"; }
-for c in git python3 sha256sum adb emulator sdkmanager avdmanager; do need "$c"; done
+for c in git python3 sha256sum sdkmanager avdmanager; do need "$c"; done
+
+SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+[ -n "$SDK_ROOT" ] || fail 'ANDROID_SDK_ROOT/ANDROID_HOME is not set'
+export ANDROID_HOME="$SDK_ROOT" ANDROID_SDK_ROOT="$SDK_ROOT"
+export PATH="$SDK_ROOT/platform-tools:$SDK_ROOT/emulator:$PATH"
+if ! command -v adb >/dev/null 2>&1 || ! command -v emulator >/dev/null 2>&1; then
+  yes | sdkmanager --licenses >/dev/null 2>&1 || true
+  sdkmanager "platform-tools" "emulator"
+  export PATH="$SDK_ROOT/platform-tools:$SDK_ROOT/emulator:$PATH"
+fi
+need adb
+need emulator
 
 readarray -t META < <(python3 - "$STATE" <<'PY'
 import json,re,sys
@@ -55,10 +67,6 @@ assert (x.get('apk') or {}).get('sha256')==apk
 PY
 
 echo "CODESPACES_P5_INPUT_PASS source_sha=$SOURCE_SHA apk_sha256=$APK_SHA256"
-
-SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
-[ -n "$SDK_ROOT" ] || fail 'ANDROID_SDK_ROOT/ANDROID_HOME is not set'
-export ANDROID_HOME="$SDK_ROOT" ANDROID_SDK_ROOT="$SDK_ROOT"
 
 if [ ! -f "$SDK_ROOT/system-images/android-35/google_apis/x86_64/package.xml" ]; then
   yes | sdkmanager --licenses >/dev/null 2>&1 || true
