@@ -40,6 +40,7 @@ GATES = [
     [sys.executable, "tools/check_hosted_rc_workflow.py"],
     [sys.executable, "tools/check_p4_research_hardening.py"],
     [sys.executable, "tools/check_buddy_provider_deferred.py"],
+    [sys.executable, "tools/check_p5_no_real_sms_order.py"],
     [sys.executable, "tools/release_gate_77.py"],
     [sys.executable, "tools/check_toolchain_contract.py"],
     [sys.executable, "tools/check_android16_ui_readiness.py"],
