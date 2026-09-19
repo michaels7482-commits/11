@@ -3,6 +3,7 @@ import subprocess
 import sys
 
 GATES = [
+    [sys.executable, "tools/check_python_syntax.py"],
     [sys.executable, "tools/apply_org_config.py"],
     [sys.executable, "tools/apply_home_config.py"],
     [sys.executable, "tools/apply_theme_config.py"],
