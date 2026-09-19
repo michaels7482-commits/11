@@ -7,6 +7,7 @@ SELF = ROOT / ".github/workflows/p5-self-hosted-same-apk.yml"
 KVM = ROOT / ".github/workflows/sos-p5-kvm.yml"
 WINDOWS = ROOT / "tools/run_p5_from_p4_windows.ps1"
 LEGACY_CHAIN = ROOT / "tools/run_p5_p6_one_click.ps1"
+LEGACY_CORE = ROOT / "tools/run_p5_emulator_if_available.ps1"
 
 CHECKOUT_PIN = "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
 UPLOAD_PIN = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
@@ -33,6 +34,7 @@ def main() -> None:
     kvm = KVM.read_text(encoding="utf-8")
     windows = WINDOWS.read_text(encoding="utf-8")
     legacy_chain = LEGACY_CHAIN.read_text(encoding="utf-8")
+    legacy_core = LEGACY_CORE.read_text(encoding="utf-8")
 
     # GitHub-hosted P5 already failed before runner allocation on Linux and macOS.
     # Keep both lanes manual-only until a recorded capability/account delta exists.
@@ -98,6 +100,12 @@ def main() -> None:
     require(legacy_chain, "Delegating to canonical SOS P5->P6 one-click entrypoint.", "legacy chain delegation evidence")
     forbid(legacy_chain, "Resolve-AndroidHome", "legacy chain duplicate Android prerequisite logic")
     forbid(legacy_chain, "run_p5_from_p4_windows.ps1", "legacy chain duplicate P5 orchestration")
+
+    # Legacy automated-core entrypoint is retired; all local P5 paths must converge
+    # on run_p5_from_p4_windows.ps1 and the schema-v1 receipt contract.
+    require(legacy_core, "run_p5_from_p4_windows.ps1", "legacy core canonical delegation")
+    require(legacy_core, "Legacy P5 automated-core entrypoint retired", "legacy core retirement evidence")
+    forbid(legacy_core, "P5_AUTOMATED_CORE_PASS", "legacy core partial-pass authority")
 
     # Dedicated AVD identity must be proven. A stale user AVD with the same name
     # must never silently become P5 evidence for a different API/image.
