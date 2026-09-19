@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="false"
+        android:debuggable="true"
+        android:label="SOS P5 Probe" />
+    <instrumentation
+        android:name="app.lomehakim.p5probe.P5ProbeInstrumentation"
+        android:targetPackage="app.lomehakim.sos"
+        android:functionalTest="true"
+        android:handleProfiling="false"
+        android:label="SOS P5 Probe" />
+</manifest>
