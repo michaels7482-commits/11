@@ -22,13 +22,15 @@ def main():
 
     r=runner.read_text()
     require('sdkmanager \"platform-tools\" \"emulator\"' in r, 'runner must bootstrap Android runtime tools without rebuilding product')
+    require('sdkmanager --licenses' not in r, 'runner may not auto-accept Android SDK legal terms')
+    require('licenses/android-sdk-license' in r, 'runner must require pre-accepted Android SDK license state')
     for needle in ('SOS_CURRENT_TEST.apk','P4_INDEPENDENT_RECEIPT.json','p5_emulator_from_p4.sh','/dev/kvm','P5_RECEIPT.json'):
         require(needle in r, f'runner missing {needle}')
     for forbidden in ('android_candidate_build.sh','gradle ',':assemble','bundleRelease','--resign'):
         require(forbidden not in r, f'runner may not rebuild/re-sign product: {forbidden}')
 
     p=publisher.read_text()
-    for needle in ('p5_receipt_contract_check.sh','evidence/sos-p5-codespaces-$SOURCE_SHA','P5_RECEIPT.json','git push origin'):
+    for needle in ('p5_receipt_contract_check.sh','evidence/sos-p5-codespaces-$SOURCE_SHA','P5_RECEIPT.json','git push origin','REMOTE_REQUIRED_FILES','EVIDENCE_SHA256SUMS.txt','EVIDENCE_MANIFEST.txt','P5_DEVICE.txt','INSTALLED_APK_SHA256.txt','fallback-logcat.txt','fallback-activity.txt','package.txt','logcat.txt','EVIDENCE_BUNDLE_VERIFIED'):
         require(needle in p, f'publisher missing {needle}')
     require('git push --force' not in p and 'git push -f' not in p, 'publisher must never force push')
 
