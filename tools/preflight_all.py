@@ -38,6 +38,7 @@ GATES = [
     [sys.executable, "tools/check_full_sha_rc_binding.py"],
     [sys.executable, "tools/check_codespaces_artifact_contract.py"],
     [sys.executable, "tools/test_codespaces_p5_lane.py"],
+    [sys.executable, "tools/test_p5_codespaces_launcher.py"],
     [sys.executable, "tools/check_hosted_rc_workflow.py"],
     [sys.executable, "tools/check_p4_research_hardening.py"],
     [sys.executable, "tools/check_buddy_provider_deferred.py"],
