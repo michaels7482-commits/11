@@ -14,6 +14,16 @@ def main():
         fail("wrapper missing")
     t=WRAPPER.read_text(encoding="utf-8")
 
+    handoff_required=(
+        "$h.sameApkRequired -ne $true",
+        "$h.physicalAndroidRequired -ne $true",
+        "$h.simCarrierRequired -ne $true",
+        "$h.carrierSmsAcceptanceVerified -ne $false",
+    )
+    for needle in handoff_required:
+        if needle not in t:
+            fail(f"missing fail-closed handoff requirement: {needle}")
+
     required=(
         "result=PARTIAL_PASS",
         "physical_installed_exact_apk_verified=1",
