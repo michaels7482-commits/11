@@ -3,9 +3,16 @@ setlocal EnableExtensions EnableDelayedExpansion
 title SOS RAMZOR - FINISH P5 THEN P6
 color 0A
 
-set "REPO=%USERPROFILE%\SOS_Ramzor_Build"
+set "EXECROOT=%LOCALAPPDATA%\RamzorSOS"
+set "REPO=%EXECROOT%\P5Exec"
 set "REMOTE=https://github.com/michaels7482-commits/11.git"
 set "BRANCH=candidate/sos-integrated-2026-09-12"
+set "OWNED_MARKER=.sos-p5-executor-owned"
+
+if not exist "%EXECROOT%" mkdir "%EXECROOT%"
+if exist "%REPO%" if not exist "%REPO%\%OWNED_MARKER%" (
+  for /f %%T in ('powershell.exe -NoProfile -Command "Get-Date -Format yyyyMMddHHmmss"') do set "REPO=%EXECROOT%\P5Exec-%%T"
+)
 
 echo =================================================
 echo SOS RAMZOR - P5 -> P6 ONE CLICK
@@ -30,12 +37,16 @@ git credential-manager configure >nul 2>nul
 git config --global credential.gitHubAuthModes browser >nul 2>nul
 
 if not exist "%REPO%\.git" (
-  echo [1/4] Cloning private SOS controller...
-  if exist "%REPO%" rmdir /s /q "%REPO%"
+  echo [1/4] Cloning isolated private SOS executor...
   git clone --branch "%BRANCH%" --single-branch "%REMOTE%" "%REPO%"
   if errorlevel 1 exit /b 12
+  >"%REPO%\%OWNED_MARKER%" echo SOS P5 executor-owned directory. Safe for automated controller sync only.
 ) else (
-  echo [1/4] Existing SOS controller found.
+  if not exist "%REPO%\%OWNED_MARKER%" (
+    echo Existing directory is not marked as SOS executor-owned. Refusing destructive sync.
+    exit /b 16
+  )
+  echo [1/4] Existing isolated SOS executor found.
 )
 
 echo [2/4] Syncing current controller branch...
