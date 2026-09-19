@@ -92,6 +92,32 @@ if(-not (Test-Path $Cygpath)){ Fail 'cygpath.exe not found with Git Bash.' 23 }
 
 Require python 'Python 3 is required by the canonical UI harness.'
 
+# The canonical Bash harness intentionally calls python3. On Windows, a valid
+# Python 3 installation commonly exposes only python.exe. Prove the interpreter
+# first, then create a per-run POSIX shim instead of installing or mutating
+# machine-wide tooling.
+$PythonCommand=(Get-Command python -ErrorAction SilentlyContinue).Source
+& $PythonCommand -c 'import sys; raise SystemExit(0 if sys.version_info.major == 3 else 1)'
+if($LASTEXITCODE -ne 0){ Fail 'python exists but is not an executable Python 3 interpreter.' 29 }
+
+$PythonShimDir=$null
+$PythonShimPosix=$null
+& $Bash -lc "python3 -c 'import sys; raise SystemExit(0 if sys.version_info.major == 3 else 1)' >/dev/null 2>&1"
+if($LASTEXITCODE -ne 0){
+  $PythonPosix=(& $Cygpath -u $PythonCommand).Trim()
+  if(-not $PythonPosix){ Fail 'Could not map python.exe into Git Bash.' 29 }
+  $PythonShimDir=Join-Path $env:TEMP "sos-p5-python3-$PID"
+  New-Item -ItemType Directory -Force -Path $PythonShimDir | Out-Null
+  $PythonShim=Join-Path $PythonShimDir 'python3'
+  $ShimText="#!/usr/bin/env bash`nexec `"$PythonPosix`" `"`$@`"`n"
+  [IO.File]::WriteAllText($PythonShim,$ShimText,[Text.UTF8Encoding]::new($false))
+  $PythonShimPosix=(& $Cygpath -u $PythonShimDir).Trim()
+  if(-not $PythonShimPosix){ Fail 'Could not map the per-run Python 3 shim into Git Bash.' 29 }
+  & $Bash -lc "PATH='$PythonShimPosix':`$PATH python3 -c 'import sys; raise SystemExit(0 if sys.version_info.major == 3 else 1)'"
+  if($LASTEXITCODE -ne 0){ Fail 'Per-run Python 3 bridge failed validation.' 29 }
+  Write-Host 'Using an ephemeral python3 bridge for the canonical Git Bash harness.' -ForegroundColor Cyan
+}
+
 Write-Host '[1/6] Fetching immutable P4 artifact/evidence refs...' -ForegroundColor Cyan
 & git fetch --no-tags origin `
   "refs/heads/$ArtifactBranch`:refs/remotes/origin/p5-artifact" `
@@ -163,7 +189,9 @@ try {
   $P4Posix=(& $Cygpath -u $P4).Trim()
   $P5Posix=(& $Cygpath -u $P5).Trim()
   $env:ANDROID_SERIAL=$Serial
-  & $Bash -lc "cd '$RepoPosix' && export ANDROID_SERIAL='$Serial' && bash ci/p5_emulator_from_p4.sh '$P4Posix' '$P5Posix'"
+  $PythonPathPrefix=''
+  if($PythonShimPosix){ $PythonPathPrefix="export PATH='$PythonShimPosix':`$PATH && " }
+  & $Bash -lc "cd '$RepoPosix' && $PythonPathPrefix export ANDROID_SERIAL='$Serial' && bash ci/p5_emulator_from_p4.sh '$P4Posix' '$P5Posix'"
   if($LASTEXITCODE -ne 0){ Fail "Canonical P5 harness failed with exit code $LASTEXITCODE. Evidence: $P5" 40 }
 
   $P5Receipt=Join-Path $P5 'P5_RECEIPT.json'
@@ -182,4 +210,7 @@ try {
 finally {
   try { & $Adb -s $Serial emu kill | Out-Null } catch {}
   if($emu -and -not $emu.HasExited){ Stop-Process -Id $emu.Id -Force -ErrorAction SilentlyContinue }
+  if($PythonShimDir -and (Test-Path $PythonShimDir)){
+    Remove-Item -LiteralPath $PythonShimDir -Recurse -Force -ErrorAction SilentlyContinue
+  }
 }
