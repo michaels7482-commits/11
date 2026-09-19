@@ -98,6 +98,27 @@ INSTALLED_APK_SHA="$(sha256sum "$OUT/installed-base.apk" | awk '{print $1}')"
 printf '%s\n' "$INSTALLED_APK_SHA" > "$OUT/INSTALLED_APK_SHA256.txt"
 
 adb shell pm clear "$PACKAGE" >/dev/null
+
+# P5 must never depend on ambient runtime-permission state. Force and prove
+# SEND_SMS denied before any RED interaction; only P6 may exercise real SMS.
+CURRENT_ANDROID_USER="$(adb shell am get-current-user | tr -d '\r' | tail -n 1)"
+[[ "$CURRENT_ANDROID_USER" =~ ^[0-9]+$ ]] || fail "could not resolve current Android user"
+
+force_send_sms_denied() {
+  local evidence_name="$1"
+  adb shell pm revoke "$PACKAGE" android.permission.SEND_SMS >/dev/null 2>&1 || true
+  local state
+  state="$(adb shell cmd package check-permission android.permission.SEND_SMS "$PACKAGE" "$CURRENT_ANDROID_USER" | tr -d '\r' | tail -n 1)"
+  [ "$state" = "denied" ] || fail "SEND_SMS is not proven denied before P5 RED interaction: $state"
+  {
+    echo "package=$PACKAGE"
+    echo "android_user=$CURRENT_ANDROID_USER"
+    echo "permission=android.permission.SEND_SMS"
+    echo "state=$state"
+  } > "$OUT/$evidence_name"
+}
+
+force_send_sms_denied "P5_SEND_SMS_PRECONDITION.txt"
 adb logcat -c || true
 
 # Enter setup only through the real exported launcher and user-visible navigation.
@@ -140,6 +161,10 @@ python3 "$ROOT/tools/ui_smoke.py" tap-text 'האנשים שלי, הודעות, �
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'אדם אחד מוגדר כאן'
 
 # Verify the selected private target on RED through the real in-app press.
+# Reassert denial and clear logs immediately before entering RED so the evidence
+# interval cannot inherit a grant or a stale direct-send marker.
+force_send_sms_denied "P5_SEND_SMS_PRE_RED.txt"
+adb logcat -c || true
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
 sleep 2
@@ -154,7 +179,7 @@ python3 "$ROOT/tools/ui_smoke.py" not-text 'ער״ן'
 # Permission-denied safety path must degrade to prepared SMS composer for the
 # exact private target. P5 deliberately does not grant SEND_SMS or attempt a
 # direct real-world send; direct SIM/carrier acceptance belongs to P6.
-adb shell pm revoke "$PACKAGE" android.permission.SEND_SMS >/dev/null 2>&1 || true
+force_send_sms_denied "P5_SEND_SMS_PRE_SEND.txt"
 adb logcat -c || true
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
