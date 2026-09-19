@@ -67,7 +67,7 @@ printf '%s\n' "$ACTUAL_APK_SHA" > "$OUT/APK_SHA256.txt"
 printf '%s\n' "$MODEL" > "$OUT/FIREBASE_MODEL.txt"
 
 set +e
-gcloud firebase test android run   --type=robo   --app="$APK"   --robo-script="$SCRIPT"   --device="model=$MODEL,orientation=portrait"   --timeout=12m   --no-auto-google-login   --client-details="matrixLabel=SOS-P5-$SOURCE_SHA"   2>&1 | tee "$OUT/gcloud-test-lab.txt"
+gcloud firebase test android run   --type=robo   --no-resign   --app="$APK"   --robo-script="$SCRIPT"   --device="model=$MODEL,orientation=portrait"   --timeout=12m   --no-auto-google-login   --client-details="matrixLabel=SOS-P5-$SOURCE_SHA"   2>&1 | tee "$OUT/gcloud-test-lab.txt"
 RC=${PIPESTATUS[0]}
 set -e
 [ "$RC" -eq 0 ] || fail "Firebase Test Lab matrix did not PASS (exit=$RC)"
