@@ -82,7 +82,18 @@ def main() -> None:
     require(windows, "$AvdManager=Resolve-AvdManager $Sdk", "Windows resolved avdmanager use")
     forbid(windows, "$AvdManager=Join-Path $Sdk 'cmdline-tools\\latest\\bin\\avdmanager.bat'", "Windows latest-only avdmanager")
 
-    print(
+    # Dedicated AVD identity must be proven. A stale user AVD with the same name
+    # must never silently become P5 evidence for a different API/image.
+    require(windows, "$ExpectedImageToken='system-images\\android-35\\google_apis\\x86_64'", "Windows exact P5 AVD image token")
+    require(windows, "$EffectiveAvdName", "Windows isolated AVD fallback")
+    require(windows, "Prepared AVD is not bound to $ExpectedImageToken", "Windows AVD identity fail-closed")
+
+    # Final local controller must re-check the stronger current P5 receipt, not
+    # only result/hash/P6Eligible.
+    require(windows, "$p5r.checks.permissionDeniedFallbackExactTargetMessage -ne 'PASS'", "Windows exact fallback identity final gate")
+    require(windows, "$p5r.checks.realSmsSent -ne $false", "Windows no-real-SMS final gate")
+    require(windows, "$p5r.p4ApkSha256 -ne $ApkSha", "Windows P4/APK final binding")
+\n    print(
         "P5 EXECUTION LANE POLICY PASS: hosted lanes are manual-only after repeated "
         "pre-runner failures; self-hosted supersedes stale queues; active actions "
         "are pinned and missing evidence fails closed; direct Windows execution "
