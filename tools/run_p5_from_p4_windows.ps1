@@ -178,11 +178,32 @@ $env:ANDROID_SDK_ROOT=$Sdk
 $env:Path="$(Join-Path $Sdk 'platform-tools');$(Join-Path $Sdk 'emulator');$env:Path"
 
 Write-Host '[3/6] Preparing dedicated P5 AVD...' -ForegroundColor Cyan
+$ExpectedImageToken='system-images\android-35\google_apis\x86_64'
+$AvdHome=if($env:ANDROID_AVD_HOME){$env:ANDROID_AVD_HOME}else{Join-Path $env:USERPROFILE '.android\avd'}
+$EffectiveAvdName=$AvdName
 $avds=(& $Emulator -list-avds) -join "`n"
-if($avds -notmatch "(?m)^$([regex]::Escape($AvdName))$"){
-  'no' | & $AvdManager create avd --force --name $AvdName --package 'system-images;android-35;google_apis;x86_64' --device 'pixel_6'
+if($avds -match "(?m)^$([regex]::Escape($EffectiveAvdName))$"){
+  $cfg=Join-Path $AvdHome "$EffectiveAvdName.avd\config.ini"
+  $matchesExpected=$false
+  if(Test-Path $cfg){
+    $cfgText=Get-Content -Raw -LiteralPath $cfg
+    $normalized=($cfgText -replace '/','\')
+    if($normalized -match [regex]::Escape($ExpectedImageToken)){ $matchesExpected=$true }
+  }
+  if(-not $matchesExpected){
+    $EffectiveAvdName="$AvdName-exact35"
+    Write-Host "Existing AVD '$AvdName' is not proven API35/google_apis/x86_64; using isolated '$EffectiveAvdName' instead." -ForegroundColor Yellow
+  }
+}
+$avds=(& $Emulator -list-avds) -join "`n"
+if($avds -notmatch "(?m)^$([regex]::Escape($EffectiveAvdName))$"){
+  'no' | & $AvdManager create avd --force --name $EffectiveAvdName --package 'system-images;android-35;google_apis;x86_64' --device 'pixel_6'
   if($LASTEXITCODE -ne 0){ Fail 'AVD creation failed.' 34 }
 }
+$EffectiveConfig=Join-Path $AvdHome "$EffectiveAvdName.avd\config.ini"
+if(-not (Test-Path $EffectiveConfig)){ Fail "AVD config missing after preparation: $EffectiveConfig" 34 }
+$EffectiveConfigText=(Get-Content -Raw -LiteralPath $EffectiveConfig) -replace '/','\'
+if($EffectiveConfigText -notmatch [regex]::Escape($ExpectedImageToken)){ Fail "Prepared AVD is not bound to $ExpectedImageToken" 34 }
 
 $port=$null
 for($p=5554;$p -le 5680;$p+=2){
@@ -194,8 +215,8 @@ $Serial="emulator-$port"
 $emu=$null
 
 try {
-  Write-Host "[4/6] Starting $AvdName as $Serial..." -ForegroundColor Cyan
-  $baseArgs=@('-avd',$AvdName,'-port',"$port",'-no-snapshot','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-camera-back','none','-camera-front','none')
+  Write-Host "[4/6] Starting $EffectiveAvdName as $Serial..." -ForegroundColor Cyan
+  $baseArgs=@('-avd',$EffectiveAvdName,'-port',"$port",'-no-snapshot','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-camera-back','none','-camera-front','none')
   $accelArgs=@()
   $bootLimit=240
   & $Emulator -accel-check *> $null
@@ -252,8 +273,18 @@ try {
   $P5Receipt=Join-Path $P5 'P5_RECEIPT.json'
   if(-not (Test-Path $P5Receipt)){ Fail 'P5 receipt missing after harness PASS.' 41 }
   $p5r=Get-Content -Raw -LiteralPath $P5Receipt | ConvertFrom-Json
-  if($p5r.result -ne 'PASS' -or $p5r.p5Pass -ne $true -or $p5r.apkSha256 -ne $ApkSha -or $p5r.installedApkSha256 -ne $ApkSha -or $p5r.p6Eligible -ne $true){
-    Fail 'P5 receipt failed final same-APK/P6 eligibility verification.' 42
+  if(
+    $p5r.result -ne 'PASS' -or
+    $p5r.p5Pass -ne $true -or
+    $p5r.apkSha256 -ne $ApkSha -or
+    $p5r.p4ApkSha256 -ne $ApkSha -or
+    $p5r.installedApkSha256 -ne $ApkSha -or
+    $p5r.p6Eligible -ne $true -or
+    $p5r.checks.installedExactApk -ne 'PASS' -or
+    $p5r.checks.permissionDeniedFallbackExactTargetMessage -ne 'PASS' -or
+    $p5r.checks.realSmsSent -ne $false
+  ){
+    Fail 'P5 receipt failed final exact-artifact/fallback-identity/P6 eligibility verification.' 42
   }
 
   Write-Host '[6/6] P5 PASS — SAME EXACT APK' -ForegroundColor Green
