@@ -73,6 +73,8 @@ fi
 adb get-state >/dev/null || fail "adb target is not online"
 QEMU="$(adb shell getprop ro.kernel.qemu | tr -d '\r')"
 [ "$QEMU" = "1" ] || fail "P5 requires an emulator; physical device is reserved for P6"
+ANDROID_SDK="$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+[ "$ANDROID_SDK" = "35" ] || fail "P5 requires Android 15 / API 35 emulator; found SDK $ANDROID_SDK"
 
 # Resolve the emulator's actual SMS SENDTO handler up front. This prevents a
 # product false-negative when a valid image uses a messaging package name we
@@ -95,7 +97,7 @@ rm -rf "$OUT"/*
   echo "sms_handler_component=$SMS_HANDLER_COMPONENT"
   echo "sms_handler_package=$SMS_HANDLER_PACKAGE"
   adb shell getprop ro.build.version.release | tr -d '\r' | sed 's/^/android_release=/'
-  adb shell getprop ro.build.version.sdk | tr -d '\r' | sed 's/^/android_sdk=/'
+  echo "android_sdk=$ANDROID_SDK"
   adb shell getprop ro.product.cpu.abi | tr -d '\r' | sed 's/^/device_abi=/'
 } > "$OUT/P5_DEVICE.txt"
 cp "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$OUT/P4_INDEPENDENT_RECEIPT.json"
