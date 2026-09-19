@@ -150,7 +150,8 @@ def main() -> None:
     require(windows, "$p5r.checks.permissionDeniedFallbackExactTargetMessage -ne 'PASS'", "Windows exact fallback identity final gate")
     require(windows, "$p5r.checks.realSmsSent -ne $false", "Windows no-real-SMS final gate")
     require(windows, "$p5r.p4ApkSha256 -ne $ApkSha", "Windows P4/APK final binding")
-\n    print(
+
+    print(
         "P5 EXECUTION LANE POLICY PASS: hosted lanes are manual-only after repeated "
         "pre-runner failures; self-hosted supersedes stale queues; active actions "
         "are pinned and missing evidence fails closed; direct Windows execution "
