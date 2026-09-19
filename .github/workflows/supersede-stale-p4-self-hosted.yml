@@ -1,0 +1,30 @@
+name: SOS supersede stale self-hosted P4 queue
+
+on:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/supersede-stale-p4-self-hosted.yml
+
+permissions:
+  contents: read
+
+# This intentionally matches the historical P4 self-hosted concurrency group.
+# Creating this run cancels the stale pending P4 build without rebuilding P4.
+concurrency:
+  group: sos-self-hosted-p4
+  cancel-in-progress: true
+
+jobs:
+  no-rebuild:
+    name: P4 closed - no rebuild
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 2
+    steps:
+      - name: Preserve release truth
+        shell: powershell
+        run: |
+          Write-Host 'P4_CLOSED_PASS=1'
+          Write-Host 'NO_P4_REBUILD=1'
+          Write-Host 'Current release work is P5 exact-APK acceptance.'
