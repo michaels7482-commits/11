@@ -63,7 +63,8 @@ This project must remain operable without asking Michael for payment credentials
 ## Google Play safety boundary
 - `SEND_SMS` is a restricted permission and must remain justified only by the documented physical-safety/emergency-alert core use case.
 - Store Listing, Permissions Declaration, prominent in-app disclosure, privacy policy and real behavior must match exactly.
-- No `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, location, microphone, `CALL_PHONE` or Android `INTERNET` permission unless a separately reviewed future requirement explicitly justifies it.
+- **Current immutable baseline/P4-P6 artifact:** no `READ_SMS`, `RECEIVE_SMS`, `READ_CONTACTS`, location, microphone, `CALL_PHONE` or Android `INTERNET` permission. Do not add them to the current same-APK chain.
+- **Final Visual RC only:** the separately reviewed RED expansion may add only the minimum required `INTERNET`, notification permission and foreground coarse/fine location needed for paired FCM alerts + RED-only one-shot location. It must not add background location, broad contacts, SMS reading, microphone or direct-call permission. Any such change creates a new artifact and requires synchronized Privacy/Data Safety/Health declarations plus a fresh P4→P5→P6 chain.
 - If Google Play rejects the SEND_SMS exception, do not bypass policy. Use the safe prepared-message route for the Play-distributed variant.
 
 ## Physical acceptance boundary
