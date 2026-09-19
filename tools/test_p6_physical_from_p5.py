@@ -88,7 +88,11 @@ def main() -> None:
     run_case(bad_result, apk, "P5_RECEIPT_CONTRACT_FAIL: result != PASS")
 
     bad_hash = good_receipt("0" * 64, source)
-    run_case(bad_hash, apk, "P5_RECEIPT_CONTRACT_FAIL: promoted/P4/installed APK hashes are not identical")
+    run_case(bad_hash, apk, "P5/P4 APK SHA mismatch")
+
+    installed_mismatch = good_receipt(good_hash, source)
+    installed_mismatch["installedApkSha256"] = "0" * 64
+    run_case(installed_mismatch, apk, "P5_RECEIPT_CONTRACT_FAIL: promoted/P4/installed APK hashes are not identical")
 
     no_hash = good_receipt(good_hash, source)
     no_hash.pop("apkSha256", None)
