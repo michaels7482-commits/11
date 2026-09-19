@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "scope": "RED_ONLY",
+  "goal": "maximize the chance that a trusted person is alerted quickly without blocking on any single channel",
+  "dispatchChoices": {
+    "sms": true,
+    "whatsappPrepared": true,
+    "both": true,
+    "appEmergencyAlert": true,
+    "allAvailable": true
+  },
+  "defaults": {
+    "redDispatchMode": "allAvailable",
+    "sendPrimaryAlertImmediately": true,
+    "neverWaitForLocationBeforePrimaryAlert": true,
+    "neverChangeRecipientSilently": true
+  },
+  "sms": {
+    "directWhenPermissionGranted": true,
+    "permission": "android.permission.SEND_SMS",
+    "playPolicyUseCase": "physical-safety-emergency-alert",
+    "preparedComposerFallback": true,
+    "duplicateGuardRequired": true
+  },
+  "whatsapp": {
+    "installedAppMode": "prefilled-user-send",
+    "automaticPersonalWhatsAppSend": false,
+    "reason": "WhatsApp click-to-chat can prefill and open the exact chat but does not authorize third-party apps to press Send on the user's behalf.",
+    "businessPlatformFutureOption": {
+      "enabledByDefault": false,
+      "automaticServerSideSendPossible": true,
+      "messageOrigin": "SOS service business number, not the user's personal WhatsApp account",
+      "recipientExplicitOptInRequired": true,
+      "approvedTemplateRequiredForBusinessInitiatedConversation": true,
+      "backendRequired": true,
+      "internetRequired": true,
+      "pricingMayApply": true,
+      "mustNotBeSoleEmergencyChannel": true
+    }
+  },
+  "appEmergencyAlert": {
+    "enabledForFinalVisualRcResearch": true,
+    "recipientMustInstallApp": true,
+    "pairingRequired": true,
+    "recipientNotificationPermissionRequiredOnAndroid13Plus": true,
+    "transport": "FCM_HIGH_PRIORITY",
+    "notificationChannelImportance": "HIGH",
+    "sound": true,
+    "vibration": true,
+    "lockScreenVisible": true,
+    "deliveryAck": true,
+    "readAckClaim": false,
+    "fullScreenIntent": {
+      "default": false,
+      "reason": "Android 14+ auto-grants full-screen intent only to alarm/calling apps; other apps require explicit special access and Play review.",
+      "optionalIfUserGrantedAndPolicyCompliant": true
+    },
+    "recipientCanDisableOrChangeChannelSettings": true,
+    "mustDetectNotArmedState": true
+  },
+  "redLocation": {
+    "enabled": true,
+    "userOptInDuringCalmSetupRequired": true,
+    "permissions": [
+      "android.permission.ACCESS_COARSE_LOCATION",
+      "android.permission.ACCESS_FINE_LOCATION"
+    ],
+    "backgroundLocation": false,
+    "redOnly": true,
+    "requestModel": "foreground-one-shot",
+    "precisePreferredButApproximateSupported": true,
+    "primaryAlertMustNotWait": true,
+    "shareFormat": "coordinates-plus-map-link",
+    "geocodingRequired": false,
+    "locationFollowup": {
+      "appEmergencyAlert": true,
+      "sms": "only-if-user-preauthorized",
+      "whatsappPrepared": true
+    },
+    "failureBehavior": "send alert without location and clearly mark location unavailable"
+  },
+  "safety": {
+    "officialEmergencyServicesNeverAutoSelected": true,
+    "noSilentRecipientSubstitution": true,
+    "noRepeatedDirectSmsWithoutGuard": true,
+    "noClaimOfDeliveryOrReadWithoutEvidence": true,
+    "noBackgroundTracking": true,
+    "noLocationRequiredToTriggerRed": true,
+    "redPurpose": "urgent human support in severe distress, including situations with possible imminent self-harm risk",
+    "notAReplacementForEmergencyServices": true
+  },
+  "cost": {
+    "fcm": "no-cost",
+    "sms": "carrier charges may apply to the user's mobile plan",
+    "whatsappPrepared": "no SOS platform charge; user's data plan applies",
+    "whatsappBusinessPlatform": "provider/Meta pricing may apply",
+    "backendForAppAlert": "must be selected separately; do not assume no-cost"
+  }
+}
