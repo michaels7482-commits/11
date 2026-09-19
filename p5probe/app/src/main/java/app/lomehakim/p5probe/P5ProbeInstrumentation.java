@@ -1,12 +1,13 @@
 package app.lomehakim.p5probe;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.app.UiAutomation;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
@@ -39,7 +40,6 @@ public final class P5ProbeInstrumentation extends Instrumentation {
         Bundle result = new Bundle();
         try {
             log("BEGIN target=" + TARGET);
-            shell("pm clear " + TARGET);
             shell("logcat -c");
 
             launchTarget();
@@ -66,16 +66,17 @@ public final class P5ProbeInstrumentation extends Instrumentation {
             assertAbsent("פיילוט");
             log("CHECK home=PASS");
 
-            shell("am force-stop " + TARGET);
+            // Do not use pm clear / am force-stop here: those process-sensitive
+            // checks remain owned by the external adb P5 harness.
             launchTarget();
             waitText("לא מחכים לקצה", 8000);
             tapText("עוד עזרה והגדרות");
             waitText("האנשים שלי, הודעות, קווי סיוע ופרטיות", 8000);
             tapText("האנשים שלי, הודעות, קווי סיוע ופרטיות");
             waitText("אדם אחד מוגדר כאן", 8000);
-            log("CHECK persistence=PASS");
+            log("CHECK activity_recreation_persistence=PASS");
+            log("CHECK cold_process_persistence=DEFER_EXTERNAL_ADB");
 
-            shell("am force-stop " + TARGET);
             launchTarget();
             waitText("צריך עזרה עכשיו", 8000);
             tapText("צריך עזרה עכשיו");
@@ -85,9 +86,11 @@ public final class P5ProbeInstrumentation extends Instrumentation {
             assertAbsent("ער״ן");
             log("CHECK red_private_target=PASS");
 
-            shell("pm revoke " + TARGET + " android.permission.SEND_SMS");
+            Context target = getTargetContext();
+            if (target.checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_DENIED) {
+                throw new IllegalStateException("SEND_SMS unexpectedly granted; denied-path proof invalid");
+            }
             shell("logcat -c");
-            shell("am force-stop " + TARGET);
             launchTarget();
             waitText("צריך עזרה עכשיו", 8000);
             tapText("צריך עזרה עכשיו");
@@ -111,7 +114,6 @@ public final class P5ProbeInstrumentation extends Instrumentation {
 
             shell("cmd uimode night yes");
             shell("settings put system font_scale 2.0");
-            shell("am force-stop " + TARGET);
             launchTarget();
             waitText("לא מחכים לקצה", 10000);
             assertText("משהו מתחיל לעלות");
@@ -136,8 +138,9 @@ public final class P5ProbeInstrumentation extends Instrumentation {
             log("CHECK permission_audit=PASS");
             log("CHECK fatal_crash=ABSENT");
             log("CHECK real_sms_sent=false");
-            log("P5_PROBE_PASS");
-            result.putString("p5Probe", "PASS");
+            log("P5_PROBE_PASS_PARTIAL cold_process_persistence=EXTERNAL_ADB_REQUIRED");
+            result.putString("p5Probe", "PASS_PARTIAL");
+            result.putString("coldProcessPersistence", "EXTERNAL_ADB_REQUIRED");
             finish(Activity.RESULT_OK, result);
         } catch (Throwable t) {
             Log.e(TAG, "P5_PROBE_FAIL " + t.getClass().getSimpleName() + ": " + t.getMessage(), t);
