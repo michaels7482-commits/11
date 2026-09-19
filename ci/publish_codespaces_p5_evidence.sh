@@ -14,6 +14,7 @@ REMOTE_REQUIRED_FILES=(
   P5_RECEIPT.json
   P5_RECEIPT_CONTRACT.txt
   P5_DEVICE.txt
+  P5_EXECUTOR_MODE.txt
   INSTALLED_APK_SHA256.txt
   install.txt
   launch.txt
@@ -61,7 +62,7 @@ root=Path(sys.argv[1])
 source=sys.argv[2]
 apk=sys.argv[3]
 required={
-'P5_RECEIPT.json','P5_RECEIPT_CONTRACT.txt','P5_DEVICE.txt','INSTALLED_APK_SHA256.txt',
+'P5_RECEIPT.json','P5_RECEIPT_CONTRACT.txt','P5_DEVICE.txt','P5_EXECUTOR_MODE.txt','INSTALLED_APK_SHA256.txt',
 'install.txt','launch.txt','P5_SEND_SMS_PRECONDITION.txt','P5_SEND_SMS_PRE_RED.txt',
 'P5_SEND_SMS_PRE_SEND.txt','fallback-logcat.txt','fallback-activity.txt','P5_EXECUTOR_SMS_HANDLER.txt','package.txt','logcat.txt',
 'SOURCE_SHA.txt','CANONICAL_APK_SHA256.txt','EVIDENCE_MANIFEST.txt'
