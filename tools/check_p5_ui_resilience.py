@@ -36,9 +36,12 @@ def main() -> None:
     require(harness, 'SOS_UI_SMOKE_TIMEOUT:=20', "harness default timeout")
 
     require(windows, "$UiSmokeTimeout=20", "Windows accelerated timeout")
-    require(windows, "$UiSmokeTimeout=30", "Windows software timeout")
     require(windows, "EMULATOR_ACCEL_CHECK.txt", "Windows acceleration evidence")
+    require(windows, "Hardware virtualization is unavailable.", "Windows no-KVM fail-closed decision")
+    require(windows, "Software-emulated Android is a rejected P5 lane", "known failed software lane rejection")
     require(windows, "export SOS_UI_SMOKE_TIMEOUT='$UiSmokeTimeout'", "Windows timeout injection")
+    if "@('-accel','off')" in windows:
+        fail("Windows controller must not start the rejected no-KVM software emulator lane")
 
     print("P5 UI RESILIENCE GATE PASS")
 
