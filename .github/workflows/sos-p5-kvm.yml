@@ -1,17 +1,6 @@
 name: SOS P5 KVM exact APK
 
 on:
-  push:
-    branches:
-      - candidate/sos-integrated-2026-09-12
-    paths:
-      - .github/workflows/sos-p5-kvm.yml
-      - ci/p5_emulator_acceptance_v2.sh
-      - ci/p5_gate_from_p4.sh
-      - ci/p5_receipt_contract_check.sh
-      - tools/normalize_p5_receipt.py
-      - tools/ui_smoke.py
-      - docs/SOS_RC_STATE.json
   workflow_dispatch:
 
 permissions:
