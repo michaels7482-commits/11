@@ -133,3 +133,26 @@ This validates only the developer workstation, not the SOS product.
 7. Physical device/SIM acceptance remains physical evidence according to the existing release protocol.
 
 A provider blocker is a failover signal, not a reason to introduce payment or weaken privacy/safety.
+
+## V4 direct local API bootstrap
+
+SHMIDT AI ONE V4 removes the remaining dependency on first-run configuration state. After AionUi starts, the workstation may synchronize only SHMIDT-owned workstation objects through AionUi's local REST API on `127.0.0.1`.
+
+The bounded synchronization surface is:
+
+- local provider `shmidt-ollama-local` pointing to `http://127.0.0.1:11434/v1`;
+- provider health check for `qwen3:4b`;
+- SHMIDT-owned assistants whose ids start with `shmidt-`;
+- Hebrew/English fallback assistant rules;
+- idempotent Studio / SOS team creation;
+- optional AI Council creation from already-installed and already-authorized external agents.
+
+The bootstrap must not modify unrelated assistants, unrelated providers, or an existing team with the same workspace. It must not open Remote/LAN access, create cloud accounts, add billing, or alter Android runtime behavior.
+
+If the local API, provider, agent, or workspace cannot be verified, the bootstrap fails closed and retries on a later workstation start. Unknown state is never promoted to P4/P5/P6 PASS or release truth.
+
+### AI Council boundary
+
+The optional `SHMIDT — AI Council` may include one representative from each already-available external agent backend (for example Codex, Claude, Gemini, Qwen, OpenCode, Goose, Hermes, OpenClaw or Cursor) plus SHMIDT Leader, Research, QA and Synthesizer.
+
+The Council is engineering decision-support only. It never receives real SOS end-user/support-circle/SMS data, never becomes an Android runtime dependency, and never substitutes for exact-artifact or physical SIM/device evidence.
