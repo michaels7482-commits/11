@@ -12,6 +12,8 @@ ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 EVIDENCE="${1:-}"
 OUT="${2:-$ROOT/dist/p5-emulator}"
 STATE="$ROOT/docs/SOS_RC_STATE.json"
+EXPECTED_SMS_TARGET="+972501234567"
+EXPECTED_SMS_MESSAGE="צריך עזרה עכשיו. בבקשה צור/י איתי קשר מיד. קשה לי לדבר."
 
 fail() { echo "P5_FROM_P4_FAIL: $*" >&2; exit 2; }
 [ -n "$EVIDENCE" ] || fail "usage: $0 <p4-evidence-dir> [output-dir]"
@@ -199,6 +201,22 @@ fi
 grep -E 'topResumedActivity|mResumedActivity|SENDTO|sms:' "$OUT/fallback-activity.txt" > "$OUT/fallback-activity-summary.txt" || true
 grep -Eq 'topResumedActivity=.*(com\.android\.messaging|com\.google\.android\.apps\.messaging|com\.android\.mms|messaging)' "$OUT/fallback-activity.txt" || fail "SMS composer activity not foregrounded after denied SEND_SMS"
 
+# Opening any SMS app is not enough: the user-mediated draft must preserve the
+# same canonical RED endpoint and exact message. The synthetic setup target is
+# canonicalized from 0501234567 to +972501234567 by the frozen APK.
+grep -Eiq 'smsto:(%2[Bb]|\+)972501234567' "$OUT/fallback-activity.txt" || fail "SMS composer intent is not bound to the exact canonical RED target"
+python3 "$ROOT/tools/ui_smoke.py" wait-text "$EXPECTED_SMS_MESSAGE"
+{
+  echo "canonical_target=$EXPECTED_SMS_TARGET"
+  echo "message=$EXPECTED_SMS_MESSAGE"
+  echo "target_intent=PASS"
+  echo "message_prefill=PASS"
+  echo "real_sms_sent=0"
+} > "$OUT/P5_FALLBACK_IDENTITY.txt"
+adb shell uiautomator dump /sdcard/p5-fallback.xml >/dev/null 2>&1 || true
+adb pull /sdcard/p5-fallback.xml "$OUT/p5-fallback.xml" >/dev/null 2>&1 || true
+adb exec-out screencap -p > "$OUT/p5-fallback.png" || true
+
 # Accessibility sanity on the same hash-bound P4 APK through the public launcher.
 adb shell am force-stop com.android.messaging >/dev/null 2>&1 || true
 adb shell cmd uimode night yes >/dev/null 2>&1 || true
@@ -252,6 +270,7 @@ receipt = {
         "redInAppTarget": "PASS",
         "permissionDeniedSafeFallback": "PASS",
         "permissionDeniedFallbackActivity": "PASS",
+        "permissionDeniedFallbackExactTargetMessage": "PASS",
         "accessibilityLargeDark": "PASS",
         "unexpectedSensitivePermissions": "ABSENT",
         "fatalCrash": "ABSENT",
