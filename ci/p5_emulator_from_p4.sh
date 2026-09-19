@@ -88,6 +88,10 @@ SMS_HANDLER_PACKAGE="${SMS_HANDLER_COMPONENT%%/*}"
 [ -n "$SMS_HANDLER_PACKAGE" ] || fail "P5 could not parse SMS handler package from: $SMS_HANDLER_COMPONENT"
 
 rm -rf "$OUT"/*
+mkdir -p "$OUT/ui-smoke-debug"
+export SOS_UI_SMOKE_DEBUG_DIR="$OUT/ui-smoke-debug"
+: "${SOS_UI_SMOKE_TIMEOUT:=20}"
+export SOS_UI_SMOKE_TIMEOUT
 {
   echo "source_sha=$EXPECTED_SHA"
   echo "apk_file=$(basename "$APK")"
