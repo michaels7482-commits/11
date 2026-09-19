@@ -10,7 +10,8 @@ EVIDENCE="${1:-}"
 OUT="${2:-$ROOT/dist/p5-firebase}"
 STATE="$ROOT/docs/SOS_RC_STATE.json"
 SCRIPT="$ROOT/ci/p5_firebase_robo_script.json"
-MODEL="${SOS_FIREBASE_MODEL:-NexusLowRes}"
+MODEL="${SOS_FIREBASE_MODEL:-MediumPhone.arm}"
+VERSION="${SOS_FIREBASE_VERSION:-35}"
 
 fail() { echo "P5_FIREBASE_FAIL: $*" >&2; exit 2; }
 [ -n "$EVIDENCE" ] || fail "usage: $0 <p4-evidence-dir> [output-dir]"
@@ -65,16 +66,17 @@ cp "$EVIDENCE/P4_INDEPENDENT_RECEIPT.json" "$OUT/P4_INDEPENDENT_RECEIPT.json"
 printf '%s\n' "$SOURCE_SHA" > "$OUT/SOURCE_SHA.txt"
 printf '%s\n' "$ACTUAL_APK_SHA" > "$OUT/APK_SHA256.txt"
 printf '%s\n' "$MODEL" > "$OUT/FIREBASE_MODEL.txt"
+printf '%s\n' "$VERSION" > "$OUT/FIREBASE_VERSION.txt"
 
 set +e
-gcloud firebase test android run   --type=robo   --no-resign   --app="$APK"   --robo-script="$SCRIPT"   --device="model=$MODEL,orientation=portrait"   --timeout=12m   --no-auto-google-login   --client-details="matrixLabel=SOS-P5-$SOURCE_SHA"   2>&1 | tee "$OUT/gcloud-test-lab.txt"
+gcloud firebase test android run   --type=robo   --no-resign   --app="$APK"   --robo-script="$SCRIPT"   --device="model=$MODEL,version=$VERSION,orientation=portrait"   --timeout=12m   --no-auto-google-login   --client-details="matrixLabel=SOS-P5-$SOURCE_SHA"   2>&1 | tee "$OUT/gcloud-test-lab.txt"
 RC=${PIPESTATUS[0]}
 set -e
 [ "$RC" -eq 0 ] || fail "Firebase Test Lab matrix did not PASS (exit=$RC)"
 
-python3 - "$OUT/P5_RECEIPT.json" "$SOURCE_SHA" "$ACTUAL_APK_SHA" "$MODEL" <<'PY'
+python3 - "$OUT/P5_RECEIPT.json" "$SOURCE_SHA" "$ACTUAL_APK_SHA" "$MODEL" "$VERSION" <<'PY'
 import json,sys
-out,source,apk,model=sys.argv[1:]
+out,source,apk,model,version=sys.argv[1:]
 r={
   "schemaVersion":1,
   "kind":"SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT",
@@ -90,6 +92,7 @@ r={
   "p6Eligible":True,
   "executor":"FIREBASE_TEST_LAB_ROBO",
   "deviceModel":model,
+  "androidVersion":version,
   "checks":{
     "installLaunch":"PASS",
     "privateTargetPersistence":"PASS",
@@ -108,4 +111,4 @@ with open(out,'w',encoding='utf-8') as f:
 PY
 
 bash "$ROOT/ci/p5_receipt_contract_check.sh" "$OUT/P5_RECEIPT.json" | tee "$OUT/P5_RECEIPT_CONTRACT.txt"
-echo "P5_FIREBASE_PASS source_sha=$SOURCE_SHA apk_sha256=$ACTUAL_APK_SHA model=$MODEL receipt=$OUT/P5_RECEIPT.json"
+echo "P5_FIREBASE_PASS source_sha=$SOURCE_SHA apk_sha256=$ACTUAL_APK_SHA model=$MODEL version=$VERSION receipt=$OUT/P5_RECEIPT.json"
