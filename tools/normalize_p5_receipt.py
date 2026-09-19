@@ -62,6 +62,28 @@ def main() -> None:
     if actual != expected:
         raise SystemExit(f'P5_RECEIPT_NORMALIZE_FAIL: APK hash mismatch expected={expected} actual={actual}')
 
+    installed_hash_file = p5_dir / 'INSTALLED_APK_SHA256.txt'
+    if not installed_hash_file.is_file() or installed_hash_file.stat().st_size == 0:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: installed APK hash evidence missing/empty')
+    installed_hash = installed_hash_file.read_text(encoding='utf-8').strip()
+    if re.fullmatch(r'[0-9a-f]{64}', installed_hash) is None:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: installed APK hash evidence invalid')
+    if installed_hash != actual:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: installed APK does not equal promoted P4 APK')
+
+    fallback_identity_file = p5_dir / 'P5_FALLBACK_IDENTITY.txt'
+    if not fallback_identity_file.is_file() or fallback_identity_file.stat().st_size == 0:
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: exact fallback identity evidence missing/empty')
+    fallback = parse_kv(fallback_identity_file)
+    if fallback.get('canonical_target') != '+972501234567':
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: fallback target is not the canonical RED endpoint')
+    if fallback.get('message') != 'צריך עזרה עכשיו. בבקשה צור/י איתי קשר מיד. קשה לי לדבר.':
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: fallback message is not the canonical RED message')
+    if fallback.get('target_intent') != 'PASS' or fallback.get('message_prefill') != 'PASS':
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: exact fallback target/message proof missing')
+    if fallback.get('real_sms_sent') != '0':
+        raise SystemExit('P5_RECEIPT_NORMALIZE_FAIL: fallback evidence must prove no real SMS was sent')
+
     required_pass = [
         'install_launch',
         'private_target_persistence',
@@ -104,15 +126,19 @@ def main() -> None:
         'sourceSha': source_sha,
         'apkFile': apk.name,
         'apkSha256': actual,
+        'p4ApkSha256': actual,
+        'installedApkSha256': installed_hash,
         'p4ReceiptFile': p4_receipt.name,
         'p4ReceiptSha256': p4_sha,
         'deviceClass': 'EMULATOR',
         'checks': {
             'installLaunch': 'PASS',
+            'installedExactApk': 'PASS',
             'privateTargetPersistence': 'PASS',
             'redInAppTarget': 'PASS',
             'permissionDeniedSafeFallback': 'PASS',
             'permissionDeniedFallbackActivity': 'PASS',
+            'permissionDeniedFallbackExactTargetMessage': 'PASS',
             'accessibilityLargeDark': 'PASS',
             'unexpectedSensitivePermissions': 'ABSENT',
             'fatalCrash': 'ABSENT',
