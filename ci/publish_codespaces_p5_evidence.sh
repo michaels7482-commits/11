@@ -63,7 +63,7 @@ apk=sys.argv[3]
 required={
 'P5_RECEIPT.json','P5_RECEIPT_CONTRACT.txt','P5_DEVICE.txt','INSTALLED_APK_SHA256.txt',
 'install.txt','launch.txt','P5_SEND_SMS_PRECONDITION.txt','P5_SEND_SMS_PRE_RED.txt',
-'P5_SEND_SMS_PRE_SEND.txt','fallback-logcat.txt','fallback-activity.txt','package.txt','logcat.txt',
+'P5_SEND_SMS_PRE_SEND.txt','fallback-logcat.txt','fallback-activity.txt','P5_EXECUTOR_SMS_HANDLER.txt','package.txt','logcat.txt',
 'SOURCE_SHA.txt','CANONICAL_APK_SHA256.txt','EVIDENCE_MANIFEST.txt'
 }
 if (root/'SOURCE_SHA.txt').read_text(encoding='utf-8').strip()!=source:
@@ -72,6 +72,9 @@ if (root/'CANONICAL_APK_SHA256.txt').read_text(encoding='utf-8').strip()!=apk:
     raise SystemExit('canonical APK SHA file mismatch')
 if (root/'INSTALLED_APK_SHA256.txt').read_text(encoding='utf-8').strip()!=apk:
     raise SystemExit('installed APK SHA file mismatch')
+sms_handler=(root/'P5_EXECUTOR_SMS_HANDLER.txt').read_text(encoding='utf-8',errors='replace')
+if 'sms_handler_gate=PASS' not in sms_handler:
+    raise SystemExit('SMS handler capability evidence is not PASS')
 receipt=json.loads((root/'P5_RECEIPT.json').read_text(encoding='utf-8'))
 if receipt.get('sourceSha')!=source or receipt.get('apkSha256')!=apk or receipt.get('installedApkSha256')!=apk:
     raise SystemExit('receipt identity mismatch')
