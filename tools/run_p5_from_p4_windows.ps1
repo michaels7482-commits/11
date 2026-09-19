@@ -1,0 +1,164 @@
+param(
+  [string]$AvdName = 'sos-api35-p5'
+)
+
+$ErrorActionPreference='Stop'
+$ProgressPreference='SilentlyContinue'
+
+$RepoRoot=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+Set-Location $RepoRoot
+
+$RcSha='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
+$ApkSha='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
+$ArtifactBranch="artifacts/sos-local-p4-$RcSha"
+$EvidenceBranch="evidence/sos-p4-independent-$RcSha"
+$EvidencePath="evidence/p4/$RcSha/P4_INDEPENDENT_RECEIPT.json"
+
+$Stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
+$OutRoot=Join-Path $env:USERPROFILE "LO_MEHAKIM_SOS_OUTPUT\P5-$Stamp"
+$P4=Join-Path $OutRoot 'p4'
+$P5=Join-Path $OutRoot 'p5'
+New-Item -ItemType Directory -Force -Path $P4,$P5 | Out-Null
+
+function Fail([string]$Message,[int]$Code=1) {
+  Write-Host "P5_LOCAL_FAIL: $Message" -ForegroundColor Red
+  exit $Code
+}
+function Resolve-AndroidHome {
+  foreach($p in @($env:ANDROID_HOME,$env:ANDROID_SDK_ROOT,(Join-Path $env:LOCALAPPDATA 'Android\Sdk')) | Where-Object { $_ }) {
+    if(Test-Path $p){ return $p }
+  }
+  return $null
+}
+function Require([string]$Command,[string]$Hint) {
+  if(-not (Get-Command $Command -ErrorAction SilentlyContinue)){ Fail "$Command missing. $Hint" 20 }
+}
+function CmdBinaryRedirect([string]$GitObject,[string]$Destination) {
+  $destEsc=$Destination.Replace('"','\"')
+  $objEsc=$GitObject.Replace('"','\"')
+  & cmd.exe /d /s /c "git show \"$objEsc\" > \"$destEsc\""
+  if($LASTEXITCODE -ne 0 -or -not (Test-Path $Destination)){ Fail "git extraction failed: $GitObject" 21 }
+}
+
+Write-Host 'SOS P5 — exact same canonical APK / NO REBUILD' -ForegroundColor Cyan
+Write-Host "source=$RcSha"
+Write-Host "apk_sha256=$ApkSha"
+
+Require git 'Git for Windows is required.'
+$gitBashCandidates=@(
+  "$env:ProgramFiles\Git\bin\bash.exe",
+  "$env:ProgramFiles\Git\usr\bin\bash.exe"
+) | Where-Object { $_ -and (Test-Path $_) }
+if($gitBashCandidates.Count -eq 0){ Fail 'Git Bash is required for the canonical P5 harness.' 22 }
+$Bash=$gitBashCandidates[0]
+$Cygpath=Join-Path (Split-Path $Bash -Parent) 'cygpath.exe'
+if(-not (Test-Path $Cygpath)){
+  $Cygpath=Join-Path (Split-Path (Split-Path $Bash -Parent) -Parent) 'usr\bin\cygpath.exe'
+}
+if(-not (Test-Path $Cygpath)){ Fail 'cygpath.exe not found with Git Bash.' 23 }
+
+Require python 'Python 3 is required by the canonical UI harness.'
+
+Write-Host '[1/6] Fetching immutable P4 artifact/evidence refs...' -ForegroundColor Cyan
+& git fetch --no-tags origin `
+  "refs/heads/$ArtifactBranch`:refs/remotes/origin/p5-artifact" `
+  "refs/heads/$EvidenceBranch`:refs/remotes/origin/p5-evidence"
+if($LASTEXITCODE -ne 0){ Fail 'Could not fetch canonical P4 artifact/evidence branches.' 24 }
+
+$Apk=Join-Path $P4 'SOS_CURRENT_TEST.apk'
+$Receipt=Join-Path $P4 'P4_INDEPENDENT_RECEIPT.json'
+CmdBinaryRedirect 'refs/remotes/origin/p5-artifact:SOS_CURRENT_TEST.apk' $Apk
+& git show "refs/remotes/origin/p5-evidence`:$EvidencePath" | Set-Content -LiteralPath $Receipt -Encoding UTF8
+if($LASTEXITCODE -ne 0 -or -not (Test-Path $Receipt)){ Fail 'Could not materialize independent P4 receipt.' 25 }
+
+$actual=(Get-FileHash -LiteralPath $Apk -Algorithm SHA256).Hash.ToLowerInvariant()
+if($actual -ne $ApkSha){ Fail "Canonical APK hash mismatch: $actual" 26 }
+$r=Get-Content -Raw -LiteralPath $Receipt | ConvertFrom-Json
+if($r.result -ne 'PASS' -or $r.promotionEligible -ne $true -or $r.independentRetrievalVerified -ne $true){ Fail 'P4 receipt is not an independent promotable PASS.' 27 }
+if($r.sourceSha -ne $RcSha -or $r.apk.sha256 -ne $ApkSha){ Fail 'P4 receipt identity mismatch.' 28 }
+Write-Host 'P4 exact-byte identity PASS.' -ForegroundColor Green
+
+Write-Host '[2/6] Resolving local Android emulator toolchain...' -ForegroundColor Cyan
+$Sdk=Resolve-AndroidHome
+if(-not $Sdk){ Fail 'Android SDK not found. P5_LOCAL_NEEDS_ANDROID_SETUP=1' 30 }
+$Adb=Join-Path $Sdk 'platform-tools\adb.exe'
+$Emulator=Join-Path $Sdk 'emulator\emulator.exe'
+$AvdManager=Join-Path $Sdk 'cmdline-tools\latest\bin\avdmanager.bat'
+$SdkManager=Join-Path $Sdk 'cmdline-tools\latest\bin\sdkmanager.bat'
+foreach($p in @($Adb,$Emulator,$AvdManager)){ if(-not (Test-Path $p)){ Fail "Missing Android emulator component: $p" 31 } }
+
+$env:ANDROID_HOME=$Sdk
+$env:ANDROID_SDK_ROOT=$Sdk
+$env:Path="$(Join-Path $Sdk 'platform-tools');$(Join-Path $Sdk 'emulator');$env:Path"
+
+$SystemImage=Join-Path $Sdk 'system-images\android-35\google_apis\x86_64\package.xml'
+if(-not (Test-Path $SystemImage)){
+  $LicenseFile=Join-Path $Sdk 'licenses\android-sdk-license'
+  if(-not (Test-Path $SdkManager) -or -not (Test-Path $LicenseFile)){
+    Fail 'API 35 x86_64 system image missing and no prior Android SDK license state is available. P5_LOCAL_NEEDS_ANDROID_SETUP=1' 32
+  }
+  Write-Host 'Installing API 35 emulator image using existing Android SDK license state only...' -ForegroundColor Cyan
+  & $SdkManager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
+  if($LASTEXITCODE -ne 0){ Fail 'System image installation failed; no license was accepted automatically.' 33 }
+}
+
+Write-Host '[3/6] Preparing dedicated P5 AVD...' -ForegroundColor Cyan
+$avds=(& $Emulator -list-avds) -join "`n"
+if($avds -notmatch "(?m)^$([regex]::Escape($AvdName))$"){
+  'no' | & $AvdManager create avd --force --name $AvdName --package 'system-images;android-35;google_apis;x86_64' --device 'pixel_6'
+  if($LASTEXITCODE -ne 0){ Fail 'AVD creation failed.' 34 }
+}
+
+$port=$null
+for($p=5554;$p -le 5680;$p+=2){
+  $used=(& $Adb devices | Select-String "emulator-$p\s") -ne $null
+  if(-not $used){ $port=$p; break }
+}
+if(-not $port){ Fail 'No free Android emulator console port was found.' 35 }
+$Serial="emulator-$port"
+$emu=$null
+
+try {
+  Write-Host "[4/6] Starting $AvdName as $Serial..." -ForegroundColor Cyan
+  $args=@('-avd',$AvdName,'-port',"$port",'-no-snapshot','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-camera-back','none','-camera-front','none')
+  $emu=Start-Process -FilePath $Emulator -ArgumentList $args -PassThru -WindowStyle Hidden
+
+  $ready=$false
+  for($i=0;$i -lt 240;$i++){
+    Start-Sleep -Seconds 1
+    try {
+      $state=(& $Adb -s $Serial get-state 2>$null).Trim()
+      if($state -eq 'device'){
+        $boot=(& $Adb -s $Serial shell getprop sys.boot_completed 2>$null).Trim()
+        if($boot -eq '1'){ $ready=$true; break }
+      }
+    } catch {}
+    if($emu.HasExited){ Fail "Emulator exited early with code $($emu.ExitCode)." 36 }
+  }
+  if(-not $ready){ Fail 'Android emulator did not finish booting.' 37 }
+
+  Write-Host '[5/6] Running canonical P5 harness on exact P4 APK...' -ForegroundColor Cyan
+  $RepoPosix=(& $Cygpath -u $RepoRoot).Trim()
+  $P4Posix=(& $Cygpath -u $P4).Trim()
+  $P5Posix=(& $Cygpath -u $P5).Trim()
+  $env:ANDROID_SERIAL=$Serial
+  & $Bash -lc "cd '$RepoPosix' && export ANDROID_SERIAL='$Serial' && bash ci/p5_emulator_from_p4.sh '$P4Posix' '$P5Posix'"
+  if($LASTEXITCODE -ne 0){ Fail "Canonical P5 harness failed with exit code $LASTEXITCODE. Evidence: $P5" 40 }
+
+  $P5Receipt=Join-Path $P5 'P5_RECEIPT.json'
+  if(-not (Test-Path $P5Receipt)){ Fail 'P5 receipt missing after harness PASS.' 41 }
+  $p5r=Get-Content -Raw -LiteralPath $P5Receipt | ConvertFrom-Json
+  if($p5r.result -ne 'PASS' -or $p5r.p5Pass -ne $true -or $p5r.apkSha256 -ne $ApkSha -or $p5r.installedApkSha256 -ne $ApkSha -or $p5r.p6Eligible -ne $true){
+    Fail 'P5 receipt failed final same-APK/P6 eligibility verification.' 42
+  }
+
+  Write-Host '[6/6] P5 PASS — SAME EXACT APK' -ForegroundColor Green
+  Write-Host "P5_RECEIPT=$P5Receipt" -ForegroundColor Green
+  Write-Host "APK_SHA256=$ApkSha" -ForegroundColor Green
+  Write-Host 'NEXT=P6_PHYSICAL_SAME_APK' -ForegroundColor Green
+  exit 0
+}
+finally {
+  try { & $Adb -s $Serial emu kill | Out-Null } catch {}
+  if($emu -and -not $emu.HasExited){ Stop-Process -Id $emu.Id -Force -ErrorAction SilentlyContinue }
+}
