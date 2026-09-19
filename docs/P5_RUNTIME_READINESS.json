@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_P5_RUNTIME_READINESS",
+  "generatedDate": "2026-09-19",
+  "result": "READY_FOR_RUNTIME_EXECUTION",
+  "p5Pass": false,
+  "runtimeEvidencePresent": false,
+  "controllerBranch": "candidate/sos-integrated-2026-09-12",
+  "controllerSha": "0d4c0927abe8fb93d829d35f4c3d12b9ac149631",
+  "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "p4Status": "PASS_CLOSED",
+  "p5Status": "OPEN",
+  "staticContractChecks": {
+    "api35": true,
+    "emulatorOnly": true,
+    "installedExactApk": true,
+    "exactFallbackIdentity": true,
+    "noRealSms": true,
+    "uiFailureEvidence": true,
+    "accelerationEvidence": true,
+    "adaptiveUiTimeout": true,
+    "runtimePrereqsNoBuild": true,
+    "harnessGate": true,
+    "uiResilienceGate": true,
+    "lanePolicyGate": true
+  },
+  "liveExecution": {
+    "provider": "github-self-hosted-windows",
+    "runId": 35461679236,
+    "jobId": 105946551055,
+    "status": "queued",
+    "steps": null,
+    "evidenceClassification": "NO_RUNTIME_EVIDENCE"
+  },
+  "invariant": "This receipt proves controller/runtime readiness only. It is NOT P5 PASS and cannot unlock P6."
+}
