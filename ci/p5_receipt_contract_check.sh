@@ -34,6 +34,7 @@ required={
     'privateTargetPersistence':'PASS',
     'redInAppTarget':'PASS',
     'permissionDeniedSafeFallback':'PASS',
+    'permissionDeniedFallbackActivity':'PASS',
     'accessibilityLargeDark':'PASS',
     'unexpectedSensitivePermissions':'ABSENT',
     'fatalCrash':'ABSENT',
