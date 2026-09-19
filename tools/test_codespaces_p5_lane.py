@@ -1,0 +1,42 @@
+from pathlib import Path
+import json
+
+ROOT=Path(__file__).resolve().parents[1]
+
+def require(cond,msg):
+    if not cond:
+        raise SystemExit(msg)
+
+def main():
+    dispatcher=ROOT/'ci/codespaces_resume_current_gate.sh'
+    runner=ROOT/'ci/codespaces_p5_from_p4.sh'
+    publisher=ROOT/'ci/publish_codespaces_p5_evidence.sh'
+    config=ROOT/'.devcontainer/p5/devcontainer.json'
+
+    for p in (dispatcher,runner,publisher,config):
+        require(p.is_file(), f'missing {p.relative_to(ROOT)}')
+
+    d=dispatcher.read_text()
+    require('P4_PASS_P5_OPEN' in d, 'dispatcher missing current state')
+    require('codespaces_p5_from_p4.sh' in d, 'dispatcher missing P5 route')
+
+    r=runner.read_text()
+    for needle in ('SOS_CURRENT_TEST.apk','P4_INDEPENDENT_RECEIPT.json','p5_emulator_from_p4.sh','/dev/kvm','P5_RECEIPT.json'):
+        require(needle in r, f'runner missing {needle}')
+    for forbidden in ('android_candidate_build.sh','gradle ',':assemble','bundleRelease','--resign'):
+        require(forbidden not in r, f'runner may not rebuild/re-sign product: {forbidden}')
+
+    p=publisher.read_text()
+    for needle in ('p5_receipt_contract_check.sh','evidence/sos-p5-codespaces-$SOURCE_SHA','P5_RECEIPT.json','git push origin'):
+        require(needle in p, f'publisher missing {needle}')
+    require('git push --force' not in p and 'git push -f' not in p, 'publisher must never force push')
+
+    cfg=json.loads(config.read_text())
+    require(cfg['runArgs']==['--device=/dev/kvm'], 'P5 config must request KVM device explicitly')
+    require('codespaces_resume_current_gate.sh' in cfg['postCreateCommand'], 'P5 config missing dispatcher postCreate')
+    require('codespaces_resume_current_gate.sh' in cfg['postStartCommand'], 'P5 config missing dispatcher postStart')
+
+    print('CODESPACES_P5_LANE_STATIC_PASS')
+
+if __name__=='__main__':
+    main()
