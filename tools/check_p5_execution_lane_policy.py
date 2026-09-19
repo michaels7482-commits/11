@@ -74,11 +74,20 @@ def main() -> None:
     forbid(windows, "| Set-Content -LiteralPath $Receipt -Encoding UTF8", "Windows BOM-producing receipt")
     forbid(windows, 'cmd.exe /d /s /c "git show \\"', "Windows C-style quote escape")
 
+    # Android Studio may install versioned cmdline-tools directories without a
+    # literal "latest" alias. Both SDK tools must resolve through the same
+    # fail-closed latest-or-versioned discovery strategy.
+    require(windows, "function Resolve-AvdManager", "Windows avdmanager resolver")
+    require(windows, "Get-ChildItem $root -Recurse -Filter avdmanager.bat", "Windows versioned avdmanager fallback")
+    require(windows, "$AvdManager=Resolve-AvdManager $Sdk", "Windows resolved avdmanager use")
+    forbid(windows, "$AvdManager=Join-Path $Sdk 'cmdline-tools\\latest\\bin\\avdmanager.bat'", "Windows latest-only avdmanager")
+
     print(
         "P5 EXECUTION LANE POLICY PASS: hosted lanes are manual-only after repeated "
         "pre-runner failures; self-hosted supersedes stale queues; active actions "
         "are pinned and missing evidence fails closed; direct Windows execution "
-        "provides a validated ephemeral python3 bridge and BOM-free evidence extraction"
+        "supports versioned Android command-line tools and provides a validated "
+        "ephemeral python3 bridge plus BOM-free evidence extraction"
     )
 
 
