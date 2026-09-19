@@ -1,9 +1,8 @@
 {
-  "name": "SOS P5 Exact APK KVM",
+  "name": "SOS P5 Exact APK Emulator",
   "image": "ghcr.io/redmadrobot/android/android-sdk:36-ndk-26.2.11394342-20260805@sha256:5ba2f1b929d3792784c451ccf05ad48bcd2662d05110ef557d693148e570c6f7",
   "containerUser": "root",
   "remoteUser": "root",
-  "runArgs": ["--device=/dev/kvm"],
   "hostRequirements": {
     "cpus": 2,
     "memory": "8gb",
@@ -12,6 +11,8 @@
   "postCreateCommand": "bash ci/codespaces_resume_current_gate.sh",
   "postStartCommand": "bash ci/codespaces_resume_current_gate.sh",
   "customizations": {
-    "vscode": {"extensions": []}
+    "vscode": {
+      "extensions": []
+    }
   }
 }
