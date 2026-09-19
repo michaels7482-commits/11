@@ -1,0 +1,61 @@
+name: P5 self-hosted Windows same APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/p5-self-hosted-same-apk.yml
+      - SOS_P5_RUN_NOW.cmd
+      - tools/run_p5_from_p4_windows.ps1
+      - ci/p5_emulator_from_p4.sh
+      - tools/ui_smoke.py
+      - docs/SOS_RC_STATE.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sos-p5-self-hosted-same-apk
+  cancel-in-progress: false
+
+jobs:
+  p5:
+    name: P5 exact canonical APK on trusted Windows runner
+    runs-on: [self-hosted, Windows, X64, sos-ci]
+    timeout-minutes: 45
+    steps:
+      - name: Checkout controller only
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Run exact same-APK P5
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\run_p5_from_p4_windows.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect P5 evidence
+        if: always()
+        shell: powershell
+        run: |
+          $root=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT'
+          if(Test-Path $root){
+            $latest=Get-ChildItem $root -Directory -Filter 'P5-*' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if($latest){
+              New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\p5-evidence" | Out-Null
+              Copy-Item -Recurse -Force (Join-Path $latest.FullName '*') "$env:RUNNER_TEMP\p5-evidence\"
+            }
+          }
+
+      - name: Upload P5 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sos-p5-self-hosted-${{ github.run_id }}
+          path: ${{ runner.temp }}\p5-evidence
+          if-no-files-found: warn
+          retention-days: 14
