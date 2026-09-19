@@ -157,6 +157,10 @@ adb logcat -d -s LoMehakimSOS:I '*:S' > "$OUT/fallback-logcat.txt" || true
 adb shell dumpsys activity activities > "$OUT/fallback-activity.txt"
 grep -q 'ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED' "$OUT/fallback-logcat.txt" || fail "permission-denied direct-SMS guard missing"
 grep -q 'ONE_PRESS_FALLBACK=SMS_COMPOSER' "$OUT/fallback-logcat.txt" || fail "safe SMS composer fallback missing"
+if grep -Eq 'ONE_PRESS_SMS_DISPATCH_REQUESTED|ONE_PRESS_SMS_RESULT=OK' "$OUT/fallback-logcat.txt"; then
+  fail "P5 permission-denied path attempted or reported a real direct SMS send"
+fi
+grep -E 'topResumedActivity|mResumedActivity|SENDTO|sms:' "$OUT/fallback-activity.txt" > "$OUT/fallback-activity-summary.txt" || true
 
 # Accessibility sanity on the same hash-bound P4 APK through the public launcher.
 adb shell am force-stop com.android.messaging >/dev/null 2>&1 || true
@@ -187,21 +191,38 @@ if grep -E 'FATAL EXCEPTION|AndroidRuntime.*app\.lomehakim' "$OUT/logcat.txt" >/
   fail "fatal app crash detected"
 fi
 
-cat > "$OUT/P5_RECEIPT.txt" <<EOF
-result=PASS
-kind=SOS_P5_EMULATOR_ACCEPTANCE
-source_sha=$EXPECTED_SHA
-apk_sha256=$ACTUAL_APK_SHA
-p4_receipt=P4_INDEPENDENT_RECEIPT.json
-device_class=EMULATOR
-install_launch=PASS
-private_target_persistence=PASS
-red_in_app_target=PASS
-permission_denied_safe_fallback=PASS
-accessibility_large_dark=PASS
-unexpected_sensitive_permissions=ABSENT
-fatal_crash=ABSENT
-real_sms_sent=0
-EOF
+python3 - "$OUT/P5_RECEIPT.json" "$EXPECTED_SHA" "$ACTUAL_APK_SHA" "$ANDROID_SERIAL" "$QEMU" <<'PY'
+import json, sys
+out, source_sha, apk_sha256, serial, qemu = sys.argv[1:]
+receipt = {
+    "schemaVersion": 1,
+    "kind": "SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT",
+    "result": "PASS",
+    "p5Pass": True,
+    "sourceSha": source_sha,
+    "apkSha256": apk_sha256,
+    "p4ApkSha256": apk_sha256,
+    "deviceClass": "EMULATOR",
+    "androidSerial": serial,
+    "roKernelQemu": qemu,
+    "p4Receipt": "P4_INDEPENDENT_RECEIPT.json",
+    "p6Eligible": True,
+    "checks": {
+        "installLaunch": "PASS",
+        "privateTargetPersistence": "PASS",
+        "redInAppTarget": "PASS",
+        "permissionDeniedSafeFallback": "PASS",
+        "accessibilityLargeDark": "PASS",
+        "unexpectedSensitivePermissions": "ABSENT",
+        "fatalCrash": "ABSENT",
+        "realSmsSent": False
+    }
+}
+with open(out, "w", encoding="utf-8") as f:
+    json.dump(receipt, f, ensure_ascii=False, indent=2, sort_keys=True)
+    f.write("\n")
+PY
 
-echo "P5_FROM_P4_PASS source_sha=$EXPECTED_SHA apk_sha256=$ACTUAL_APK_SHA evidence=$OUT"
+bash "$ROOT/ci/p5_receipt_contract_check.sh" "$OUT/P5_RECEIPT.json" | tee "$OUT/P5_RECEIPT_CONTRACT.txt"
+
+echo "P5_FROM_P4_PASS source_sha=$EXPECTED_SHA apk_sha256=$ACTUAL_APK_SHA receipt=$OUT/P5_RECEIPT.json evidence=$OUT"
