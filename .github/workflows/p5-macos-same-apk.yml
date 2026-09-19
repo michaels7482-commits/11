@@ -1,0 +1,115 @@
+name: P5 macOS same APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/p5-macos-same-apk.yml
+      - ci/p5_emulator_from_p4.sh
+      - ci/p5_receipt_contract_check.sh
+      - tools/ui_smoke.py
+      - docs/SOS_RC_STATE.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sos-p5-macos-same-apk
+  cancel-in-progress: false
+
+jobs:
+  p5:
+    name: P5 exact canonical APK on macOS Intel emulator
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    env:
+      RC_SHA: af6f71cc14e8721022f0e1aa442d11b9b4d52223
+      APK_SHA256: c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734
+      ARTIFACT_BRANCH: artifacts/sos-local-p4-af6f71cc14e8721022f0e1aa442d11b9b4d52223
+      EVIDENCE_BRANCH: evidence/sos-p4-independent-af6f71cc14e8721022f0e1aa442d11b9b4d52223
+
+    steps:
+      - name: Checkout controller only
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Prepare exact P4 artifact without rebuild
+        shell: bash
+        run: |
+          set -euo pipefail
+          P4="$RUNNER_TEMP/p4"
+          mkdir -p "$P4"
+
+          git fetch --no-tags origin             "refs/heads/$ARTIFACT_BRANCH:refs/remotes/origin/p5-artifact"             "refs/heads/$EVIDENCE_BRANCH:refs/remotes/origin/p5-evidence"
+
+          git show "refs/remotes/origin/p5-artifact:SOS_CURRENT_TEST.apk" > "$P4/SOS_CURRENT_TEST.apk"
+          git show "refs/remotes/origin/p5-evidence:evidence/p4/$RC_SHA/P4_INDEPENDENT_RECEIPT.json" > "$P4/P4_INDEPENDENT_RECEIPT.json"
+
+          test "$(shasum -a 256 "$P4/SOS_CURRENT_TEST.apk" | awk '{print $1}')" = "$APK_SHA256"
+          python3 - "$P4/P4_INDEPENDENT_RECEIPT.json" "$RC_SHA" "$APK_SHA256" <<'PY'
+          import json, sys
+          path, rc, apk = sys.argv[1:]
+          x = json.load(open(path, encoding="utf-8"))
+          assert x["result"] == "PASS"
+          assert x["promotionEligible"] is True
+          assert x["independentRetrievalVerified"] is True
+          assert x["sourceSha"] == rc
+          assert x["apk"]["sha256"] == apk
+          assert x["apk"]["file"] == "SOS_CURRENT_TEST.apk"
+          PY
+
+          echo "P5_NO_REBUILD_ARTIFACT_READY=1"
+
+      - name: Install modern GNU bash for canonical P5 harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          brew list bash >/dev/null 2>&1 || brew install bash
+          "$(brew --prefix)/bin/bash" --version
+
+      - name: Run exact APK on Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2.37.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 2
+          ram-size: 3072
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            "$(brew --prefix)/bin/bash" ci/p5_emulator_from_p4.sh "$RUNNER_TEMP/p4" "$RUNNER_TEMP/p5"
+
+      - name: Verify P5 receipt and same-APK chain
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$RUNNER_TEMP/p5/P5_RECEIPT.json"
+          python3 - "$RUNNER_TEMP/p5/P5_RECEIPT.json" "$RC_SHA" "$APK_SHA256" <<'PY'
+          import json, sys
+          path, rc, apk = sys.argv[1:]
+          x = json.load(open(path, encoding="utf-8"))
+          assert x["result"] == "PASS"
+          assert x["p5Pass"] is True
+          assert x["sourceSha"] == rc
+          assert x["apkSha256"] == apk
+          assert x["p4ApkSha256"] == apk
+          assert x["installedApkSha256"] == apk
+          assert x["p6Eligible"] is True
+          assert x["checks"]["realSmsSent"] is False
+          PY
+          echo "P5_MACOS_SAME_APK_PASS=1"
+
+      - name: Upload P5 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sos-p5-macos-${{ github.run_id }}
+          path: ${{ runner.temp }}/p5
+          if-no-files-found: warn
+          retention-days: 14
