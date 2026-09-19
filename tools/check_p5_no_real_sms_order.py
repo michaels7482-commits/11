@@ -75,10 +75,19 @@ def main() -> None:
         fail("P5 must never grant SEND_SMS")
     require(text, '"realSmsSent": False', "receipt no-real-SMS evidence")
 
+    # A safe fallback must preserve identity, not merely open an arbitrary SMS app.
+    require(text, 'EXPECTED_SMS_TARGET="+972501234567"', "exact canonical fallback target")
+    require(text, 'EXPECTED_SMS_MESSAGE="צריך עזרה עכשיו.', "exact fallback message")
+    require(text, "smsto:(%2[Bb]|\\+)972501234567", "composer intent target proof")
+    require(text, 'wait-text "$EXPECTED_SMS_MESSAGE"', "composer message prefill proof")
+    require(text, "P5_FALLBACK_IDENTITY.txt", "durable fallback identity evidence")
+    require(text, '"permissionDeniedFallbackExactTargetMessage": "PASS"', "receipt fallback identity proof")
+
     print(
         "P5 NO-REAL-SMS ORDER PASS: exact installed APK is verified, SEND_SMS is "
         "forced/read back denied before every RED/send-capable interaction, logs "
-        "are scoped, direct-send markers are rejected, and receipt remains false"
+        "are scoped, direct-send markers are rejected, exact fallback target/message "
+        "are proven, and receipt remains false"
     )
 
 
