@@ -145,6 +145,13 @@ def main() -> None:
     require(windows, "$EffectiveAvdName", "Windows isolated AVD fallback")
     require(windows, "Prepared AVD is not bound to $ExpectedImageToken", "Windows AVD identity fail-closed")
 
+    # Repeated software-emulated/no-KVM Android attempts are already a known
+    # non-viable lane. The local controller must require acceleration and stop
+    # immediately instead of spending another long run on -accel off.
+    require(windows, "Hardware virtualization is unavailable.", "Windows acceleration fail-closed")
+    require(windows, "Software-emulated Android is a rejected P5 lane", "Windows known-failed lane classification")
+    forbid(windows, "@('-accel','off')", "Windows blind no-KVM retry")
+
     # Final local controller must re-check the stronger current P5 receipt, not
     # only result/hash/P6Eligible.
     require(windows, "$p5r.checks.permissionDeniedFallbackExactTargetMessage -ne 'PASS'", "Windows exact fallback identity final gate")
