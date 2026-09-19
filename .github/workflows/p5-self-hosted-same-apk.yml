@@ -26,10 +26,10 @@ jobs:
     runs-on: [self-hosted, Windows, X64, sos-ci]
     timeout-minutes: 45
     steps:
-      - name: Checkout controller only
+      - name: Checkout immutable controller commit
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: candidate/sos-integrated-2026-09-12
+          ref: ${{ github.sha }}
           fetch-depth: 1
           clean: true
           persist-credentials: false
@@ -38,6 +38,11 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference='Stop'
+          $controller=(git rev-parse HEAD).Trim()
+          if($controller -ne $env:GITHUB_SHA){
+            throw "Controller checkout mismatch: HEAD=$controller event=$env:GITHUB_SHA"
+          }
+          "SOS_P5_CONTROLLER_SHA=$controller" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           $started=[DateTime]::UtcNow.ToString('o')
           "SOS_P5_RUN_STARTED_UTC=$started" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\run_p5_from_p4_windows.ps1
@@ -50,6 +55,8 @@ jobs:
           $ErrorActionPreference='Stop'
           $root=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT'
           if(-not $env:SOS_P5_RUN_STARTED_UTC){ throw 'Current-run start timestamp missing.' }
+          if(-not $env:SOS_P5_CONTROLLER_SHA){ throw 'Immutable controller commit evidence missing.' }
+          if($env:SOS_P5_CONTROLLER_SHA -ne $env:GITHUB_SHA){ throw 'Controller commit no longer matches workflow event SHA.' }
           $started=[DateTime]::Parse($env:SOS_P5_RUN_STARTED_UTC).ToUniversalTime()
           if(-not (Test-Path $root)){ throw 'P5 output root missing for current run.' }
           $current=@(
@@ -65,6 +72,7 @@ jobs:
           Remove-Item -Recurse -Force $dest -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path $dest | Out-Null
           Copy-Item -Recurse -Force (Join-Path $latest.FullName '*') "$dest\"
+          [IO.File]::WriteAllText((Join-Path $dest 'CONTROLLER_COMMIT.txt'), $env:SOS_P5_CONTROLLER_SHA + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
           $receipt=Join-Path $dest 'p5\P5_RECEIPT.json'
           if(-not (Test-Path $receipt)){
             Write-Host 'Current run produced no PASS receipt; evidence remains failure/debug evidence only.' -ForegroundColor Yellow
