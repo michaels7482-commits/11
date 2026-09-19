@@ -195,11 +195,20 @@ $emu=$null
 
 try {
   Write-Host "[4/6] Starting $AvdName as $Serial..." -ForegroundColor Cyan
-  $args=@('-avd',$AvdName,'-port',"$port",'-no-snapshot','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-camera-back','none','-camera-front','none')
+  $baseArgs=@('-avd',$AvdName,'-port',"$port",'-no-snapshot','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-camera-back','none','-camera-front','none')
+  $accelArgs=@()
+  $bootLimit=240
+  & $Emulator -accel-check *> $null
+  if($LASTEXITCODE -ne 0){
+    Write-Host 'Hardware virtualization is unavailable; using emulator software acceleration fallback.' -ForegroundColor Yellow
+    $accelArgs=@('-accel','off')
+    $bootLimit=600
+  }
+  $args=@($baseArgs + $accelArgs)
   $emu=Start-Process -FilePath $Emulator -ArgumentList $args -PassThru -WindowStyle Hidden
 
   $ready=$false
-  for($i=0;$i -lt 240;$i++){
+  for($i=0;$i -lt $bootLimit;$i++){
     Start-Sleep -Seconds 1
     try {
       $state=(& $Adb -s $Serial get-state 2>$null).Trim()
@@ -221,8 +230,7 @@ try {
     $PythonShim=Join-Path $PythonShimDir 'python3'
     $PrefixText=''
     if($PythonPrefixArgs.Count -gt 0){
-      $PrefixText=($PythonPrefixArgs | ForEach-Object { "'" + ($_ -replace "'","'\\''") + "'" }) -join ' '
-      $PrefixText=$PrefixText + ' '
+      $PrefixText=($PythonPrefixArgs -join ' ') + ' '
     }
     $ShimText="#!/usr/bin/env bash`nexec `"$PythonPosix`" $PrefixText`"`$@`"`n"
     [IO.File]::WriteAllText($PythonShim,$ShimText,[Text.UTF8Encoding]::new($false))
