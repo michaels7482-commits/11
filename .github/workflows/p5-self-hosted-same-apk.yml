@@ -10,6 +10,11 @@ on:
       - SOS_P5_RUN_NOW.cmd
       - tools/run_p5_from_p4_windows.ps1
       - ci/p5_emulator_from_p4.sh
+      - ci/p5_receipt_contract_check.sh
+      - ci/p5_input_contract_check.py
+      - ci/test_p5_contract_hardening.py
+      - tools/check_p5_single_authority.py
+      - tools/check_p5_execution_lane_policy.py
       - tools/ui_smoke.py
       - docs/SOS_RC_STATE.json
 
