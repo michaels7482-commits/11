@@ -52,6 +52,8 @@ def main():
 
     for x in (
         "p5_receipt_contract_check.sh","git diff --quiet","p5-prerequisite",
+        'if [ -n "${ANDROID_SERIAL:-}" ]; then',
+        'requested Android serial is not online',
         'QEMU="$(adb shell getprop ro.kernel.qemu','[ "$SDK" = "36" ]',"targetSdk=36",
         "android.permission.SEND_SMS",'[ "$SEND_SMS" = "denied" ]',
         "check_android16_ui_readiness.py",
