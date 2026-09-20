@@ -17,12 +17,12 @@ Exact APK:
 ### P5
 Status: OPEN
 Current self-hosted run:
-- run 35535268494
-- job 106143052795
+- run 35535437256
+- job 106143507604
 - queued
 - steps=null
 - no artifacts/runtime evidence yet
-- runtime controller `5449af2553c6a34b6b83eb2bc8c51f4a6772a547` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
+- runtime controller `7de8f27dd971773c4a171dc8cedb0a8e46799650` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
 
 Closed blocker-removal work:
 - research correction locked: `sdkmanager` itself is not deprecated; the deprecated component is the old SDK Tools package;
@@ -40,11 +40,15 @@ Closed blocker-removal work:
 - grant-all install semantics forbidden;
 - hash-bound visual review fail-closed;
 - observed visual-system state (font_scale=2.0 + Night mode: yes) is receipt-bound and hash-bound;
-- full controller preflight now parses PowerShell, runs structure + execution-lane policy, and runs `bash -n` before emulator work.
+- full controller preflight now parses PowerShell, runs structure + execution-lane policy, and runs `bash -n` before emulator work;
+- GitHub and local one-click now call one shared canonical preflight and local preflight failure is evidence-bearing.
 
 Latest local evidence:
 - `evidence/sos-p5-local-20260920-181551` = exit 32, diagnostic-only, pointer-only transport; no P5 PASS.
 - this exposed an evidence-transport gap, now closed by exact failure/transcript/inventory capture.
+
+CONTROLLER FREEZE:
+- no further P5 executor/controller commits until fresh runtime evidence or a new evidence-backed Red Team defect.
 
 Next runtime action:
 - keep the single current self-hosted run deduplicated while queued;
