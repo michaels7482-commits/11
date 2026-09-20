@@ -5,6 +5,10 @@ Purpose: single bootstrap for the next canonical SOS chat. This file does not re
 
 ## 0. Hierarchy / source of truth
 
+Management overview (does not replace Issue #11):
+- `docs/SOS_OUTCOME_BOARD.md`
+- `docs/SOS_OUTCOME_BOARD.json`
+
 1. Engineering Source of Truth: private GitHub repo `michaels7482-commits/11`.
 2. Canonical execution ledger / human-readable delta log: GitHub Issue #11.
 3. Current canonical controller branch: `candidate/sos-integrated-2026-09-12`.
@@ -165,6 +169,22 @@ Locked visual requirements before any product change:
 
 Only after Michael approves the visual board may a new Visual RC change `app/src`.
 That future product change must restart P4 -> P5 -> P6 on its new APK.
+
+## 5B. Future Push + Location arm
+
+NON-PRODUCT / NOT IMPLEMENTED.
+Canonical planning:
+- `docs/SOS_FUTURE_PUSH_LOCATION_ARCHITECTURE.md`
+- `docs/SOS_FUTURE_PUSH_LOCATION_READINESS.json`
+
+Locked direction:
+- Push supplementary only; core SOS works if notification permission is denied.
+- Location only on explicit user action and foreground-only by default.
+- coarse-first; precise optional.
+- background location forbidden under current intent.
+- RED must not wait on a new location permission dialog.
+- implementation blocked until Visual RC + data-flow + privacy approval.
+- any implementation creates a new APK and restarts P4 -> P5 -> P6.
 
 ## 6. Chat / WORK synchronization rule
 
