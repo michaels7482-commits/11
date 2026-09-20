@@ -111,6 +111,10 @@ Blocked until:
 
 ## Lane D — Governance / continuity
 Status: ACTIVE
+- Principal Architect / Product Lead charter: `docs/SOS_PRINCIPAL_ARCHITECT_PRODUCT_CHARTER.md`
+- safety posture: fail-closed / no false PASS / recovery / evidence-first;
+- extreme-condition and emergency-UX review are mandatory for product changes;
+- decisive route selection replaces generic option dumping.
 - `docs/SOS_CONTINUOUS_EXECUTION_PROTOCOL.md`
 - SOS — Continuous Main Control automation enabled.
 - State machine: SYNC -> EXECUTE/REMOVE_BLOCKER -> VERIFY -> PERSIST -> ADVANCE.
