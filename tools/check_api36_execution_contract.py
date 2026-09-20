@@ -47,7 +47,7 @@ def main():
         "Visual review remains REVIEW_REQUIRED; no API36 PASS is claimed yet.",
     )
     for x in required_windows: req(w,x,"Windows executor")
-    for x in ("--licenses","-accel','off","API36 PASS"):
+    for x in ("--licenses","-accel','off","API36_CONTRACT_PASS","API36_FINALIZED output="):
         forbid(w,x,"Windows executor")
 
     required_harness=(
