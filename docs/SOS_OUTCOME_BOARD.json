@@ -39,6 +39,25 @@
         "handoffRepairDone": true,
         "handoffRegressionGateRestored": true,
         "handoffRegressionGateCommit": "0eff1dd1d197d60e49f1e7e20852ccff5ebcf5da"
+      },
+      "api36Compatibility": {
+        "status": "LOCKED_UNTIL_P5_PASS_REQUIRED_BEFORE_PUBLIC_RELEASE",
+        "exactSameApkRequired": true,
+        "replacesApi35P5": false,
+        "mayRunAlongsideOrAfterP6": true,
+        "requiredCoverage": [
+          "targetSdk36Behavior",
+          "predictiveBack",
+          "safeAreas",
+          "gestureNavigation",
+          "threeButtonNavigation"
+        ]
+      },
+      "releaseDistribution": {
+        "status": "BLOCKED_UNTIL_RUNTIME_GATES_AND_SIGNING_EVIDENCE",
+        "playAppSigningEvidenceRequired": true,
+        "protectedUploadKeyEvidenceRequired": true,
+        "distributedArtifactIdentityVerificationRequired": true
       }
     },
     "visualRc": {
@@ -48,7 +67,12 @@
       "alwaysAvailableWritingPath": true,
       "mockupBoard": "docs/SOS_FINAL_VISUAL_MOCKUP_BOARD_V1.json",
       "mockupBoardStates": 25,
-      "validator": "tools/check_visual_mockup_board.py"
+      "validator": "tools/check_visual_mockup_board.py",
+      "knownNextProductRcGap": {
+        "component": "QuickHelpActivity",
+        "issue": "configChanges declared without explicit onConfigurationChanged implementation",
+        "resolution": "resolve after explicit visual approval, then restart full P4_P5_P6_API36 chain"
+      }
     },
     "futurePushLocation": {
       "status": "ARCHITECTURE_PREPARED_NOT_IMPLEMENTED",
@@ -86,6 +110,7 @@
   "nextValueOrder": [
     "genuine_P5_runtime_evidence",
     "P6_same_APK_if_P5_pass",
+    "API36_same_APK_compatibility_before_public_release",
     "visual_approval_and_repo_cleanup_while_runtime_blocked",
     "new_visual_RC_full_gates_after_approval",
     "push_location_only_after_visual_dataflow_privacy_approval"

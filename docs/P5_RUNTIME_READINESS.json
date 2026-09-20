@@ -164,5 +164,23 @@
     "factualUiMap": "docs/SOS_CURRENT_UI_INTERACTION_MAP.md",
     "approvalSpec": "docs/SOS_FINAL_VISUAL_RC_APPROVAL_SPEC.md",
     "interactionMap": "docs/SOS_UI_INTERACTION_MAP_V1.json"
+  },
+  "releaseContinuation": {
+    "api36Compatibility": {
+      "status": "LOCKED_UNTIL_GENUINE_P5_PASS",
+      "exactSameApkRequired": true,
+      "replacesCanonicalP5": false,
+      "requiredBeforePublicRelease": true,
+      "basis": "targetSdk 36 behavior compatibility on Android 16"
+    },
+    "p6": {
+      "status": "LOCKED_UNTIL_GENUINE_P5_PASS",
+      "immediateAfterP5": true
+    },
+    "distribution": {
+      "playAppSigningEvidenceRequired": true,
+      "protectedUploadKeyEvidenceRequired": true,
+      "distributedArtifactIdentityVerificationRequired": true
+    }
   }
 }

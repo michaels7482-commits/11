@@ -22,6 +22,7 @@ Management overview (does not replace Issue #11):
 - P4 = CLOSED / VERIFIED PASS.
 - P5 = OPEN and is the only engineering critical path.
 - P6 = LOCKED until valid P5 PASS receipt exists for the exact same APK.
+- Release readiness also requires a same-exact-APK Android 16 / API 36 compatibility acceptance. This is additive: it does not replace or weaken P5 API35 or P6 physical/SIM.
 
 Current immutable RC:
 - ref: `build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223`
@@ -59,6 +60,7 @@ Current canonical P5 harness on controller:
 P5 PASS requires:
 - exact P4 APK hash; no rebuild substitution
 - Android 15 / API 35 emulator
+- separate pre-release compatibility extension on Android 16 / API 36 for the same exact APK (after canonical P5; may proceed alongside/after P6, but must close before public release)
 - install exact APK, pull installed APK back, prove identical hash
 - exported LauncherActivity only; internal activities remain non-exported
 - user-visible setup flow through real UI
@@ -172,6 +174,8 @@ Locked visual requirements before any product change:
 
 Only after Michael approves the visual board may a new Visual RC change `app/src`.
 That future product change must restart P4 -> P5 -> P6 on its new APK.
+Known next-RC gap from the 2026-09-20 deep audit:
+- `QuickHelpActivity` declares configuration handling but has no explicit `onConfigurationChanged` implementation; resolve only in the approved next product RC and rerun the full gates.
 
 ## 5B. Future Push + Location arm
 

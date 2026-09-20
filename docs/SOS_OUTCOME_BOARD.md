@@ -47,6 +47,13 @@ Preparation work already done:
 - structural corruption regression added;
 - same APK / ordered SEND_SMS denied / physical+SIM requirements preserved.
 
+### Android 16 / API 36 same-APK compatibility
+Status: LOCKED until genuine P5 PASS; REQUIRED before public release.
+- additive to canonical API35 P5, never a substitute;
+- uses the exact promoted APK with no rebuild;
+- must cover targetSdk 36 behavior, predictive back, safe areas, gesture navigation and 3-button navigation;
+- may execute alongside/after P6 once P5 unlocks, but release readiness remains blocked until PASS.
+
 ## Lane B — Final Visual RC
 Status: PREPARED FOR MICHAEL APPROVAL / NO PRODUCT MUTATION
 
@@ -66,7 +73,10 @@ Gate:
 - no current state silently disappears.
 
 After explicit visual approval:
-new product change -> new APK -> P4 -> P5 -> P6.
+new product change -> new APK -> P4 -> P5 -> P6 -> API36 compatibility before release.
+
+Known next-RC defect to resolve:
+- QuickHelpActivity configuration-change ownership must be implemented or the manifest declarations reduced; then rerun the full gate chain.
 
 ## Lane C — Future Push + Location
 Status: ARCHITECTURE PREPARED / NOT APPROVED / NOT IMPLEMENTED
@@ -125,6 +135,7 @@ SHMIDT AI ONE remains documentation/operator boundary only and may not alter SOS
 ## NEXT-VALUE ORDER
 1. Obtain genuine P5 runtime evidence on exact APK.
 2. If P5 PASS -> immediate P6 physical/SIM same APK.
-3. While runtime is blocked: finish Visual RC approval materials and repository risk cleanup.
-4. After visual approval only: implement new visual product RC and rerun full gates.
-5. Push/location implementation only after visual + data-flow + privacy approvals.
+3. Close Android 16 / API36 same-APK compatibility before public release.
+4. While runtime is blocked: finish Visual RC approval materials and repository risk cleanup.
+5. After visual approval only: implement new visual product RC and rerun full gates.
+6. Push/location implementation only after visual + data-flow + privacy approvals.
