@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_FINAL_VISUAL_RC_READINESS",
+  "generatedDate": "2026-09-20",
+  "status": "AWAITING_MICHAEL_VISUAL_APPROVAL",
+  "productMutationAllowed": false,
+  "frozenProductSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "frozenApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "factualUiMap": "docs/SOS_CURRENT_UI_INTERACTION_MAP.md",
+  "approvalSpec": "docs/SOS_FINAL_VISUAL_RC_APPROVAL_SPEC.md",
+  "interactionMap": "docs/SOS_UI_INTERACTION_MAP_V1.json",
+  "visualRequirements": {
+    "completeScreenStateCoverage": true,
+    "interactionDestinationForEveryControl": true,
+    "lightMode": true,
+    "darkMode": true,
+    "font200Percent": true,
+    "alwaysAvailableWritingPathPlanned": true,
+    "writingNeverAutoDispatches": true,
+    "redOneTapSemanticsPreserved": true,
+    "noExistingStateMaySilentlyDisappear": true
+  },
+  "requiredMockupStates": 25,
+  "approvalGate": {
+    "michaelExplicitApprovalRequired": true,
+    "appSrcChangesBeforeApprovalForbidden": true,
+    "afterApprovalRequiresNewP4P5P6": true
+  }
+}
