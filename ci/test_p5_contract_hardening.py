@@ -18,7 +18,7 @@ SOURCE="af6f71cc14e8721022f0e1aa442d11b9b4d52223"
 CANONICAL_APK_SHA="c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
 APK_BYTES=b"canonical-p5-test-fixture"
 APK_SHA=hashlib.sha256(APK_BYTES).hexdigest()
-VISUAL=("p5-final.png","p5-final.xml","p5-fallback.png","p5-fallback.xml")
+VISUAL=("p5-final.png","p5-final.xml","p5-fallback.png","p5-fallback.xml","P5_VISUAL_STATE.txt")
 CRITERIA=(
     "noTextClipping","noTextOverlap","noHiddenPrimaryActions",
     "trafficLightButtonsVisible","rtlHebrewReadable","darkModeUsable",
@@ -73,6 +73,7 @@ class P5ContractHardening(unittest.TestCase):
             "apkSha256":CANONICAL_APK_SHA,"p4ApkSha256":CANONICAL_APK_SHA,
             "installedApkSha256":CANONICAL_APK_SHA,
             "deviceClass":"EMULATOR","roKernelQemu":"1","androidSdk":35,
+            "fontScaleObserved":2.0,"nightModeObserved":"Night mode: yes",
             "p6Eligible":True,
             "checks":{
                 "installLaunch":"PASS","installedExactApk":"PASS",
@@ -228,6 +229,27 @@ class P5ContractHardening(unittest.TestCase):
             p=self.run_contract(root)
             self.assertNotEqual(p.returncode,0)
             self.assertIn("androidSdk != 35",p.stderr)
+
+    def test_receipt_contract_rejects_wrong_font_scale(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); self.make_p5(root)
+            receipt=json.loads((root/"P5_RECEIPT.json").read_text())
+            receipt["fontScaleObserved"]=1.0
+            (root/"P5_RECEIPT.json").write_text(json.dumps(receipt))
+            p=self.run_contract(root)
+            self.assertNotEqual(p.returncode,0)
+            self.assertIn("fontScaleObserved != 2.0",p.stderr)
+
+    def test_receipt_contract_rejects_wrong_night_mode(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); self.make_p5(root)
+            receipt=json.loads((root/"P5_RECEIPT.json").read_text())
+            receipt["nightModeObserved"]="Night mode: no"
+            (root/"P5_RECEIPT.json").write_text(json.dumps(receipt))
+            p=self.run_contract(root)
+            self.assertNotEqual(p.returncode,0)
+            self.assertIn("nightModeObserved != yes",p.stderr)
+
 
     def test_receipt_contract_rejects_missing_anr_proof(self):
         with tempfile.TemporaryDirectory() as d:
