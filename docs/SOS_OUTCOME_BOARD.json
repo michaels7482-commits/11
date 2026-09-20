@@ -48,15 +48,17 @@
       "noStandby": true
     },
     "repositoryCleanup": {
-      "status": "OPEN_NON_BLOCKING",
-      "draftPrs": [
+      "status": "CLEANED_DOC_ONLY_DRAFT_REMAINS",
+      "closedSupersededPrs": [
         16,
         17,
         19,
-        25,
+        25
+      ],
+      "remainingDraftPrs": [
         28
       ],
-      "action": "AUDIT_BEFORE_CLOSE_OR_MERGE"
+      "pr28Boundary": "documentation_operator_only_not_release_path"
     },
     "excluded": {
       "emailMonitoring": "PAUSED",
