@@ -80,11 +80,27 @@ if errorlevel 1 (
 )
 
 echo [3/5] Repairing P5-only local prerequisites without rebuilding or accepting Android terms...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\ensure_local_p5_prereqs.ps1"
+set "P5_RUN_STARTED_UTC="
+for /f "delims=" %%T in ('powershell.exe -NoProfile -Command "[DateTime]::UtcNow.ToString('o')"') do set "P5_RUN_STARTED_UTC=%%T"
+if not defined P5_RUN_STARTED_UTC (
+  echo Could not establish the prerequisite evidence window.
+  exit /b 31
+)
+set "P5_PRECHECK_DIR="
+for /f "delims=" %%D in ('powershell.exe -NoProfile -Command "$s=Get-Date -Format yyyyMMdd-HHmmss; Join-Path $env:USERPROFILE ('LO_MEHAKIM_SOS_OUTPUT\P5-PRECHECK-' + $s)"') do set "P5_PRECHECK_DIR=%%D"
+if not defined P5_PRECHECK_DIR (
+  echo Could not establish the prerequisite evidence directory.
+  exit /b 31
+)
+mkdir "%P5_PRECHECK_DIR%\p5" >nul 2>nul
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\ensure_local_p5_prereqs.ps1" -EvidenceDir "%P5_PRECHECK_DIR%\p5"
 if errorlevel 1 (
   echo Local prerequisites are not ready. No P5 PASS was claimed.
+  echo Persisting prerequisite diagnostics before exit...
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\persist_p5_runtime_evidence.ps1" -RunStartedUtc "%P5_RUN_STARTED_UTC%" -ExitCode 30
   exit /b 30
 )
+rmdir /s /q "%P5_PRECHECK_DIR%" >nul 2>nul
 
 echo [4/5] Running P5 on exact promoted APK...
 set "P5_RUN_STARTED_UTC="
