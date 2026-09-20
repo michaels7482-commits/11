@@ -17,15 +17,16 @@ Exact APK:
 ### P5
 Status: OPEN
 Current self-hosted run:
-- run 35527389598
-- job 106121824264
+- run 35527932634
+- job 106123262119
 - queued
 - steps=null
 - no artifacts/runtime evidence yet
-- runtime controller `71bc339943a9fb6d1aa1d7fceaab6fd26573a8bc` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
+- runtime controller `b58db08a571e61eace7fd4fc0f58e19580fa9256` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
 
 Closed blocker-removal work:
 - failed-run diagnostics persistence;
+- prerequisite failures are persisted before emulator startup;
 - Java/JBR resolution for sdkmanager;
 - newest installed command-line-tools selection;
 - checksum-pinned official cmdline-tools 23.0 fallback;
