@@ -129,6 +129,13 @@ def main() -> None:
     require(windows, "package_visible=", "Windows sdkmanager package visibility evidence")
     require(windows, "google_repo_http=", "Windows Google repository reachability evidence")
     require(windows, "--verbose 'platform-tools' 'emulator' $PackageId", "Windows verbose SDK repair evidence")
+    require(windows, "function Install-P5CommandLineTools23", "Windows isolated command-line-tools fallback")
+    require(windows, "commandlinetools-win-16111833_latest.zip", "Windows official cmdline-tools 23 artifact")
+    require(windows, "57d04f2d75eb8e8fffc5000a987e5de4b5a63e9d", "Windows cmdline-tools 23 checksum pin")
+    require(windows, "cmdline-tools\\sos-23.0", "Windows isolated cmdline-tools destination")
+    require(windows, "license_policy=existing android-sdk-license only", "Windows existing-license-only fallback")
+    forbid(windows, "--licenses", "Windows automatic SDK license acceptance")
+
 
     # Failed pre-emulator runs are still evidence-bearing runs. The canonical
     # one-click must persist current-run diagnostics before returning the real
