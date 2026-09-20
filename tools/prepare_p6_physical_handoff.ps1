@@ -133,11 +133,7 @@ $cygpath=Resolve-Cygpath $bash
 if(-not $cygpath){ Fail 'cygpath.exe is required to validate the canonical P5 receipt.' 12 }
 
 $repoPosix=(& $cygpath -u $RepoRoot).Trim()
-$selectedReceiptPosix=(& $cygpath -u $selected.Receipt).Trim()
-if(-not $repoPosix -or -not $selectedReceiptPosix){ Fail 'Could not map selected P5 receipt into Git Bash.' 12 }
-
-& $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$selectedReceiptPosix'"
-if($LASTEXITCODE -ne 0){ Fail 'Selected P5 receipt failed the canonical receipt contract validator.' 9 }
+if(-not $repoPosix){ Fail 'Could not map repository into Git Bash.' 12 }
 
 $handoffDir=Join-Path $selected.Dir 'P6_HANDOFF'
 New-Item -ItemType Directory -Force -Path $handoffDir | Out-Null
@@ -150,6 +146,29 @@ Copy-Item -LiteralPath $selected.Apk -Destination $handoffApk -Force
 foreach($proof in $selected.PermissionEvidence){
   Copy-Item -LiteralPath $proof -Destination (Join-Path $handoffDir (Split-Path $proof -Leaf)) -Force
 }
+
+# The canonical P5 validator is bundle-based: its visual review and every
+# hash-bound sidecar must travel with the receipt. Validate the copied bundle,
+# not the mutable source directory, to close both missing-sidecar and TOCTOU
+# false-handoff paths.
+$visualEvidenceNames=@(
+  'P5_VISUAL_REVIEW.json',
+  'p5-final.png',
+  'p5-final.xml',
+  'p5-fallback.png',
+  'p5-fallback.xml',
+  'P5_VISUAL_STATE.txt'
+)
+foreach($name in $visualEvidenceNames){
+  $source=Join-Path $receiptDir $name
+  if(-not (Test-Path -LiteralPath $source)){ Fail "Canonical P5 visual evidence missing: $name" 9 }
+  Copy-Item -LiteralPath $source -Destination (Join-Path $handoffDir $name) -Force
+}
+
+$handoffReceiptPosix=(& $cygpath -u $handoffReceipt).Trim()
+if(-not $handoffReceiptPosix){ Fail 'Could not map copied P5 receipt into Git Bash.' 12 }
+& $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$handoffReceiptPosix'"
+if($LASTEXITCODE -ne 0){ Fail 'Copied P5 evidence bundle failed the canonical receipt contract validator.' 9 }
 
 if((Sha256 $handoffApk) -ne $CanonicalApkSha){ Fail 'Copied P6 handoff APK hash mismatch.' 10 }
 
@@ -222,3 +241,4 @@ Write-Utf8NoBom $cmd @(
 Write-Host "P6_HANDOFF_READY: $handoffDir" -ForegroundColor Green
 Write-Host "P5 receipt + exact APK hash verified. P6 PASS is NOT claimed." -ForegroundColor Yellow
 exit 0
+

@@ -60,6 +60,13 @@ def main() -> None:
         "physicalAndroidRequired=$true",
         "simCarrierRequired=$true",
         "carrierSmsAcceptanceVerified=$false",
+        "P5_VISUAL_REVIEW.json",
+        "p5-final.png",
+        "p5-final.xml",
+        "p5-fallback.png",
+        "p5-fallback.xml",
+        "P5_VISUAL_STATE.txt",
+        "Copied P5 evidence bundle failed the canonical receipt contract validator.",
     )
     for needle in required_prep:
         if needle not in prep:
@@ -90,6 +97,7 @@ def main() -> None:
         ("permission=android\\.permission\\.SEND_SMS", "permission proof regex"),
         ("state=denied", "denied-state proof regex"),
         ("bash ci/p5_receipt_contract_check.sh", "canonical validator invocation"),
+        ("$handoffReceiptPosix=(& $cygpath -u $handoffReceipt).Trim()", "copied-bundle validator target"),
     )
     for needle, label in structural_exact:
         require_once(prep, needle, label)
