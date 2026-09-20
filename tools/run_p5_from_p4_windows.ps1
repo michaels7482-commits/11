@@ -87,9 +87,22 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
   }
 
   Write-Host 'Repairing P5 emulator components using existing Android SDK license state only...' -ForegroundColor Cyan
-  'N' | & $SdkManager 'platform-tools' 'emulator' 'system-images;android-35;google_apis_playstore;x86_64'
-  if($LASTEXITCODE -ne 0){
-    Fail 'P5 emulator component repair failed. No Android SDK license was accepted automatically.' 32
+  $RepairLog=Join-Path $P5 'SDKMANAGER_REPAIR.log'
+  $RepairOutput=@('N' | & $SdkManager 'platform-tools' 'emulator' 'system-images;android-35;google_apis_playstore;x86_64' 2>&1)
+  $RepairCode=$LASTEXITCODE
+  [IO.File]::WriteAllLines(
+    $RepairLog,
+    @(
+      "sdkmanager=$SdkManager",
+      "sdk_root=$Sdk",
+      "exit_code=$RepairCode",
+      "requested=platform-tools|emulator|system-images;android-35;google_apis_playstore;x86_64"
+    ) + @($RepairOutput | ForEach-Object { $_.ToString() }),
+    [Text.UTF8Encoding]::new($false)
+  )
+  $RepairOutput | ForEach-Object { Write-Host $_ }
+  if($RepairCode -ne 0){
+    Fail "P5 emulator component repair failed. Diagnostic evidence: $RepairLog. No Android SDK license was accepted automatically." 32
   }
 
   $AvdManager=Resolve-AvdManager $Sdk
