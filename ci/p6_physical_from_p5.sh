@@ -120,7 +120,44 @@ INSTALLED_APK_SHA="$(sha256_digest "$DIST/installed-base.apk")"
 [ "$INSTALLED_APK_SHA" = "$APK_SHA" ] || fail "physical-device installed APK differs from canonical APK: $INSTALLED_APK_SHA != $APK_SHA"
 printf '%s\n' "$INSTALLED_APK_SHA" > "$DIST/INSTALLED_APK_SHA256.txt"
 
-# Launch only. Human-visible/SMS carrier acceptance remains an explicit physical observation gate.
+# SEND_SMS is dangerous + hard restricted. P6 must prove that the actual
+# installer/device route can make the exact installed app hold it before any
+# carrier/SMS acceptance can even be attempted.
+INSTALLER_LINE="$(adb -s "$SERIAL" shell pm list packages -i "$EXPECTED_APP_ID" 2>/dev/null | tr -d '\r' | grep -F "package:$EXPECTED_APP_ID" | head -n 1 || true)"
+printf '%s\n' "$INSTALLER_LINE" > "$DIST/P6_INSTALLER_IDENTITY.txt"
+[ -n "$INSTALLER_LINE" ] || fail "installer identity unavailable for exact installed app"
+
+adb -s "$SERIAL" shell dumpsys package "$EXPECTED_APP_ID" > "$DIST/P6_PACKAGE_BEFORE_SEND_SMS_GRANT.txt" || fail "could not capture package permission state before SEND_SMS grantability probe"
+
+SEND_SMS_BEFORE="$(adb -s "$SERIAL" shell cmd package check-permission android.permission.SEND_SMS "$EXPECTED_APP_ID" 0 2>/dev/null | tr -d '\r' | tail -n 1)"
+printf 'permission=android.permission.SEND_SMS\nbefore=%s\n' "$SEND_SMS_BEFORE" > "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
+case "$SEND_SMS_BEFORE" in
+  granted)
+    printf 'grant_probe=ALREADY_GRANTED\n' >> "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
+    ;;
+  denied)
+    set +e
+    GRANT_OUTPUT="$(adb -s "$SERIAL" shell pm grant "$EXPECTED_APP_ID" android.permission.SEND_SMS 2>&1)"
+    GRANT_RC=$?
+    set -e
+    printf 'grant_probe_exit=%s\ngrant_probe_output=%s\n' "$GRANT_RC" "$GRANT_OUTPUT" >> "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
+    [ "$GRANT_RC" -eq 0 ] || fail "SEND_SMS grantability probe failed; hard-restricted installer route is not P6-capable"
+    ;;
+  *)
+    fail "unexpected SEND_SMS permission baseline: $SEND_SMS_BEFORE"
+    ;;
+esac
+
+SEND_SMS_AFTER="$(adb -s "$SERIAL" shell cmd package check-permission android.permission.SEND_SMS "$EXPECTED_APP_ID" 0 2>/dev/null | tr -d '\r' | tail -n 1)"
+printf 'after=%s\n' "$SEND_SMS_AFTER" >> "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
+[ "$SEND_SMS_AFTER" = "granted" ] || fail "SEND_SMS is not actually held after grantability probe"
+
+adb -s "$SERIAL" shell dumpsys package "$EXPECTED_APP_ID" > "$DIST/P6_PACKAGE_AFTER_SEND_SMS_GRANT.txt" || fail "could not capture package permission state after SEND_SMS grantability probe"
+grep -F "android.permission.SEND_SMS" "$DIST/P6_PACKAGE_AFTER_SEND_SMS_GRANT.txt" > "$DIST/P6_SEND_SMS_PACKAGE_LINES.txt" || true
+printf 'installer_identity=PASS\nsend_sms_grantability=PASS\nsend_sms_held=PASS\n' >> "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
+
+# Launch only after installer/grantability/held-state proof. Human-visible/SMS
+# carrier acceptance remains a separate explicit physical observation gate.
 adb -s "$SERIAL" shell monkey -p "$EXPECTED_APP_ID" -c android.intent.category.LAUNCHER 1 | tee "$DIST/LAUNCH.txt"
 sleep 2
 adb -s "$SERIAL" logcat -d -t 400 > "$DIST/LOGCAT.txt" || true
@@ -146,6 +183,9 @@ apk_sha256=$APK_SHA
 physical_device_gate=PASS
 sim_presence_gate=PASS
 install_launch_gate=PASS
+installer_identity_gate=PASS
+send_sms_grantability_gate=PASS
+send_sms_held_gate=PASS
 p5_current_rc_binding=PASS
 EOF
 
@@ -160,6 +200,9 @@ apk_hash_bound_to_p5=1
 p5_source_bound_to_current_rc=1
 physical_installed_exact_apk_verified=1
 install_launch_verified=1
+installer_identity_verified=1
+send_sms_grantability_verified=1
+send_sms_held_verified=1
 carrier_sms_acceptance_verified=0
 next_required_gate=PHYSICAL_CARRIER_SMS_ACCEPTANCE
 EOF
