@@ -152,7 +152,7 @@ def main() -> None:
 
     # Dedicated AVD identity must be proven. A stale user AVD with the same name
     # must never silently become P5 evidence for a different API/image.
-    require(windows, "$ExpectedImageToken='system-images\\android-35\\google_apis\\x86_64'", "Windows exact P5 AVD image token")
+    require(windows, "$ExpectedImageToken='system-images\\android-35\\google_apis_playstore\\x86_64'", "Windows exact P5 AVD image token")
     require(windows, "$EffectiveAvdName", "Windows isolated AVD fallback")
     require(windows, "Prepared AVD is not bound to $ExpectedImageToken", "Windows AVD identity fail-closed")
 
