@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "8f2c7fd95bf296688482a1643aa9a0bb31108e74",
+  "controllerSha": "6523742e3b68863350b310eaa29babc3e2aaa9c8",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -51,19 +51,19 @@
   "liveExecution": {
     "provider": "github-self-hosted-windows + direct-local-fallback",
     "workflow": "P5 self-hosted Windows same APK",
-    "activeRunVerified": false,
+    "activeRunVerified": true,
     "runtimeEvidencePresent": false,
     "lastKnownRun": {
-      "runId": 35501599137,
-      "jobId": 106054214049,
-      "status": "completed",
-      "conclusion": "cancelled",
+      "runId": 35511692505,
+      "jobId": 106080590205,
+      "status": "queued",
+      "conclusion": null,
       "runnerAllocated": false,
       "steps": null,
       "artifactPresent": false,
-      "evidenceClassification": "CANCELLED_PRE_RUNNER_NO_RUNTIME_EVIDENCE"
+      "evidenceClassification": "QUEUED_NO_RUNTIME_EVIDENCE"
     },
-    "currentControllerHead": "8f2c7fd95bf296688482a1643aa9a0bb31108e74",
+    "currentControllerHead": "6523742e3b68863350b310eaa29babc3e2aaa9c8",
     "productFailure": false,
     "blindRetryAllowed": false,
     "acceptanceBlockedUntil": {
@@ -81,7 +81,7 @@
       "reason": "no verified accelerated runtime evidence exists after the last known run was cancelled before runner allocation; the local one-click contains the material capability delta required for the next admissible attempt"
     }
   },
-  "invariant": "P5 remains OPEN. Last known self-hosted run 35501599137 was cancelled before runner allocation and produced no runtime evidence. No active runtime run is claimed without verification. Two prior local exit-32 attempts were pre-emulator infrastructure failures. One further local attempt is admissible only because the controller now has full diagnostics, Java/JBR resolution, newest command-line-tools selection, verified isolated official command-line-tools fallback, failed-run evidence persistence, existing-runner self-heal, and exact frozen identity enforcement. No rebuild/substitution; P6 remains locked.",
+  "invariant": "P5 remains OPEN. Current self-hosted run 35511692505 / job 106080590205 is queued with no steps or artifacts, so no runtime evidence or PASS exists. Two prior local exit-32 attempts were pre-emulator infrastructure failures. One further canonical Windows one-click execution is admissible only because the controller now contains the material capability delta and evidence persistence. No rebuild/substitution; P6 remains locked.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
     "runId": 35499880343,
