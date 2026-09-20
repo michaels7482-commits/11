@@ -9,6 +9,7 @@ WINDOWS = ROOT / "tools/run_p5_from_p4_windows.ps1"
 LEGACY_CHAIN = ROOT / "tools/run_p5_p6_one_click.ps1"
 LEGACY_CORE = ROOT / "tools/run_p5_emulator_if_available.ps1"
 P5_PREREQS = ROOT / "tools/ensure_local_p5_prereqs.ps1"
+P5_EVIDENCE_PERSIST = ROOT / "tools/persist_p5_runtime_evidence.ps1"
 CANONICAL_ONE_CLICK = ROOT / "SOS_FINISH_P5_P6_ONE_CLICK.cmd"
 ROOT_LAUNCHERS = [
     ROOT / "SOS_RUN_NOW.cmd",
@@ -47,6 +48,7 @@ def main() -> None:
     legacy_core = LEGACY_CORE.read_text(encoding="utf-8")
     root_launchers = [(p, p.read_text(encoding="utf-8")) for p in ROOT_LAUNCHERS]
     p5_prereqs = P5_PREREQS.read_text(encoding="utf-8")
+    p5_evidence_persist = P5_EVIDENCE_PERSIST.read_text(encoding="utf-8")
     canonical_one_click = CANONICAL_ONE_CLICK.read_text(encoding="utf-8")
 
     # GitHub-hosted P5 already failed before runner allocation on Linux and macOS.
@@ -115,6 +117,26 @@ def main() -> None:
     require(windows, "$AvdManager=Resolve-AvdManager $Sdk", "Windows resolved avdmanager use")
     forbid(windows, "$AvdManager=Join-Path $Sdk 'cmdline-tools\\latest\\bin\\avdmanager.bat'", "Windows latest-only avdmanager")
 
+    # sdkmanager needs a Java runtime even though P5 performs no product build.
+    # Reuse PATH Java or Android Studio's bundled JBR; never turn this into a
+    # Gradle/JDK build prerequisite.
+    require(windows, "function Resolve-SdkJava", "Windows sdkmanager Java resolver")
+    require(windows, "Android\\Android Studio\\jbr\\bin\\java.exe", "Windows Android Studio JBR fallback")
+    require(windows, "java_source=", "Windows Java provenance evidence")
+    require(windows, "--list 2>&1", "Windows sdkmanager package visibility probe")
+    require(windows, "package_visible=", "Windows sdkmanager package visibility evidence")
+    require(windows, "google_repo_http=", "Windows Google repository reachability evidence")
+    require(windows, "--verbose 'platform-tools' 'emulator' $PackageId", "Windows verbose SDK repair evidence")
+
+    # Failed pre-emulator runs are still evidence-bearing runs. The canonical
+    # one-click must persist current-run diagnostics before returning the real
+    # P5 exit code, and wildcard copies must use -Path rather than -LiteralPath.
+    require(canonical_one_click, "persist_p5_runtime_evidence.ps1", "canonical failed-run evidence persistence")
+    require(p5_evidence_persist, "Copy-Item -Path (Join-Path $src '*')", "P5 failed-run wildcard evidence copy")
+    forbid(p5_evidence_persist, "Copy-Item -LiteralPath (Join-Path $src '*')", "P5 wildcard LiteralPath evidence loss")
+    require(p5_evidence_persist, "P5_EVIDENCE_PERSISTED_BRANCH=", "P5 failed-run evidence branch proof")
+    require(p5_evidence_persist, "local_p5_exit_code=", "P5 failed-run exit-code binding")
+
     # Legacy orchestration must delegate to the single canonical root entrypoint;
     # it must not carry an independently drifting prerequisite/P5/P6 implementation.
     require(legacy_chain, "SOS_FINISH_P5_P6_ONE_CLICK.cmd", "legacy chain canonical delegation")
@@ -129,7 +151,8 @@ def main() -> None:
     forbid(legacy_core, "P5_AUTOMATED_CORE_PASS", "legacy core partial-pass authority")
 
     # P5 consumes an already-promoted APK and must not depend on P4 build
-    # prerequisites such as Java/Gradle/platform 36/Build Tools 36.
+    # prerequisites such as Gradle/platform 36/Build Tools 36 or a separately
+    # installed build JDK. Existing Java/JBR may be reused solely by sdkmanager.
     require(canonical_one_click, "tools\\ensure_local_p5_prereqs.ps1", "canonical P5-only prerequisite self-heal")
     forbid(canonical_one_click, "tools\\ensure_local_p4_prereqs.ps1", "canonical one-click P4 build prerequisite")
     require(p5_prereqs, "P5_PREREQS_PASS=1", "P5 prerequisite completion marker")
