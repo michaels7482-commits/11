@@ -12,6 +12,7 @@ on:
       - ci/p5_emulator_from_p4.sh
       - ci/p5_receipt_contract_check.sh
       - ci/p5_input_contract_check.py
+      - ci/p5_make_visual_review_template.py
       - ci/test_p5_contract_hardening.py
       - tools/check_p5_single_authority.py
       - tools/check_p5_execution_lane_policy.py
@@ -80,7 +81,20 @@ jobs:
           [IO.File]::WriteAllText((Join-Path $dest 'CONTROLLER_COMMIT.txt'), $env:SOS_P5_CONTROLLER_SHA + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
           $receipt=Join-Path $dest 'p5\P5_RECEIPT.json'
           if(-not (Test-Path $receipt)){
-            Write-Host 'Current run produced no PASS receipt; evidence remains failure/debug evidence only.' -ForegroundColor Yellow
+            Write-Host 'Current run produced no provisional receipt; evidence remains failure/debug evidence only.' -ForegroundColor Yellow
+          } else {
+            $reviewScript=Join-Path $env:GITHUB_WORKSPACE 'ci\p5_make_visual_review_template.py'
+            $p5Dir=Join-Path $dest 'p5'
+            $python=Get-Command python -ErrorAction SilentlyContinue
+            $py=Get-Command py -ErrorAction SilentlyContinue
+            if($python){
+              & $python.Source $reviewScript $p5Dir
+            } elseif($py){
+              & $py.Source -3 $reviewScript $p5Dir
+            } else {
+              throw 'Python 3 unavailable while preparing the visual-review sidecar.'
+            }
+            if($LASTEXITCODE -ne 0){ throw 'Could not prepare the hash-bound visual-review sidecar.' }
           }
 
       - name: Upload P5 evidence
