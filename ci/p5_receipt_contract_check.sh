@@ -21,9 +21,14 @@ if r.get('result') != 'PASS':
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: result != PASS')
 if r.get('p5Pass') is not True:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: p5Pass != true')
+EXPECTED_SOURCE_SHA='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
+EXPECTED_APK_SHA256='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
+
 source=r.get('sourceSha')
 if not isinstance(source,str) or re.fullmatch(r'[0-9a-f]{40}', source) is None:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: sourceSha binding missing/invalid')
+if source != EXPECTED_SOURCE_SHA:
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: sourceSha is not the frozen canonical RC')
 h=r.get('apkSha256')
 p4h=r.get('p4ApkSha256')
 installed=r.get('installedApkSha256')
@@ -32,6 +37,8 @@ for label,value in (('apkSha256',h),('p4ApkSha256',p4h),('installedApkSha256',in
         raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: {label} binding missing/invalid')
 if not (h == p4h == installed):
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: promoted/P4/installed APK hashes are not identical')
+if h != EXPECTED_APK_SHA256:
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: APK SHA256 is not the exact promoted canonical APK')
 if r.get('deviceClass') != 'EMULATOR':
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: deviceClass != EMULATOR')
 if r.get('p6Eligible') is not True:
