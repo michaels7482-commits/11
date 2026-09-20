@@ -86,20 +86,57 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
     Fail 'P5 emulator components are missing and no existing Android SDK license/tooling state is available. No Android SDK license was accepted automatically.' 31
   }
 
-  Write-Host 'Repairing P5 emulator components using existing Android SDK license state only...' -ForegroundColor Cyan
+  Write-Host 'Diagnosing P5 emulator component availability before repair...' -ForegroundColor Cyan
   $RepairLog=Join-Path $P5 'SDKMANAGER_REPAIR.log'
-  $RepairOutput=@('N' | & $SdkManager 'platform-tools' 'emulator' 'system-images;android-35;google_apis_playstore;x86_64' 2>&1)
-  $RepairCode=$LASTEXITCODE
-  [IO.File]::WriteAllLines(
-    $RepairLog,
-    @(
-      "sdkmanager=$SdkManager",
-      "sdk_root=$Sdk",
-      "exit_code=$RepairCode",
-      "requested=platform-tools|emulator|system-images;android-35;google_apis_playstore;x86_64"
-    ) + @($RepairOutput | ForEach-Object { $_.ToString() }),
-    [Text.UTF8Encoding]::new($false)
+  $PackageId='system-images;android-35;google_apis_playstore;x86_64'
+  $Diag=@(
+    "sdkmanager=$SdkManager",
+    "sdk_root=$Sdk",
+    "requested=platform-tools|emulator|$PackageId",
+    "license_file=$LicenseFile"
   )
+
+  $JavaCmd=Get-Command java -ErrorAction SilentlyContinue
+  if($JavaCmd){
+    $JavaInfo=@(& $JavaCmd.Source -version 2>&1)
+    $Diag += "java=$($JavaCmd.Source)"
+    $Diag += @($JavaInfo | ForEach-Object { "java_info=$($_.ToString())" })
+  } else {
+    $Diag += 'java=NOT_ON_PATH'
+    if($env:JAVA_HOME){ $Diag += "JAVA_HOME=$env:JAVA_HOME" }
+  }
+
+  try {
+    $head=Invoke-WebRequest -Uri 'https://dl.google.com/android/repository/repository2-1.xml' -Method Head -UseBasicParsing -TimeoutSec 20
+    $Diag += "google_repo_http=$([int]$head.StatusCode)"
+  } catch {
+    $Diag += "google_repo_http=ERROR"
+    $Diag += "google_repo_error=$($_.Exception.Message)"
+  }
+
+  $ListOutput=@(& $SdkManager "--sdk_root=$Sdk" --list 2>&1)
+  $ListCode=$LASTEXITCODE
+  $PackageVisible=(@($ListOutput | Select-String -SimpleMatch $PackageId).Count -gt 0)
+  $Diag += "list_exit_code=$ListCode"
+  $Diag += "package_visible=$($PackageVisible.ToString().ToLowerInvariant())"
+  $Diag += '--- SDKMANAGER --list ---'
+  $Diag += @($ListOutput | ForEach-Object { $_.ToString() })
+
+  if($ListCode -ne 0 -or -not $PackageVisible){
+    [IO.File]::WriteAllLines($RepairLog,$Diag,[Text.UTF8Encoding]::new($false))
+    if($ListCode -ne 0){
+      Fail "sdkmanager --list failed before package repair. Diagnostic evidence: $RepairLog" 32
+    }
+    Fail "Required API35 Google Play x86_64 package is not visible to this sdkmanager. Diagnostic evidence: $RepairLog" 32
+  }
+
+  Write-Host 'Repairing P5 emulator components using existing Android SDK license state only...' -ForegroundColor Cyan
+  $RepairOutput=@('N' | & $SdkManager "--sdk_root=$Sdk" --verbose 'platform-tools' 'emulator' $PackageId 2>&1)
+  $RepairCode=$LASTEXITCODE
+  $Diag += '--- SDKMANAGER INSTALL ---'
+  $Diag += "install_exit_code=$RepairCode"
+  $Diag += @($RepairOutput | ForEach-Object { $_.ToString() })
+  [IO.File]::WriteAllLines($RepairLog,$Diag,[Text.UTF8Encoding]::new($false))
   $RepairOutput | ForEach-Object { Write-Host $_ }
   if($RepairCode -ne 0){
     Fail "P5 emulator component repair failed. Diagnostic evidence: $RepairLog. No Android SDK license was accepted automatically." 32
