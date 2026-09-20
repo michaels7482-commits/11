@@ -243,8 +243,88 @@ adb exec-out screencap -p > "$OUT/p5-fallback.png" || true
 
 # Accessibility sanity on the same hash-bound P4 APK through the public launcher.
 adb shell am force-stop "$SMS_HANDLER_PACKAGE" >/dev/null 2>&1 || true
-adb shell cmd uimode night yes >/dev/null 2>&1 || true
+adb shell cmd uimode night yes >/dev/null 2>&1 || fail "could not enable dark mode for accessibility review"
 adb shell settings put system font_scale 2.0
+FONT_SCALE_OBSERVED="$(adb shell settings get system font_scale | tr -d '\r' | tail -n 1)"
+[[ "$FONT_SCALE_OBSERVED" =~ ^2([.]0+)?$ ]] || fail "200% font scale was not actually observed: $FONT_SCALE_OBSERVED"
+NIGHT_MODE_OBSERVED="$(adb shell cmd uimode night | tr -d '\r' | tail -n 1)"
+echo "$NIGHT_MODE_OBSERVED" | grep -Eiq '^Night mode:[[:space:]]*yes
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'משהו מתחיל לעלות'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'קשה לי עכשיו'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
+adb shell uiautomator dump /sdcard/p5-final.xml >/dev/null 2>&1 || true
+adb pull /sdcard/p5-final.xml "$OUT/p5-final.xml" >/dev/null 2>&1 || true
+adb exec-out screencap -p > "$OUT/p5-final.png" || true
+adb shell dumpsys package "$PACKAGE" > "$OUT/package.txt"
+adb logcat -b all -d > "$OUT/logcat.txt" || true
+adb shell settings put system font_scale 1.0 || true
+adb shell cmd uimode night no >/dev/null 2>&1 || true
+
+! grep -q 'android.permission.READ_CONTACTS' "$OUT/package.txt" || fail "unexpected READ_CONTACTS"
+! grep -q 'android.permission.READ_SMS' "$OUT/package.txt" || fail "unexpected READ_SMS"
+! grep -q 'android.permission.RECEIVE_SMS' "$OUT/package.txt" || fail "unexpected RECEIVE_SMS"
+! grep -q 'android.permission.CALL_PHONE' "$OUT/package.txt" || fail "unexpected CALL_PHONE"
+! grep -q 'android.permission.ACCESS_FINE_LOCATION' "$OUT/package.txt" || fail "unexpected fine location"
+for permission in INTERNET ACCESS_COARSE_LOCATION ACCESS_BACKGROUND_LOCATION RECORD_AUDIO POST_NOTIFICATIONS; do
+  ! grep -Fq "android.permission.$permission" "$OUT/package.txt" || fail "unexpected $permission"
+done
+grep -q 'android.permission.SEND_SMS' "$OUT/package.txt" || fail "SEND_SMS declaration missing"
+if grep -E 'FATAL EXCEPTION|AndroidRuntime.*app\.lomehakim' "$OUT/logcat.txt" >/dev/null; then
+  fail "fatal app crash detected"
+fi
+if grep -Ei 'ANR in app\.lomehakim\.sos|am_anr.*app\.lomehakim\.sos|Input dispatching timed out.*app\.lomehakim\.sos' "$OUT/logcat.txt" >/dev/null; then
+  fail "app ANR detected"
+fi
+
+python3 - "$OUT/P5_RECEIPT.json" "$EXPECTED_SHA" "$ACTUAL_APK_SHA" "$INSTALLED_APK_SHA" "$ANDROID_SERIAL" "$QEMU" "$ANDROID_SDK" "$FONT_SCALE_OBSERVED" "$NIGHT_MODE_OBSERVED" <<'PY'
+import json, sys
+out, source_sha, apk_sha256, installed_apk_sha256, serial, qemu, android_sdk, font_scale, night_mode = sys.argv[1:]
+receipt = {
+    "schemaVersion": 1,
+    "kind": "SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT",
+    "result": "PASS",
+    "p5Pass": True,
+    "sourceSha": source_sha,
+    "apkSha256": apk_sha256,
+    "p4ApkSha256": apk_sha256,
+    "installedApkSha256": installed_apk_sha256,
+    "deviceClass": "EMULATOR",
+    "androidSerial": serial,
+    "roKernelQemu": qemu,
+    "androidSdk": int(android_sdk),
+    "fontScaleObserved": float(font_scale),
+    "nightModeObserved": night_mode,
+    "p4Receipt": "P4_INDEPENDENT_RECEIPT.json",
+    "p6Eligible": True,
+    "checks": {
+        "installLaunch": "PASS",
+        "installedExactApk": "PASS",
+        "privateTargetPersistence": "PASS",
+        "redInAppTarget": "PASS",
+        "permissionDeniedSafeFallback": "PASS",
+        "permissionDeniedFallbackActivity": "PASS",
+        "permissionDeniedFallbackExactTargetMessage": "PASS",
+        "accessibilityLargeDark": "PASS",
+        "unexpectedSensitivePermissions": "ABSENT",
+        "fatalCrash": "ABSENT",
+        "anr": "ABSENT",
+        "realSmsSent": False
+    }
+}
+with open(out, "w", encoding="utf-8") as f:
+    json.dump(receipt, f, ensure_ascii=False, indent=2, sort_keys=True)
+    f.write("\n")
+PY
+
+bash "$ROOT/ci/p5_receipt_contract_check.sh" "$OUT/P5_RECEIPT.json" | tee "$OUT/P5_RECEIPT_CONTRACT.txt"
+
+echo "P5_FROM_P4_PASS source_sha=$EXPECTED_SHA apk_sha256=$ACTUAL_APK_SHA receipt=$OUT/P5_RECEIPT.json evidence=$OUT"
+ || fail "dark mode was not actually observed: $NIGHT_MODE_OBSERVED"
+{
+  echo "font_scale=$FONT_SCALE_OBSERVED"
+  echo "night_mode=$NIGHT_MODE_OBSERVED"
+} > "$OUT/P5_VISUAL_STATE.txt"
 adb shell am force-stop "$PACKAGE"
 adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
 sleep 3
