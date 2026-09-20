@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "kind": "SOS_P5_RUNTIME_READINESS",
-  "generatedDate": "2026-09-19",
+  "generatedDate": "2026-09-20",
   "result": "READY_FOR_RUNTIME_EXECUTION",
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "2e3803536b531fd6c18ebc01ed7cca0b168d4d7c",
+  "controllerSha": "6332eb06c37c236162a6315932378aaf05360314",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -24,7 +24,9 @@
     "uiResilienceGate": true,
     "lanePolicyGate": true,
     "hardwareAccelerationRequired": true,
-    "softwareEmulationRetryForbidden": true
+    "softwareEmulationRetryForbidden": true,
+    "immutableControllerCheckout": true,
+    "controllerCommitEvidence": true
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows",
@@ -37,9 +39,12 @@
     "logsPresent": false,
     "evidenceClassification": "QUEUED_WAITING_FOR_TRUSTED_RUNNER",
     "productFailure": false,
-    "blindRetryAllowed": false
+    "blindRetryAllowed": false,
+    "controllerRunSha": "6332eb06c37c236162a6315932378aaf05360314",
+    "immutableControllerCheckout": true,
+    "controllerEvidenceFile": "CONTROLLER_COMMIT.txt"
   },
-  "invariant": "This receipt proves controller/runtime readiness only. It is NOT P5 PASS and cannot unlock P6.",
+  "invariant": "This receipt proves controller/runtime readiness only. The queued run is bound to its immutable event SHA. It is NOT P5 PASS and cannot unlock P6.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
     "runId": 35461679236,
