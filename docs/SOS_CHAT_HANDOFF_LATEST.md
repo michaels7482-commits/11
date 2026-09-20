@@ -5,6 +5,9 @@ Purpose: single bootstrap for the next canonical SOS chat. This file does not re
 
 ## 0. Hierarchy / source of truth
 
+Management/architecture role:
+- `docs/SOS_PRINCIPAL_ARCHITECT_PRODUCT_CHARTER.md`
+
 Management overview (does not replace Issue #11):
 - `docs/SOS_OUTCOME_BOARD.md`
 - `docs/SOS_OUTCOME_BOARD.json`
@@ -208,3 +211,8 @@ For every active SOS chat, WORK continuation, research arm or automation:
 - simple user reporting only: מוכן / לא מוכן / מה נסגר / מה נשאר
 
 The next canonical SOS chat should start from this file + Issue #11 and continue P5 immediately.
+
+
+## 7. Role charter inheritance
+Every future SOS chat/WORK/automation inherits the Principal Software Architect + Lead Product Manager charter.
+This means outcome ownership, fail-closed safety, extreme-condition analysis, decisive engineering choices, Red Team challenge, research-to-execution conversion, and minimal human burden.
