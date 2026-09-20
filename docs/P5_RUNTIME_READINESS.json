@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "59344e182dec5ad5732c30d40da227abc172a5f7",
+  "controllerSha": "c9a238c3a768c00bc8c1ebd8ea90316f80c591fd",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -31,52 +31,58 @@
     "sendSmsDeniedBeforeAnyRedCheckpoint": true,
     "sendSmsDeniedBeforeRedCheckpoint": true,
     "sendSmsDeniedBeforeSendCheckpoint": true,
-    "currentRunP6HandoffOnly": true
+    "currentRunP6HandoffOnly": true,
+    "canonicalInputReceiptApkBinding": true,
+    "visualReviewHashBound": true,
+    "visualReviewTemplateFailClosed": true,
+    "hostedKvmManualOnly": true,
+    "playStoreImagePolicyAligned": true
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows",
     "workflow": "P5 self-hosted Windows same APK",
-    "runId": 35492193337,
-    "jobId": 106028936341,
+    "runId": 35497354977,
+    "jobId": 106042694816,
     "status": "queued",
     "conclusion": null,
     "runnerAllocated": false,
     "steps": null,
     "logsPresent": false,
     "artifactPresent": false,
-    "evidenceClassification": "QUEUED_JOB_CREATED_NO_RUNNER_NO_RUNTIME_EVIDENCE",
+    "evidenceClassification": "QUEUED_HARDENED_CONTROLLER_NO_RUNNER_NO_RUNTIME_EVIDENCE",
     "productFailure": false,
     "blindRetryAllowed": false,
-    "controllerRunSha": "59344e182dec5ad5732c30d40da227abc172a5f7",
-    "controllerBranchHeadAtObservation": "59344e182dec5ad5732c30d40da227abc172a5f7",
+    "controllerRunSha": "c9a238c3a768c00bc8c1ebd8ea90316f80c591fd",
+    "controllerBranchHeadAtObservation": "c9a238c3a768c00bc8c1ebd8ea90316f80c591fd",
     "controllerCheckoutImmutable": true,
     "executorImage": "system-images;android-35;google_apis_playstore;x86_64",
-    "priorPendingRunIgnoredForPass": 35490205858,
+    "priorPendingRunIgnoredForPass": 35492193337,
     "acceptanceBlockedUntil": {
       "runnerAllocatedAndExecuted": true,
       "exactApkReceiptValidated": true,
       "hardwareAccelerationProven": true,
-      "executedControllerShaProven": true
+      "executedControllerShaProven": true,
+      "hashBoundVisualReviewPass": true
     },
     "ownerActionRequired": true,
-    "lastObservedUtc": "2026-09-20T05:38:35Z",
+    "lastObservedUtc": "2026-09-20T07:37:10Z",
     "ownerAction": {
       "type": "START_ALREADY_CONFIGURED_WINDOWS_SELF_HOSTED_RUNNER",
       "runnerDir": "%USERPROFILE%\\sos-ci-runner",
       "action": "start existing actions.runner service or run.cmd only; do not dispatch another workflow",
-      "reason": "current canonical job 106028936341 is queued and cannot execute until the already-configured trusted Windows runner is online"
+      "reason": "current hardened job 106042694816 is queued and cannot execute until the already-configured trusted Windows runner is online"
     }
   },
-  "invariant": "P5 remains OPEN. Current canonical job is queued. All autonomous alternative executor lanes are rejected or unavailable; one unavoidable local action remains: start the already-configured trusted Windows self-hosted runner. Do not create another run.",
+  "invariant": "P5 remains OPEN. Hardened controller run 35497354977 is queued. A receipt is inadmissible until canonical input binding, real emulator execution, and hash-bound visual review all pass. Do not create another run; P6 remains locked.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
-    "runId": 35468020101,
-    "jobId": 105963803641,
+    "runId": 35492193337,
+    "jobId": 106028936341,
     "status": "completed",
     "conclusion": "cancelled",
     "runnerAllocated": false,
     "steps": null,
-    "evidenceClassification": "NO_RUNTIME_EVIDENCE"
+    "evidenceClassification": "SUPERSEDED_BY_HARDENED_CONTROLLER_NO_RUNTIME_EVIDENCE"
   },
   "previousHostedExecution": {
     "provider": "github-hosted-ubuntu-kvm",
@@ -109,6 +115,8 @@
       "P5_SEND_SMS_PRE_SEND.txt"
     ],
     "rejectsStaleHandoffLaunchers": true,
-    "requiresCurrentRunTimeWindow": true
+    "requiresCurrentRunTimeWindow": true,
+    "requiresHashBoundVisualReview": true,
+    "requiresVisualReviewSidecar": true
   }
 }
