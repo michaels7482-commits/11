@@ -5,6 +5,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 CANONICAL = ROOT / "ci/p5_emulator_from_p4.sh"
+CONTRACT = ROOT / "ci/p5_receipt_contract_check.sh"
+FORBIDDEN_SECOND_AUTHORITY = ROOT / "ci/p5_finalize_after_visual_review.py"
 DELEGATES = {
     ROOT / "ci/p5_gate_from_p4.sh": "P5_GATE_CANONICAL_DELEGATION",
     ROOT / "ci/p5_emulator_acceptance_v2.sh": "P5_V2_RETIRED",
@@ -26,6 +28,9 @@ def fail(msg: str) -> None:
 
 def main() -> None:
     c = CANONICAL.read_text(encoding="utf-8")
+    contract = CONTRACT.read_text(encoding="utf-8")
+    if FORBIDDEN_SECOND_AUTHORITY.exists():
+        fail("separate P5 finalizer would create a second PASS authority")
     required = (
         '"kind": "SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT"',
         '"p5Pass": True',
@@ -37,6 +42,20 @@ def main() -> None:
     for needle in required:
         if needle not in c:
             fail(f"canonical harness missing {needle}")
+
+    for needle in (
+        "P5_VISUAL_REVIEW.json",
+        "noTextClipping",
+        "noTextOverlap",
+        "noHiddenPrimaryActions",
+        "trafficLightButtonsVisible",
+        "rtlHebrewReadable",
+        "darkModeUsable",
+        "fallbackComposerReadable",
+        "visual evidence hash mismatch",
+    ):
+        if needle not in contract:
+            fail(f"canonical receipt contract missing visual fail-closed token: {needle}")
 
     for path, marker in DELEGATES.items():
         t = path.read_text(encoding="utf-8")

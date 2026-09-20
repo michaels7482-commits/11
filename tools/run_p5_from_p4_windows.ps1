@@ -162,7 +162,16 @@ if($actual -ne $ApkSha){ Fail "Canonical APK hash mismatch: $actual" 26 }
 $r=Get-Content -Raw -LiteralPath $Receipt | ConvertFrom-Json
 if($r.result -ne 'PASS' -or $r.promotionEligible -ne $true -or $r.independentRetrievalVerified -ne $true){ Fail 'P4 receipt is not an independent promotable PASS.' 27 }
 if($r.sourceSha -ne $RcSha -or $r.apk.sha256 -ne $ApkSha){ Fail 'P4 receipt identity mismatch.' 28 }
-Write-Host 'P4 exact-byte identity PASS.' -ForegroundColor Green
+
+$InputContract=Join-Path $RepoRoot 'ci\p5_input_contract_check.py'
+$StateFile=Join-Path $RepoRoot 'docs\SOS_RC_STATE.json'
+if(-not (Test-Path $InputContract)){ Fail 'P5 canonical input contract checker missing.' 28 }
+if(-not (Test-Path $StateFile)){ Fail 'Canonical RC state missing.' 28 }
+$InputContractArgs=@($Python3.PrefixArgs) + @($InputContract,$StateFile,$Receipt,$Apk)
+& $Python3.Exe @InputContractArgs
+if($LASTEXITCODE -ne 0){ Fail 'P5 canonical input contract rejected the RC/receipt/APK binding.' 28 }
+
+Write-Host 'P4 exact-byte identity + canonical state binding PASS.' -ForegroundColor Green
 
 Write-Host '[2/6] Resolving local Android emulator toolchain...' -ForegroundColor Cyan
 $Sdk=Resolve-AndroidHome

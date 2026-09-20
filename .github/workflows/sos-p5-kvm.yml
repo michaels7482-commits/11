@@ -1,12 +1,9 @@
 name: SOS P5 KVM exact APK
 
+# Hosted Linux failed before runner allocation. Keep manual-only until a
+# recorded account/provider capability delta exists.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - candidate/sos-integrated-2026-09-12
-    paths:
-      - .github/workflows/sos-p5-kvm.yml
 
 permissions:
   contents: read

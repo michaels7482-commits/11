@@ -6,9 +6,12 @@ RECEIPT="${1:-}"
 [ -s "$RECEIPT" ] || { echo "P5_RECEIPT_CONTRACT_FAIL: receipt missing/empty" >&2; exit 3; }
 
 python3 - "$RECEIPT" <<'PY'
-import json, re, sys
-p=sys.argv[1]
-with open(p, encoding='utf-8') as f:
+import hashlib, json, re, sys
+from pathlib import Path
+
+p=Path(sys.argv[1]).resolve()
+out=p.parent
+with p.open(encoding='utf-8') as f:
     r=json.load(f)
 if r.get('schemaVersion') != 1:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: schemaVersion != 1')
@@ -51,5 +54,56 @@ for key,value in required.items():
         raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: checks.{key} != {value}')
 if checks.get('realSmsSent') is not False:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: P5 must not claim a real SMS send')
-print(f'P5_RECEIPT_CONTRACT_PASS source_sha={source} apk_sha256={h} installed_exact=PASS red_in_app=PASS fallback_identity=PASS')
+
+# Visual acceptance is deliberately external to text-only automation but remains
+# cryptographically bound to the exact P5 evidence directory. The canonical
+# harness still remains the sole P5 receipt authority; this validator only
+# accepts that receipt when a review sidecar proves the captured 200%/dark UI.
+review_path=out/'P5_VISUAL_REVIEW.json'
+if not review_path.is_file() or review_path.stat().st_size == 0:
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: P5_VISUAL_REVIEW.json missing; visual acceptance pending')
+try:
+    review=json.loads(review_path.read_text(encoding='utf-8'))
+except Exception as exc:
+    raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: invalid visual review JSON: {exc}')
+if review.get('schemaVersion') != 1 or review.get('kind') != 'SOS_P5_VISUAL_REVIEW':
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: unexpected visual review schema/kind')
+if review.get('result') != 'PASS':
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visual review result != PASS')
+if review.get('sourceSha') != source or review.get('apkSha256') != h:
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visual review source/APK binding mismatch')
+criteria=review.get('criteria')
+if not isinstance(criteria,dict):
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visual review criteria missing')
+for key in (
+    'noTextClipping','noTextOverlap','noHiddenPrimaryActions',
+    'trafficLightButtonsVisible','rtlHebrewReadable','darkModeUsable',
+    'fallbackComposerReadable',
+):
+    if criteria.get(key) is not True:
+        raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: visual criterion not PASS: {key}')
+review_evidence=review.get('visualEvidence')
+if not isinstance(review_evidence,dict):
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visualEvidence map missing')
+
+def sha256(path: Path) -> str:
+    digest=hashlib.sha256()
+    with path.open('rb') as f:
+        for chunk in iter(lambda: f.read(1024*1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+for name in ('p5-final.png','p5-final.xml','p5-fallback.png','p5-fallback.xml'):
+    evidence=out/name
+    if not evidence.is_file() or evidence.stat().st_size == 0:
+        raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: visual evidence missing/empty: {name}')
+    actual=sha256(evidence)
+    expected=review_evidence.get(name)
+    if not isinstance(expected,str) or re.fullmatch(r'[0-9a-f]{64}', expected) is None:
+        raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: visual review hash missing/invalid: {name}')
+    if actual != expected:
+        raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: visual evidence hash mismatch: {name}')
+
+review_sha=sha256(review_path)
+print(f'P5_RECEIPT_CONTRACT_PASS source_sha={source} apk_sha256={h} installed_exact=PASS visual_review_sha256={review_sha}')
 PY
