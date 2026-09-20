@@ -30,7 +30,8 @@
     "p6OrderedPermissionEvidenceRequired": true,
     "sendSmsDeniedBeforeAnyRedCheckpoint": true,
     "sendSmsDeniedBeforeRedCheckpoint": true,
-    "sendSmsDeniedBeforeSendCheckpoint": true
+    "sendSmsDeniedBeforeSendCheckpoint": true,
+    "currentRunP6HandoffOnly": true
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows",
@@ -87,6 +88,8 @@
       "P5_SEND_SMS_PRECONDITION.txt",
       "P5_SEND_SMS_PRE_RED.txt",
       "P5_SEND_SMS_PRE_SEND.txt"
-    ]
+    ],
+    "rejectsStaleHandoffLaunchers": true,
+    "requiresCurrentRunTimeWindow": true
   }
 }
