@@ -13,10 +13,10 @@
         "status": "OPEN",
         "exactApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
         "lastKnownRun": {
-          "runId": 35511692505,
-          "jobId": 106080590205,
+          "runId": 35514217447,
+          "jobId": 106087299104,
           "status": "queued_no_runner",
-          "headSha": "6523742e3b68863350b310eaa29babc3e2aaa9c8",
+          "headSha": "018cd421a4ac595a3388b7192b4420e65cb11f10",
           "runtimeEvidence": false,
           "steps": null,
           "artifactPresent": false
@@ -28,7 +28,10 @@
           "qemuReceiptBound": true,
           "androidSdk35ReceiptBound": true,
           "explicitAnrAbsenceRequired": true,
-          "hashBoundVisualReviewRequired": true
+          "hashBoundVisualReviewRequired": true,
+          "observedFontScale200Required": true,
+          "observedDarkModeRequired": true,
+          "visualSystemStateHashBound": true
         }
       },
       "p6": {
@@ -42,7 +45,10 @@
       "status": "AWAITING_MICHAEL_APPROVAL",
       "productMutationAllowed": false,
       "requiredStates": 25,
-      "alwaysAvailableWritingPath": true
+      "alwaysAvailableWritingPath": true,
+      "mockupBoard": "docs/SOS_FINAL_VISUAL_MOCKUP_BOARD_V1.json",
+      "mockupBoardStates": 25,
+      "validator": "tools/check_visual_mockup_board.py"
     },
     "futurePushLocation": {
       "status": "ARCHITECTURE_PREPARED_NOT_IMPLEMENTED",

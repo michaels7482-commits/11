@@ -54,7 +54,7 @@ Do not rebuild or substitute the APK for P5/P6.
 
 Current canonical P5 harness on controller:
 - `ci/p5_emulator_from_p4.sh`
-- current blob: `96cf1249c64bee4cac5a0f652b16e098b4afd6ce`
+- current blob: `a65f3cf51a2d0630316437562f5026201c040977`
 
 P5 PASS requires:
 - exact P4 APK hash; no rebuild substitution
@@ -85,7 +85,7 @@ Fresh canonical runtime state from 2026-09-20:
 - P5 remains OPEN and is the only engineering critical path.
 - P6 remains LOCKED until valid P5 PASS on the exact promoted APK.
 - Exact APK SHA-256 remains `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
-- Current canonical self-hosted run `35511692505` / job `106080590205` is QUEUED at controller `6523742e3b68863350b310eaa29babc3e2aaa9c8`; runner not allocated, steps=null, and no artifact/runtime evidence.
+- Current canonical self-hosted run `35514217447` / job `106087299104` is QUEUED at controller `018cd421a4ac595a3388b7192b4420e65cb11f10`; runner not allocated, steps=null, and no artifact/runtime evidence.
 - This queued run is the single authoritative runtime lane. Do not dispatch a duplicate while it remains queued.
 - Two real local Windows attempts reached the controller and failed pre-emulator with exit 32 in sdkmanager repair. These are infrastructure/toolchain failures, not product failures.
 - Local evidence branches exist for both attempts.
@@ -97,7 +97,8 @@ Fresh canonical runtime state from 2026-09-20:
 - Official Android metadata confirms `system-images;android-35;google_apis_playstore;x86_64` exists.
 - Receipt contract now rejects any alternate self-consistent source/APK identity and requires the exact frozen RC/APK.
 - Receipt now binds actual `roKernelQemu=1` and `androidSdk=35`, and requires explicit `checks.anr=ABSENT`.
-- Canonical readiness: `docs/P5_RUNTIME_READINESS.json` commit `1f63c4921acd3337245438a72808002386168ed1`.
+- Visual evidence now binds observed `font_scale=2.0` and `Night mode: yes` through `P5_VISUAL_STATE.txt`; claimed-only large-font/dark state is rejected.
+- Canonical readiness: `docs/P5_RUNTIME_READINESS.json` commit `b9f9643f0a1807e3e5cb15aba1e5a6bbbfba79bd`.
 - One further local execution is admissible only because the execution/evidence capability materially changed.
 - The single reduced human-only action remains launching the canonical one-click on Windows once; do not repeatedly ask for it.
 - Product source/RC/APK remain frozen; no current visual/future architecture work may mutate them.
