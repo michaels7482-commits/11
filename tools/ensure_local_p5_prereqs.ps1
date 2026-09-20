@@ -1,3 +1,7 @@
+param(
+  [string]$EvidenceDir = ''
+)
+
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 
@@ -57,21 +61,47 @@ function Resolve-Sdk {
   return $null
 }
 
-Write-Host 'SOS local P5 prerequisite self-heal' -ForegroundColor Cyan
-Write-Host '===================================' -ForegroundColor Cyan
-
-Ensure-GitBash
-Ensure-Python3
-
-$sdk=Resolve-Sdk
-if(-not $sdk){
-  throw 'Android SDK was not found. P5 runner can repair emulator components only inside an existing Android SDK; it will not install Android Studio or accept SDK licenses automatically.'
+function Write-PrereqEvidence([string]$Result,[string]$Message) {
+  if([string]::IsNullOrWhiteSpace($EvidenceDir)){ return }
+  try {
+    New-Item -ItemType Directory -Force -Path $EvidenceDir | Out-Null
+    @(
+      "result=$Result",
+      "message=$Message",
+      "utc=$([DateTime]::UtcNow.ToString('o'))",
+      "android_home=$env:ANDROID_HOME",
+      "android_sdk_root=$env:ANDROID_SDK_ROOT",
+      "java_home=$env:JAVA_HOME"
+    ) | Set-Content -LiteralPath (Join-Path $EvidenceDir 'LOCAL_PREREQ_RESULT.txt') -Encoding UTF8
+  } catch {
+    Write-Host "P5_PREREQ_EVIDENCE_WARN: $($_.Exception.Message)" -ForegroundColor Yellow
+  }
 }
-$env:ANDROID_HOME=$sdk
-$env:ANDROID_SDK_ROOT=$sdk
 
-# Deliberately do NOT require Java, Gradle, platform 36 or Build Tools 36.
-# P5 consumes the already-promoted APK and performs no product build.
-Write-Host "P5_PREREQ_OK: Android SDK root exists at $sdk" -ForegroundColor Green
-Write-Host 'P5_PREREQS_PASS=1' -ForegroundColor Green
-exit 0
+try {
+  Write-Host 'SOS local P5 prerequisite self-heal' -ForegroundColor Cyan
+  Write-Host '===================================' -ForegroundColor Cyan
+
+  Ensure-GitBash
+  Ensure-Python3
+
+  $sdk=Resolve-Sdk
+  if(-not $sdk){
+    throw 'Android SDK was not found. P5 runner can repair emulator components only inside an existing Android SDK; it will not install Android Studio or accept SDK licenses automatically.'
+  }
+  $env:ANDROID_HOME=$sdk
+  $env:ANDROID_SDK_ROOT=$sdk
+
+  # Deliberately do NOT require Java, Gradle, platform 36 or Build Tools 36.
+  # P5 consumes the already-promoted APK and performs no product build.
+  Write-Host "P5_PREREQ_OK: Android SDK root exists at $sdk" -ForegroundColor Green
+  Write-Host 'P5_PREREQS_PASS=1' -ForegroundColor Green
+  Write-PrereqEvidence 'PASS' "Android SDK root exists at $sdk"
+  exit 0
+}
+catch {
+  $message=$_.Exception.Message
+  Write-PrereqEvidence 'FAIL' $message
+  Write-Host "P5_PREREQ_FAIL: $message" -ForegroundColor Red
+  exit 1
+}
