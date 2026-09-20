@@ -67,7 +67,7 @@
       "artifactPresent": false,
       "evidenceClassification": "QUEUED_NO_RUNTIME_EVIDENCE"
     },
-    "currentControllerHead": "0747f1a66a76ee7c02010e32986dc41731730068",
+    "currentControllerHead": "71bc339943a9fb6d1aa1d7fceaab6fd26573a8bc",
     "productFailure": false,
     "blindRetryAllowed": false,
     "acceptanceBlockedUntil": {
@@ -83,7 +83,8 @@
       "type": "RUN_CANONICAL_ONE_CLICK_ON_WINDOWS_ONCE",
       "action": "launch the canonical SOS_FINISH_P5_P6_ONE_CLICK.cmd from the synchronized controller; it revives an existing trusted runner if present and otherwise continues direct local exact-APK P5",
       "reason": "no verified accelerated runtime evidence exists after the last known run was cancelled before runner allocation; the local one-click contains the material capability delta required for the next admissible attempt"
-    }
+    },
+    "branchHeadAtReconciliation": "dad95538bce898d188308101e92932f861110ab0"
   },
   "invariant": "P5 remains OPEN. Current self-hosted run 35527389598 / job 106121824264 is queued at runtime controller 71bc339943a9fb6d1aa1d7fceaab6fd26573a8bc with no steps or artifacts, so no runtime evidence or PASS exists. Prior run 35514217447 was cancelled before runner allocation and is non-evidence. The repaired harness is guarded by the fail-closed structure oracle. No rebuild/substitution; P6 remains locked.",
   "previousSelfHostedExecution": {
