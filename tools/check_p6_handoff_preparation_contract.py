@@ -2,19 +2,32 @@
 from pathlib import Path
 import sys
 
-ROOT=Path(__file__).resolve().parents[1]
-PREP=ROOT/"tools/prepare_p6_physical_handoff.ps1"
+ROOT = Path(__file__).resolve().parents[1]
+PREP = ROOT / "tools" / "prepare_p6_physical_handoff.ps1"
+P5_CONTRACT = ROOT / "ci" / "p5_receipt_contract_check.sh"
 
-def fail(msg):
+
+def fail(msg: str) -> None:
     print(f"P6_HANDOFF_PREP_GATE_FAIL: {msg}", file=sys.stderr)
     raise SystemExit(1)
 
-def main():
+
+def require_once(text: str, needle: str, label: str) -> None:
+    count = text.count(needle)
+    if count != 1:
+        fail(f"{label}: {needle!r} count={count}, expected=1")
+
+
+def main() -> None:
     if not PREP.is_file():
         fail("prepare_p6_physical_handoff.ps1 missing")
-    t=PREP.read_text(encoding="utf-8")
+    if not P5_CONTRACT.is_file():
+        fail("p5_receipt_contract_check.sh missing")
 
-    required=(
+    prep = PREP.read_text(encoding="utf-8")
+    contract = P5_CONTRACT.read_text(encoding="utf-8")
+
+    required_prep = (
         "schemaVersion -ne 1",
         "SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT",
         "p6Eligible -ne $true",
@@ -48,59 +61,48 @@ def main():
         "simCarrierRequired=$true",
         "carrierSmsAcceptanceVerified=$false",
     )
-    for needle in required:
-        if needle not in t:
+    for needle in required_prep:
+        if needle not in prep:
             fail(f"missing canonical handoff requirement: {needle}")
 
-    structural_exact=(
-        ("param(", 1),
-        ("P6_HANDOFF_READY:", 1),
-        ("No current-contract P5 PASS bound to the exact canonical APK was found.", 1),
-        ("$proof -notmatch '(?m)^permission=android\\.permission\\.SEND_SMS\\r?
-    for needle in forbidden:
-        if needle in t:
-            fail(f"legacy handoff evidence resurfaced: {needle}")
-
-    print("P6_HANDOFF_PREP_GATE_PASS")
-
-if __name__=="__main__":
-    main()
- -or", 1),
-        ("$proof -notmatch '(?m)^state=denied\\r?
-    for needle in forbidden:
-        if needle in t:
-            fail(f"legacy handoff evidence resurfaced: {needle}")
-
-    print("P6_HANDOFF_PREP_GATE_PASS")
-
-if __name__=="__main__":
-    main()
-", 1),
+    # P6 deliberately delegates current receipt semantics to the canonical P5
+    # validator. Lock the three runtime-identity additions here so P6 cannot
+    # silently accept an older/weaker validator.
+    required_contract = (
+        "r.get('roKernelQemu') != '1'",
+        "r.get('androidSdk') != 35",
+        "'anr':'ABSENT'",
     )
-    for needle, expected in structural_exact:
-        actual=t.count(needle)
-        if actual != expected:
-            fail(f"structural corruption/duplication: {needle!r} count={actual}, expected={expected}")
+    for needle in required_contract:
+        if needle not in contract:
+            fail(f"P6 handoff validator missing current P5 requirement: {needle}")
 
-    structural_forbidden=(
-        "exit 0\n -or",
-        "$proof -notmatch '(?m)^permission=android\\.permission\\.SEND_SMS\\r?\n",
-        "$proof -notmatch '(?m)^state=denied\\r?\n",
+    structural_exact = (
+        ("param(", "PowerShell param block"),
+        ("P6_HANDOFF_READY:", "ready marker"),
+        (
+            "No current-contract P5 PASS bound to the exact canonical APK was found.",
+            "fail-closed no-P5 block",
+        ),
+        ("permission=android\\.permission\\.SEND_SMS", "permission proof regex"),
+        ("state=denied", "denied-state proof regex"),
+        ("bash ci/p5_receipt_contract_check.sh", "canonical validator invocation"),
     )
-    for needle in structural_forbidden:
-        if needle in t:
-            fail(f"malformed/duplicated PowerShell structure detected: {needle!r}")
+    for needle, label in structural_exact:
+        require_once(prep, needle, label)
 
-    forbidden=(
+    forbidden = (
         "P5_ACCEPTANCE.txt",
         "text_130",
         "physical-baseline",
+        "exit 0\n -or",
     )
     for needle in forbidden:
-        if needle in t:
-            fail(f"legacy handoff evidence resurfaced: {needle}")
+        if needle in prep:
+            fail(f"legacy or malformed handoff evidence resurfaced: {needle!r}")
 
     print("P6_HANDOFF_PREP_GATE_PASS")
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     main()
