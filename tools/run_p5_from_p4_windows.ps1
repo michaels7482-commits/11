@@ -72,6 +72,28 @@ function Resolve-AvdManager([string]$Sdk) {
   }
   return $null
 }
+function Resolve-SdkJava {
+  $java=Get-Command java -ErrorAction SilentlyContinue
+  if($java){
+    return [pscustomobject]@{ Java=$java.Source; Source='PATH' }
+  }
+
+  $candidates=@(
+    (Join-Path $env:ProgramFiles 'Android\Android Studio\jbr\bin\java.exe'),
+    (Join-Path $env:ProgramFiles 'Android\Android Studio\jre\bin\java.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Programs\Android Studio\jbr\bin\java.exe')
+  ) | Where-Object { $_ -and (Test-Path $_) }
+
+  if($candidates.Count -gt 0){
+    $javaExe=$candidates[0]
+    $javaBin=Split-Path $javaExe -Parent
+    $javaHome=Split-Path $javaBin -Parent
+    $env:JAVA_HOME=$javaHome
+    $env:Path="$javaBin;$env:Path"
+    return [pscustomobject]@{ Java=$javaExe; Source='ANDROID_STUDIO_JBR' }
+  }
+  return $null
+}
 function Repair-P5EmulatorToolchain([string]$Sdk) {
   $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
   $Emulator=Join-Path $Sdk 'emulator\emulator.exe'
@@ -86,6 +108,24 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
     Fail 'P5 emulator components are missing and no existing Android SDK license/tooling state is available. No Android SDK license was accepted automatically.' 31
   }
 
+  $SdkJava=Resolve-SdkJava
+  if(-not $SdkJava){
+    $RepairLog=Join-Path $P5 'SDKMANAGER_REPAIR.log'
+    [IO.File]::WriteAllLines(
+      $RepairLog,
+      @(
+        "sdkmanager=$SdkManager",
+        "sdk_root=$Sdk",
+        "java=NOT_FOUND",
+        "JAVA_HOME=$env:JAVA_HOME",
+        "classification=SDKMANAGER_JAVA_MISSING"
+      ),
+      [Text.UTF8Encoding]::new($false)
+    )
+    Fail "sdkmanager requires Java, but neither PATH Java nor Android Studio bundled JBR was found. Diagnostic evidence: $RepairLog" 32
+  }
+
+  Write-Host "P5 SDK Java: $($SdkJava.Java) [$($SdkJava.Source)]" -ForegroundColor Cyan
   Write-Host 'Diagnosing P5 emulator component availability before repair...' -ForegroundColor Cyan
   $RepairLog=Join-Path $P5 'SDKMANAGER_REPAIR.log'
   $PackageId='system-images;android-35;google_apis_playstore;x86_64'
@@ -100,9 +140,10 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
   if($JavaCmd){
     $JavaInfo=@(& $JavaCmd.Source -version 2>&1)
     $Diag += "java=$($JavaCmd.Source)"
+    $Diag += "java_source=$($SdkJava.Source)"
     $Diag += @($JavaInfo | ForEach-Object { "java_info=$($_.ToString())" })
   } else {
-    $Diag += 'java=NOT_ON_PATH'
+    $Diag += 'java=NOT_ON_PATH_AFTER_RESOLUTION'
     if($env:JAVA_HOME){ $Diag += "JAVA_HOME=$env:JAVA_HOME" }
   }
 
