@@ -1,0 +1,91 @@
+# SOS רמזור — CONTINUOUS EXECUTION PROTOCOL
+
+Purpose: durable NO-STANDBY execution protocol for all SOS WORK/automation/chat arms.
+This file defines process only. Engineering truth remains GitHub + Issue #11.
+
+## 1. Root outcome
+Exact promoted APK -> genuine P5 PASS -> hash-bound visual acceptance -> same exact APK P6 physical/SIM PASS -> release readiness.
+P4 stays CLOSED/PASS unless evidence invalidates it.
+
+## 2. Single state machine
+Every execution run MUST enter exactly one of these states and leave with a durable checkpoint:
+
+1. SYNC
+   - Read Issue #11, current controller HEAD, current handoff, active evidence branches/runs.
+   - Deduplicate before acting.
+
+2. EXECUTE_CRITICAL
+   - Run the smallest admissible action on the current release gate.
+   - P5 is current critical path until valid PASS.
+   - After P5 PASS, immediately transition to P6 preparation/execution on the same APK.
+
+3. REMOVE_BLOCKER
+   - If critical execution is blocked, classify root cause: PRODUCT / HARNESS / TOOLCHAIN / PROVIDER / AUTH / HUMAN-PHYSICAL.
+   - Perform one bounded blocker-removal action.
+   - Never repeat the same root-cause lane a third time without a material capability/research delta.
+
+4. VERIFY
+   - Independent QC / Red Team against the exact current evidence.
+   - Reject provider status, queued state, logs without executed steps, stale evidence, rebuilt APK, missing visual proof, or unverifiable PASS.
+
+5. PERSIST
+   - Persist decision-changing result to Issue #11.
+   - Persist runtime evidence before leaving volatile environments.
+   - Record exact SHA/run/branch/receipt identifiers.
+   - Never rely on chat memory as the only copy.
+
+6. ADVANCE
+   - If the gate is truly closed, immediately move to the next gate.
+   - Do not wait for a new user instruction to begin the next admissible work.
+
+## 3. NO-STANDBY fallback ladder
+If the current action cannot proceed, automatically move to the first admissible non-duplicate arm:
+A. same-gate execution on an already-authorized executor;
+B. blocker diagnostics / toolchain repair;
+C. evidence transport / receipt / hash / visual-review hardening;
+D. independent Red Team / regression that can prevent false PASS;
+E. next-gate preparation that does not depend on the blocked runtime and cannot bypass the gate;
+F. cleanup/reconciliation only when it reduces future execution risk.
+
+Do NOT spend a run on generic status reporting, provider shopping, repeated research, or documentation that does not change execution.
+
+## 4. Human-only barrier rule
+If a step truly requires Michael physically (for example powering a runner, Google login, attaching a physical Android/SIM):
+- reduce it to ONE action;
+- prepare everything else first;
+- record the exact human-only action in Issue #11;
+- continue all non-dependent arms instead of entering standby;
+- do not repeatedly ask for the same action.
+
+## 5. Atomic execution
+fresh sync -> one bounded action -> observe -> verify -> persist -> continue.
+If an action times out, inspect surviving output/process/evidence before classifying failure.
+
+## 6. Evidence authority
+No PASS without actual evidence.
+P5 must stay bound to APK SHA-256:
+c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734
+
+No rebuild/substitution is admissible for P5/P6.
+P6 remains locked until valid P5 PASS.
+
+## 7. Run completion contract
+A run is considered useful only if at least one of these is true:
+- gate advanced;
+- blocker root cause narrowed or removed;
+- executable capability materially improved;
+- false-PASS path closed by regression/QC;
+- durable evidence/checkpoint created;
+- one unavoidable human-only action was reduced/prepared.
+
+Otherwise the run must continue to the next admissible fallback arm before ending.
+
+## 8. Reporting
+Do not notify Michael for routine internal movement.
+Notify only for:
+- P5 PASS;
+- P6 PASS;
+- material evidence-backed blocker that changes the plan;
+- one unavoidable human-only action.
+
+Use simple Hebrew and include: what closed / what remains / exact next move.
