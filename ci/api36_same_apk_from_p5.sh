@@ -29,6 +29,17 @@ P5_RECEIPT_SHA="$(sha256_file "$P5_RECEIPT")"
 mkdir -p "$OUT"
 rm -rf "$OUT"/*
 OUT="$(cd "$OUT" && pwd)"
+
+P5_COPY="$OUT/p5-prerequisite"
+mkdir -p "$P5_COPY"
+for name in P5_RECEIPT.json P5_VISUAL_REVIEW.json p5-final.png p5-final.xml p5-fallback.png p5-fallback.xml P5_VISUAL_STATE.txt; do
+  [ -s "$P5_DIR/$name" ] || fail "P5 prerequisite sidecar missing: $name"
+  cp "$P5_DIR/$name" "$P5_COPY/$name"
+done
+bash "$ROOT/ci/p5_receipt_contract_check.sh" "$P5_COPY/P5_RECEIPT.json" || fail "copied P5 prerequisite bundle rejected"
+P5_RECEIPT="$P5_COPY/P5_RECEIPT.json"
+P5_RECEIPT_SHA="$(sha256_file "$P5_RECEIPT")"
+
 adb start-server >/dev/null
 DEVICE_COUNT="$(adb devices | awk 'NR>1 && $2=="device" {n++} END {print n+0}')"
 [ "$DEVICE_COUNT" -eq 1 ] || fail "expected exactly one online adb target; found $DEVICE_COUNT"
