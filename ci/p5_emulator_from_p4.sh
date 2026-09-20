@@ -256,7 +256,7 @@ adb shell uiautomator dump /sdcard/p5-final.xml >/dev/null 2>&1 || true
 adb pull /sdcard/p5-final.xml "$OUT/p5-final.xml" >/dev/null 2>&1 || true
 adb exec-out screencap -p > "$OUT/p5-final.png" || true
 adb shell dumpsys package "$PACKAGE" > "$OUT/package.txt"
-adb logcat -d > "$OUT/logcat.txt" || true
+adb logcat -b all -d > "$OUT/logcat.txt" || true
 adb shell settings put system font_scale 1.0 || true
 adb shell cmd uimode night no >/dev/null 2>&1 || true
 
@@ -271,6 +271,9 @@ done
 grep -q 'android.permission.SEND_SMS' "$OUT/package.txt" || fail "SEND_SMS declaration missing"
 if grep -E 'FATAL EXCEPTION|AndroidRuntime.*app\.lomehakim' "$OUT/logcat.txt" >/dev/null; then
   fail "fatal app crash detected"
+fi
+if grep -Ei 'ANR in app\.lomehakim\.sos|am_anr.*app\.lomehakim\.sos|Input dispatching timed out.*app\.lomehakim\.sos' "$OUT/logcat.txt" >/dev/null; then
+  fail "app ANR detected"
 fi
 
 python3 - "$OUT/P5_RECEIPT.json" "$EXPECTED_SHA" "$ACTUAL_APK_SHA" "$INSTALLED_APK_SHA" "$ANDROID_SERIAL" "$QEMU" "$ANDROID_SDK" <<'PY'
@@ -302,6 +305,7 @@ receipt = {
         "accessibilityLargeDark": "PASS",
         "unexpectedSensitivePermissions": "ABSENT",
         "fatalCrash": "ABSENT",
+        "anr": "ABSENT",
         "realSmsSent": False
     }
 }

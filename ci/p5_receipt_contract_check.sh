@@ -59,6 +59,7 @@ required={
     'accessibilityLargeDark':'PASS',
     'unexpectedSensitivePermissions':'ABSENT',
     'fatalCrash':'ABSENT',
+    'anr':'ABSENT',
 }
 for key,value in required.items():
     if checks.get(key) != value:

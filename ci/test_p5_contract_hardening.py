@@ -80,7 +80,7 @@ class P5ContractHardening(unittest.TestCase):
                 "permissionDeniedSafeFallback":"PASS","permissionDeniedFallbackActivity":"PASS",
                 "permissionDeniedFallbackExactTargetMessage":"PASS",
                 "accessibilityLargeDark":"PASS","unexpectedSensitivePermissions":"ABSENT",
-                "fatalCrash":"ABSENT","realSmsSent":False,
+                "fatalCrash":"ABSENT","anr":"ABSENT","realSmsSent":False,
             },
         }
         (root/"P5_RECEIPT.json").write_text(json.dumps(receipt),encoding="utf-8")
@@ -228,6 +228,16 @@ class P5ContractHardening(unittest.TestCase):
             p=self.run_contract(root)
             self.assertNotEqual(p.returncode,0)
             self.assertIn("androidSdk != 35",p.stderr)
+
+    def test_receipt_contract_rejects_missing_anr_proof(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); self.make_p5(root)
+            receipt=json.loads((root/"P5_RECEIPT.json").read_text())
+            del receipt["checks"]["anr"]
+            (root/"P5_RECEIPT.json").write_text(json.dumps(receipt))
+            p=self.run_contract(root)
+            self.assertNotEqual(p.returncode,0)
+            self.assertIn("checks.anr != ABSENT",p.stderr)
 
     def test_receipt_contract_rejects_missing_visual_review(self):
         with tempfile.TemporaryDirectory() as d:
