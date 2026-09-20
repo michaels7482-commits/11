@@ -233,6 +233,10 @@ def main() -> None:
     # non-viable lane. The local controller must require acceleration and stop
     # immediately instead of spending another long run on -accel off.
     require(windows, "Hardware virtualization is unavailable.", "Windows acceleration fail-closed")
+    require(windows, "WINDOWS_VIRTUALIZATION_STATE.txt", "Windows virtualization diagnostic evidence")
+    require(windows, "Get-CimInstance Win32_Processor", "Windows CPU virtualization probe")
+    require(windows, "Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform", "Windows WHPX state probe")
+    require(windows, "EMULATOR_ACCEL_CHECK.txt", "Windows emulator acceleration evidence")
     require(windows, "Software-emulated Android is a rejected P5 lane", "Windows known-failed lane classification")
     forbid(windows, "@('-accel','off')", "Windows blind no-KVM retry")
 
