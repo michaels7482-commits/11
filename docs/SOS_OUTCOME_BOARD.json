@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_OUTCOME_BOARD",
+  "updatedDate": "2026-09-20",
+  "authority": "management_view_only_issue_11_is_execution_ledger",
+  "rootOutcome": "verified current release + approved visual RC + privacy-reviewed future capabilities",
+  "lanes": {
+    "currentRelease": {
+      "p4": {
+        "status": "PASS_CLOSED"
+      },
+      "p5": {
+        "status": "OPEN",
+        "exactApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+        "lastKnownRun": {
+          "runId": 35501599137,
+          "jobId": 106054214049,
+          "status": "cancelled_pre_runner",
+          "runtimeEvidence": false
+        },
+        "nextAction": "RUN_CANONICAL_WINDOWS_ONE_CLICK_ONCE",
+        "actionAlreadyReduced": true
+      },
+      "p6": {
+        "status": "LOCKED_UNTIL_P5_PASS",
+        "handoffRepairDone": true
+      }
+    },
+    "visualRc": {
+      "status": "AWAITING_MICHAEL_APPROVAL",
+      "productMutationAllowed": false,
+      "requiredStates": 25,
+      "alwaysAvailableWritingPath": true
+    },
+    "futurePushLocation": {
+      "status": "ARCHITECTURE_PREPARED_NOT_IMPLEMENTED",
+      "backgroundLocationForbidden": true,
+      "pushSupplementaryOnly": true,
+      "blockedUntil": [
+        "visual_approval",
+        "data_flow_approval",
+        "privacy_threat_model"
+      ]
+    },
+    "governance": {
+      "continuousMainControl": true,
+      "issue11ExecutionLedger": true,
+      "noStandby": true
+    },
+    "repositoryCleanup": {
+      "status": "OPEN_NON_BLOCKING",
+      "draftPrs": [
+        16,
+        17,
+        19,
+        25,
+        28
+      ],
+      "action": "AUDIT_BEFORE_CLOSE_OR_MERGE"
+    },
+    "excluded": {
+      "emailMonitoring": "PAUSED",
+      "studioShmidt": "SEPARATE_PROJECT"
+    }
+  },
+  "nextValueOrder": [
+    "genuine_P5_runtime_evidence",
+    "P6_same_APK_if_P5_pass",
+    "visual_approval_and_repo_cleanup_while_runtime_blocked",
+    "new_visual_RC_full_gates_after_approval",
+    "push_location_only_after_visual_dataflow_privacy_approval"
+  ]
+}
