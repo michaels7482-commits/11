@@ -45,6 +45,11 @@ if r.get('roKernelQemu') != '1':
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: roKernelQemu != 1')
 if r.get('androidSdk') != 35:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: androidSdk != 35')
+if r.get('fontScaleObserved') != 2.0:
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: fontScaleObserved != 2.0')
+night_mode=r.get('nightModeObserved')
+if not isinstance(night_mode,str) or re.fullmatch(r'Night mode:\s*yes', night_mode, flags=re.IGNORECASE) is None:
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: nightModeObserved != yes')
 if r.get('p6Eligible') is not True:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: p6Eligible != true')
 checks=r.get('checks') or {}
@@ -105,7 +110,7 @@ def sha256(path: Path) -> str:
             digest.update(chunk)
     return digest.hexdigest()
 
-for name in ('p5-final.png','p5-final.xml','p5-fallback.png','p5-fallback.xml'):
+for name in ('p5-final.png','p5-final.xml','p5-fallback.png','p5-fallback.xml','P5_VISUAL_STATE.txt'):
     evidence=out/name
     if not evidence.is_file() or evidence.stat().st_size == 0:
         raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: visual evidence missing/empty: {name}')
