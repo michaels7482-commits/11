@@ -17,12 +17,12 @@ Exact APK:
 ### P5
 Status: OPEN
 Current self-hosted run:
-- run 35530436835
-- job 106129954618
+- run 35535268494
+- job 106143052795
 - queued
 - steps=null
 - no artifacts/runtime evidence yet
-- runtime controller `0a5b4d64da5b6177ccc1c5a6faac7c3b5f755c4f` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
+- runtime controller `5449af2553c6a34b6b83eb2bc8c51f4a6772a547` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
 
 Closed blocker-removal work:
 - research correction locked: `sdkmanager` itself is not deprecated; the deprecated component is the old SDK Tools package;
@@ -34,11 +34,13 @@ Closed blocker-removal work:
 - portable Microsoft OpenJDK 17 checksum-verified fallback when PATH/JBR is unavailable;
 - newest installed command-line-tools selection;
 - current checksum-pinned official Android Command-Line Tools 15859902 fallback;
+- official Android CLI SDK-package repair failover before Java/sdkmanager fallback, while classic emulator acceptance remains authoritative on Windows;
 - existing-runner self-heal;
 - exact frozen RC/APK identity enforced in receipt contract;
 - grant-all install semantics forbidden;
 - hash-bound visual review fail-closed;
-- observed visual-system state (font_scale=2.0 + Night mode: yes) is receipt-bound and hash-bound.
+- observed visual-system state (font_scale=2.0 + Night mode: yes) is receipt-bound and hash-bound;
+- full controller preflight now parses PowerShell, runs structure + execution-lane policy, and runs `bash -n` before emulator work.
 
 Latest local evidence:
 - `evidence/sos-p5-local-20260920-181551` = exit 32, diagnostic-only, pointer-only transport; no P5 PASS.
