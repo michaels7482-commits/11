@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_FUTURE_PUSH_LOCATION_READINESS",
+  "status": "ARCHITECTURE_PREPARED_NOT_APPROVED_NOT_IMPLEMENTED",
+  "currentProductMutationAllowed": false,
+  "frozenApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "push": {
+    "supplementalOnly": true,
+    "postNotificationsRuntimePermissionExpectedOnApi33Plus": true,
+    "coreSosMustWorkWhenDenied": true,
+    "sensitiveLockScreenContentDefault": false
+  },
+  "location": {
+    "explicitUserActionOnly": true,
+    "foregroundOnly": true,
+    "coarseFirst": true,
+    "preciseOptional": true,
+    "backgroundLocationForbidden": true,
+    "coreSosMustWorkWhenDenied": true
+  },
+  "implementationBlockedUntil": {
+    "finalVisualRcApproved": true,
+    "exactDataFlowApproved": true,
+    "privacyThreatModelApproved": true
+  },
+  "releaseRule": "any implementation creates a new APK and restarts P4->P5->P6"
+}
