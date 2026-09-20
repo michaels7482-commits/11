@@ -1,0 +1,145 @@
+# SOS רמזור — CANONICAL CHAT HANDOFF
+
+Updated: 2026-09-20
+Purpose: single bootstrap for the next canonical SOS chat. This file does not replace engineering truth in GitHub/Issue #11; it points every chat/WORK/agent to the same truth and prevents duplicate control rooms.
+
+## 0. Hierarchy / source of truth
+
+1. Engineering Source of Truth: private GitHub repo `michaels7482-commits/11`.
+2. Canonical execution ledger / human-readable delta log: GitHub Issue #11.
+3. Current canonical controller branch: `candidate/sos-integrated-2026-09-12`.
+4. Current chat is being retired. The next SOS chat becomes the sole human control room once opened.
+5. All prior SOS chats, branches, research arms, automations and WORK continuations are subordinate inputs only. They must not create a competing ROOT/MASTER/CORE.
+6. WORK/continuation files are execution aids only; they never override GitHub truth.
+
+## 1. Current gate state
+
+- P4 = CLOSED / VERIFIED PASS.
+- P5 = OPEN and is the only engineering critical path.
+- P6 = LOCKED until valid P5 PASS receipt exists for the exact same APK.
+
+Current immutable RC:
+- ref: `build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223`
+- SHA: `af6f71cc14e8721022f0e1aa442d11b9b4d52223`
+- tree: `f9876a3bdf54a40a4db5e030995915c23f3bd1ea`
+
+Exact promoted artifacts:
+- APK SHA-256: `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`
+- AAB SHA-256: `c16610450c9b88d041978e00064a65ebda7a021f2eb3aa30377e6657923176a7`
+- artifact branch: `artifacts/sos-local-p4-af6f71cc14e8721022f0e1aa442d11b9b4d52223`
+- independent evidence branch: `evidence/sos-p4-independent-af6f71cc14e8721022f0e1aa442d11b9b4d52223`
+
+P4 evidence already verified:
+- canonical build PASS
+- 77/77 gate PASS
+- APK+AAB built
+- same-run reproducibility PASS
+- Build Tools 36.0.0
+- APK signature PASS
+- permissions PASS
+- no unexpected native libs
+- 16KB alignment PASS
+- schema-v3 artifact verification PASS
+- AAB UNSIGNED_VERIFIED
+- fresh no-rebuild independent retrieval PASS
+
+Do not rebuild or substitute the APK for P5/P6.
+
+## 2. Canonical P5 contract
+
+Current canonical P5 harness on controller:
+- `ci/p5_emulator_from_p4.sh`
+- current blob: `0c4c9d594c92d6f24e6fb66f724d9c1e14a329b6`
+
+P5 PASS requires:
+- exact P4 APK hash; no rebuild substitution
+- Android 15 / API 35 emulator
+- install exact APK, pull installed APK back, prove identical hash
+- exported LauncherActivity only; internal activities remain non-exported
+- user-visible setup flow through real UI
+- create/persist one private test target
+- verify RED selects that exact private target
+- prove SEND_SMS denied before RED and before send-capable interaction
+- denied direct-SMS path must degrade to user-mediated SMS composer
+- exact canonical target + exact prepared message
+- no real SMS/direct-dispatch marker
+- accessibility large-font + dark-mode acceptance
+- unexpected sensitive permissions absent
+- fatal crash absent
+- valid schema-v1 P5 receipt
+- realSmsSent=false
+
+Product security rule:
+- Do not weaken Activity export/security rules to make P5 easier.
+- A test that tries to launch internal MainActivity directly is a harness defect, not a product requirement.
+
+## 3. Current runtime/executor truth
+
+Current authoritative controller/Issue truth from 2026-09-20:
+- Canonical Windows P5 run: `35492193337`, job `106028936341`, controller SHA `59344e182dec5ad5732c30d40da227abc172a5f7`.
+- Latest recorded state: queued / runner not allocated / steps=null / no runtime evidence.
+- Older Windows run `35490205858` is stale for PASS purposes.
+- Hosted KVM run `35491815056` failed before any step; DO_NOT_REPEAT without provider capability delta.
+- Volatile sandbox lanes repeatedly reset; DO_NOT_REPEAT for canonical evidence unless persistence capability materially changes.
+- Railway is technically useful for persistent Android-15 execution, but free resource capacity is blocked by two obsolete T1 services staged for deletion; applying deletions requires Railway 2FA.
+- Firebase Test Lab is technically suitable, but no authenticated Google/Firebase executor is currently connected.
+- Floot VM is ARM64/no KVM/no Android toolchain; rejected for P5.
+- No provider status or “SUCCESS” can count as P5 without actual receipt/evidence.
+
+## 4. P5 tooling hardening already completed
+
+Do not redo these unless fresh evidence proves regression:
+- exact promoted/P4/installed APK hash identity
+- dynamic SMS SENDTO handler detection
+- ordered SEND_SMS-denial checkpoints:
+  - P5_SEND_SMS_PRECONDITION.txt
+  - P5_SEND_SMS_PRE_RED.txt
+  - P5_SEND_SMS_PRE_SEND.txt
+- P6 handoff requires those denial proofs
+- stale P6 handoff bypass closed
+- P5 harness enters only via Launcher/UI
+- real SMS prohibited in P5
+- current receipt contract hardened
+- duplicate-run/admissibility checks hardened
+
+## 5. Management policy
+
+NO-STANDBY is mandatory.
+
+Atomic execution:
+1. fresh sync
+2. one small action
+3. observe result
+4. checkpoint/persist evidence
+5. continue
+
+WIP:
+- one engineering critical path
+- at most one bounded blocker-removal support item
+
+Research:
+- targeted deep research at start of workday and before major gate transitions
+- research after two same-root-cause failures
+- research before product-code changes caused by test failures
+- official Android/GitHub/provider docs first
+- research must change execution; no research theater
+
+Anti-loop:
+- after two failures with same root cause, freeze that lane until capability delta
+- no blind reruns
+- no paid/card/PAYG/public-repo route
+- no duplicate control-room truth
+- no P6 before valid P5 receipt
+- no reopening P4 without evidence that P4 evidence itself is invalid
+
+## 6. Chat / WORK synchronization rule
+
+For every active SOS chat, WORK continuation, research arm or automation:
+- read Issue #11 and this handoff first
+- never promote local/stale chat claims over current GitHub evidence
+- write meaningful decision-changing deltas to Issue #11
+- persist durable execution outputs before leaving a volatile runtime
+- do not require Michael to repeat project state already present in canonical sources
+- simple user reporting only: מוכן / לא מוכן / מה נסגר / מה נשאר
+
+The next canonical SOS chat should start from this file + Issue #11 and continue P5 immediately.
