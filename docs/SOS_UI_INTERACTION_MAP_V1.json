@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_UI_INTERACTION_MAP",
+  "status": "DRAFT_FOR_VISUAL_APPROVAL",
+  "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "rules": {
+    "currentProductUnchanged": true,
+    "noVisualChangeBeforeMichaelApproval": true,
+    "plannedWritingAreaDoesNotDispatch": true,
+    "redOneTapSemanticsMustRemainOneTap": true,
+    "allStatesNeedLightDarkLargeFontReview": true
+  },
+  "nodes": [
+    {
+      "id": "home",
+      "label": "בית / רמזור",
+      "status": "CURRENT",
+      "activity": "HomeActivity"
+    },
+    {
+      "id": "green",
+      "label": "ירוק — קשר מוקדם",
+      "status": "CURRENT",
+      "activity": "MainActivity",
+      "action": "ACTION_GREEN"
+    },
+    {
+      "id": "yellow",
+      "label": "צהוב — קשר בהקדם",
+      "status": "CURRENT",
+      "activity": "MainActivity",
+      "action": "ACTION_YELLOW"
+    },
+    {
+      "id": "red_quick",
+      "label": "אדום — עזרה עכשיו",
+      "status": "CURRENT",
+      "activity": "QuickHelpActivity"
+    },
+    {
+      "id": "more",
+      "label": "עוד עזרה והגדרות",
+      "status": "CURRENT",
+      "type": "dialog"
+    },
+    {
+      "id": "one_tap_setup",
+      "label": "הגדרת SOS בלחיצה אחת",
+      "status": "CURRENT",
+      "activity": "OneTapSetupActivity"
+    },
+    {
+      "id": "people",
+      "label": "האנשים שלי",
+      "status": "CURRENT",
+      "activity": "MainActivity",
+      "section": "people"
+    },
+    {
+      "id": "messages",
+      "label": "הודעות מוכנות",
+      "status": "CURRENT",
+      "activity": "MainActivity",
+      "section": "messages"
+    },
+    {
+      "id": "support",
+      "label": "קווי תמיכה וחירום",
+      "status": "CURRENT",
+      "activity": "MainActivity",
+      "section": "support"
+    },
+    {
+      "id": "privacy",
+      "label": "פרטיות ואבטחת מידע",
+      "status": "CURRENT",
+      "activity": "MainActivity",
+      "section": "privacy"
+    },
+    {
+      "id": "peer",
+      "label": "אנשים שמבינים / עזרת עמיתים",
+      "status": "CURRENT",
+      "type": "external-info"
+    },
+    {
+      "id": "access",
+      "label": "מידע ונגישות",
+      "status": "CURRENT",
+      "type": "dialog"
+    },
+    {
+      "id": "contact_select",
+      "label": "בחירת אדם לפי צבע",
+      "status": "CURRENT",
+      "type": "dialog"
+    },
+    {
+      "id": "channel_select",
+      "label": "WhatsApp / SMS / חיוג",
+      "status": "CURRENT",
+      "type": "dialog"
+    },
+    {
+      "id": "private_locked",
+      "label": "המעגל הפרטי נעול",
+      "status": "CURRENT",
+      "type": "failure-state"
+    },
+    {
+      "id": "secure_reset",
+      "label": "איפוס מאובטח",
+      "status": "CURRENT",
+      "type": "confirmation"
+    },
+    {
+      "id": "sms_denied",
+      "label": "SEND_SMS denied — fallback בטוח",
+      "status": "CURRENT",
+      "type": "failure-state"
+    },
+    {
+      "id": "sms_failed",
+      "label": "SMS כשל מאומת",
+      "status": "CURRENT",
+      "type": "failure-state"
+    },
+    {
+      "id": "sms_uncertain",
+      "label": "SMS ללא אישור/timeout",
+      "status": "CURRENT",
+      "type": "failure-state"
+    },
+    {
+      "id": "duplicate_guard",
+      "label": "מניעת שליחה כפולה",
+      "status": "CURRENT",
+      "type": "safety-state"
+    },
+    {
+      "id": "widget_setup",
+      "label": "הגדרת widget SOS",
+      "status": "CURRENT",
+      "activity": "WidgetSetupActivity"
+    },
+    {
+      "id": "write_local",
+      "label": "כתוב משהו",
+      "status": "PLANNED_VISUAL_RC",
+      "type": "local-note"
+    },
+    {
+      "id": "attach_note",
+      "label": "צרף את מה שכתבתי",
+      "status": "PLANNED_VISUAL_RC",
+      "type": "explicit-choice"
+    }
+  ],
+  "edges": [
+    {
+      "from": "home",
+      "control": "🟢 משהו מתחיל לעלות",
+      "to": "green",
+      "dispatch": false,
+      "safety": "opens current MainActivity green path"
+    },
+    {
+      "from": "home",
+      "control": "🟡 קשה לי עכשיו",
+      "to": "yellow",
+      "dispatch": false,
+      "safety": "opens current MainActivity yellow path"
+    },
+    {
+      "from": "home",
+      "control": "🔴 צריך עזרה עכשיו",
+      "to": "red_quick",
+      "dispatch": "conditional",
+      "safety": "QuickHelp preserves exact preselected target and fallback semantics"
+    },
+    {
+      "from": "home",
+      "control": "🤝 עוד עזרה והגדרות",
+      "to": "more",
+      "dispatch": false
+    },
+    {
+      "from": "more",
+      "control": "⚡ הגדרת SOS בלחיצה אחת",
+      "to": "one_tap_setup",
+      "dispatch": false
+    },
+    {
+      "from": "more",
+      "control": "🤝 אנשים שמבינים / עזרת עמיתים",
+      "to": "peer",
+      "dispatch": false,
+      "externalOnlyAfterExplicitAction": true
+    },
+    {
+      "from": "more",
+      "control": "⚙ האנשים שלי, הודעות, קווי סיוע ופרטיות",
+      "to": "people",
+      "dispatch": false
+    },
+    {
+      "from": "more",
+      "control": "♿ מידע, נגישות וקבלת האפליקציה",
+      "to": "access",
+      "dispatch": false
+    },
+    {
+      "from": "green",
+      "control": "בחר אדם",
+      "to": "contact_select",
+      "dispatch": false
+    },
+    {
+      "from": "yellow",
+      "control": "בחר אדם",
+      "to": "contact_select",
+      "dispatch": false
+    },
+    {
+      "from": "contact_select",
+      "control": "בחר יעד",
+      "to": "channel_select",
+      "dispatch": false
+    },
+    {
+      "from": "channel_select",
+      "control": "WhatsApp — הודעה מוכנה",
+      "to": "external-whatsapp",
+      "dispatch": "user-mediated"
+    },
+    {
+      "from": "channel_select",
+      "control": "SMS — הודעה מוכנה",
+      "to": "external-sms-composer",
+      "dispatch": "user-mediated"
+    },
+    {
+      "from": "channel_select",
+      "control": "חיוג",
+      "to": "external-dialer",
+      "dispatch": "user-mediated"
+    },
+    {
+      "from": "home",
+      "control": "כתוב משהו",
+      "to": "write_local",
+      "dispatch": false,
+      "status": "PLANNED_VISUAL_RC"
+    },
+    {
+      "from": "write_local",
+      "control": "שמירה מקומית",
+      "to": "home",
+      "dispatch": false,
+      "status": "PLANNED_VISUAL_RC"
+    },
+    {
+      "from": "channel_select",
+      "control": "צרף את מה שכתבתי",
+      "to": "attach_note",
+      "dispatch": false,
+      "status": "PLANNED_VISUAL_RC",
+      "safety": "explicit opt-in only"
+    },
+    {
+      "from": "red_quick",
+      "control": "one-tap configured",
+      "to": "external-same-target-channels",
+      "dispatch": "existing semantics",
+      "safety": "planned note must never alter one-tap target/message automatically"
+    }
+  ]
+}
