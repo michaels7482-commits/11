@@ -11,6 +11,7 @@ Purpose: single bootstrap for the next canonical SOS chat. This file does not re
 4. Current chat is being retired. The next SOS chat becomes the sole human control room once opened.
 5. All prior SOS chats, branches, research arms, automations and WORK continuations are subordinate inputs only. They must not create a competing ROOT/MASTER/CORE.
 6. WORK/continuation files are execution aids only; they never override GitHub truth.
+7. Continuous execution process is defined by `docs/SOS_CONTINUOUS_EXECUTION_PROTOCOL.md`; it defines process only and never replaces Issue #11 as execution truth.
 
 ## 1. Current gate state
 
@@ -75,16 +76,23 @@ Product security rule:
 
 ## 3. Current runtime/executor truth
 
-Current authoritative controller/Issue truth from 2026-09-20:
-- Canonical Windows P5 run: `35492193337`, job `106028936341`, controller SHA `59344e182dec5ad5732c30d40da227abc172a5f7`.
-- Latest recorded state: queued / runner not allocated / steps=null / no runtime evidence.
-- Older Windows run `35490205858` is stale for PASS purposes.
-- Hosted KVM run `35491815056` failed before any step; DO_NOT_REPEAT without provider capability delta.
-- Volatile sandbox lanes repeatedly reset; DO_NOT_REPEAT for canonical evidence unless persistence capability materially changes.
-- Railway is technically useful for persistent Android-15 execution, but free resource capacity is blocked by two obsolete T1 services staged for deletion; applying deletions requires Railway 2FA.
-- Firebase Test Lab is technically suitable, but no authenticated Google/Firebase executor is currently connected.
-- Floot VM is ARM64/no KVM/no Android toolchain; rejected for P5.
-- No provider status or “SUCCESS” can count as P5 without actual receipt/evidence.
+Fresh canonical runtime state from 2026-09-20:
+- P4 remains CLOSED/PASS.
+- P5 remains OPEN and is the only engineering critical path.
+- P6 remains LOCKED until valid P5 PASS on the exact promoted APK.
+- Exact APK SHA-256 remains `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
+- Prior self-hosted GitHub runs repeatedly failed to allocate/execute and produced no admissible runtime evidence; do not treat queue/provider status as PASS.
+- Two real local Windows attempts reached the P5 controller and failed pre-emulator with exit 32 in sdkmanager repair. These are infrastructure/toolchain failures, not product failures.
+- Local evidence branches exist for those attempts; the second exposed an evidence-transport defect where `SDKMANAGER_REPAIR.log` was not persisted.
+- Evidence persistence is now repaired in the canonical controller.
+- sdkmanager diagnostics now capture Java/JBR source, Google repository reachability, package visibility, list/install exit codes and verbose output.
+- Windows P5 now reuses PATH Java or Android Studio bundled JBR for sdkmanager only; no product-build JDK dependency was introduced.
+- Command-Line Tools resolution now prefers `latest` if present, otherwise the newest installed version.
+- A checksum-pinned isolated official Android Command-Line Tools 23.0 fallback is prepared under `cmdline-tools/sos-23.0`, using only the existing `android-sdk-license`; automatic `--licenses` acceptance is forbidden.
+- Official Android repository metadata independently confirms `system-images;android-35;google_apis_playstore;x86_64` exists.
+- Product source/RC/APK remain frozen; no `app/src` drift was introduced by the blocker-removal work.
+- Railway/Firebase/hosted-provider lanes remain failover only and must not be retried blindly without a real capability delta.
+- Continuous execution protocol: `docs/SOS_CONTINUOUS_EXECUTION_PROTOCOL.md`.
 
 ## 4. P5 tooling hardening already completed
 
