@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "5449af2553c6a34b6b83eb2bc8c51f4a6772a547",
+  "controllerSha": "7de8f27dd971773c4a171dc8cedb0a8e46799650",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -64,7 +64,10 @@
     "fullControllerPreflight": true,
     "powershellAstParseBeforeRuntime": true,
     "bashSyntaxBeforeRuntime": true,
-    "executionLanePolicyBeforeRuntime": true
+    "executionLanePolicyBeforeRuntime": true,
+    "sharedControllerPreflight": true,
+    "sharedPreflightWorkflowAndLocal": true,
+    "preflightFailureEvidenceBinding": true
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows + direct-local-fallback",
@@ -72,8 +75,8 @@
     "activeRunVerified": true,
     "runtimeEvidencePresent": false,
     "lastKnownRun": {
-      "runId": 35535268494,
-      "jobId": 106143052795,
+      "runId": 35535437256,
+      "jobId": 106143507604,
       "status": "queued",
       "conclusion": null,
       "runnerAllocated": false,
@@ -81,7 +84,7 @@
       "artifactPresent": false,
       "evidenceClassification": "QUEUED_NO_RUNTIME_EVIDENCE"
     },
-    "currentControllerHead": "5449af2553c6a34b6b83eb2bc8c51f4a6772a547",
+    "currentControllerHead": "7de8f27dd971773c4a171dc8cedb0a8e46799650",
     "productFailure": false,
     "blindRetryAllowed": false,
     "acceptanceBlockedUntil": {
@@ -98,9 +101,11 @@
       "action": "launch the canonical SOS_FINISH_P5_P6_ONE_CLICK.cmd from the synchronized controller; it revives an existing trusted runner if present and otherwise continues direct local exact-APK P5",
       "reason": "no verified accelerated runtime evidence exists after the last known run was cancelled before runner allocation; the local one-click contains the material capability delta required for the next admissible attempt"
     },
-    "branchHeadAtReconciliation": "dad95538bce898d188308101e92932f861110ab0"
+    "branchHeadAtReconciliation": "dad95538bce898d188308101e92932f861110ab0",
+    "controllerFreeze": true,
+    "controllerFreezeReason": "Shared fail-closed preflight is now identical for GitHub and local one-click; no further executor mutation until fresh runtime evidence or a new evidence-backed Red Team defect."
   },
-  "invariant": "P5 remains OPEN. Current self-hosted run 35535268494 / job 106143052795 is queued at controller 5449af2553c6a34b6b83eb2bc8c51f4a6772a547 with no executed steps/artifacts, so no runtime evidence or PASS exists. Before any emulator/toolchain execution the workflow now parses the PowerShell controller, runs the harness structure oracle, runs the full P5 execution-lane policy, and executes bash -n on the exact current harness blob. Android CLI/current Command-Line Tools/Java17+/failure-evidence recovery remain controller-only; frozen product/APK unchanged; P6 remains locked.",
+  "invariant": "P5 remains OPEN. Current run 35535437256 is queued on controller 7de8f27dd971773c4a171dc8cedb0a8e46799650 with no executed steps/artifacts. GitHub and local one-click now share the same canonical preflight: PowerShell AST parse + harness structure oracle + execution-lane policy + bash -n, with preflight failure evidence persisted locally. Independent read-back of the shared wiring passed and app/src drift remains zero. Controller is frozen until fresh runtime evidence or an evidence-backed defect. P6 remains locked.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
     "runId": 35499880343,
