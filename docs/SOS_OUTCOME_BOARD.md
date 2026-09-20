@@ -1,0 +1,125 @@
+# SOS רמזור — OUTCOME BOARD
+
+Updated: 2026-09-20
+Role: management view only. GitHub Issue #11 remains the engineering/execution ledger.
+
+## ROOT OUTCOME
+A reliable SOS product with verified current release, explicit visual approval before redesign, and future Push/location only through a separate privacy-reviewed release.
+
+## Lane A — Current release
+### P4
+Status: CLOSED / PASS
+Frozen source:
+`af6f71cc14e8721022f0e1aa442d11b9b4d52223`
+Exact APK:
+`c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`
+
+### P5
+Status: OPEN
+Last known self-hosted run:
+- run 35501599137
+- job 106054214049
+- completed/cancelled before runner allocation
+- no runtime evidence
+
+Closed blocker-removal work:
+- failed-run diagnostics persistence;
+- Java/JBR resolution for sdkmanager;
+- newest installed command-line-tools selection;
+- checksum-pinned official cmdline-tools 23.0 fallback;
+- existing-runner self-heal;
+- exact frozen RC/APK identity enforced in receipt contract;
+- grant-all install semantics forbidden;
+- hash-bound visual review fail-closed.
+
+Next runtime action:
+- one canonical Windows one-click execution.
+This human-only action is already reduced/prepared and must not be repeatedly requested.
+
+### P6
+Status: LOCKED until genuine P5 PASS.
+Preparation work already done:
+- corrupted handoff preparer reconstructed;
+- structural corruption regression added;
+- same APK / ordered SEND_SMS denied / physical+SIM requirements preserved.
+
+## Lane B — Final Visual RC
+Status: PREPARED FOR MICHAEL APPROVAL / NO PRODUCT MUTATION
+
+Durable sources:
+- `docs/SOS_CURRENT_UI_INTERACTION_MAP.md`
+- `docs/SOS_FINAL_VISUAL_RC_APPROVAL_SPEC.md`
+- `docs/SOS_UI_INTERACTION_MAP_V1.json`
+- `docs/SOS_FINAL_VISUAL_RC_READINESS.json`
+
+Gate:
+- full screen/state coverage;
+- exact button destinations;
+- light/dark/200%;
+- always-available writing path;
+- writing never auto-dispatches;
+- RED one-tap semantics remain deterministic;
+- no current state silently disappears.
+
+After explicit visual approval:
+new product change -> new APK -> P4 -> P5 -> P6.
+
+## Lane C — Future Push + Location
+Status: ARCHITECTURE PREPARED / NOT APPROVED / NOT IMPLEMENTED
+
+Durable sources:
+- `docs/SOS_FUTURE_PUSH_LOCATION_ARCHITECTURE.md`
+- `docs/SOS_FUTURE_PUSH_LOCATION_READINESS.json`
+
+Locked architecture:
+- Push supplementary only;
+- core SOS works when notifications denied;
+- location explicit-action and foreground only;
+- coarse-first;
+- precise optional;
+- background location forbidden;
+- no location dependency for RED;
+- any implementation is a new RC and restarts P4->P5->P6.
+
+Blocked until:
+1. Final Visual RC approval;
+2. exact data-flow approval;
+3. privacy threat model approval.
+
+## Lane D — Governance / continuity
+Status: ACTIVE
+- `docs/SOS_CONTINUOUS_EXECUTION_PROTOCOL.md`
+- SOS — Continuous Main Control automation enabled.
+- State machine: SYNC -> EXECUTE/REMOVE_BLOCKER -> VERIFY -> PERSIST -> ADVANCE.
+- No status-only runs.
+- No blind third retry after two same-root failures.
+- No paid/card/PAYG/public-repo workaround.
+- Current SOS chat is sole human control room.
+- Issue #11 remains canonical execution ledger.
+
+## Lane E — Repository cleanup
+Status: OPEN / NON-BLOCKING
+
+Open draft PRs currently visible:
+- #16 Safety: recover SMS dispatch outcome across process death
+- #17 P4 exact-RC permission/provenance
+- #19 Peer human-support integration
+- #25 historical P4 integration candidate
+- #28 SHMIDT AI ONE boundary docs
+
+Rule:
+audit against current candidate before closing/merging.
+No stale PR may be merged into the frozen current release by accident.
+SHMIDT AI ONE remains documentation/operator boundary only and may not alter SOS runtime.
+
+## Lane F — Paused/excluded
+- Email monitoring: PAUSED until explicit new request.
+- Studio Shmidt: separate project; never mix into SOS control.
+- Old SOS chats/WORK arms: subordinate inputs only.
+
+## NEXT-VALUE ORDER
+1. Obtain genuine P5 runtime evidence on exact APK.
+2. If P5 PASS -> immediate P6 physical/SIM same APK.
+3. While runtime is blocked: finish Visual RC approval materials and repository risk cleanup.
+4. After visual approval only: implement new visual product RC and rerun full gates.
+5. Push/location implementation only after visual + data-flow + privacy approvals.
