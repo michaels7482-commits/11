@@ -16,6 +16,7 @@ on:
       - ci/test_p5_contract_hardening.py
       - tools/check_p5_single_authority.py
       - tools/check_p5_execution_lane_policy.py
+      - tools/check_p5_harness_structure.py
       - tools/ui_smoke.py
       - docs/SOS_RC_STATE.json
 
@@ -39,6 +40,13 @@ jobs:
           fetch-depth: 1
           clean: true
           persist-credentials: false
+
+      - name: Fail-closed P5 harness structure preflight
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          python tools/check_p5_harness_structure.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run exact same-APK P5
         shell: powershell
