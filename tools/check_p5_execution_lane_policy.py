@@ -141,6 +141,12 @@ def main() -> None:
     # one-click must persist current-run diagnostics before returning the real
     # P5 exit code, and wildcard copies must use -Path rather than -LiteralPath.
     require(canonical_one_click, "persist_p5_runtime_evidence.ps1", "canonical failed-run evidence persistence")
+    require(canonical_one_click, "-EvidenceDir \"%P5_PRECHECK_DIR%\\p5\"", "canonical prerequisite evidence destination")
+    require(canonical_one_click, "Persisting prerequisite diagnostics before exit", "canonical prerequisite failure persistence")
+    require(canonical_one_click, "-RunStartedUtc \"%P5_RUN_STARTED_UTC%\" -ExitCode 30", "canonical prerequisite exit-code evidence binding")
+    require(p5_prereqs, "LOCAL_PREREQ_RESULT.txt", "P5 prerequisite durable result evidence")
+    require(p5_prereqs, "Write-PrereqEvidence 'FAIL'", "P5 prerequisite failure evidence")
+    require(p5_prereqs, "Write-PrereqEvidence 'PASS'", "P5 prerequisite success evidence")
     require(p5_evidence_persist, "Copy-Item -Path (Join-Path $src '*')", "P5 failed-run wildcard evidence copy")
     forbid(p5_evidence_persist, "Copy-Item -LiteralPath (Join-Path $src '*')", "P5 wildcard LiteralPath evidence loss")
     require(p5_evidence_persist, "P5_EVIDENCE_PERSISTED_BRANCH=", "P5 failed-run evidence branch proof")
