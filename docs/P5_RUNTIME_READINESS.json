@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "3e1632c884744fc93e8a73157843c964fb3df685",
+  "controllerSha": "8f2c7fd95bf296688482a1643aa9a0bb31108e74",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -42,43 +42,46 @@
     "newestCommandLineToolsSelection": true,
     "isolatedOfficialCommandLineToolsFallback": true,
     "failedRuntimeEvidencePersistence": true,
-    "runnerSelfHealBeforeLocalFallback": true
+    "runnerSelfHealBeforeLocalFallback": true,
+    "exactFrozenSourceReceiptRequired": true,
+    "exactFrozenApkReceiptRequired": true,
+    "alternateSelfConsistentIdentityRejected": true,
+    "visualApprovalArmSeparatedFromCurrentRc": true
   },
   "liveExecution": {
-    "provider": "github-self-hosted-windows",
+    "provider": "github-self-hosted-windows + direct-local-fallback",
     "workflow": "P5 self-hosted Windows same APK",
-    "runId": 35501599137,
-    "jobId": 106054214049,
-    "status": "queued",
-    "conclusion": null,
-    "runnerAllocated": false,
-    "steps": null,
-    "logsPresent": false,
-    "artifactPresent": false,
-    "evidenceClassification": "QUEUED_CURRENT_CONTROLLER_NO_RUNNER_NO_RUNTIME_EVIDENCE",
+    "activeRunVerified": false,
+    "runtimeEvidencePresent": false,
+    "lastKnownRun": {
+      "runId": 35501599137,
+      "jobId": 106054214049,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "runnerAllocated": false,
+      "steps": null,
+      "artifactPresent": false,
+      "evidenceClassification": "CANCELLED_PRE_RUNNER_NO_RUNTIME_EVIDENCE"
+    },
+    "currentControllerHead": "8f2c7fd95bf296688482a1643aa9a0bb31108e74",
     "productFailure": false,
     "blindRetryAllowed": false,
-    "controllerRunSha": "3e1632c884744fc93e8a73157843c964fb3df685",
-    "controllerBranchHeadAtObservation": "3e1632c884744fc93e8a73157843c964fb3df685",
-    "controllerCheckoutImmutable": true,
-    "executorImage": "system-images;android-35;google_apis_playstore;x86_64",
     "acceptanceBlockedUntil": {
-      "runnerAllocatedAndExecuted": true,
-      "exactApkReceiptValidated": true,
+      "acceleratedRuntimeActuallyExecutes": true,
+      "exactFrozenIdentityReceiptValidated": true,
       "hardwareAccelerationProven": true,
       "executedControllerShaProven": true,
       "hashBoundVisualReviewPass": true
     },
     "ownerActionRequired": true,
     "ownerActionAlreadyReducedAndRecorded": true,
-    "lastObservedUtc": "2026-09-20T09:11:02Z",
     "ownerAction": {
       "type": "RUN_CANONICAL_ONE_CLICK_ON_WINDOWS_ONCE",
-      "action": "launch SOS_FINISH_P5_P6_ONE_CLICK.cmd; it revives an existing trusted runner when available and otherwise continues direct local exact-APK P5",
-      "reason": "all remote accelerated lanes remain unavailable; the already-prepared one-click is the sole physical action and must not be repeatedly requested"
+      "action": "launch the canonical SOS_FINISH_P5_P6_ONE_CLICK.cmd from the synchronized controller; it revives an existing trusted runner if present and otherwise continues direct local exact-APK P5",
+      "reason": "no verified accelerated runtime evidence exists after the last known run was cancelled before runner allocation; the local one-click contains the material capability delta required for the next admissible attempt"
     }
   },
-  "invariant": "P5 remains OPEN. Current controller run 35501599137 is queued with no runner/steps. Two prior local exit-32 attempts are diagnostic pre-emulator failures, not product failures. One further local attempt is admissible only because the toolchain and evidence-persistence capability materially changed. No rebuild/substitution; P6 remains locked.",
+  "invariant": "P5 remains OPEN. Last known self-hosted run 35501599137 was cancelled before runner allocation and produced no runtime evidence. No active runtime run is claimed without verification. Two prior local exit-32 attempts were pre-emulator infrastructure failures. One further local attempt is admissible only because the controller now has full diagnostics, Java/JBR resolution, newest command-line-tools selection, verified isolated official command-line-tools fallback, failed-run evidence persistence, existing-runner self-heal, and exact frozen identity enforcement. No rebuild/substitution; P6 remains locked.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
     "runId": 35499880343,
@@ -150,5 +153,13 @@
       "verified isolated official command-line tools 23.0 fallback",
       "revive existing trusted runner before direct local fallback"
     ]
+  },
+  "visualApprovalArm": {
+    "status": "AWAITING_MICHAEL_VISUAL_APPROVAL",
+    "productMutationAllowed": false,
+    "readinessFile": "docs/SOS_FINAL_VISUAL_RC_READINESS.json",
+    "factualUiMap": "docs/SOS_CURRENT_UI_INTERACTION_MAP.md",
+    "approvalSpec": "docs/SOS_FINAL_VISUAL_RC_APPROVAL_SPEC.md",
+    "interactionMap": "docs/SOS_UI_INTERACTION_MAP_V1.json"
   }
 }
