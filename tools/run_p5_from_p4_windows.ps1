@@ -389,7 +389,7 @@ function Try-P5AndroidCliSdkRepair([string]$Sdk,[string]$EvidenceDir,[string]$Pa
     $listOutput | ForEach-Object { Add-Content -LiteralPath $Log -Value ("list=" + $_.ToString()) }
     if($listCode -ne 0){ return $false }
 
-    $installOutput=@(& $cli @argsPrefix sdk install 'platform-tools' 'emulator' $SystemImagePackage 2>&1)
+    $installOutput=@('N' | & $cli @argsPrefix sdk install 'platform-tools' 'emulator' $SystemImagePackage 2>&1)
     $installCode=$LASTEXITCODE
     Add-Content -LiteralPath $Log -Value "install_exit_code=$installCode"
     $installOutput | ForEach-Object { Add-Content -LiteralPath $Log -Value ("install=" + $_.ToString()) }
@@ -421,8 +421,8 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
 
   $SdkManager=Resolve-SdkManager $Sdk
   $LicenseFile=Join-Path $Sdk 'licenses\android-sdk-license'
-  if(-not $SdkManager -or -not (Test-Path $LicenseFile)){
-    Fail 'P5 emulator components are missing and no existing Android SDK license/tooling state is available. No Android SDK license was accepted automatically.' 31
+  if(-not (Test-Path $LicenseFile)){
+    Fail 'P5 emulator components are missing and no existing Android SDK license state is available. No Android SDK license was accepted automatically.' 31
   }
 
   # First package-repair failover: Google's current native Android CLI.
@@ -445,6 +445,14 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
     if((Test-Path $Adb) -and (Test-Path $Emulator) -and $AvdManager -and (Test-Path $SystemImage)){
       Write-Host 'P5 Android CLI SDK repair PASS.' -ForegroundColor Green
       return
+    }
+  }
+
+  if(-not $SdkManager){
+    try {
+      $SdkManager=Install-P5CurrentCommandLineTools $Sdk $P5
+    } catch {
+      Fail "Current checksum-pinned Android Command-Line Tools fallback failed: $($_.Exception.Message)" 32
     }
   }
 
