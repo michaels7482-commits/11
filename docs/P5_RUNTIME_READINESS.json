@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "6332eb06c37c236162a6315932378aaf05360314",
+  "controllerSha": "59344e182dec5ad5732c30d40da227abc172a5f7",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -35,29 +35,31 @@
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows",
-    "workflow": "SOS P5 exact APK self-hosted Windows",
-    "runId": 35490205858,
-    "jobId": null,
-    "status": "pending",
+    "workflow": "P5 self-hosted Windows same APK",
+    "runId": 35492193337,
+    "jobId": 106028936341,
+    "status": "queued",
     "conclusion": null,
     "runnerAllocated": false,
     "steps": null,
     "logsPresent": false,
     "artifactPresent": false,
-    "evidenceClassification": "PENDING_NO_JOB_CREATED_NO_RUNTIME_EVIDENCE",
+    "evidenceClassification": "QUEUED_JOB_CREATED_NO_RUNNER_NO_RUNTIME_EVIDENCE",
     "productFailure": false,
     "blindRetryAllowed": false,
-    "controllerRunSha": "65a2aecb1bf4940b32342cf3f3f0737eb3adebea",
-    "controllerBranchHeadAtObservation": "65a2aecb1bf4940b32342cf3f3f0737eb3adebea",
-    "controllerCheckoutImmutable": false,
+    "controllerRunSha": "59344e182dec5ad5732c30d40da227abc172a5f7",
+    "controllerBranchHeadAtObservation": "59344e182dec5ad5732c30d40da227abc172a5f7",
+    "controllerCheckoutImmutable": true,
+    "executorImage": "system-images;android-35;google_apis_playstore;x86_64",
+    "priorPendingRunIgnoredForPass": 35490205858,
     "acceptanceBlockedUntil": {
-      "jobCreatedAndExecuted": true,
+      "runnerAllocatedAndExecuted": true,
       "exactApkReceiptValidated": true,
       "hardwareAccelerationProven": true,
       "executedControllerShaProven": true
     },
     "ownerActionRequired": false,
-    "lastObservedUtc": "2026-09-20T05:08:21Z"
+    "lastObservedUtc": "2026-09-20T05:38:35Z"
   },
   "invariant": "P5 remains OPEN. A pending workflow with no job, steps, logs, artifact, exact controller proof, or acceleration proof is not runtime evidence and cannot unlock P6.",
   "previousSelfHostedExecution": {
@@ -72,8 +74,8 @@
   },
   "previousHostedExecution": {
     "provider": "github-hosted-ubuntu-kvm",
-    "runId": 35465455078,
-    "jobId": 105956838892,
+    "runId": 35491815056,
+    "jobId": 106027943465,
     "status": "completed",
     "conclusion": "failure",
     "runnerAllocated": false,
@@ -83,7 +85,7 @@
   "rejectedRuntimeLanes": {
     "higgsfieldLinuxNoKvm": {
       "status": "DO_NOT_REPEAT_WITHOUT_CAPABILITY_DELTA",
-      "reason": "Android 15 x86_64 emulator remained adb-offline under TCG/no-KVM despite live emulator process; no product failure."
+      "reason": "Canonical P5 policy requires hardware acceleration; official emulator/container guidance confirms no-KVM API35 is not a reliable acceptance lane."
     },
     "flootArmVm": {
       "status": "NOT_CAPABLE",
