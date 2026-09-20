@@ -129,8 +129,10 @@ printf '%s\n' "$INSTALLER_LINE" > "$DIST/P6_INSTALLER_IDENTITY.txt"
 
 adb -s "$SERIAL" shell dumpsys package "$EXPECTED_APP_ID" > "$DIST/P6_PACKAGE_BEFORE_SEND_SMS_GRANT.txt" || fail "could not capture package permission state before SEND_SMS grantability probe"
 
-SEND_SMS_BEFORE="$(adb -s "$SERIAL" shell cmd package check-permission android.permission.SEND_SMS "$EXPECTED_APP_ID" 0 2>/dev/null | tr -d '\r' | tail -n 1)"
-printf 'permission=android.permission.SEND_SMS\nbefore=%s\n' "$SEND_SMS_BEFORE" > "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
+CURRENT_ANDROID_USER="$(adb -s "$SERIAL" shell am get-current-user 2>/dev/null | tr -d '\r' | tail -n 1)"
+[[ "$CURRENT_ANDROID_USER" =~ ^[0-9]+$ ]] || fail "could not resolve current Android user for SEND_SMS proof"
+SEND_SMS_BEFORE="$(adb -s "$SERIAL" shell cmd package check-permission android.permission.SEND_SMS "$EXPECTED_APP_ID" "$CURRENT_ANDROID_USER" 2>/dev/null | tr -d '\r' | tail -n 1)"
+printf 'permission=android.permission.SEND_SMS\nandroid_user=%s\nbefore=%s\n' "$CURRENT_ANDROID_USER" "$SEND_SMS_BEFORE" > "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
 case "$SEND_SMS_BEFORE" in
   granted)
     printf 'grant_probe=ALREADY_GRANTED\n' >> "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
@@ -148,7 +150,7 @@ case "$SEND_SMS_BEFORE" in
     ;;
 esac
 
-SEND_SMS_AFTER="$(adb -s "$SERIAL" shell cmd package check-permission android.permission.SEND_SMS "$EXPECTED_APP_ID" 0 2>/dev/null | tr -d '\r' | tail -n 1)"
+SEND_SMS_AFTER="$(adb -s "$SERIAL" shell cmd package check-permission android.permission.SEND_SMS "$EXPECTED_APP_ID" "$CURRENT_ANDROID_USER" 2>/dev/null | tr -d '\r' | tail -n 1)"
 printf 'after=%s\n' "$SEND_SMS_AFTER" >> "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
 [ "$SEND_SMS_AFTER" = "granted" ] || fail "SEND_SMS is not actually held after grantability probe"
 
@@ -178,6 +180,7 @@ hardware=$HARDWARE
 sdk=$SDK
 phone_type=$PHONE_TYPE
 sim_state=$SIM_STATE
+android_user=$CURRENT_ANDROID_USER
 source_sha=$SOURCE_SHA
 apk_sha256=$APK_SHA
 physical_device_gate=PASS
