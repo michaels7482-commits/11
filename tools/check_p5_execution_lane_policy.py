@@ -114,6 +114,7 @@ def main() -> None:
     # fail-closed latest-or-versioned discovery strategy.
     require(windows, "function Resolve-CommandLineTool", "Windows shared command-line-tools resolver")
     require(windows, "Sort-Object Version,LastWriteTimeUtc -Descending", "Windows newest versioned command-line-tools fallback")
+    require(windows, "cmdline-tools\\sos-current-15859902\\bin", "Windows pinned current command-line-tools resolver priority")
     require(windows, "return Resolve-CommandLineTool $Sdk 'sdkmanager.bat'", "Windows resolved sdkmanager use")
     require(windows, "return Resolve-CommandLineTool $Sdk 'avdmanager.bat'", "Windows resolved avdmanager use")
     require(windows, "$AvdManager=Resolve-AvdManager $Sdk", "Windows resolved avdmanager call")
@@ -123,6 +124,9 @@ def main() -> None:
     # Reuse PATH Java or Android Studio's bundled JBR; never turn this into a
     # Gradle/JDK build prerequisite.
     require(windows, "function Resolve-SdkJava", "Windows sdkmanager Java resolver")
+    require(windows, "function Test-Java17Plus", "Windows Java 17+ validator")
+    require(windows, "PATH_JAVA17_PLUS", "Windows PATH Java version proof")
+    require(windows, "Test-Java17Plus $_", "Windows Android Studio JBR version proof")
     require(windows, "Android\\Android Studio\\jbr\\bin\\java.exe", "Windows Android Studio JBR fallback")
     require(windows, "java_source=", "Windows Java provenance evidence")
     require(windows, "--list 2>&1", "Windows sdkmanager package visibility probe")
