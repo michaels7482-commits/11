@@ -52,6 +52,45 @@ def main():
         if needle not in t:
             fail(f"missing canonical handoff requirement: {needle}")
 
+    structural_exact=(
+        ("param(", 1),
+        ("P6_HANDOFF_READY:", 1),
+        ("No current-contract P5 PASS bound to the exact canonical APK was found.", 1),
+        ("$proof -notmatch '(?m)^permission=android\\.permission\\.SEND_SMS\\r?
+    for needle in forbidden:
+        if needle in t:
+            fail(f"legacy handoff evidence resurfaced: {needle}")
+
+    print("P6_HANDOFF_PREP_GATE_PASS")
+
+if __name__=="__main__":
+    main()
+ -or", 1),
+        ("$proof -notmatch '(?m)^state=denied\\r?
+    for needle in forbidden:
+        if needle in t:
+            fail(f"legacy handoff evidence resurfaced: {needle}")
+
+    print("P6_HANDOFF_PREP_GATE_PASS")
+
+if __name__=="__main__":
+    main()
+", 1),
+    )
+    for needle, expected in structural_exact:
+        actual=t.count(needle)
+        if actual != expected:
+            fail(f"structural corruption/duplication: {needle!r} count={actual}, expected={expected}")
+
+    structural_forbidden=(
+        "exit 0\n -or",
+        "$proof -notmatch '(?m)^permission=android\\.permission\\.SEND_SMS\\r?\n",
+        "$proof -notmatch '(?m)^state=denied\\r?\n",
+    )
+    for needle in structural_forbidden:
+        if needle in t:
+            fail(f"malformed/duplicated PowerShell structure detected: {needle!r}")
+
     forbidden=(
         "P5_ACCEPTANCE.txt",
         "text_130",
