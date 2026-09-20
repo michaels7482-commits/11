@@ -158,3 +158,16 @@ SHMIDT AI ONE remains documentation/operator boundary only and may not alter SOS
 4. While runtime is blocked: finish Visual RC approval materials and repository risk cleanup.
 5. After visual approval only: implement new visual product RC and rerun full gates.
 6. Push/location implementation only after visual + data-flow + privacy approvals.
+
+
+## CHAT TRANSFER
+Status: CURRENT CHAT RETIRED / NEXT RAMZOR SOS CHAT = CANONICAL HUMAN CONTROL ROOM.
+
+Transfer snapshot:
+- current P5 run 35535437256 / job 106143507604;
+- controller 7de8f27dd971773c4a171dc8cedb0a8e46799650;
+- queued, no steps/artifacts/runtime evidence;
+- controller freeze active;
+- P4 PASS / P5 OPEN / P6 LOCKED;
+- exact APK unchanged;
+- next chat must read docs/SOS_CHAT_HANDOFF_LATEST.md + Issue #11 and continue without asking Michael to repeat state.
