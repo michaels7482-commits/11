@@ -151,6 +151,14 @@ def main() -> None:
     forbid(p5_evidence_persist, "Copy-Item -LiteralPath (Join-Path $src '*')", "P5 wildcard LiteralPath evidence loss")
     require(p5_evidence_persist, "P5_EVIDENCE_PERSISTED_BRANCH=", "P5 failed-run evidence branch proof")
     require(p5_evidence_persist, "local_p5_exit_code=", "P5 failed-run exit-code binding")
+    require(windows, "P5_FAILURE.txt", "Windows exact failure reason evidence")
+    require(windows, "P5_WINDOWS_TRANSCRIPT.log", "Windows execution transcript evidence")
+    require(windows, "exit_code=$Code", "Windows failure exit-code record")
+    require(windows, "message=$Message", "Windows failure reason record")
+    require(p5_evidence_persist, "P5_SOURCE_INVENTORY.txt", "P5 explicit source inventory evidence")
+    require(p5_evidence_persist, "Get-ChildItem -LiteralPath $src -Recurse -File", "P5 explicit recursive evidence enumeration")
+    require(p5_evidence_persist, "Copy-Item -LiteralPath $file.FullName", "P5 explicit per-file evidence copy")
+    forbid(p5_evidence_persist, "Copy-Item -Path (Join-Path $src '*')", "P5 wildcard evidence transport")
 
     # Legacy orchestration must delegate to the single canonical root entrypoint;
     # it must not carry an independently drifting prerequisite/P5/P6 implementation.
