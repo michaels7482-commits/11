@@ -72,7 +72,8 @@ class P5ContractHardening(unittest.TestCase):
             "result":"PASS","p5Pass":True,"sourceSha":SOURCE,
             "apkSha256":CANONICAL_APK_SHA,"p4ApkSha256":CANONICAL_APK_SHA,
             "installedApkSha256":CANONICAL_APK_SHA,
-            "deviceClass":"EMULATOR","p6Eligible":True,
+            "deviceClass":"EMULATOR","roKernelQemu":"1","androidSdk":35,
+            "p6Eligible":True,
             "checks":{
                 "installLaunch":"PASS","installedExactApk":"PASS",
                 "privateTargetPersistence":"PASS","redInAppTarget":"PASS",
@@ -207,6 +208,26 @@ class P5ContractHardening(unittest.TestCase):
             p=self.run_contract(root)
             self.assertNotEqual(p.returncode,0)
             self.assertIn("exact promoted canonical APK",p.stderr)
+
+    def test_receipt_contract_rejects_non_qemu_device(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); self.make_p5(root)
+            receipt=json.loads((root/"P5_RECEIPT.json").read_text())
+            receipt["roKernelQemu"]="0"
+            (root/"P5_RECEIPT.json").write_text(json.dumps(receipt))
+            p=self.run_contract(root)
+            self.assertNotEqual(p.returncode,0)
+            self.assertIn("roKernelQemu != 1",p.stderr)
+
+    def test_receipt_contract_rejects_wrong_android_sdk(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); self.make_p5(root)
+            receipt=json.loads((root/"P5_RECEIPT.json").read_text())
+            receipt["androidSdk"]=34
+            (root/"P5_RECEIPT.json").write_text(json.dumps(receipt))
+            p=self.run_contract(root)
+            self.assertNotEqual(p.returncode,0)
+            self.assertIn("androidSdk != 35",p.stderr)
 
     def test_receipt_contract_rejects_missing_visual_review(self):
         with tempfile.TemporaryDirectory() as d:

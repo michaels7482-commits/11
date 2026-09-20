@@ -273,9 +273,9 @@ if grep -E 'FATAL EXCEPTION|AndroidRuntime.*app\.lomehakim' "$OUT/logcat.txt" >/
   fail "fatal app crash detected"
 fi
 
-python3 - "$OUT/P5_RECEIPT.json" "$EXPECTED_SHA" "$ACTUAL_APK_SHA" "$INSTALLED_APK_SHA" "$ANDROID_SERIAL" "$QEMU" <<'PY'
+python3 - "$OUT/P5_RECEIPT.json" "$EXPECTED_SHA" "$ACTUAL_APK_SHA" "$INSTALLED_APK_SHA" "$ANDROID_SERIAL" "$QEMU" "$ANDROID_SDK" <<'PY'
 import json, sys
-out, source_sha, apk_sha256, installed_apk_sha256, serial, qemu = sys.argv[1:]
+out, source_sha, apk_sha256, installed_apk_sha256, serial, qemu, android_sdk = sys.argv[1:]
 receipt = {
     "schemaVersion": 1,
     "kind": "SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT",
@@ -288,6 +288,7 @@ receipt = {
     "deviceClass": "EMULATOR",
     "androidSerial": serial,
     "roKernelQemu": qemu,
+    "androidSdk": int(android_sdk),
     "p4Receipt": "P4_INDEPENDENT_RECEIPT.json",
     "p6Eligible": True,
     "checks": {

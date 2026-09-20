@@ -41,6 +41,10 @@ if h != EXPECTED_APK_SHA256:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: APK SHA256 is not the exact promoted canonical APK')
 if r.get('deviceClass') != 'EMULATOR':
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: deviceClass != EMULATOR')
+if r.get('roKernelQemu') != '1':
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: roKernelQemu != 1')
+if r.get('androidSdk') != 35:
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: androidSdk != 35')
 if r.get('p6Eligible') is not True:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: p6Eligible != true')
 checks=r.get('checks') or {}
