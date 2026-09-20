@@ -71,6 +71,8 @@ def main() -> None:
     require(self_hosted, UPLOAD_PIN, "self-hosted upload pin")
     require(self_hosted, "if-no-files-found: error", "self-hosted missing evidence rejection")
     require(self_hosted, "ci/p5_emulator_from_p4.sh", "self-hosted harness trigger")
+    require(self_hosted, "ci/p5_receipt_contract_check.sh", "self-hosted visual contract trigger")
+    require(self_hosted, "ci/p5_input_contract_check.py", "self-hosted canonical input trigger")
 
     # Self-hosted evidence must be from the current workflow run only; never
     # upload an arbitrary "latest" directory from previous executions.
@@ -83,6 +85,8 @@ def main() -> None:
     require(self_hosted, "Expected exactly one current-run P5 evidence directory", "self-hosted stale evidence rejection")
     require(self_hosted, "CreationTimeUtc -ge $started.AddSeconds(-5)", "self-hosted current-run evidence window")
     forbid(self_hosted, "Sort-Object LastWriteTime -Descending | Select-Object -First 1", "self-hosted arbitrary latest evidence")
+
+    require(windows, "p5_input_contract_check.py", "Windows canonical RC/receipt/APK input gate")
 
     # The canonical Bash harness requires python3, while common Windows Python
     # installations expose only python.exe. The direct local critical path must
