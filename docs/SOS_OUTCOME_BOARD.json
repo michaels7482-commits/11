@@ -13,17 +13,29 @@
         "status": "OPEN",
         "exactApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
         "lastKnownRun": {
-          "runId": 35501599137,
-          "jobId": 106054214049,
-          "status": "cancelled_pre_runner",
-          "runtimeEvidence": false
+          "runId": 35511692505,
+          "jobId": 106080590205,
+          "status": "queued_no_runner",
+          "headSha": "6523742e3b68863350b310eaa29babc3e2aaa9c8",
+          "runtimeEvidence": false,
+          "steps": null,
+          "artifactPresent": false
         },
         "nextAction": "RUN_CANONICAL_WINDOWS_ONE_CLICK_ONCE",
-        "actionAlreadyReduced": true
+        "actionAlreadyReduced": true,
+        "acceptanceHardening": {
+          "exactFrozenIdentityRequired": true,
+          "qemuReceiptBound": true,
+          "androidSdk35ReceiptBound": true,
+          "explicitAnrAbsenceRequired": true,
+          "hashBoundVisualReviewRequired": true
+        }
       },
       "p6": {
         "status": "LOCKED_UNTIL_P5_PASS",
-        "handoffRepairDone": true
+        "handoffRepairDone": true,
+        "handoffRegressionGateRestored": true,
+        "handoffRegressionGateCommit": "0eff1dd1d197d60e49f1e7e20852ccff5ebcf5da"
       }
     },
     "visualRc": {

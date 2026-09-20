@@ -54,7 +54,7 @@ Do not rebuild or substitute the APK for P5/P6.
 
 Current canonical P5 harness on controller:
 - `ci/p5_emulator_from_p4.sh`
-- current blob: `0c4c9d594c92d6f24e6fb66f724d9c1e14a329b6`
+- current blob: `96cf1249c64bee4cac5a0f652b16e098b4afd6ce`
 
 P5 PASS requires:
 - exact P4 APK hash; no rebuild substitution
@@ -85,8 +85,8 @@ Fresh canonical runtime state from 2026-09-20:
 - P5 remains OPEN and is the only engineering critical path.
 - P6 remains LOCKED until valid P5 PASS on the exact promoted APK.
 - Exact APK SHA-256 remains `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
-- Last known self-hosted run `35501599137` / job `106054214049` is COMPLETED/CANCELLED before runner allocation; steps=null and no artifact/runtime evidence.
-- No active runtime run is claimed without direct verification.
+- Current canonical self-hosted run `35511692505` / job `106080590205` is QUEUED at controller `6523742e3b68863350b310eaa29babc3e2aaa9c8`; runner not allocated, steps=null, and no artifact/runtime evidence.
+- This queued run is the single authoritative runtime lane. Do not dispatch a duplicate while it remains queued.
 - Two real local Windows attempts reached the controller and failed pre-emulator with exit 32 in sdkmanager repair. These are infrastructure/toolchain failures, not product failures.
 - Local evidence branches exist for both attempts.
 - Failed-run evidence persistence is repaired.
@@ -96,7 +96,8 @@ Fresh canonical runtime state from 2026-09-20:
 - A checksum-pinned isolated official Android Command-Line Tools 23.0 fallback exists under `cmdline-tools/sos-23.0`, uses only the existing `android-sdk-license`, and forbids automatic `--licenses`.
 - Official Android metadata confirms `system-images;android-35;google_apis_playstore;x86_64` exists.
 - Receipt contract now rejects any alternate self-consistent source/APK identity and requires the exact frozen RC/APK.
-- Canonical readiness: `docs/P5_RUNTIME_READINESS.json` commit `6db247c534a734d1e16e6d4a06da30968f703953`.
+- Receipt now binds actual `roKernelQemu=1` and `androidSdk=35`, and requires explicit `checks.anr=ABSENT`.
+- Canonical readiness: `docs/P5_RUNTIME_READINESS.json` commit `1f63c4921acd3337245438a72808002386168ed1`.
 - One further local execution is admissible only because the execution/evidence capability materially changed.
 - The single reduced human-only action remains launching the canonical one-click on Windows once; do not repeatedly ask for it.
 - Product source/RC/APK remain frozen; no current visual/future architecture work may mutate them.
@@ -116,6 +117,7 @@ Do not redo these unless fresh evidence proves regression:
 - P5 harness enters only via Launcher/UI
 - real SMS prohibited in P5
 - current receipt contract hardened
+- P6 handoff regression gate restored and executable; it locks the current QEMU/API35/no-ANR receipt requirements
 - duplicate-run/admissibility checks hardened
 
 ## 5. Management policy
