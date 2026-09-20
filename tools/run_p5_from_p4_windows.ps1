@@ -85,6 +85,60 @@ function Resolve-SdkManager([string]$Sdk) {
 function Resolve-AvdManager([string]$Sdk) {
   return Resolve-CommandLineTool $Sdk 'avdmanager.bat'
 }
+function Install-P5CommandLineTools23([string]$Sdk,[string]$EvidenceDir) {
+  $Owned=Join-Path $Sdk 'cmdline-tools\sos-23.0'
+  $OwnedSdkManager=Join-Path $Owned 'bin\sdkmanager.bat'
+  if(Test-Path $OwnedSdkManager){ return $OwnedSdkManager }
+
+  $Url='https://dl.google.com/android/repository/commandlinetools-win-16111833_latest.zip'
+  $ExpectedSha1='57d04f2d75eb8e8fffc5000a987e5de4b5a63e9d'
+  $TempRoot=Join-Path $env:TEMP ('sos-p5-cmdline-23-' + $PID)
+  $Zip=Join-Path $TempRoot 'commandlinetools-win-16111833_latest.zip'
+  $Extract=Join-Path $TempRoot 'extract'
+  $Log=Join-Path $EvidenceDir 'CMDLINE_TOOLS_23_REPAIR.log'
+
+  try {
+    New-Item -ItemType Directory -Force -Path $TempRoot,$Extract | Out-Null
+    @(
+      "url=$Url",
+      "expected_sha1=$ExpectedSha1",
+      "destination=$Owned",
+      'license_policy=existing android-sdk-license only'
+    ) | Set-Content -LiteralPath $Log -Encoding UTF8
+
+    Write-Host 'Downloading official Android Command-Line Tools 23.0 for isolated P5 repair...' -ForegroundColor Cyan
+    Invoke-WebRequest -Uri $Url -OutFile $Zip -UseBasicParsing
+    if(-not (Test-Path $Zip)){ throw 'Command-Line Tools download did not create a ZIP.' }
+
+    $ActualSha1=(Get-FileHash -LiteralPath $Zip -Algorithm SHA1).Hash.ToLowerInvariant()
+    Add-Content -LiteralPath $Log -Value "actual_sha1=$ActualSha1"
+    if($ActualSha1 -ne $ExpectedSha1){ throw "Command-Line Tools SHA1 mismatch: $ActualSha1" }
+
+    Expand-Archive -LiteralPath $Zip -DestinationPath $Extract -Force
+    $Payload=Join-Path $Extract 'cmdline-tools'
+    if(-not (Test-Path (Join-Path $Payload 'bin\sdkmanager.bat'))){
+      throw 'Official Command-Line Tools archive layout is unexpected.'
+    }
+
+    if(Test-Path $Owned){ Remove-Item -LiteralPath $Owned -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path (Split-Path $Owned -Parent) | Out-Null
+    Move-Item -LiteralPath $Payload -Destination $Owned
+
+    if(-not (Test-Path $OwnedSdkManager)){ throw 'Isolated Command-Line Tools repair did not produce sdkmanager.bat.' }
+    Add-Content -LiteralPath $Log -Value 'result=PASS'
+    return $OwnedSdkManager
+  }
+  catch {
+    try {
+      Add-Content -LiteralPath $Log -Value 'result=FAIL'
+      Add-Content -LiteralPath $Log -Value ('error=' + $_.Exception.Message)
+    } catch {}
+    throw
+  }
+  finally {
+    if(Test-Path $TempRoot){ Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue }
+  }
+}
 function Resolve-SdkJava {
   $java=Get-Command java -ErrorAction SilentlyContinue
   if($java){
@@ -177,11 +231,28 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
   $Diag += @($ListOutput | ForEach-Object { $_.ToString() })
 
   if($ListCode -ne 0 -or -not $PackageVisible){
+    $Diag += '--- FALLBACK COMMAND-LINE TOOLS 23.0 ---'
+    try {
+      $FallbackSdkManager=Install-P5CommandLineTools23 $Sdk $P5
+      $Diag += "fallback_sdkmanager=$FallbackSdkManager"
+      $SdkManager=$FallbackSdkManager
+      $ListOutput=@(& $SdkManager "--sdk_root=$Sdk" --list 2>&1)
+      $ListCode=$LASTEXITCODE
+      $PackageVisible=(@($ListOutput | Select-String -SimpleMatch $PackageId).Count -gt 0)
+      $Diag += "fallback_list_exit_code=$ListCode"
+      $Diag += "fallback_package_visible=$($PackageVisible.ToString().ToLowerInvariant())"
+      $Diag += @($ListOutput | ForEach-Object { $_.ToString() })
+    } catch {
+      $Diag += "fallback_error=$($_.Exception.Message)"
+    }
+  }
+
+  if($ListCode -ne 0 -or -not $PackageVisible){
     [IO.File]::WriteAllLines($RepairLog,$Diag,[Text.UTF8Encoding]::new($false))
     if($ListCode -ne 0){
-      Fail "sdkmanager --list failed before package repair. Diagnostic evidence: $RepairLog" 32
+      Fail "sdkmanager --list failed even after isolated Command-Line Tools 23.0 fallback. Diagnostic evidence: $RepairLog" 32
     }
-    Fail "Required API35 Google Play x86_64 package is not visible to this sdkmanager. Diagnostic evidence: $RepairLog" 32
+    Fail "Required API35 Google Play x86_64 package is not visible even after isolated Command-Line Tools 23.0 fallback. Diagnostic evidence: $RepairLog" 32
   }
 
   Write-Host 'Repairing P5 emulator components using existing Android SDK license state only...' -ForegroundColor Cyan
