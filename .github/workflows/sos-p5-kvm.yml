@@ -2,13 +2,18 @@ name: SOS P5 KVM exact APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/sos-p5-kvm.yml
 
 permissions:
   contents: read
 
 concurrency:
-  group: sos-p5-self-hosted-same-apk
-  cancel-in-progress: true
+  group: sos-p5-kvm-exact-apk
+  cancel-in-progress: false
 
 jobs:
   p5:
@@ -69,7 +74,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a
         with:
           api-level: 35
-          target: google_apis
+          target: google_apis_playstore
           arch: x86_64
           profile: pixel_7
           cores: 2
@@ -115,3 +120,4 @@ jobs:
           retention-days: 7
 
 # morning-retry-2026-09-20
+# autonomous-trigger-fix-2026-09-20
