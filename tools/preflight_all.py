@@ -45,6 +45,7 @@ GATES = [
     [sys.executable, "tools/check_buddy_provider_deferred.py"],
     [sys.executable, "tools/check_p5_no_real_sms_order.py"],
     [sys.executable, "tools/check_p5_harness_contract.py"],
+    [sys.executable, "ci/test_p5_contract_hardening.py"],
     [sys.executable, "tools/check_p5_single_authority.py"],
     [sys.executable, "tools/check_p5_ui_resilience.py"],
     [sys.executable, "tools/check_p5_execution_lane_policy.py"],
