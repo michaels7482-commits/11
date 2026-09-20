@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "result": "PASS",
+  "kind": "SOS_P4_INDEPENDENT_EVIDENCE_RECEIPT",
+  "promotionEligible": true,
+  "independentRetrievalVerified": true,
+  "sourceRef": "build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "rootTree": "f9876a3bdf54a40a4db5e030995915c23f3bd1ea",
+  "artifactBranch": "artifacts/sos-local-p4-af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "artifactCommit": "99803e00d19d897495d131bacc5b27b080b18c5a",
+  "artifactTree": "f4d83ccf0627263ff585029d3351a5aa5359552d",
+  "retrieval": {
+    "transport": "GITHUB_REMOTE_BRANCH",
+    "freshConnectorReadback": true,
+    "noRebuildSubstitution": true
+  },
+  "apk": {
+    "file": "SOS_CURRENT_TEST.apk",
+    "sha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "bytes": 82578,
+    "gitBlob": "2f409180678840f7fd20569ece11348b5d16f31d"
+  },
+  "aab": {
+    "file": "SOS_CURRENT_UNSIGNED_VERIFIED_TEST.aab",
+    "sha256": "c16610450c9b88d041978e00064a65ebda7a021f2eb3aa30377e6657923176a7",
+    "bytes": 66693,
+    "gitBlob": "04cb413f15eeb83c0458f1828e1719322c5519db"
+  },
+  "reproducibility": "PASS",
+  "artifactVerificationSchema": 3,
+  "buildToolsVersion": "36.0.0",
+  "zipalign16k": "PASS",
+  "aabSignatureState": "UNSIGNED_VERIFIED",
+  "playUploadReady": false,
+  "externalFreshRetrieval": {
+    "transport": "HIGGSFIELD_IMMUTABLE_FILE",
+    "packageSha256": "62e13a78c2df2c123a140b36fa6bd085aa6e2c20d6cbeca36a39b4f0499861fd",
+    "result": "PASS"
+  }
+}
