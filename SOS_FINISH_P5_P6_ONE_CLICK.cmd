@@ -147,12 +147,18 @@ echo P6 handoff ready on the SAME APK.
 echo !P6CMD!
 echo.
 
+for %%D in ("!P6CMD!") do set "P6HANDOFF=%%~dpD"
+set "API36_RUNNER=%REPO%\tools\run_api36_same_apk_windows.ps1"
+set "API36_APK=!P6HANDOFF!SOS_CURRENT_TEST.apk"
+
 if exist "%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe" set "PATH=%LOCALAPPDATA%\Android\Sdk\platform-tools;%PATH%"
 where adb >nul 2>nul
 if errorlevel 1 (
   echo No adb-visible physical device is available right now.
   echo P6 handoff is prepared; no P6 PASS claimed.
-  exit /b 0
+  echo Continuing immediately with API36 same-APK compatibility instead of stopping...
+  call :RUN_API36
+  exit /b !ERRORLEVEL!
 )
 
 set "PHYS="
@@ -167,10 +173,37 @@ for /f "tokens=1,2" %%A in ('adb devices') do (
 if not defined PHYS (
   echo No authorized physical Android device detected.
   echo P6 handoff is prepared; no P6 PASS claimed.
-  exit /b 0
+  echo Continuing immediately with API36 same-APK compatibility instead of stopping...
+  call :RUN_API36
+  exit /b !ERRORLEVEL!
 )
 
 echo Physical Android detected: !PHYS!
 echo Starting P6 physical preflight on the SAME APK.
 call "!P6CMD!"
-exit /b %ERRORLEVEL%
+set "P6RC=!ERRORLEVEL!"
+if not "!P6RC!"=="0" exit /b !P6RC!
+
+echo.
+echo P6 PASS path completed. Continuing with API36 same-APK compatibility...
+call :RUN_API36
+exit /b !ERRORLEVEL!
+
+:RUN_API36
+if not exist "!API36_RUNNER!" (
+  echo API36 runner missing. P5/P6 evidence is preserved; API36 not executed.
+  exit /b 60
+)
+if not exist "!API36_APK!" (
+  echo Exact handoff APK missing. API36 cannot run.
+  exit /b 61
+)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "!API36_RUNNER!" -P5Dir "!P6HANDOFF!" -Apk "!API36_APK!"
+set "API36RC=!ERRORLEVEL!"
+if "!API36RC!"=="0" (
+  echo API36 automated runtime evidence completed on the SAME APK.
+  echo Visual review/final API36 receipt may still remain before release PASS.
+) else (
+  echo API36 automated runtime stopped with code !API36RC!. No API36 PASS was claimed.
+)
+exit /b !API36RC!
