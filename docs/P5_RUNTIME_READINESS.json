@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "b58db08a571e61eace7fd4fc0f58e19580fa9256",
+  "controllerSha": "35c731d51bfe372358d161c519b017a1b4ee2648",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -51,7 +51,11 @@
     "fontScale200Observed": true,
     "darkModeObserved": true,
     "harnessStructureOracle": true,
-    "prerequisiteFailureEvidencePersistence": true
+    "prerequisiteFailureEvidencePersistence": true,
+    "exactFailureReasonEvidence": true,
+    "windowsTranscriptEvidence": true,
+    "explicitEvidenceInventory": true,
+    "wildcardEvidenceCopyForbidden": true
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows + direct-local-fallback",
@@ -59,8 +63,8 @@
     "activeRunVerified": true,
     "runtimeEvidencePresent": false,
     "lastKnownRun": {
-      "runId": 35527932634,
-      "jobId": 106123262119,
+      "runId": 35528626532,
+      "jobId": 106125117649,
       "status": "queued",
       "conclusion": null,
       "runnerAllocated": false,
@@ -68,7 +72,7 @@
       "artifactPresent": false,
       "evidenceClassification": "QUEUED_NO_RUNTIME_EVIDENCE"
     },
-    "currentControllerHead": "b58db08a571e61eace7fd4fc0f58e19580fa9256",
+    "currentControllerHead": "35c731d51bfe372358d161c519b017a1b4ee2648",
     "productFailure": false,
     "blindRetryAllowed": false,
     "acceptanceBlockedUntil": {
@@ -87,7 +91,7 @@
     },
     "branchHeadAtReconciliation": "dad95538bce898d188308101e92932f861110ab0"
   },
-  "invariant": "P5 remains OPEN. Current self-hosted run 35527932634 / job 106123262119 is queued at controller b58db08a571e61eace7fd4fc0f58e19580fa9256 with no steps or artifacts, so no runtime evidence or PASS exists. The repaired harness is structure-gated and local prerequisite failures are now persisted through the evidence lane. No rebuild/substitution; P6 remains locked.",
+  "invariant": "P5 remains OPEN. Current self-hosted run 35528626532 / job 106125117649 is queued at controller 35c731d51bfe372358d161c519b017a1b4ee2648 with no steps or artifacts, so no runtime evidence or PASS exists. A third local Windows attempt at 2026-09-20T18:15:48Z failed pre-emulator with exit 32 and produced only an evidence pointer, proving an evidence-transport gap. The controller now writes an exact P5_FAILURE.txt, a PowerShell transcript, an explicit source inventory, and performs per-file diagnostic copying. No rebuild/substitution; P6 remains locked.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
     "runId": 35499880343,
@@ -146,10 +150,17 @@
       "controllerCommit": "f2a2a49c6d05ba14aabd07a9a55fe5f986227b62",
       "exitCode": 32,
       "classification": "PRE_EMULATOR_SDKMANAGER_REPAIR_FAILURE_POINTER_ONLY"
+    },
+    {
+      "evidenceBranch": "evidence/sos-p5-local-20260920-181551",
+      "evidenceCommit": "2ffef3fcdfd652d80e67ce2247f21a667e349e28",
+      "controllerCommit": "689eceacbfda2383aee5d9ede025b6c89f1f6235",
+      "exitCode": 32,
+      "classification": "PRE_EMULATOR_EXIT32_POINTER_ONLY_EVIDENCE_TRANSPORT_GAP"
     }
   ],
   "retryPolicy": {
-    "sameRootExit32Failures": 2,
+    "sameRootExit32Failures": 3,
     "blindRetryFrozen": true,
     "nextAttemptAdmissibleOnlyBecauseCapabilityDelta": true,
     "capabilityDelta": [
@@ -158,7 +169,11 @@
       "select newest installed command-line tools",
       "verified isolated official command-line tools 23.0 fallback",
       "revive existing trusted runner before direct local fallback",
-      "persist prerequisite failures before emulator startup"
+      "persist prerequisite failures before emulator startup",
+      "write exact P5_FAILURE.txt before every local failure exit",
+      "capture P5_WINDOWS_TRANSCRIPT.log",
+      "inventory diagnostic source files before evidence commit",
+      "copy diagnostic files explicitly without wildcard transport"
     ]
   },
   "visualApprovalArm": {
