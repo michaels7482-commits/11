@@ -58,10 +58,16 @@
       "hardwareAccelerationProven": true,
       "executedControllerShaProven": true
     },
-    "ownerActionRequired": false,
-    "lastObservedUtc": "2026-09-20T05:38:35Z"
+    "ownerActionRequired": true,
+    "lastObservedUtc": "2026-09-20T05:38:35Z",
+    "ownerAction": {
+      "type": "START_ALREADY_CONFIGURED_WINDOWS_SELF_HOSTED_RUNNER",
+      "runnerDir": "%USERPROFILE%\\sos-ci-runner",
+      "action": "start existing actions.runner service or run.cmd only; do not dispatch another workflow",
+      "reason": "current canonical job 106028936341 is queued and cannot execute until the already-configured trusted Windows runner is online"
+    }
   },
-  "invariant": "P5 remains OPEN. A pending workflow with no job, steps, logs, artifact, exact controller proof, or acceleration proof is not runtime evidence and cannot unlock P6.",
+  "invariant": "P5 remains OPEN. Current canonical job is queued. All autonomous alternative executor lanes are rejected or unavailable; one unavoidable local action remains: start the already-configured trusted Windows self-hosted runner. Do not create another run.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
     "runId": 35468020101,
