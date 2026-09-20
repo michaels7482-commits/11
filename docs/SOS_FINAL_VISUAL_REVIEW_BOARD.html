@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOS רמזור — Final Visual Review Board</title>
+<style>
+:root{--bg:#0b0e12;--panel:#141920;--panel2:#1b222c;--text:#f5f7fa;--muted:#9ca7b7;--line:#2a3441;--g:#42d17b;--y:#f4c84a;--r:#ff5a5f;--blue:#77a8ff}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,"Noto Sans Hebrew",sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+main{max-width:1440px;margin:auto;padding:32px}.top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
+h1{font-size:36px;margin:0 0 8px}.sub{color:var(--muted);max-width:820px}.badge{border:1px solid var(--line);padding:8px 12px;border-radius:999px;background:var(--panel)}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:26px 0}.step{padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:center}.step b{display:block;color:var(--blue);font-size:12px;margin-bottom:4px}
+.section{margin-top:34px}.section>h2{margin-bottom:16px}
+.phones{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:20px}
+.phone{min-height:620px;border:1px solid #3b4655;border-radius:34px;padding:22px;background:#f6f7f8;color:#17202a;box-shadow:0 20px 40px #0008;display:flex;flex-direction:column}
+.phone.dark{background:#10151b;color:#f8fafc}.phone.redmode{background:#260f12;color:#fff}
+.notch{width:80px;height:6px;background:#7775;border-radius:99px;margin:0 auto 24px}.hero{text-align:center}.hero h2{margin:0;font-size:24px}.hero p{margin:5px 0 18px;opacity:.72}
+.traffic{background:#252b33;padding:16px;border-radius:28px;display:grid;gap:12px;margin:4px auto 18px;width:78%}
+.light{height:108px;border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:center;font-weight:800;font-size:19px;border:2px solid #ffffff22}
+.green{background:#2ea95d;color:white}.yellow{background:#e1ae22;color:#201800}.red{background:#d93d47;color:white}
+.write{border:1.5px dashed #8a96a8;border-radius:18px;padding:14px;margin-top:4px}.write b{display:block}.foot{margin-top:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.mini{border:1px solid #8590a0;border-radius:12px;padding:10px;text-align:center}
+.recipient{background:#fff1;border:1px solid #fff3;border-radius:16px;padding:14px}.bigaction{background:var(--r);padding:16px;border-radius:18px;text-align:center;font-weight:900;font-size:19px;margin:14px 0}
+.channel{display:flex;justify-content:space-between;border-top:1px solid #fff2;padding:12px 2px}.fallback{background:#fff1;border:1px solid #fff3;padding:14px;border-radius:16px;margin-top:14px}
+.matrix{display:grid;gap:10px}.state{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.state.danger{border-color:#5c2b32}.state.warn{border-color:#5c4d24}.state.safe{border-color:#22543a}
+.num{width:44px;height:44px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;font-weight:800;color:var(--blue);flex:0 0 auto}.grow{flex:1}.state h3{margin:0 0 6px}.meta{display:flex;gap:7px;flex-wrap:wrap}.meta span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 8px;color:var(--muted)}.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}.cols h4{margin-bottom:4px}.cols ul{margin-top:4px;padding-right:20px}.dispatch{color:var(--muted);font-size:13px}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.legend div{padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+small{color:var(--muted)}
+@media(max-width:1000px){.phones{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr}.legend{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){main{padding:16px}.phones{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.legend{grid-template-columns:1fr}h1{font-size:29px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><h1>SOS רמזור — Final Visual Review Board</h1><div class="sub">לוח עיצוב קנוני לפני שינוי מוצר. ה־APK שעבר P4 נשאר קפוא; הלוח הזה אוסף את המראה, הזרימות, מצבי הכשל והרעיונות המאושרים בלי לשנות app/src.</div></div><div class="badge">DESIGN ONLY · NO PRODUCT MUTATION</div></div>
+
+<div class="flow">
+<div class="step"><b>1 · NOW</b>P5 על ה־APK הקנוני</div>
+<div class="step"><b>2 · SAME ARTIFACT</b>P6 פיזי / SIM</div>
+<div class="step"><b>3 · DESIGN GATE</b>Visual Approval Package</div>
+<div class="step"><b>4 · NEW ARTIFACT</b>Final Visual RC</div>
+<div class="step"><b>5 · FRESH GATES</b>P4 → P5 → P6 מחדש</div>
+</div>
+
+<section class="section"><h2>כיוון חזותי — ארבעת מצבי הליבה</h2>
+<div class="phones">
+  <div class="phone">
+    <div class="notch"></div><div class="hero"><h2>לא מחכים לקצה</h2><p>לחיצה אחת כשאין מילים</p></div>
+    <div class="traffic"><div class="light green">🟢 משהו מתחיל לעלות</div><div class="light yellow">🟡 קשה לי עכשיו</div><div class="light red">🔴 צריך עזרה עכשיו</div></div>
+    <div class="write"><b>✍️ לכתוב משהו</b><small>נשמר מקומית. לא נשלח בלי בחירה מפורשת.</small></div>
+    <div class="foot"><div class="mini">האנשים שלי</div><div class="mini">הודעות</div><div class="mini">עוד עזרה</div><div class="mini">פרטיות</div></div>
+  </div>
+
+  <div class="phone dark">
+    <div class="notch"></div><div class="hero"><h2>לא מחכים לקצה</h2><p>מצב כהה · אותו סדר פעולה</p></div>
+    <div class="traffic"><div class="light green">🟢 משהו מתחיל לעלות</div><div class="light yellow">🟡 קשה לי עכשיו</div><div class="light red">🔴 צריך עזרה עכשיו</div></div>
+    <div class="write"><b>✍️ רוצה להוסיף כמה מילים?</b><small>הטקסט אינו מצטרף אוטומטית ל־RED.</small></div>
+    <div class="foot"><div class="mini">האנשים שלי</div><div class="mini">הודעות</div><div class="mini">עוד עזרה</div><div class="mini">פרטיות</div></div>
+  </div>
+
+  <div class="phone redmode">
+    <div class="notch"></div><div class="hero"><h2>צריך עזרה עכשיו</h2><p>יעד שנבחר מראש · בלי החלפת נמען שקטה</p></div>
+    <div class="recipient"><b>היעד שלי: אדם פרטי שנבחר מראש</b><br><small>מספר מוסתר · אותו יעד בכל fallback</small></div>
+    <div class="bigaction">שלח עזרה ליעד שלי</div>
+    <div class="channel"><span>SMS ישיר</span><b>לפי זמינות והרשאה</b></div>
+    <div class="channel"><span>WhatsApp</span><b>נפתח עם הודעה מוכנה</b></div>
+    <div class="channel"><span>חיוג</span><b>פותח חייגן</b></div>
+    <div class="fallback">אין טענה “נמסר / נקרא / עזרה בדרך” בלי ראיה מתאימה.</div>
+  </div>
+
+  <div class="phone dark">
+    <div class="notch"></div><div class="hero"><h2>אין עדיין אישור שליחה</h2><p>מצב לא־ודאי — fail closed</p></div>
+    <div class="recipient"><b>לא שולחים SMS נוסף אוטומטית</b><br><small>מניעת כפילות נשמרת גם אחרי שחזור Android.</small></div>
+    <div class="bigaction" style="background:#39495d">פתח WhatsApp מוכן לאותו אדם</div>
+    <div class="mini">חיוג לאותו אדם</div>
+    <div class="fallback">ניסיון נוסף יתבצע רק בפעולה מפורשת. אין auto-resend ואין החלפת SIM/נמען שקטה.</div>
+  </div>
+</div></section>
+
+<section class="section"><h2>סיווג רעיונות — מה נכנס ומתי</h2>
+<div class="legend">
+<div><b>Next Visual RC</b><br><small>רמזור מרכזי, Light/Dark, כתיבה זמינה, My People, הודעות מוכנות, truth states.</small></div>
+<div><b>After baseline P6</b><br><small>Haptic ממוקד ל־RED רק אם יאושר; ללא רטט מתמשך/מטעה.</small></div>
+<div><b>Future Artifact</b><br><small>Location, Push, Paired Responders, Human ACK — הרשאות/שרת/Privacy נפרדים.</small></div>
+<div><b>Park / Reject baseline</b><br><small>3s long-press, cancel-delay, Torch, silent SIM selection, auto-resend.</small></div>
+</div></section>
+
+<section class="section"><h2>25 מצבי החובה לפני Visual Freeze</h2><div class="matrix">
+<article class="state ">
+    <div class="num">01</div>
+    <div class="grow">
+      <h3>בית — Light</h3>
+      <div class="meta"><span>CURRENT_PLUS_PLANNED_WRITE</span><span>HomeActivity</span><span>light</span><span>100%</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>לא מחכים לקצה</li><li>לחיצה אחת כשאין מילים</li><li>🟢 משהו מתחיל לעלות</li><li>🟡 קשה לי עכשיו</li><li>🔴 צריך עזרה עכשיו</li><li>כתוב משהו</li><li>עוד עזרה והגדרות</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>green</b> → green_person_selection</li><li><b>yellow</b> → yellow_person_selection</li><li><b>red</b> → red_quick</li><li><b>write</b> → write_local</li><li><b>more</b> → more_menu</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">02</div>
+    <div class="grow">
+      <h3>בית — Dark</h3>
+      <div class="meta"><span>CURRENT_PLUS_PLANNED_WRITE</span><span>HomeActivity</span><span>dark</span><span>100%</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>שלושת צבעי הרמזור עם טקסט ואייקון</li><li>כתוב משהו</li><li>עוד עזרה והגדרות</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>green</b> → green_person_selection</li><li><b>yellow</b> → yellow_person_selection</li><li><b>red</b> → red_quick</li><li><b>write</b> → write_local</li><li><b>more</b> → more_menu</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">03</div>
+    <div class="grow">
+      <h3>בית — 200% font</h3>
+      <div class="meta"><span>CURRENT_PLUS_PLANNED_WRITE</span><span>HomeActivity</span><span>light_or_dark_review</span><span>200%</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>כל שלושת הכפתורים ללא חיתוך</li><li>כתוב משהו זמין</li><li>פעולה ראשית לא מוסתרת</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>green</b> → green_person_selection</li><li><b>yellow</b> → yellow_person_selection</li><li><b>red</b> → red_quick</li><li><b>write</b> → write_local</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">04</div>
+    <div class="grow">
+      <h3>בית — עם טקסט מקומי</h3>
+      <div class="meta"><span>PLANNED_VISUAL_RC</span><span>HomeActivity</span><span>light</span><span>100%</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>טקסט מקומי קיים</li><li>שמירה מקומית</li><li>אין שליחה אוטומטית</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>edit</b> → write_local</li><li><b>green</b> → green_person_selection</li><li><b>yellow</b> → yellow_person_selection</li><li><b>red</b> → red_quick</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state safe">
+    <div class="num">05</div>
+    <div class="grow">
+      <h3>ירוק — בחירת אדם</h3>
+      <div class="meta"><span>CURRENT</span><span>MainActivity</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>אני רוצה קשר מוקדם</li><li>אנשים משויכים לירוק</li><li>חזרה</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>person</b> → green_action</li><li><b>back</b> → home</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state warn">
+    <div class="num">06</div>
+    <div class="grow">
+      <h3>צהוב — בחירת אדם</h3>
+      <div class="meta"><span>CURRENT</span><span>MainActivity</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>אני צריך קשר בהקדם</li><li>אנשים משויכים לצהוב</li><li>חזרה</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>person</b> → yellow_action</li><li><b>back</b> → home</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state danger">
+    <div class="num">07</div>
+    <div class="grow">
+      <h3>אדום — ללא one-tap</h3>
+      <div class="meta"><span>CURRENT</span><span>QuickHelpActivity</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>בחירת אדם אדום</li><li>SMS + WhatsApp</li><li>חיוג</li><li>חזרה לרמזור</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>person</b> → red_channel_selection</li><li><b>dialer</b> → external_dialer</li><li><b>back</b> → home</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>user_explicit</b></div>
+    </div>
+  </article>
+<article class="state danger">
+    <div class="num">08</div>
+    <div class="grow">
+      <h3>אדום — one-tap מוגדר</h3>
+      <div class="meta"><span>CURRENT</span><span>QuickHelpActivity</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>יעד קנוני יחיד</li><li>הודעת SOS שנקבעה מראש</li><li>fallback לאותו יעד</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>red</b> → existing_one_tap_semantics</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>existing_conditional_semantics</b></div>
+    </div>
+  </article>
+<article class="state danger">
+    <div class="num">09</div>
+    <div class="grow">
+      <h3>SEND_SMS denied — fallback</h3>
+      <div class="meta"><span>CURRENT</span><span>QuickHelpActivity_to_SMS_composer</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>אותו יעד</li><li>אותו מסר</li><li>SMS composer user-mediated</li><li>אין direct-send success</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>send</b> → external_sms_composer</li><li><b>back</b> → app_or_system</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>user_mediated</b></div>
+    </div>
+  </article>
+<article class="state danger">
+    <div class="num">10</div>
+    <div class="grow">
+      <h3>SMS — כשל מאומת</h3>
+      <div class="meta"><span>CURRENT</span><span>QuickHelpActivity</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>כשל ברור</li><li>אין הצגת הצלחה</li><li>אפשרויות חלופיות לאותו יעד</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>retry_or_fallback</b> → same_target_only</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state danger">
+    <div class="num">11</div>
+    <div class="grow">
+      <h3>SMS — timeout לא ודאי</h3>
+      <div class="meta"><span>CURRENT</span><span>QuickHelpActivity</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>מצב לא ודאי</li><li>אין הצגת הצלחה</li><li>אין שליחה כפולה אוטומטית</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>safe_next_action</b> → same_target_only</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state danger">
+    <div class="num">12</div>
+    <div class="grow">
+      <h3>מניעת שליחה כפולה</h3>
+      <div class="meta"><span>CURRENT</span><span>QuickHelpActivity</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>duplicate-send guard</li><li>סטטוס recovered אם קיים</li><li>אין dispatch נוסף אוטומטי</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>acknowledge</b> → quick_help</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">13</div>
+    <div class="grow">
+      <h3>האנשים שלי</h3>
+      <div class="meta"><span>CURRENT</span><span>MainActivity_people</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>רשימת אנשים</li><li>הוסף אדם</li><li>שיוך צבעים</li><li>אדם ראשי</li><li>הסרה</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>add</b> → add_person_manual_or_picker</li><li><b>edit</b> → contact_edit</li><li><b>remove</b> → remove_confirmation</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">14</div>
+    <div class="grow">
+      <h3>הוספת אדם ידנית</h3>
+      <div class="meta"><span>CURRENT</span><span>MainActivity_people</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>שם</li><li>מספר</li><li>הוסף</li><li>ביטול</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>save</b> → color_assignments</li><li><b>cancel</b> → people_manager</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">15</div>
+    <div class="grow">
+      <h3>עריכת איש קשר ושיוך צבעים</h3>
+      <div class="meta"><span>CURRENT</span><span>MainActivity_people</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>שם</li><li>מספר</li><li>תפקיד/קשר</li><li>ירוק</li><li>צהוב</li><li>אדום</li><li>אדם ראשי</li><li>שמור</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>save</b> → people_manager</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state danger">
+    <div class="num">16</div>
+    <div class="grow">
+      <h3>הודעות מוכנות</h3>
+      <div class="meta"><span>CURRENT</span><span>MainActivity_messages</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>🟢 הודעת ירוק</li><li>🟡 הודעת צהוב</li><li>🔴 הודעת אדום</li><li>עריכה</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>edit</b> → message_editor</li><li><b>save</b> → messages</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">17</div>
+    <div class="grow">
+      <h3>One-tap — בחירת יעד</h3>
+      <div class="meta"><span>CURRENT</span><span>OneTapSetupActivity</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>אנשי אדום בלבד</li><li>יעד נבחר</li><li>המשך</li><li>ביטול</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>continue</b> → one_tap_consent</li><li><b>cancel</b> → home</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">18</div>
+    <div class="grow">
+      <h3>One-tap — הסכמה</h3>
+      <div class="meta"><span>CURRENT</span><span>OneTapSetupActivity</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>מה עושה לחיצה אחת</li><li>יעד קנוני</li><li>הסכמה מפורשת</li><li>שמור</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>confirm</b> → permission_or_ready_state</li><li><b>cancel</b> → home</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">19</div>
+    <div class="grow">
+      <h3>One-tap — הרשאה נדחתה</h3>
+      <div class="meta"><span>CURRENT</span><span>OneTapSetupActivity</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>היעד נשמר</li><li>SMS/WhatsApp composer נשאר user-mediated</li><li>אין PASS כוזב</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>finish</b> → home</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">20</div>
+    <div class="grow">
+      <h3>קווי תמיכה וחירום</h3>
+      <div class="meta"><span>CURRENT</span><span>MainActivity_support</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>מד״א 101</li><li>משטרה 100</li><li>קווי תמיכה</li><li>אין חיוג אוטומטי</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>service</b> → external_user_explicit</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>user_mediated</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">21</div>
+    <div class="grow">
+      <h3>פרטיות ואבטחת מידע</h3>
+      <div class="meta"><span>CURRENT</span><span>MainActivity_privacy</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>אין חשבון</li><li>אין analytics/פרסום</li><li>אין INTERNET</li><li>אחסון מקומי מוצפן</li><li>גבולות SEND_SMS</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>back</b> → main</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state danger">
+    <div class="num">22</div>
+    <div class="grow">
+      <h3>המעגל הפרטי נעול</h3>
+      <div class="meta"><span>CURRENT</span><span>failure_state</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>הנתונים לא ניתנים לקריאה</li><li>אין בחירת יעד חלופי</li><li>אפשרות איפוס מאובטח</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>reset</b> → secure_reset</li><li><b>back</b> → safe_home</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">23</div>
+    <div class="grow">
+      <h3>איפוס מאובטח — אישור</h3>
+      <div class="meta"><span>CURRENT</span><span>confirmation</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>אזהרה ברורה</li><li>מה יימחק</li><li>ביטול</li><li>אישור נוסף</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>cancel</b> → privacy_or_people</li><li><b>confirm</b> → secure_reset_action</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">24</div>
+    <div class="grow">
+      <h3>Widget — הגדרה</h3>
+      <div class="meta"><span>CURRENT</span><span>WidgetSetupActivity</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>SOS / לחיצה אחת</li><li>יעד/הגדרה נדרשת</li><li>ביטול</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>configure</b> → one_tap_setup_or_widget_bind</li><li><b>cancel</b> → system</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>false</b></div>
+    </div>
+  </article>
+<article class="state ">
+    <div class="num">25</div>
+    <div class="grow">
+      <h3>Widget — מסך הבית</h3>
+      <div class="meta"><span>CURRENT</span><span>Android_home_widget</span></div>
+      <div class="cols">
+        <div><h4>חייב להופיע</h4><ul><li>SOS ברור</li><li>ללא טקסט קטן קריטי</li><li>פעולה אחת מובנת</li></ul></div>
+        <div><h4>כפתור → פעולה</h4><ul><li><b>tap</b> → existing_widget_semantics</li></ul></div>
+      </div>
+      <div class="dispatch">Dispatch: <b>existing_semantics</b></div>
+    </div>
+  </article>
+</div></section>
+
+<section class="section"><h2>Gate</h2>
+<div class="state"><div class="num">✓</div><div class="grow"><h3>אין שינוי מוצר לפני אישור חזותי</h3>
+<p>כל מצב חייב לקבל mockup + control → action + destination + dispatch + recipient + channel + truth state + fallback + accessibility + baseline/next/future.</p>
+<p><small>Generated from docs/SOS_FINAL_VISUAL_MOCKUP_BOARD_V1.json · frozen APK c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734</small></p></div></div>
+</section>
+</main></body></html>
