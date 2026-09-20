@@ -1,0 +1,8 @@
+started_utc=2026-09-20T08:22:37.3412512Z
+controller_branch=candidate/sos-integrated-2026-09-12
+controller_commit=f2a2a49c6d05ba14aabd07a9a55fe5f986227b62
+.Trim()
+rc_sha=af6f71cc14e8721022f0e1aa442d11b9b4d52223
+canonical_apk_sha256=c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734
+local_p5_exit_code=32
+source_output=C:\Users\מיכאל חיים\LO_MEHAKIM_SOS_OUTPUT\P5-20260920-112239
