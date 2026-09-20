@@ -1,5 +1,14 @@
 # SOS רמזור — CANONICAL CHAT HANDOFF
 
+TRANSFER STATUS: CURRENT CHAT RETIRED / NEXT SOS CHAT OPENED BY MICHAEL BECOMES THE SOLE CANONICAL HUMAN CONTROL ROOM.
+
+Activation rule for the next chat:
+- read this file first;
+- read GitHub Issue #11;
+- do not ask Michael to repeat project state;
+- continue from the exact gate/run/controller state below;
+- prior chats/WORK/research remain subordinate evidence only.
+
 Updated: 2026-09-20
 Purpose: single bootstrap for the next canonical SOS chat. This file does not replace engineering truth in GitHub/Issue #11; it points every chat/WORK/agent to the same truth and prevents duplicate control rooms.
 
@@ -15,7 +24,7 @@ Management overview (does not replace Issue #11):
 1. Engineering Source of Truth: private GitHub repo `michaels7482-commits/11`.
 2. Canonical execution ledger / human-readable delta log: GitHub Issue #11.
 3. Current canonical controller branch: `candidate/sos-integrated-2026-09-12`.
-4. Current chat is being retired. The next SOS chat becomes the sole human control room once opened.
+4. THIS CHAT IS RETIRED. The next SOS chat Michael opens for Ramzor SOS becomes the sole canonical human control room immediately.
 5. All prior SOS chats, branches, research arms, automations and WORK continuations are subordinate inputs only. They must not create a competing ROOT/MASTER/CORE.
 6. WORK/continuation files are execution aids only; they never override GitHub truth.
 7. Continuous execution process is defined by `docs/SOS_CONTINUOUS_EXECUTION_PROTOCOL.md`; it defines process only and never replaces Issue #11 as execution truth.
@@ -85,37 +94,51 @@ Product security rule:
 
 ## 3. Current runtime/executor truth
 
-Fresh canonical runtime state from 2026-09-20:
-- P4 remains CLOSED/PASS.
-- P5 remains OPEN and is the only engineering critical path.
-- P6 remains LOCKED until valid P5 PASS on the exact promoted APK.
-- Exact APK SHA-256 remains `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
-- Prior run `35514217447` / job `106087299104` was cancelled before runner allocation with steps=null and produced no runtime evidence.
-- Current canonical self-hosted run `35535437256` / job `106143507604` is QUEUED at runtime controller `7de8f27dd971773c4a171dc8cedb0a8e46799650`; runner not allocated, steps=null, and no artifact/runtime evidence.
-- Run `35535437256` is the single authoritative runtime lane. Do not dispatch a duplicate while it remains queued.
-- The repaired harness is guarded by `tools/check_p5_harness_structure.py` before emulator execution; branch HEAD `0747f1a66a76ee7c02010e32986dc41731730068` only adds the hosted static integrity workflow.
-- Three real local Windows attempts reached the controller and failed pre-emulator with exit 32. The latest evidence branch is `evidence/sos-p5-local-20260920-181551`; it proved the evidence branch still transported only the pointer, so the exact sdkmanager root cause was not yet preserved. These are infrastructure/toolchain failures, not product failures.
-- Local evidence branches exist for all three recorded local attempts.
-- Failed-run evidence persistence is hardened again: every local failure writes `P5_FAILURE.txt`, starts `P5_WINDOWS_TRANSCRIPT.log`, inventories the P5 evidence source, and copies each diagnostic file explicitly rather than relying on wildcard transport.
-- Prerequisite failure evidence is now persisted before emulator startup, so exit-30 prerequisite failures create durable evidence instead of disappearing.
-- sdkmanager diagnostics capture Java/JBR source, Google repository reachability, package visibility, list/install exit codes and verbose output.
-- Windows P5 accepts only Java 17+ from PATH/JBR; if unavailable it uses a checksum-verified portable Microsoft OpenJDK 17 fallback for sdkmanager only. No product-build JDK dependency.
-- Research correction: `sdkmanager` itself remains the current official package manager inside Android SDK Command-Line Tools; the deprecated item is the legacy SDK Tools package.
-- Command-Line Tools resolution prefers `latest`, then the pinned current `sos-current-15859902`, then generic versioned installs.
-- A checksum-pinned current official Android Command-Line Tools fallback exists under `cmdline-tools/sos-current-15859902`, uses only the existing `android-sdk-license`, and forbids automatic `--licenses`.
-- Official Android CLI is available as an additional SDK-package repair failover before Java/sdkmanager; it does not replace the classic Windows emulator acceptance path.
-- Official Android metadata confirms `system-images;android-35;google_apis_playstore;x86_64` exists.
-- Receipt contract now rejects any alternate self-consistent source/APK identity and requires the exact frozen RC/APK.
-- Receipt now binds actual `roKernelQemu=1` and `androidSdk=35`, and requires explicit `checks.anr=ABSENT`.
-- Visual evidence now binds observed `font_scale=2.0` and `Night mode: yes` through `P5_VISUAL_STATE.txt`; claimed-only large-font/dark state is rejected.
-- Canonical readiness is maintained in `docs/P5_RUNTIME_READINESS.json` on the controller branch.
-- One further local execution is admissible only because the execution/evidence capability materially changed.
-- The single reduced human-only action remains launching the canonical one-click on Windows once; do not repeatedly ask for it.
-- Product source/RC/APK remain frozen; no current visual/future architecture work may mutate them.
-- Full static controller preflight is now mandatory before runtime: PowerShell AST parse, harness structure oracle, execution-lane policy, and `bash -n` on the exact harness blob.
-- GitHub workflow and local one-click invoke the same shared canonical preflight; local preflight failure is persisted as evidence before exit.
-- Controller freeze: no further P5 executor mutation until fresh runtime evidence or a new evidence-backed Red Team defect.
-- Continuous execution protocol: `docs/SOS_CONTINUOUS_EXECUTION_PROTOCOL.md`.
+Final transfer snapshot — 2026-09-20:
+- P4 = CLOSED / VERIFIED PASS.
+- P5 = OPEN and remains the only engineering critical path.
+- P6 = LOCKED until genuine P5 PASS on the exact promoted APK.
+- Exact frozen source: `af6f71cc14e8721022f0e1aa442d11b9b4d52223`.
+- Exact promoted APK SHA-256: `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
+- Current canonical P5 run: `35535437256`.
+- Current canonical job: `106143507604`.
+- Current runtime controller: `7de8f27dd971773c4a171dc8cedb0a8e46799650`.
+- Runtime state at transfer: QUEUED, runner not allocated, steps=null, artifacts=0, therefore NO P5 runtime evidence and NO PASS.
+- Controller FREEZE is active: no more P5 executor/controller mutations unless fresh runtime evidence or an evidence-backed Red Team defect requires it.
+- GitHub and local one-click use the same shared fail-closed preflight:
+  1. PowerShell AST parse;
+  2. P5 harness structure oracle;
+  3. full execution-lane policy;
+  4. `bash -n` on the exact current harness;
+  5. only then runtime.
+- Local preflight failure is evidence-bearing (`P5_CONTROLLER_PREFLIGHT.txt`, exit 39).
+- Historical local Windows attempts: three pre-emulator exit-32 runs; latest branch `evidence/sos-p5-local-20260920-181551`.
+- Evidence transport/toolchain recovery was hardened: exact failure file, PowerShell transcript, source inventory, explicit per-file copy, Java 17+ validation, portable Microsoft OpenJDK 17 fallback, current checksum-pinned Android Command-Line Tools, and official Android CLI SDK-package repair failover.
+- `app/src` drift from the frozen RC remained ZERO through the final controller hardening.
+
+New Red Team P6 finding to carry forward:
+- `android.permission.SEND_SMS` is dangerous + hard-restricted; P6 must not assume ordinary sideload + runtime grant is sufficient.
+- Before any real P6 carrier SMS, add/verify an atomic physical-device preflight proving installer identity/route, actual SEND_SMS grantability/held state, and fail-closed behavior if permission cannot be held.
+- This is P6-only work; it must not mutate or delay the frozen P5 product artifact.
+- Do not send a real SMS in P5.
+
+Governance:
+- canonical role charter: `docs/SOS_PRINCIPAL_ARCHITECT_PRODUCT_CHARTER.md` on controller branch `candidate/sos-integrated-2026-09-12`;
+- engineering truth: repo + Issue #11;
+- Continuous Main Control and Evidence Red Team are subordinate autonomous arms;
+- Studio Shmidt remains a separate project with a hard isolation firewall.
+
+Immediate next-value order for the new chat:
+1. fresh-read run `35535437256` + any new evidence branches;
+2. if genuine P5 evidence appears, validate exact receipt/hashes/visual bundle and only then declare P5 PASS;
+3. after genuine P5 PASS, immediately prepare/execute P6 on the same APK, including the new installer/SEND_SMS hard-restricted permission proof;
+4. complete same-APK Android 16/API36 compatibility before public release;
+5. keep Visual RC/push/location separate from the frozen current release until their approval gates.
+
+Human-only action rule:
+- if the queued runner never allocates and no new evidence appears, the already-prepared canonical Windows one-click remains the single reduced owner action;
+- do not repeatedly request it;
+- prepare everything else first and continue all non-dependent work.
 
 ## 4. P5 tooling hardening already completed
 
