@@ -17,16 +17,18 @@ Exact APK:
 ### P5
 Status: OPEN
 Current self-hosted run:
-- run 35527932634
-- job 106123262119
+- run 35528626532
+- job 106125117649
 - queued
 - steps=null
 - no artifacts/runtime evidence yet
-- runtime controller `b58db08a571e61eace7fd4fc0f58e19580fa9256` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
+- runtime controller `35c731d51bfe372358d161c519b017a1b4ee2648` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
 
 Closed blocker-removal work:
 - failed-run diagnostics persistence;
 - prerequisite failures are persisted before emulator startup;
+- exact local failure reason + transcript are written before exit;
+- evidence transport inventories and copies diagnostic files explicitly without wildcard loss;
 - Java/JBR resolution for sdkmanager;
 - newest installed command-line-tools selection;
 - checksum-pinned official cmdline-tools 23.0 fallback;
@@ -35,6 +37,10 @@ Closed blocker-removal work:
 - grant-all install semantics forbidden;
 - hash-bound visual review fail-closed;
 - observed visual-system state (font_scale=2.0 + Night mode: yes) is receipt-bound and hash-bound.
+
+Latest local evidence:
+- `evidence/sos-p5-local-20260920-181551` = exit 32, diagnostic-only, pointer-only transport; no P5 PASS.
+- this exposed an evidence-transport gap, now closed by exact failure/transcript/inventory capture.
 
 Next runtime action:
 - keep the single current self-hosted run deduplicated while queued;
