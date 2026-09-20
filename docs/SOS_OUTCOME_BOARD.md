@@ -17,12 +17,12 @@ Exact APK:
 ### P5
 Status: OPEN
 Current self-hosted run:
-- run 35511692505
-- job 106080590205
+- run 35514217447
+- job 106087299104
 - queued
 - steps=null
 - no artifacts/runtime evidence yet
-- controller includes exact RC/APK binding, real API35/QEMU receipt binding, and explicit ANR absence proof
+- controller includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, and observed 200% font + dark-mode state bound into visual evidence
 
 Closed blocker-removal work:
 - failed-run diagnostics persistence;
@@ -32,7 +32,8 @@ Closed blocker-removal work:
 - existing-runner self-heal;
 - exact frozen RC/APK identity enforced in receipt contract;
 - grant-all install semantics forbidden;
-- hash-bound visual review fail-closed.
+- hash-bound visual review fail-closed;
+- observed visual-system state (font_scale=2.0 + Night mode: yes) is receipt-bound and hash-bound.
 
 Next runtime action:
 - keep the single current self-hosted run deduplicated while queued;
