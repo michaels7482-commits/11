@@ -271,6 +271,146 @@ function Resolve-SdkJava {
     return $null
   }
 }
+
+function Refresh-P5ProcessPath {
+  $machine=[Environment]::GetEnvironmentVariable('Path','Machine')
+  $user=[Environment]::GetEnvironmentVariable('Path','User')
+  $parts=@($machine,$user,$env:Path) | Where-Object { $_ }
+  $env:Path=($parts -join ';')
+}
+function Resolve-P5AndroidCli {
+  $cmd=Get-Command android.exe -ErrorAction SilentlyContinue
+  if(-not $cmd){ $cmd=Get-Command android -ErrorAction SilentlyContinue }
+  if($cmd){ return $cmd.Source }
+
+  $candidates=@(
+    (Join-Path $env:LOCALAPPDATA 'AndroidCLI\android.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Android\cli\android.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Programs\AndroidCLI\android.exe'),
+    (Join-Path $env:USERPROFILE '.local\bin\android.exe')
+  ) | Where-Object { $_ -and (Test-Path $_) }
+  if($candidates.Count -gt 0){ return $candidates[0] }
+  return $null
+}
+function Install-P5AndroidCliLocal([string]$EvidenceDir) {
+  $existing=Resolve-P5AndroidCli
+  if($existing){ return $existing }
+
+  $curl=Get-Command curl.exe -ErrorAction SilentlyContinue
+  if(-not $curl){ return $null }
+
+  $TempRoot=Join-Path $env:TEMP ('sos-p5-android-cli-' + $PID)
+  $Installer=Join-Path $TempRoot 'android-cli-install.cmd'
+  $Log=Join-Path $EvidenceDir 'ANDROID_CLI_INSTALL.log'
+  $Url='https://dl.google.com/android/cli/latest/windows_x86_64/install.cmd'
+
+  try {
+    New-Item -ItemType Directory -Force -Path $TempRoot | Out-Null
+    @(
+      "url=$Url",
+      'install_scope=current_user',
+      'admin_required=false',
+      'download_method=curl.exe',
+      'source=developer.android.com/tools/agents/android-cli/download'
+    ) | Set-Content -LiteralPath $Log -Encoding UTF8
+
+    & $curl.Source -fsSL $Url -o $Installer
+    $curlCode=$LASTEXITCODE
+    Add-Content -LiteralPath $Log -Value "curl_exit_code=$curlCode"
+    if($curlCode -ne 0 -or -not (Test-Path $Installer)){ throw 'Official Android CLI install.cmd download failed.' }
+
+    $installerSha=(Get-FileHash -LiteralPath $Installer -Algorithm SHA256).Hash.ToLowerInvariant()
+    Add-Content -LiteralPath $Log -Value "installer_sha256=$installerSha"
+
+    $quoted='"' + $Installer + '"'
+    & cmd.exe /d /s /c $quoted
+    $installCode=$LASTEXITCODE
+    Add-Content -LiteralPath $Log -Value "installer_exit_code=$installCode"
+    if($installCode -ne 0){ throw "Official Android CLI local installer failed with exit code $installCode." }
+
+    Refresh-P5ProcessPath
+    $resolved=Resolve-P5AndroidCli
+    if(-not $resolved){
+      $resolved=Get-ChildItem -LiteralPath $env:LOCALAPPDATA -Filter android.exe -File -Recurse -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -match '(?i)AndroidCLI|Android[\/]cli' } |
+        Select-Object -First 1 -ExpandProperty FullName
+    }
+    if(-not $resolved -or -not (Test-Path $resolved)){ throw 'Android CLI installer completed but android.exe could not be resolved.' }
+
+    $version=@(& $resolved --no-metrics --version 2>&1)
+    $versionCode=$LASTEXITCODE
+    Add-Content -LiteralPath $Log -Value "android_cli=$resolved"
+    Add-Content -LiteralPath $Log -Value "version_exit_code=$versionCode"
+    $version | ForEach-Object { Add-Content -LiteralPath $Log -Value ("version=" + $_.ToString()) }
+    if($versionCode -ne 0){ throw 'Installed Android CLI failed --version.' }
+
+    Add-Content -LiteralPath $Log -Value 'result=PASS'
+    return $resolved
+  }
+  catch {
+    try {
+      Add-Content -LiteralPath $Log -Value 'result=FAIL'
+      Add-Content -LiteralPath $Log -Value ('error=' + $_.Exception.Message)
+    } catch {}
+    return $null
+  }
+  finally {
+    if(Test-Path $TempRoot){ Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue }
+  }
+}
+function Try-P5AndroidCliSdkRepair([string]$Sdk,[string]$EvidenceDir,[string]$PackageId) {
+  $Log=Join-Path $EvidenceDir 'ANDROID_CLI_SDK_REPAIR.log'
+  $cli=Install-P5AndroidCliLocal $EvidenceDir
+  if(-not $cli){
+    @(
+      'result=UNAVAILABLE',
+      'reason=android_cli_not_resolved'
+    ) | Set-Content -LiteralPath $Log -Encoding UTF8
+    return $false
+  }
+
+  $SystemImagePackage='system-images/android-35/google_apis_playstore/x86_64'
+  $argsPrefix=@("--sdk=$Sdk",'--no-metrics')
+
+  try {
+    $version=@(& $cli --no-metrics --version 2>&1)
+    @(
+      "android_cli=$cli",
+      "sdk_root=$Sdk",
+      "sdkmanager_package=$PackageId",
+      "android_cli_system_image=$SystemImagePackage",
+      "version_exit_code=$LASTEXITCODE"
+    ) | Set-Content -LiteralPath $Log -Encoding UTF8
+    $version | ForEach-Object { Add-Content -LiteralPath $Log -Value ("version=" + $_.ToString()) }
+
+    $listOutput=@(& $cli @argsPrefix sdk list 'system-images/android-35/google_apis_playstore/x86_64|platform-tools|emulator' --all 2>&1)
+    $listCode=$LASTEXITCODE
+    Add-Content -LiteralPath $Log -Value "list_exit_code=$listCode"
+    $listOutput | ForEach-Object { Add-Content -LiteralPath $Log -Value ("list=" + $_.ToString()) }
+    if($listCode -ne 0){ return $false }
+
+    $installOutput=@(& $cli @argsPrefix sdk install 'platform-tools' 'emulator' $SystemImagePackage 2>&1)
+    $installCode=$LASTEXITCODE
+    Add-Content -LiteralPath $Log -Value "install_exit_code=$installCode"
+    $installOutput | ForEach-Object { Add-Content -LiteralPath $Log -Value ("install=" + $_.ToString()) }
+    if($installCode -ne 0){ return $false }
+
+    $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
+    $Emulator=Join-Path $Sdk 'emulator\emulator.exe'
+    $SystemImage=Join-Path $Sdk 'system-images\android-35\google_apis_playstore\x86_64\package.xml'
+    $ok=(Test-Path $Adb) -and (Test-Path $Emulator) -and (Test-Path $SystemImage)
+    Add-Content -LiteralPath $Log -Value ("components_present=" + $ok.ToString().ToLowerInvariant())
+    if($ok){ Add-Content -LiteralPath $Log -Value 'result=PASS' } else { Add-Content -LiteralPath $Log -Value 'result=INCOMPLETE' }
+    return $ok
+  }
+  catch {
+    try {
+      Add-Content -LiteralPath $Log -Value 'result=FAIL'
+      Add-Content -LiteralPath $Log -Value ('error=' + $_.Exception.Message)
+    } catch {}
+    return $false
+  }
+}
 function Repair-P5EmulatorToolchain([string]$Sdk) {
   $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
   $Emulator=Join-Path $Sdk 'emulator\emulator.exe'
@@ -283,6 +423,29 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
   $LicenseFile=Join-Path $Sdk 'licenses\android-sdk-license'
   if(-not $SdkManager -or -not (Test-Path $LicenseFile)){
     Fail 'P5 emulator components are missing and no existing Android SDK license/tooling state is available. No Android SDK license was accepted automatically.' 31
+  }
+
+  # First package-repair failover: Google's current native Android CLI.
+  # It can install SDK packages without depending on Java. We still use the
+  # classic emulator.exe/avdmanager acceptance path because android emulator is
+  # currently disabled on Windows.
+  Write-Host 'Trying Android CLI SDK repair before Java/sdkmanager fallback...' -ForegroundColor Cyan
+  $AndroidCliRepairOk=Try-P5AndroidCliSdkRepair $Sdk $P5 'system-images;android-35;google_apis_playstore;x86_64'
+  if($AndroidCliRepairOk){
+    $AvdManager=Resolve-AvdManager $Sdk
+    if(-not $AvdManager){
+      try {
+        [void](Install-P5CurrentCommandLineTools $Sdk $P5)
+        $AvdManager=Resolve-AvdManager $Sdk
+      } catch {}
+    }
+    $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
+    $Emulator=Join-Path $Sdk 'emulator\emulator.exe'
+    $SystemImage=Join-Path $Sdk 'system-images\android-35\google_apis_playstore\x86_64\package.xml'
+    if((Test-Path $Adb) -and (Test-Path $Emulator) -and $AvdManager -and (Test-Path $SystemImage)){
+      Write-Host 'P5 Android CLI SDK repair PASS.' -ForegroundColor Green
+      return
+    }
   }
 
   $SdkJava=Resolve-SdkJava
