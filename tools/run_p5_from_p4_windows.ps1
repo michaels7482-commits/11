@@ -54,23 +54,36 @@ function Resolve-Python3 {
   }
   return $null
 }
-function Resolve-SdkManager([string]$Sdk) {
-  $latest=Join-Path $Sdk 'cmdline-tools\latest\bin\sdkmanager.bat'
+function Resolve-CommandLineTool([string]$Sdk,[string]$ToolName) {
+  $latest=Join-Path $Sdk ("cmdline-tools\latest\bin\" + $ToolName)
   if(Test-Path $latest){ return $latest }
+
   $root=Join-Path $Sdk 'cmdline-tools'
-  if(Test-Path $root){
-    return (Get-ChildItem $root -Recurse -Filter sdkmanager.bat -File -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName)
-  }
-  return $null
+  if(-not (Test-Path $root)){ return $null }
+
+  $candidates=Get-ChildItem $root -Recurse -Filter $ToolName -File -ErrorAction SilentlyContinue
+  if(-not $candidates){ return $null }
+
+  $ranked=@(
+    foreach($f in $candidates){
+      $versionDir=Split-Path (Split-Path $f.FullName -Parent) -Parent
+      $versionName=Split-Path $versionDir -Leaf
+      $parsed=$versionName -as [version]
+      if(-not $parsed){ $parsed=[version]'0.0' }
+      [pscustomobject]@{
+        FullName=$f.FullName
+        Version=$parsed
+        LastWriteTimeUtc=$f.LastWriteTimeUtc
+      }
+    }
+  )
+  return ($ranked | Sort-Object Version,LastWriteTimeUtc -Descending | Select-Object -First 1 -ExpandProperty FullName)
+}
+function Resolve-SdkManager([string]$Sdk) {
+  return Resolve-CommandLineTool $Sdk 'sdkmanager.bat'
 }
 function Resolve-AvdManager([string]$Sdk) {
-  $latest=Join-Path $Sdk 'cmdline-tools\latest\bin\avdmanager.bat'
-  if(Test-Path $latest){ return $latest }
-  $root=Join-Path $Sdk 'cmdline-tools'
-  if(Test-Path $root){
-    return (Get-ChildItem $root -Recurse -Filter avdmanager.bat -File -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName)
-  }
-  return $null
+  return Resolve-CommandLineTool $Sdk 'avdmanager.bat'
 }
 function Resolve-SdkJava {
   $java=Get-Command java -ErrorAction SilentlyContinue
