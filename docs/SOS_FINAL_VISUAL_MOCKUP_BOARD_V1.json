@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_FINAL_VISUAL_MOCKUP_BOARD",
+  "status": "DRAFT_FOR_MICHAEL_APPROVAL_NO_PRODUCT_MUTATION",
+  "generatedDate": "2026-09-20",
+  "frozenProductSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "frozenApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "invariants": {
+    "rtlHebrew": true,
+    "noFlashing": true,
+    "colorNeverSoleSignal": true,
+    "writingAlwaysAvailableInPlannedVisualRc": true,
+    "writingNeverAutoDispatches": true,
+    "redOneTapSemanticsPreserved": true,
+    "noExistingStateMaySilentlyDisappear": true,
+    "noAppSrcMutationBeforeMichaelApproval": true,
+    "approvedVisualRcRestartsP4P5P6": true
+  },
+  "approvalCriteria": {
+    "completeStateCoverage": true,
+    "exactControlDestination": true,
+    "lightModeReviewed": true,
+    "darkModeReviewed": true,
+    "font200PercentReviewed": true,
+    "failureStatesReviewed": true,
+    "safetyStatesReviewed": true
+  },
+  "states": [
+    {
+      "id": "01_home_light",
+      "title": "בית — Light",
+      "status": "CURRENT_PLUS_PLANNED_WRITE",
+      "surface": "HomeActivity",
+      "theme": "light",
+      "fontScale": "100%",
+      "mustShow": [
+        "לא מחכים לקצה",
+        "לחיצה אחת כשאין מילים",
+        "🟢 משהו מתחיל לעלות",
+        "🟡 קשה לי עכשיו",
+        "🔴 צריך עזרה עכשיו",
+        "כתוב משהו",
+        "עוד עזרה והגדרות"
+      ],
+      "controls": {
+        "green": "green_person_selection",
+        "yellow": "yellow_person_selection",
+        "red": "red_quick",
+        "write": "write_local",
+        "more": "more_menu"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "02_home_dark",
+      "title": "בית — Dark",
+      "status": "CURRENT_PLUS_PLANNED_WRITE",
+      "surface": "HomeActivity",
+      "theme": "dark",
+      "fontScale": "100%",
+      "mustShow": [
+        "שלושת צבעי הרמזור עם טקסט ואייקון",
+        "כתוב משהו",
+        "עוד עזרה והגדרות"
+      ],
+      "controls": {
+        "green": "green_person_selection",
+        "yellow": "yellow_person_selection",
+        "red": "red_quick",
+        "write": "write_local",
+        "more": "more_menu"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "03_home_font200",
+      "title": "בית — 200% font",
+      "status": "CURRENT_PLUS_PLANNED_WRITE",
+      "surface": "HomeActivity",
+      "theme": "light_or_dark_review",
+      "fontScale": "200%",
+      "mustShow": [
+        "כל שלושת הכפתורים ללא חיתוך",
+        "כתוב משהו זמין",
+        "פעולה ראשית לא מוסתרת"
+      ],
+      "controls": {
+        "green": "green_person_selection",
+        "yellow": "yellow_person_selection",
+        "red": "red_quick",
+        "write": "write_local"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "04_home_with_local_text",
+      "title": "בית — עם טקסט מקומי",
+      "status": "PLANNED_VISUAL_RC",
+      "surface": "HomeActivity",
+      "theme": "light",
+      "fontScale": "100%",
+      "mustShow": [
+        "טקסט מקומי קיים",
+        "שמירה מקומית",
+        "אין שליחה אוטומטית"
+      ],
+      "controls": {
+        "edit": "write_local",
+        "green": "green_person_selection",
+        "yellow": "yellow_person_selection",
+        "red": "red_quick"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "05_green_person_selection",
+      "title": "ירוק — בחירת אדם",
+      "status": "CURRENT",
+      "surface": "MainActivity",
+      "mustShow": [
+        "אני רוצה קשר מוקדם",
+        "אנשים משויכים לירוק",
+        "חזרה"
+      ],
+      "controls": {
+        "person": "green_action",
+        "back": "home"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "06_yellow_person_selection",
+      "title": "צהוב — בחירת אדם",
+      "status": "CURRENT",
+      "surface": "MainActivity",
+      "mustShow": [
+        "אני צריך קשר בהקדם",
+        "אנשים משויכים לצהוב",
+        "חזרה"
+      ],
+      "controls": {
+        "person": "yellow_action",
+        "back": "home"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "07_red_without_one_tap",
+      "title": "אדום — ללא one-tap",
+      "status": "CURRENT",
+      "surface": "QuickHelpActivity",
+      "mustShow": [
+        "בחירת אדם אדום",
+        "SMS + WhatsApp",
+        "חיוג",
+        "חזרה לרמזור"
+      ],
+      "controls": {
+        "person": "red_channel_selection",
+        "dialer": "external_dialer",
+        "back": "home"
+      },
+      "dispatch": "user_explicit"
+    },
+    {
+      "id": "08_red_one_tap_configured",
+      "title": "אדום — one-tap מוגדר",
+      "status": "CURRENT",
+      "surface": "QuickHelpActivity",
+      "mustShow": [
+        "יעד קנוני יחיד",
+        "הודעת SOS שנקבעה מראש",
+        "fallback לאותו יעד"
+      ],
+      "controls": {
+        "red": "existing_one_tap_semantics"
+      },
+      "dispatch": "existing_conditional_semantics"
+    },
+    {
+      "id": "09_send_sms_denied",
+      "title": "SEND_SMS denied — fallback",
+      "status": "CURRENT",
+      "surface": "QuickHelpActivity_to_SMS_composer",
+      "mustShow": [
+        "אותו יעד",
+        "אותו מסר",
+        "SMS composer user-mediated",
+        "אין direct-send success"
+      ],
+      "controls": {
+        "send": "external_sms_composer",
+        "back": "app_or_system"
+      },
+      "dispatch": "user_mediated"
+    },
+    {
+      "id": "10_sms_confirmed_failure",
+      "title": "SMS — כשל מאומת",
+      "status": "CURRENT",
+      "surface": "QuickHelpActivity",
+      "mustShow": [
+        "כשל ברור",
+        "אין הצגת הצלחה",
+        "אפשרויות חלופיות לאותו יעד"
+      ],
+      "controls": {
+        "retry_or_fallback": "same_target_only"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "11_sms_uncertain_timeout",
+      "title": "SMS — timeout לא ודאי",
+      "status": "CURRENT",
+      "surface": "QuickHelpActivity",
+      "mustShow": [
+        "מצב לא ודאי",
+        "אין הצגת הצלחה",
+        "אין שליחה כפולה אוטומטית"
+      ],
+      "controls": {
+        "safe_next_action": "same_target_only"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "12_duplicate_send_prevented",
+      "title": "מניעת שליחה כפולה",
+      "status": "CURRENT",
+      "surface": "QuickHelpActivity",
+      "mustShow": [
+        "duplicate-send guard",
+        "סטטוס recovered אם קיים",
+        "אין dispatch נוסף אוטומטי"
+      ],
+      "controls": {
+        "acknowledge": "quick_help"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "13_people_manager",
+      "title": "האנשים שלי",
+      "status": "CURRENT",
+      "surface": "MainActivity_people",
+      "mustShow": [
+        "רשימת אנשים",
+        "הוסף אדם",
+        "שיוך צבעים",
+        "אדם ראשי",
+        "הסרה"
+      ],
+      "controls": {
+        "add": "add_person_manual_or_picker",
+        "edit": "contact_edit",
+        "remove": "remove_confirmation"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "14_add_person_manual",
+      "title": "הוספת אדם ידנית",
+      "status": "CURRENT",
+      "surface": "MainActivity_people",
+      "mustShow": [
+        "שם",
+        "מספר",
+        "הוסף",
+        "ביטול"
+      ],
+      "controls": {
+        "save": "color_assignments",
+        "cancel": "people_manager"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "15_contact_edit_assignments",
+      "title": "עריכת איש קשר ושיוך צבעים",
+      "status": "CURRENT",
+      "surface": "MainActivity_people",
+      "mustShow": [
+        "שם",
+        "מספר",
+        "תפקיד/קשר",
+        "ירוק",
+        "צהוב",
+        "אדום",
+        "אדם ראשי",
+        "שמור"
+      ],
+      "controls": {
+        "save": "people_manager"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "16_prepared_messages",
+      "title": "הודעות מוכנות",
+      "status": "CURRENT",
+      "surface": "MainActivity_messages",
+      "mustShow": [
+        "🟢 הודעת ירוק",
+        "🟡 הודעת צהוב",
+        "🔴 הודעת אדום",
+        "עריכה"
+      ],
+      "controls": {
+        "edit": "message_editor",
+        "save": "messages"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "17_one_tap_target_selection",
+      "title": "One-tap — בחירת יעד",
+      "status": "CURRENT",
+      "surface": "OneTapSetupActivity",
+      "mustShow": [
+        "אנשי אדום בלבד",
+        "יעד נבחר",
+        "המשך",
+        "ביטול"
+      ],
+      "controls": {
+        "continue": "one_tap_consent",
+        "cancel": "home"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "18_one_tap_consent",
+      "title": "One-tap — הסכמה",
+      "status": "CURRENT",
+      "surface": "OneTapSetupActivity",
+      "mustShow": [
+        "מה עושה לחיצה אחת",
+        "יעד קנוני",
+        "הסכמה מפורשת",
+        "שמור"
+      ],
+      "controls": {
+        "confirm": "permission_or_ready_state",
+        "cancel": "home"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "19_permission_denied_setup",
+      "title": "One-tap — הרשאה נדחתה",
+      "status": "CURRENT",
+      "surface": "OneTapSetupActivity",
+      "mustShow": [
+        "היעד נשמר",
+        "SMS/WhatsApp composer נשאר user-mediated",
+        "אין PASS כוזב"
+      ],
+      "controls": {
+        "finish": "home"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "20_support_emergency_hub",
+      "title": "קווי תמיכה וחירום",
+      "status": "CURRENT",
+      "surface": "MainActivity_support",
+      "mustShow": [
+        "מד״א 101",
+        "משטרה 100",
+        "קווי תמיכה",
+        "אין חיוג אוטומטי"
+      ],
+      "controls": {
+        "service": "external_user_explicit"
+      },
+      "dispatch": "user_mediated"
+    },
+    {
+      "id": "21_privacy",
+      "title": "פרטיות ואבטחת מידע",
+      "status": "CURRENT",
+      "surface": "MainActivity_privacy",
+      "mustShow": [
+        "אין חשבון",
+        "אין analytics/פרסום",
+        "אין INTERNET",
+        "אחסון מקומי מוצפן",
+        "גבולות SEND_SMS"
+      ],
+      "controls": {
+        "back": "main"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "22_private_data_locked",
+      "title": "המעגל הפרטי נעול",
+      "status": "CURRENT",
+      "surface": "failure_state",
+      "mustShow": [
+        "הנתונים לא ניתנים לקריאה",
+        "אין בחירת יעד חלופי",
+        "אפשרות איפוס מאובטח"
+      ],
+      "controls": {
+        "reset": "secure_reset",
+        "back": "safe_home"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "23_secure_reset_confirmation",
+      "title": "איפוס מאובטח — אישור",
+      "status": "CURRENT",
+      "surface": "confirmation",
+      "mustShow": [
+        "אזהרה ברורה",
+        "מה יימחק",
+        "ביטול",
+        "אישור נוסף"
+      ],
+      "controls": {
+        "cancel": "privacy_or_people",
+        "confirm": "secure_reset_action"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "24_widget_configuration",
+      "title": "Widget — הגדרה",
+      "status": "CURRENT",
+      "surface": "WidgetSetupActivity",
+      "mustShow": [
+        "SOS / לחיצה אחת",
+        "יעד/הגדרה נדרשת",
+        "ביטול"
+      ],
+      "controls": {
+        "configure": "one_tap_setup_or_widget_bind",
+        "cancel": "system"
+      },
+      "dispatch": false
+    },
+    {
+      "id": "25_widget_home_state",
+      "title": "Widget — מסך הבית",
+      "status": "CURRENT",
+      "surface": "Android_home_widget",
+      "mustShow": [
+        "SOS ברור",
+        "ללא טקסט קטן קריטי",
+        "פעולה אחת מובנת"
+      ],
+      "controls": {
+        "tap": "existing_widget_semantics"
+      },
+      "dispatch": "existing_semantics"
+    }
+  ]
+}
