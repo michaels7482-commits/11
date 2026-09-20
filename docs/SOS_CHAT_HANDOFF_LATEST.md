@@ -88,12 +88,12 @@ Fresh canonical runtime state from 2026-09-20:
 - P6 remains LOCKED until valid P5 PASS on the exact promoted APK.
 - Exact APK SHA-256 remains `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
 - Prior run `35514217447` / job `106087299104` was cancelled before runner allocation with steps=null and produced no runtime evidence.
-- Current canonical self-hosted run `35527932634` / job `106123262119` is QUEUED at runtime controller `b58db08a571e61eace7fd4fc0f58e19580fa9256`; runner not allocated, steps=null, and no artifact/runtime evidence.
-- Run `35527932634` is the single authoritative runtime lane. Do not dispatch a duplicate while it remains queued.
+- Current canonical self-hosted run `35528626532` / job `106125117649` is QUEUED at runtime controller `35c731d51bfe372358d161c519b017a1b4ee2648`; runner not allocated, steps=null, and no artifact/runtime evidence.
+- Run `35528626532` is the single authoritative runtime lane. Do not dispatch a duplicate while it remains queued.
 - The repaired harness is guarded by `tools/check_p5_harness_structure.py` before emulator execution; branch HEAD `0747f1a66a76ee7c02010e32986dc41731730068` only adds the hosted static integrity workflow.
-- Two real local Windows attempts reached the controller and failed pre-emulator with exit 32 in sdkmanager repair. These are infrastructure/toolchain failures, not product failures.
+- Three real local Windows attempts reached the controller and failed pre-emulator with exit 32. The latest evidence branch is `evidence/sos-p5-local-20260920-181551`; it proved the evidence branch still transported only the pointer, so the exact sdkmanager root cause was not yet preserved. These are infrastructure/toolchain failures, not product failures.
 - Local evidence branches exist for both attempts.
-- Failed-run evidence persistence is repaired.
+- Failed-run evidence persistence is hardened again: every local failure writes `P5_FAILURE.txt`, starts `P5_WINDOWS_TRANSCRIPT.log`, inventories the P5 evidence source, and copies each diagnostic file explicitly rather than relying on wildcard transport.
 - Prerequisite failure evidence is now persisted before emulator startup, so exit-30 prerequisite failures create durable evidence instead of disappearing.
 - sdkmanager diagnostics capture Java/JBR source, Google repository reachability, package visibility, list/install exit codes and verbose output.
 - Windows P5 reuses PATH Java or Android Studio bundled JBR for sdkmanager only; no product-build JDK dependency.
