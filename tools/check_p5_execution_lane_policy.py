@@ -135,6 +135,13 @@ def main() -> None:
     forbid(p5_prereqs, "build-tools;36.0.0", "P5 build-tools prerequisite")
     forbid(p5_prereqs, "gradle", "P5 Gradle build prerequisite")
 
+    # The outer one-click must never unlock a stale P6 handoff after the current
+    # P5 invocation. Bind launcher discovery to the current-run time window.
+    require(canonical_one_click, "P5_RUN_STARTED_UTC", "current-run P6 handoff window")
+    require(canonical_one_click, "Where-Object { $_.LastWriteTimeUtc -ge $s.AddSeconds(-5) }", "stale P5 directory rejection")
+    require(canonical_one_click, "(Get-Item $p).LastWriteTimeUtc -ge $s.AddSeconds(-5)", "stale P6 launcher rejection")
+    require(canonical_one_click, "Stale handoffs are rejected.", "stale handoff fail-closed evidence")
+
     # Every human-facing root launcher must converge on the one current P5->P6
     # entrypoint. P4 is closed and must not be reopened by a stale bootstrap.
     for path, launcher in root_launchers:
