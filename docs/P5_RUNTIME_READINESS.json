@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "0a5b4d64da5b6177ccc1c5a6faac7c3b5f755c4f",
+  "controllerSha": "5449af2553c6a34b6b83eb2bc8c51f4a6772a547",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -60,7 +60,11 @@
     "currentOfficialCommandLineToolsSha256Verified": true,
     "java17PlusRequired": true,
     "portableMicrosoftOpenJdk17Fallback": true,
-    "pinnedCommandLineToolPriority": true
+    "pinnedCommandLineToolPriority": true,
+    "fullControllerPreflight": true,
+    "powershellAstParseBeforeRuntime": true,
+    "bashSyntaxBeforeRuntime": true,
+    "executionLanePolicyBeforeRuntime": true
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows + direct-local-fallback",
@@ -68,8 +72,8 @@
     "activeRunVerified": true,
     "runtimeEvidencePresent": false,
     "lastKnownRun": {
-      "runId": 35530436835,
-      "jobId": 106129954618,
+      "runId": 35535268494,
+      "jobId": 106143052795,
       "status": "queued",
       "conclusion": null,
       "runnerAllocated": false,
@@ -77,7 +81,7 @@
       "artifactPresent": false,
       "evidenceClassification": "QUEUED_NO_RUNTIME_EVIDENCE"
     },
-    "currentControllerHead": "0a5b4d64da5b6177ccc1c5a6faac7c3b5f755c4f",
+    "currentControllerHead": "5449af2553c6a34b6b83eb2bc8c51f4a6772a547",
     "productFailure": false,
     "blindRetryAllowed": false,
     "acceptanceBlockedUntil": {
@@ -96,7 +100,7 @@
     },
     "branchHeadAtReconciliation": "dad95538bce898d188308101e92932f861110ab0"
   },
-  "invariant": "P5 remains OPEN. Current self-hosted run 35530436835 is queued at controller 0a5b4d64da5b6177ccc1c5a6faac7c3b5f755c4f with no runtime evidence or PASS. Historical exit-32 recovery now uses the current checksum-pinned Android Command-Line Tools package, requires Java 17+, provides a portable Microsoft OpenJDK 17 fallback, and preserves exact failure transcript/inventory. The prior research claim that sdkmanager itself was deprecated is corrected: the deprecated item is the old SDK Tools package; current Command-Line Tools still use sdkmanager. No rebuild/substitution; P6 remains locked.",
+  "invariant": "P5 remains OPEN. Current self-hosted run 35535268494 / job 106143052795 is queued at controller 5449af2553c6a34b6b83eb2bc8c51f4a6772a547 with no executed steps/artifacts, so no runtime evidence or PASS exists. Before any emulator/toolchain execution the workflow now parses the PowerShell controller, runs the harness structure oracle, runs the full P5 execution-lane policy, and executes bash -n on the exact current harness blob. Android CLI/current Command-Line Tools/Java17+/failure-evidence recovery remain controller-only; frozen product/APK unchanged; P6 remains locked.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
     "runId": 35499880343,
