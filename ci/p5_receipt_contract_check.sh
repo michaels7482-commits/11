@@ -43,6 +43,7 @@ required={
     'permissionDeniedFallbackActivity':'PASS',
     'permissionDeniedFallbackExactTargetMessage':'PASS',
     'accessibilityLargeDark':'PASS',
+    'visualReviewBound':'PASS',
     'unexpectedSensitivePermissions':'ABSENT',
     'fatalCrash':'ABSENT',
 }
@@ -51,5 +52,15 @@ for key,value in required.items():
         raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: checks.{key} != {value}')
 if checks.get('realSmsSent') is not False:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: P5 must not claim a real SMS send')
-print(f'P5_RECEIPT_CONTRACT_PASS source_sha={source} apk_sha256={h} installed_exact=PASS red_in_app=PASS fallback_identity=PASS')
+visual=r.get('visualEvidence')
+if not isinstance(visual, dict):
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visualEvidence missing')
+for name in ('p5-final.png','p5-final.xml','p5-fallback.png','p5-fallback.xml'):
+    digest=visual.get(name)
+    if not isinstance(digest,str) or re.fullmatch(r'[0-9a-f]{64}',digest) is None:
+        raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: visualEvidence.{name} hash missing/invalid')
+review_sha=r.get('visualReviewSha256')
+if not isinstance(review_sha,str) or re.fullmatch(r'[0-9a-f]{64}',review_sha) is None:
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visualReviewSha256 missing/invalid')
+print(f'P5_RECEIPT_CONTRACT_PASS source_sha={source} apk_sha256={h} installed_exact=PASS visual_review=BOUND')
 PY
