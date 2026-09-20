@@ -6,6 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PREP = ROOT / "tools" / "prepare_p6_physical_handoff.ps1"
 P5_CONTRACT = ROOT / "ci" / "p5_receipt_contract_check.sh"
 P6_PHYSICAL = ROOT / "ci" / "p6_physical_from_p5.sh"
+P6_FINALIZER = ROOT / "tools" / "finalize_p6_carrier_acceptance.ps1"
+P6_WRAPPER = ROOT / "tools" / "run_p6_from_p5_windows.ps1"
 
 
 def fail(msg: str) -> None:
@@ -26,6 +28,10 @@ def main() -> None:
         fail("p5_receipt_contract_check.sh missing")
     if not P6_PHYSICAL.is_file():
         fail("p6_physical_from_p5.sh missing")
+    if not P6_FINALIZER.is_file():
+        fail("finalize_p6_carrier_acceptance.ps1 missing")
+    if not P6_WRAPPER.is_file():
+        fail("run_p6_from_p5_windows.ps1 missing")
 
     prep = PREP.read_text(encoding="utf-8")
     contract = P5_CONTRACT.read_text(encoding="utf-8")
@@ -71,6 +77,10 @@ def main() -> None:
         "p5-fallback.xml",
         "P5_VISUAL_STATE.txt",
         "Copied P5 evidence bundle failed the canonical receipt contract validator.",
+        "tools\\run_p6_from_p5_windows.ps1",
+        "tools\\finalize_p6_carrier_acceptance.ps1",
+        "This final step does NOT send automatically; it waits for one explicit RED press on the phone.",
+        "P6 PASS receipt validated.",
     )
     for needle in required_prep:
         if needle not in prep:
