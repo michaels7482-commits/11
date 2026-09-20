@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_PUBLIC_RELEASE_READINESS",
+  "generatedDate": "2026-09-20",
+  "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "validatedApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "status": "BLOCKED_ON_ACCEPTANCE_AND_EXTERNAL_RELEASE_EVIDENCE",
+  "gates": {
+    "p4Pass": true,
+    "p5Pass": false,
+    "p6PhysicalCarrierPass": false,
+    "api36SameApkPass": false,
+    "signedReleaseBuildPass": false,
+    "signedReleaseSemanticEquivalencePass": false,
+    "playAppSigningEnrollmentVerified": false,
+    "uploadKeyFingerprintVerified": false,
+    "playAppSigningFingerprintVerified": false,
+    "smsPermissionsDeclarationSubmitted": false,
+    "smsPermissionsDeclarationApproved": false,
+    "dataSafetyFinalized": false,
+    "publicPrivacyPolicyUrlVerified": false,
+    "privacyPolicyLinkedInAppAndStore": false,
+    "storeListingFinalized": false,
+    "reviewerVideoReady": false,
+    "reviewerInstructionsReady": true
+  },
+  "externalEvidence": {
+    "privacyPolicyUrl": null,
+    "privacyContact": null,
+    "playAppSigningCertificateSha256": null,
+    "uploadCertificateSha256": null,
+    "smsDeclarationReviewId": null,
+    "signedReleaseArtifactRunId": null,
+    "signedReleaseApkSha256": null,
+    "signedReleaseAabSha256": null
+  },
+  "preparedEvidence": {
+    "smsDeclaration": "docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md",
+    "dataSafety": "docs/GOOGLE_PLAY_DATA_SAFETY_HE.md",
+    "privacySource": "docs/PRIVACY_HE.md",
+    "frozenPrivacyHtml": "web/privacy.html",
+    "storeListing": "org-config/store-listing-he.json",
+    "signedReleaseWorkflow": ".github/workflows/release-product.yml",
+    "signedReleaseScript": "ci/android_signed_release.sh",
+    "signedApkEquivalence": "tools/check_release_apk_semantic_equivalence.py",
+    "api36Readiness": "docs/SOS_API36_SAME_APK_READINESS.json"
+  },
+  "policyBasis": {
+    "smsEmergencyExceptionCurrentVerified": "2026-09-20",
+    "privacyPolicyRequirementsCurrentVerified": "2026-09-20",
+    "dataSafetyDefinitionsCurrentVerified": "2026-09-20",
+    "playAppSigningCurrentVerified": "2026-09-20"
+  },
+  "invariant": "Public release is forbidden until every gates field is true and its evidence is durable. P5/P6/API36 acceptance cannot be replaced by Play declarations, and Play approval/signing/privacy cannot be replaced by test-device acceptance."
+}
