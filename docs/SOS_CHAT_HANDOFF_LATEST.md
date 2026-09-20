@@ -91,8 +91,8 @@ Fresh canonical runtime state from 2026-09-20:
 - P6 remains LOCKED until valid P5 PASS on the exact promoted APK.
 - Exact APK SHA-256 remains `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
 - Prior run `35514217447` / job `106087299104` was cancelled before runner allocation with steps=null and produced no runtime evidence.
-- Current canonical self-hosted run `35535268494` / job `106143052795` is QUEUED at runtime controller `5449af2553c6a34b6b83eb2bc8c51f4a6772a547`; runner not allocated, steps=null, and no artifact/runtime evidence.
-- Run `35535268494` is the single authoritative runtime lane. Do not dispatch a duplicate while it remains queued.
+- Current canonical self-hosted run `35535437256` / job `106143507604` is QUEUED at runtime controller `7de8f27dd971773c4a171dc8cedb0a8e46799650`; runner not allocated, steps=null, and no artifact/runtime evidence.
+- Run `35535437256` is the single authoritative runtime lane. Do not dispatch a duplicate while it remains queued.
 - The repaired harness is guarded by `tools/check_p5_harness_structure.py` before emulator execution; branch HEAD `0747f1a66a76ee7c02010e32986dc41731730068` only adds the hosted static integrity workflow.
 - Three real local Windows attempts reached the controller and failed pre-emulator with exit 32. The latest evidence branch is `evidence/sos-p5-local-20260920-181551`; it proved the evidence branch still transported only the pointer, so the exact sdkmanager root cause was not yet preserved. These are infrastructure/toolchain failures, not product failures.
 - Local evidence branches exist for all three recorded local attempts.
@@ -113,6 +113,8 @@ Fresh canonical runtime state from 2026-09-20:
 - The single reduced human-only action remains launching the canonical one-click on Windows once; do not repeatedly ask for it.
 - Product source/RC/APK remain frozen; no current visual/future architecture work may mutate them.
 - Full static controller preflight is now mandatory before runtime: PowerShell AST parse, harness structure oracle, execution-lane policy, and `bash -n` on the exact harness blob.
+- GitHub workflow and local one-click invoke the same shared canonical preflight; local preflight failure is persisted as evidence before exit.
+- Controller freeze: no further P5 executor mutation until fresh runtime evidence or a new evidence-backed Red Team defect.
 - Continuous execution protocol: `docs/SOS_CONTINUOUS_EXECUTION_PROTOCOL.md`.
 
 ## 4. P5 tooling hardening already completed
