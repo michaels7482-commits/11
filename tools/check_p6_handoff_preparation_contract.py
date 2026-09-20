@@ -5,6 +5,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 PREP = ROOT / "tools" / "prepare_p6_physical_handoff.ps1"
 P5_CONTRACT = ROOT / "ci" / "p5_receipt_contract_check.sh"
+P6_PHYSICAL = ROOT / "ci" / "p6_physical_from_p5.sh"
 
 
 def fail(msg: str) -> None:
@@ -23,9 +24,12 @@ def main() -> None:
         fail("prepare_p6_physical_handoff.ps1 missing")
     if not P5_CONTRACT.is_file():
         fail("p5_receipt_contract_check.sh missing")
+    if not P6_PHYSICAL.is_file():
+        fail("p6_physical_from_p5.sh missing")
 
     prep = PREP.read_text(encoding="utf-8")
     contract = P5_CONTRACT.read_text(encoding="utf-8")
+    physical = P6_PHYSICAL.read_text(encoding="utf-8")
 
     required_prep = (
         "schemaVersion -ne 1",
@@ -86,6 +90,29 @@ def main() -> None:
     for needle in required_contract:
         if needle not in contract:
             fail(f"P6 handoff validator missing current P5 requirement: {needle}")
+
+    required_physical = (
+        'pm list packages -i "$EXPECTED_APP_ID"',
+        'P6_INSTALLER_IDENTITY.txt',
+        'am get-current-user',
+        'cmd package check-permission android.permission.SEND_SMS',
+        'pm grant "$EXPECTED_APP_ID" android.permission.SEND_SMS',
+        'P6_SEND_SMS_GRANTABILITY.txt',
+        'SEND_SMS is not actually held after grantability probe',
+        'installer_identity_gate=PASS',
+        'send_sms_grantability_gate=PASS',
+        'send_sms_held_gate=PASS',
+        'installer_identity_verified=1',
+        'send_sms_grantability_verified=1',
+        'send_sms_held_verified=1',
+        'carrier_sms_acceptance_verified=0',
+    )
+    for needle in required_physical:
+        if needle not in physical:
+            fail(f"missing P6 physical permission-route requirement: {needle}")
+
+    if physical.find('send_sms_grantability_verified=1') > physical.find('carrier_sms_acceptance_verified=0'):
+        fail("P6 carrier boundary appears before SEND_SMS grantability proof")
 
     structural_exact = (
         ("param(", "PowerShell param block"),
