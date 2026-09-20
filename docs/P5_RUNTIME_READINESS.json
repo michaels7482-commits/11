@@ -42,12 +42,15 @@
     "runnerAllocated": false,
     "steps": null,
     "logsPresent": false,
-    "evidenceClassification": "QUEUED_WAITING_FOR_TRUSTED_RUNNER",
+    "evidenceClassification": "QUEUED_NO_RUNNER_ALLOCATION_HUMAN_POWER_ON_REQUIRED",
     "productFailure": false,
     "blindRetryAllowed": false,
     "controllerRunSha": "6332eb06c37c236162a6315932378aaf05360314",
     "immutableControllerCheckout": true,
-    "controllerEvidenceFile": "CONTROLLER_COMMIT.txt"
+    "controllerEvidenceFile": "CONTROLLER_COMMIT.txt",
+    "ownerActionRequired": true,
+    "ownerAction": "Power on the already-configured trusted Windows runner and leave it connected; do not start another run.",
+    "lastObservedUtc": "2026-09-20T04:20:22Z"
   },
   "invariant": "This receipt proves controller/runtime readiness only. The queued run is bound to its immutable event SHA. It is NOT P5 PASS and cannot unlock P6.",
   "previousSelfHostedExecution": {
