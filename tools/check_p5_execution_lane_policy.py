@@ -112,9 +112,11 @@ def main() -> None:
     # Android Studio may install versioned cmdline-tools directories without a
     # literal "latest" alias. Both SDK tools must resolve through the same
     # fail-closed latest-or-versioned discovery strategy.
-    require(windows, "function Resolve-AvdManager", "Windows avdmanager resolver")
-    require(windows, "Get-ChildItem $root -Recurse -Filter avdmanager.bat", "Windows versioned avdmanager fallback")
-    require(windows, "$AvdManager=Resolve-AvdManager $Sdk", "Windows resolved avdmanager use")
+    require(windows, "function Resolve-CommandLineTool", "Windows shared command-line-tools resolver")
+    require(windows, "Sort-Object Version,LastWriteTimeUtc -Descending", "Windows newest versioned command-line-tools fallback")
+    require(windows, "return Resolve-CommandLineTool $Sdk 'sdkmanager.bat'", "Windows resolved sdkmanager use")
+    require(windows, "return Resolve-CommandLineTool $Sdk 'avdmanager.bat'", "Windows resolved avdmanager use")
+    require(windows, "$AvdManager=Resolve-AvdManager $Sdk", "Windows resolved avdmanager call")
     forbid(windows, "$AvdManager=Join-Path $Sdk 'cmdline-tools\\latest\\bin\\avdmanager.bat'", "Windows latest-only avdmanager")
 
     # sdkmanager needs a Java runtime even though P5 performs no product build.
