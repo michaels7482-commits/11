@@ -41,10 +41,15 @@ P5_RECEIPT="$P5_COPY/P5_RECEIPT.json"
 P5_RECEIPT_SHA="$(sha256_file "$P5_RECEIPT")"
 
 adb start-server >/dev/null
-DEVICE_COUNT="$(adb devices | awk 'NR>1 && $2=="device" {n++} END {print n+0}')"
-[ "$DEVICE_COUNT" -eq 1 ] || fail "expected exactly one online adb target; found $DEVICE_COUNT"
-ANDROID_SERIAL="$(adb devices | awk 'NR>1 && $2=="device" {print $1; exit}')"
-export ANDROID_SERIAL
+if [ -n "${ANDROID_SERIAL:-}" ]; then
+  adb devices | awk -v serial="$ANDROID_SERIAL" 'NR>1 && $1==serial && $2=="device" {found=1} END {exit(found?0:1)}' \
+    || fail "requested Android serial is not online: $ANDROID_SERIAL"
+else
+  DEVICE_COUNT="$(adb devices | awk 'NR>1 && $2=="device" {n++} END {print n+0}')"
+  [ "$DEVICE_COUNT" -eq 1 ] || fail "expected exactly one online adb target when ANDROID_SERIAL is unset; found $DEVICE_COUNT"
+  ANDROID_SERIAL="$(adb devices | awk 'NR>1 && $2=="device" {print $1; exit}')"
+  export ANDROID_SERIAL
+fi
 adb get-state >/dev/null || fail "adb target is not online"
 QEMU="$(adb shell getprop ro.kernel.qemu | tr -d '\r')"
 [ "$QEMU" = "1" ] || fail "API36 compatibility requires an emulator"
