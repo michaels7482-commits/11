@@ -1,0 +1,6 @@
+﻿started_utc=2026-09-20T18:15:48.4472576Z
+controller_commit=689eceacbfda2383aee5d9ede025b6c89f1f6235
+local_p5_exit_code=32
+source_output=C:\Users\מיכאל חיים\LO_MEHAKIM_SOS_OUTPUT\P5-20260920-211548
+diagnostic_only=1
+p5_pass=0
