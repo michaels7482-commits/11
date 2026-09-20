@@ -88,17 +88,18 @@ Fresh canonical runtime state from 2026-09-20:
 - P6 remains LOCKED until valid P5 PASS on the exact promoted APK.
 - Exact APK SHA-256 remains `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
 - Prior run `35514217447` / job `106087299104` was cancelled before runner allocation with steps=null and produced no runtime evidence.
-- Current canonical self-hosted run `35528626532` / job `106125117649` is QUEUED at runtime controller `35c731d51bfe372358d161c519b017a1b4ee2648`; runner not allocated, steps=null, and no artifact/runtime evidence.
-- Run `35528626532` is the single authoritative runtime lane. Do not dispatch a duplicate while it remains queued.
+- Current canonical self-hosted run `35530436835` / job `106129954618` is QUEUED at runtime controller `0a5b4d64da5b6177ccc1c5a6faac7c3b5f755c4f`; runner not allocated, steps=null, and no artifact/runtime evidence.
+- Run `35530436835` is the single authoritative runtime lane. Do not dispatch a duplicate while it remains queued.
 - The repaired harness is guarded by `tools/check_p5_harness_structure.py` before emulator execution; branch HEAD `0747f1a66a76ee7c02010e32986dc41731730068` only adds the hosted static integrity workflow.
 - Three real local Windows attempts reached the controller and failed pre-emulator with exit 32. The latest evidence branch is `evidence/sos-p5-local-20260920-181551`; it proved the evidence branch still transported only the pointer, so the exact sdkmanager root cause was not yet preserved. These are infrastructure/toolchain failures, not product failures.
 - Local evidence branches exist for both attempts.
 - Failed-run evidence persistence is hardened again: every local failure writes `P5_FAILURE.txt`, starts `P5_WINDOWS_TRANSCRIPT.log`, inventories the P5 evidence source, and copies each diagnostic file explicitly rather than relying on wildcard transport.
 - Prerequisite failure evidence is now persisted before emulator startup, so exit-30 prerequisite failures create durable evidence instead of disappearing.
 - sdkmanager diagnostics capture Java/JBR source, Google repository reachability, package visibility, list/install exit codes and verbose output.
-- Windows P5 reuses PATH Java or Android Studio bundled JBR for sdkmanager only; no product-build JDK dependency.
-- Command-Line Tools resolution prefers `latest`, otherwise the newest installed version.
-- A checksum-pinned isolated official Android Command-Line Tools 23.0 fallback exists under `cmdline-tools/sos-23.0`, uses only the existing `android-sdk-license`, and forbids automatic `--licenses`.
+- Windows P5 accepts only Java 17+ from PATH/JBR; if unavailable it uses a checksum-verified portable Microsoft OpenJDK 17 fallback for sdkmanager only. No product-build JDK dependency.
+- Research correction: `sdkmanager` itself remains the current official package manager inside Android SDK Command-Line Tools; the deprecated item is the legacy SDK Tools package.
+- Command-Line Tools resolution prefers `latest`, then the pinned current `sos-current-15859902`, then generic versioned installs.
+- A checksum-pinned current official Android Command-Line Tools fallback exists under `cmdline-tools/sos-current-15859902`, uses only the existing `android-sdk-license`, and forbids automatic `--licenses`.
 - Official Android metadata confirms `system-images;android-35;google_apis_playstore;x86_64` exists.
 - Receipt contract now rejects any alternate self-consistent source/APK identity and requires the exact frozen RC/APK.
 - Receipt now binds actual `roKernelQemu=1` and `androidSdk=35`, and requires explicit `checks.anr=ABSENT`.
