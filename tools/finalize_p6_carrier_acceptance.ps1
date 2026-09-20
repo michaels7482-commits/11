@@ -1,7 +1,7 @@
 param(
   [Parameter(Mandatory=$true)]
   [string]$Handoff,
-  [int]$WaitSeconds = 90
+  [int]$WaitSeconds = 300
 )
 
 $ErrorActionPreference='Stop'
