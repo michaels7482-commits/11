@@ -26,7 +26,11 @@
     "hardwareAccelerationRequired": true,
     "softwareEmulationRetryForbidden": true,
     "immutableControllerCheckout": true,
-    "controllerCommitEvidence": true
+    "controllerCommitEvidence": true,
+    "p6OrderedPermissionEvidenceRequired": true,
+    "sendSmsDeniedBeforeAnyRedCheckpoint": true,
+    "sendSmsDeniedBeforeRedCheckpoint": true,
+    "sendSmsDeniedBeforeSendCheckpoint": true
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows",
@@ -73,5 +77,16 @@
       "status": "NOT_CAPABLE",
       "reason": "aarch64 Linux VM; no /dev/kvm; no Java/Android SDK; insufficient current P5 executor contract."
     }
+  },
+  "p6UnlockContract": {
+    "status": "BLOCKED_UNTIL_GENUINE_P5_PASS",
+    "requiresSchemaV1Receipt": true,
+    "requiresExactCanonicalApk": true,
+    "requiresOrderedSendSmsDenialEvidence": true,
+    "requiredEvidence": [
+      "P5_SEND_SMS_PRECONDITION.txt",
+      "P5_SEND_SMS_PRE_RED.txt",
+      "P5_SEND_SMS_PRE_SEND.txt"
+    ]
   }
 }
