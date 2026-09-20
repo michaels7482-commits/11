@@ -104,48 +104,117 @@ function Resolve-SdkManager([string]$Sdk) {
 function Resolve-AvdManager([string]$Sdk) {
   return Resolve-CommandLineTool $Sdk 'avdmanager.bat'
 }
-function Install-P5CommandLineTools23([string]$Sdk,[string]$EvidenceDir) {
-  $Owned=Join-Path $Sdk 'cmdline-tools\sos-23.0'
+function Install-P5CurrentCommandLineTools([string]$Sdk,[string]$EvidenceDir) {
+  $Owned=Join-Path $Sdk 'cmdline-tools\sos-current-15859902'
   $OwnedSdkManager=Join-Path $Owned 'bin\sdkmanager.bat'
   if(Test-Path $OwnedSdkManager){ return $OwnedSdkManager }
 
-  $Url='https://dl.google.com/android/repository/commandlinetools-win-16111833_latest.zip'
-  $ExpectedSha1='57d04f2d75eb8e8fffc5000a987e5de4b5a63e9d'
-  $TempRoot=Join-Path $env:TEMP ('sos-p5-cmdline-23-' + $PID)
-  $Zip=Join-Path $TempRoot 'commandlinetools-win-16111833_latest.zip'
+  # Current stable Windows Command-Line Tools published by Android Developers.
+  # Pinned by archive ID and SHA-256 from the official download page.
+  $Url='https://dl.google.com/android/repository/commandlinetools-win-15859902_latest.zip'
+  $ExpectedSha256='90ae805d20434428bffcb699c290860f19bb5f66a67e6b330067e3de801fb04a'
+  $TempRoot=Join-Path $env:TEMP ('sos-p5-cmdline-current-' + $PID)
+  $Zip=Join-Path $TempRoot 'commandlinetools-win-15859902_latest.zip'
   $Extract=Join-Path $TempRoot 'extract'
-  $Log=Join-Path $EvidenceDir 'CMDLINE_TOOLS_23_REPAIR.log'
+  $Log=Join-Path $EvidenceDir 'CMDLINE_TOOLS_CURRENT_REPAIR.log'
 
   try {
     New-Item -ItemType Directory -Force -Path $TempRoot,$Extract | Out-Null
     @(
       "url=$Url",
-      "expected_sha1=$ExpectedSha1",
+      "expected_sha256=$ExpectedSha256",
       "destination=$Owned",
+      'source=developer.android.com/studio current stable command-line tools',
       'license_policy=existing android-sdk-license only'
     ) | Set-Content -LiteralPath $Log -Encoding UTF8
 
-    Write-Host 'Downloading official Android Command-Line Tools 23.0 for isolated P5 repair...' -ForegroundColor Cyan
+    Write-Host 'Downloading current official Android Command-Line Tools for isolated P5 repair...' -ForegroundColor Cyan
     Invoke-WebRequest -Uri $Url -OutFile $Zip -UseBasicParsing
-    if(-not (Test-Path $Zip)){ throw 'Command-Line Tools download did not create a ZIP.' }
+    if(-not (Test-Path $Zip)){ throw 'Current Command-Line Tools download did not create a ZIP.' }
 
-    $ActualSha1=(Get-FileHash -LiteralPath $Zip -Algorithm SHA1).Hash.ToLowerInvariant()
-    Add-Content -LiteralPath $Log -Value "actual_sha1=$ActualSha1"
-    if($ActualSha1 -ne $ExpectedSha1){ throw "Command-Line Tools SHA1 mismatch: $ActualSha1" }
+    $ActualSha256=(Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash.ToLowerInvariant()
+    Add-Content -LiteralPath $Log -Value "actual_sha256=$ActualSha256"
+    if($ActualSha256 -ne $ExpectedSha256){ throw "Command-Line Tools SHA256 mismatch: $ActualSha256" }
 
     Expand-Archive -LiteralPath $Zip -DestinationPath $Extract -Force
     $Payload=Join-Path $Extract 'cmdline-tools'
     if(-not (Test-Path (Join-Path $Payload 'bin\sdkmanager.bat'))){
-      throw 'Official Command-Line Tools archive layout is unexpected.'
+      throw 'Official current Command-Line Tools archive layout is unexpected.'
     }
 
     if(Test-Path $Owned){ Remove-Item -LiteralPath $Owned -Recurse -Force }
     New-Item -ItemType Directory -Force -Path (Split-Path $Owned -Parent) | Out-Null
     Move-Item -LiteralPath $Payload -Destination $Owned
 
-    if(-not (Test-Path $OwnedSdkManager)){ throw 'Isolated Command-Line Tools repair did not produce sdkmanager.bat.' }
+    if(-not (Test-Path $OwnedSdkManager)){ throw 'Current Command-Line Tools repair did not produce sdkmanager.bat.' }
     Add-Content -LiteralPath $Log -Value 'result=PASS'
     return $OwnedSdkManager
+  }
+  catch {
+    try {
+      Add-Content -LiteralPath $Log -Value 'result=FAIL'
+      Add-Content -LiteralPath $Log -Value ('error=' + $_.Exception.Message)
+    } catch {}
+    throw
+  }
+  finally {
+    if(Test-Path $TempRoot){ Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue }
+  }
+}
+function Install-P5PortableJava17([string]$EvidenceDir) {
+  $Owned=Join-Path $env:LOCALAPPDATA 'RamzorSOS\PortableJDK17'
+  $OwnedJava=Join-Path $Owned 'bin\java.exe'
+  $Log=Join-Path $EvidenceDir 'PORTABLE_JAVA17_REPAIR.log'
+  if(Test-Path $OwnedJava){
+    $env:JAVA_HOME=$Owned
+    $env:Path="$(Join-Path $Owned 'bin');$env:Path"
+    return [pscustomobject]@{ Java=$OwnedJava; Source='MICROSOFT_OPENJDK17_PORTABLE' }
+  }
+
+  $Url='https://aka.ms/download-jdk/microsoft-jdk-17-windows-x64.zip'
+  $ShaUrl=$Url + '.sha256sum.txt'
+  $TempRoot=Join-Path $env:TEMP ('sos-p5-jdk17-' + $PID)
+  $Zip=Join-Path $TempRoot 'microsoft-jdk-17-windows-x64.zip'
+  $ShaFile=Join-Path $TempRoot 'microsoft-jdk-17-windows-x64.zip.sha256sum.txt'
+  $Extract=Join-Path $TempRoot 'extract'
+
+  try {
+    New-Item -ItemType Directory -Force -Path $TempRoot,$Extract | Out-Null
+    @(
+      "url=$Url",
+      "checksum_url=$ShaUrl",
+      "destination=$Owned",
+      'source=Microsoft Build of OpenJDK 17 LTS portable ZIP',
+      'admin_required=false'
+    ) | Set-Content -LiteralPath $Log -Encoding UTF8
+
+    Write-Host 'No usable Java found. Downloading portable Microsoft OpenJDK 17 LTS for sdkmanager only...' -ForegroundColor Cyan
+    Invoke-WebRequest -Uri $Url -OutFile $Zip -UseBasicParsing
+    Invoke-WebRequest -Uri $ShaUrl -OutFile $ShaFile -UseBasicParsing
+    $shaText=Get-Content -Raw -LiteralPath $ShaFile
+    $match=[regex]::Match($shaText,'(?i)\b[0-9a-f]{64}\b')
+    if(-not $match.Success){ throw 'Microsoft OpenJDK checksum file did not contain SHA256.' }
+    $ExpectedSha256=$match.Value.ToLowerInvariant()
+    $ActualSha256=(Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash.ToLowerInvariant()
+    Add-Content -LiteralPath $Log -Value "expected_sha256=$ExpectedSha256"
+    Add-Content -LiteralPath $Log -Value "actual_sha256=$ActualSha256"
+    if($ActualSha256 -ne $ExpectedSha256){ throw "Portable JDK SHA256 mismatch: $ActualSha256" }
+
+    Expand-Archive -LiteralPath $Zip -DestinationPath $Extract -Force
+    $java=Get-ChildItem -LiteralPath $Extract -Recurse -Filter java.exe -File -ErrorAction Stop |
+      Where-Object { $_.FullName -match '\\bin\\java\.exe$' } |
+      Select-Object -First 1
+    if(-not $java){ throw 'Portable JDK archive contains no bin\java.exe.' }
+    $javaHome=Split-Path (Split-Path $java.FullName -Parent) -Parent
+    if(Test-Path $Owned){ Remove-Item -LiteralPath $Owned -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path (Split-Path $Owned -Parent) | Out-Null
+    Move-Item -LiteralPath $javaHome -Destination $Owned
+    if(-not (Test-Path $OwnedJava)){ throw 'Portable JDK extraction did not produce bin\java.exe.' }
+
+    $env:JAVA_HOME=$Owned
+    $env:Path="$(Join-Path $Owned 'bin');$env:Path"
+    Add-Content -LiteralPath $Log -Value 'result=PASS'
+    return [pscustomobject]@{ Java=$OwnedJava; Source='MICROSOFT_OPENJDK17_PORTABLE' }
   }
   catch {
     try {
@@ -178,7 +247,13 @@ function Resolve-SdkJava {
     $env:Path="$javaBin;$env:Path"
     return [pscustomobject]@{ Java=$javaExe; Source='ANDROID_STUDIO_JBR' }
   }
-  return $null
+
+  try {
+    return Install-P5PortableJava17 $P5
+  } catch {
+    Write-Host "Portable Java 17 repair failed: $($_.Exception.Message)" -ForegroundColor Yellow
+    return $null
+  }
 }
 function Repair-P5EmulatorToolchain([string]$Sdk) {
   $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
@@ -250,9 +325,9 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
   $Diag += @($ListOutput | ForEach-Object { $_.ToString() })
 
   if($ListCode -ne 0 -or -not $PackageVisible){
-    $Diag += '--- FALLBACK COMMAND-LINE TOOLS 23.0 ---'
+    $Diag += '--- FALLBACK CURRENT COMMAND-LINE TOOLS 15859902 ---'
     try {
-      $FallbackSdkManager=Install-P5CommandLineTools23 $Sdk $P5
+      $FallbackSdkManager=Install-P5CurrentCommandLineTools $Sdk $P5
       $Diag += "fallback_sdkmanager=$FallbackSdkManager"
       $SdkManager=$FallbackSdkManager
       $ListOutput=@(& $SdkManager "--sdk_root=$Sdk" --list 2>&1)
@@ -269,9 +344,9 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
   if($ListCode -ne 0 -or -not $PackageVisible){
     [IO.File]::WriteAllLines($RepairLog,$Diag,[Text.UTF8Encoding]::new($false))
     if($ListCode -ne 0){
-      Fail "sdkmanager --list failed even after isolated Command-Line Tools 23.0 fallback. Diagnostic evidence: $RepairLog" 32
+      Fail "sdkmanager --list failed even after current checksum-pinned official Command-Line Tools fallback. Diagnostic evidence: $RepairLog" 32
     }
-    Fail "Required API35 Google Play x86_64 package is not visible even after isolated Command-Line Tools 23.0 fallback. Diagnostic evidence: $RepairLog" 32
+    Fail "Required API35 Google Play x86_64 package is not visible even after current checksum-pinned official Command-Line Tools fallback. Diagnostic evidence: $RepairLog" 32
   }
 
   Write-Host 'Repairing P5 emulator components using existing Android SDK license state only...' -ForegroundColor Cyan
