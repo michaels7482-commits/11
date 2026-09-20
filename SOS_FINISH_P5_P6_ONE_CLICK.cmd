@@ -90,6 +90,8 @@ set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (
   echo.
   echo P5 is not complete. No PASS was claimed.
+  echo Persisting current-run diagnostics before exit...
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\persist_p5_runtime_evidence.ps1" -RunStartedUtc "%P5_RUN_STARTED_UTC%" -ExitCode "%RC%"
   echo Evidence remains under:
   echo %USERPROFILE%\LO_MEHAKIM_SOS_OUTPUT
   exit /b %RC%
