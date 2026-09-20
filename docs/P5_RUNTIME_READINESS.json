@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "c9a238c3a768c00bc8c1ebd8ea90316f80c591fd",
+  "controllerSha": "3e1632c884744fc93e8a73157843c964fb3df685",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -36,27 +36,32 @@
     "visualReviewHashBound": true,
     "visualReviewTemplateFailClosed": true,
     "hostedKvmManualOnly": true,
-    "playStoreImagePolicyAligned": true
+    "playStoreImagePolicyAligned": true,
+    "sdkManagerDiagnosticsPersisted": true,
+    "sdkManagerJavaJbrResolution": true,
+    "newestCommandLineToolsSelection": true,
+    "isolatedOfficialCommandLineToolsFallback": true,
+    "failedRuntimeEvidencePersistence": true,
+    "runnerSelfHealBeforeLocalFallback": true
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows",
     "workflow": "P5 self-hosted Windows same APK",
-    "runId": 35497354977,
-    "jobId": 106042694816,
+    "runId": 35501599137,
+    "jobId": 106054214049,
     "status": "queued",
     "conclusion": null,
     "runnerAllocated": false,
     "steps": null,
     "logsPresent": false,
     "artifactPresent": false,
-    "evidenceClassification": "QUEUED_HARDENED_CONTROLLER_NO_RUNNER_NO_RUNTIME_EVIDENCE",
+    "evidenceClassification": "QUEUED_CURRENT_CONTROLLER_NO_RUNNER_NO_RUNTIME_EVIDENCE",
     "productFailure": false,
     "blindRetryAllowed": false,
-    "controllerRunSha": "c9a238c3a768c00bc8c1ebd8ea90316f80c591fd",
-    "controllerBranchHeadAtObservation": "c9a238c3a768c00bc8c1ebd8ea90316f80c591fd",
+    "controllerRunSha": "3e1632c884744fc93e8a73157843c964fb3df685",
+    "controllerBranchHeadAtObservation": "3e1632c884744fc93e8a73157843c964fb3df685",
     "controllerCheckoutImmutable": true,
     "executorImage": "system-images;android-35;google_apis_playstore;x86_64",
-    "priorPendingRunIgnoredForPass": 35492193337,
     "acceptanceBlockedUntil": {
       "runnerAllocatedAndExecuted": true,
       "exactApkReceiptValidated": true,
@@ -65,24 +70,23 @@
       "hashBoundVisualReviewPass": true
     },
     "ownerActionRequired": true,
-    "lastObservedUtc": "2026-09-20T07:37:10Z",
+    "ownerActionAlreadyReducedAndRecorded": true,
+    "lastObservedUtc": "2026-09-20T09:11:02Z",
     "ownerAction": {
-      "type": "START_ALREADY_CONFIGURED_WINDOWS_SELF_HOSTED_RUNNER",
-      "runnerDir": "%USERPROFILE%\\sos-ci-runner",
-      "action": "start existing actions.runner service or run.cmd only; do not dispatch another workflow",
-      "reason": "current hardened job 106042694816 is queued and cannot execute until the already-configured trusted Windows runner is online"
+      "type": "RUN_CANONICAL_ONE_CLICK_ON_WINDOWS_ONCE",
+      "action": "launch SOS_FINISH_P5_P6_ONE_CLICK.cmd; it revives an existing trusted runner when available and otherwise continues direct local exact-APK P5",
+      "reason": "all remote accelerated lanes remain unavailable; the already-prepared one-click is the sole physical action and must not be repeatedly requested"
     }
   },
-  "invariant": "P5 remains OPEN. Hardened controller run 35497354977 is queued. A receipt is inadmissible until canonical input binding, real emulator execution, and hash-bound visual review all pass. Do not create another run; P6 remains locked.",
+  "invariant": "P5 remains OPEN. Current controller run 35501599137 is queued with no runner/steps. Two prior local exit-32 attempts are diagnostic pre-emulator failures, not product failures. One further local attempt is admissible only because the toolchain and evidence-persistence capability materially changed. No rebuild/substitution; P6 remains locked.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
-    "runId": 35492193337,
-    "jobId": 106028936341,
+    "runId": 35499880343,
     "status": "completed",
     "conclusion": "cancelled",
     "runnerAllocated": false,
     "steps": null,
-    "evidenceClassification": "SUPERSEDED_BY_HARDENED_CONTROLLER_NO_RUNTIME_EVIDENCE"
+    "evidenceClassification": "SUPERSEDED_BY_CURRENT_CONTROLLER_NO_RUNTIME_EVIDENCE"
   },
   "previousHostedExecution": {
     "provider": "github-hosted-ubuntu-kvm",
@@ -118,5 +122,33 @@
     "requiresCurrentRunTimeWindow": true,
     "requiresHashBoundVisualReview": true,
     "requiresVisualReviewSidecar": true
+  },
+  "localDiagnosticExecutions": [
+    {
+      "evidenceBranch": "evidence/sos-p5-local-20260920-080213",
+      "evidenceCommit": "4ce379be5139fe2e03d99530ece63f3d6df790d7",
+      "controllerCommit": "0f08e71f365f9dd2ca880fdaa5188784fed28989",
+      "exitCode": 32,
+      "classification": "PRE_EMULATOR_SDKMANAGER_REPAIR_FAILURE_POINTER_ONLY"
+    },
+    {
+      "evidenceBranch": "evidence/sos-p5-local-20260920-082239",
+      "evidenceCommit": "5744e528e1498ab5661fe5e98484f1738617461f",
+      "controllerCommit": "f2a2a49c6d05ba14aabd07a9a55fe5f986227b62",
+      "exitCode": 32,
+      "classification": "PRE_EMULATOR_SDKMANAGER_REPAIR_FAILURE_POINTER_ONLY"
+    }
+  ],
+  "retryPolicy": {
+    "sameRootExit32Failures": 2,
+    "blindRetryFrozen": true,
+    "nextAttemptAdmissibleOnlyBecauseCapabilityDelta": true,
+    "capabilityDelta": [
+      "persist full current-run diagnostics",
+      "resolve Java from PATH or Android Studio JBR",
+      "select newest installed command-line tools",
+      "verified isolated official command-line tools 23.0 fallback",
+      "revive existing trusted runner before direct local fallback"
+    ]
   }
 }
