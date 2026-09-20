@@ -19,8 +19,27 @@ $OutRoot=Join-Path $env:USERPROFILE "LO_MEHAKIM_SOS_OUTPUT\P5-$Stamp"
 $P4=Join-Path $OutRoot 'p4'
 $P5=Join-Path $OutRoot 'p5'
 New-Item -ItemType Directory -Force -Path $P4,$P5 | Out-Null
+try {
+  Start-Transcript -Path (Join-Path $P5 'P5_WINDOWS_TRANSCRIPT.log') -Force | Out-Null
+} catch {
+  Write-Host "P5_TRANSCRIPT_WARN: $($_.Exception.Message)" -ForegroundColor Yellow
+}
 
 function Fail([string]$Message,[int]$Code=1) {
+  try {
+    if($P5){
+      New-Item -ItemType Directory -Force -Path $P5 | Out-Null
+      @(
+        "result=FAIL",
+        "exit_code=$Code",
+        "message=$Message",
+        "utc=$([DateTime]::UtcNow.ToString('o'))",
+        "controller=$((& git rev-parse HEAD 2>$null) | Out-String).Trim()"
+      ) | Set-Content -LiteralPath (Join-Path $P5 'P5_FAILURE.txt') -Encoding UTF8
+    }
+  } catch {
+    Write-Host "P5_FAILURE_RECORD_WARN: $($_.Exception.Message)" -ForegroundColor Yellow
+  }
   Write-Host "P5_LOCAL_FAIL: $Message" -ForegroundColor Red
   exit $Code
 }
