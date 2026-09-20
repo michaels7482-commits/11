@@ -81,17 +81,21 @@ Fresh canonical runtime state from 2026-09-20:
 - P5 remains OPEN and is the only engineering critical path.
 - P6 remains LOCKED until valid P5 PASS on the exact promoted APK.
 - Exact APK SHA-256 remains `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
-- Prior self-hosted GitHub runs repeatedly failed to allocate/execute and produced no admissible runtime evidence; do not treat queue/provider status as PASS.
-- Two real local Windows attempts reached the P5 controller and failed pre-emulator with exit 32 in sdkmanager repair. These are infrastructure/toolchain failures, not product failures.
-- Local evidence branches exist for those attempts; the second exposed an evidence-transport defect where `SDKMANAGER_REPAIR.log` was not persisted.
-- Evidence persistence is now repaired in the canonical controller.
-- sdkmanager diagnostics now capture Java/JBR source, Google repository reachability, package visibility, list/install exit codes and verbose output.
-- Windows P5 now reuses PATH Java or Android Studio bundled JBR for sdkmanager only; no product-build JDK dependency was introduced.
-- Command-Line Tools resolution now prefers `latest` if present, otherwise the newest installed version.
-- A checksum-pinned isolated official Android Command-Line Tools 23.0 fallback is prepared under `cmdline-tools/sos-23.0`, using only the existing `android-sdk-license`; automatic `--licenses` acceptance is forbidden.
-- Official Android repository metadata independently confirms `system-images;android-35;google_apis_playstore;x86_64` exists.
-- Product source/RC/APK remain frozen; no `app/src` drift was introduced by the blocker-removal work.
-- Railway/Firebase/hosted-provider lanes remain failover only and must not be retried blindly without a real capability delta.
+- Last known self-hosted run `35501599137` / job `106054214049` is COMPLETED/CANCELLED before runner allocation; steps=null and no artifact/runtime evidence.
+- No active runtime run is claimed without direct verification.
+- Two real local Windows attempts reached the controller and failed pre-emulator with exit 32 in sdkmanager repair. These are infrastructure/toolchain failures, not product failures.
+- Local evidence branches exist for both attempts.
+- Failed-run evidence persistence is repaired.
+- sdkmanager diagnostics capture Java/JBR source, Google repository reachability, package visibility, list/install exit codes and verbose output.
+- Windows P5 reuses PATH Java or Android Studio bundled JBR for sdkmanager only; no product-build JDK dependency.
+- Command-Line Tools resolution prefers `latest`, otherwise the newest installed version.
+- A checksum-pinned isolated official Android Command-Line Tools 23.0 fallback exists under `cmdline-tools/sos-23.0`, uses only the existing `android-sdk-license`, and forbids automatic `--licenses`.
+- Official Android metadata confirms `system-images;android-35;google_apis_playstore;x86_64` exists.
+- Receipt contract now rejects any alternate self-consistent source/APK identity and requires the exact frozen RC/APK.
+- Canonical readiness: `docs/P5_RUNTIME_READINESS.json` commit `6db247c534a734d1e16e6d4a06da30968f703953`.
+- One further local execution is admissible only because the execution/evidence capability materially changed.
+- The single reduced human-only action remains launching the canonical one-click on Windows once; do not repeatedly ask for it.
+- Product source/RC/APK remain frozen; no current visual/future architecture work may mutate them.
 - Continuous execution protocol: `docs/SOS_CONTINUOUS_EXECUTION_PROTOCOL.md`.
 
 ## 4. P5 tooling hardening already completed
