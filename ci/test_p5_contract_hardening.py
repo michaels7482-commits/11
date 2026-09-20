@@ -14,7 +14,8 @@ INPUT=HERE/"p5_input_contract_check.py"
 TEMPLATE=HERE/"p5_make_visual_review_template.py"
 CONTRACT=HERE/"p5_receipt_contract_check.sh"
 HARNESS=HERE/"p5_emulator_from_p4.sh"
-SOURCE="a"*40
+SOURCE="af6f71cc14e8721022f0e1aa442d11b9b4d52223"
+CANONICAL_APK_SHA="c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
 APK_BYTES=b"canonical-p5-test-fixture"
 APK_SHA=hashlib.sha256(APK_BYTES).hexdigest()
 VISUAL=("p5-final.png","p5-final.xml","p5-fallback.png","p5-fallback.xml")
@@ -69,7 +70,8 @@ class P5ContractHardening(unittest.TestCase):
         receipt={
             "schemaVersion":1,"kind":"SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT",
             "result":"PASS","p5Pass":True,"sourceSha":SOURCE,
-            "apkSha256":APK_SHA,"p4ApkSha256":APK_SHA,"installedApkSha256":APK_SHA,
+            "apkSha256":CANONICAL_APK_SHA,"p4ApkSha256":CANONICAL_APK_SHA,
+            "installedApkSha256":CANONICAL_APK_SHA,
             "deviceClass":"EMULATOR","p6Eligible":True,
             "checks":{
                 "installLaunch":"PASS","installedExactApk":"PASS",
@@ -87,7 +89,7 @@ class P5ContractHardening(unittest.TestCase):
             hashes[name]=hashlib.sha256(p.read_bytes()).hexdigest()
         review={
             "schemaVersion":1,"kind":"SOS_P5_VISUAL_REVIEW","result":"PASS",
-            "sourceSha":SOURCE,"apkSha256":APK_SHA,"visualEvidence":hashes,
+            "sourceSha":SOURCE,"apkSha256":CANONICAL_APK_SHA,"visualEvidence":hashes,
             "criteria":{key:True for key in CRITERIA},
         }
         (root/"P5_VISUAL_REVIEW.json").write_text(json.dumps(review),encoding="utf-8")
@@ -176,6 +178,35 @@ class P5ContractHardening(unittest.TestCase):
             p=self.run_contract(root)
             self.assertEqual(p.returncode,0,p.stderr)
             self.assertIn("visual_review_sha256=",p.stdout)
+
+    def test_receipt_contract_rejects_self_consistent_noncanonical_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); self.make_p5(root)
+            receipt=json.loads((root/"P5_RECEIPT.json").read_text())
+            review=json.loads((root/"P5_VISUAL_REVIEW.json").read_text())
+            receipt["sourceSha"]="b"*40
+            review["sourceSha"]="b"*40
+            (root/"P5_RECEIPT.json").write_text(json.dumps(receipt))
+            (root/"P5_VISUAL_REVIEW.json").write_text(json.dumps(review))
+            p=self.run_contract(root)
+            self.assertNotEqual(p.returncode,0)
+            self.assertIn("frozen canonical RC",p.stderr)
+
+    def test_receipt_contract_rejects_self_consistent_noncanonical_apk(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); self.make_p5(root)
+            receipt=json.loads((root/"P5_RECEIPT.json").read_text())
+            review=json.loads((root/"P5_VISUAL_REVIEW.json").read_text())
+            alternate="b"*64
+            receipt["apkSha256"]=alternate
+            receipt["p4ApkSha256"]=alternate
+            receipt["installedApkSha256"]=alternate
+            review["apkSha256"]=alternate
+            (root/"P5_RECEIPT.json").write_text(json.dumps(receipt))
+            (root/"P5_VISUAL_REVIEW.json").write_text(json.dumps(review))
+            p=self.run_contract(root)
+            self.assertNotEqual(p.returncode,0)
+            self.assertIn("exact promoted canonical APK",p.stderr)
 
     def test_receipt_contract_rejects_missing_visual_review(self):
         with tempfile.TemporaryDirectory() as d:
