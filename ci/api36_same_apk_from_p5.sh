@@ -85,7 +85,7 @@ set_nav_mode(){
   adb shell cmd overlay enable-exclusive --category "$overlay" >/dev/null 2>&1 || fail "could not enable navigation overlay: $overlay"
   sleep 2
   adb shell cmd overlay list | tr -d '\r' > "$OUT/API36_OVERLAYS_$mode.txt"
-  grep -F "$overlay" "$OUT/API36_OVERLAYS_$mode.txt" >/dev/null || fail "navigation overlay absent after switch: $overlay"
+  grep -E "^\[x\][[:space:]]+$overlay$" "$OUT/API36_OVERLAYS_$mode.txt" >/dev/null || fail "navigation overlay is not proven enabled after switch: $overlay"
 }
 
 launch_home(){
