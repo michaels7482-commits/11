@@ -25,6 +25,7 @@ def main():
     req(t, '[ "$QEMU" = "1" ]', "emulator-only")
     req(t, '[ "$ANDROID_SDK" = "35" ]', "Android 15/API35")
     req(t, 'installed APK bytes differ from promoted P4 APK', "installed exact APK")
+    req(t, 'receipt APK SHA256 does not match current RC', "canonical APK input binding")
     req(t, 'cmd package check-permission android.permission.SEND_SMS', "explicit SEND_SMS denial proof")
     req(t, 'SMS_HANDLER_COMPONENT="$(adb shell cmd package resolve-activity --brief -a android.intent.action.SENDTO', "dynamic SMS handler")
     req(t, 'EXPECTED_SMS_TARGET="+972501234567"', "canonical target")
@@ -34,6 +35,19 @@ def main():
     req(t, '"installedExactApk": "PASS"', "receipt installed exact APK")
     req(t, '"realSmsSent": False', "receipt no-real-SMS")
     req(t, 'bash "$ROOT/ci/p5_receipt_contract_check.sh"', "receipt contract validation")
+    for permission in (
+        "READ_CONTACTS",
+        "READ_SMS",
+        "RECEIVE_SMS",
+        "CALL_PHONE",
+        "ACCESS_FINE_LOCATION",
+        "INTERNET",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "RECORD_AUDIO",
+        "POST_NOTIFICATIONS",
+    ):
+        req(t, permission, f"forbidden permission audit: {permission}")
 
     forbid(t, 'adb shell pm grant "$PACKAGE" android.permission.SEND_SMS', "P5 must not grant SEND_SMS")
     forbid(t, 'ONE_PRESS_SMS_RESULT=OK" || true', "P5 must not tolerate direct-send success")
