@@ -3,7 +3,20 @@
     <application
         android:allowBackup="false"
         android:debuggable="true"
-        android:label="SOS P5 Probe" />
+        android:label="SOS P5 Probe"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name="app.lomehakim.p5probe.messaging.SmsComposerActivity"
+            android:exported="true"
+            android:label="SOS P5 SMS Composer">
+            <intent-filter>
+                <action android:name="android.intent.action.SENDTO" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="sms" />
+                <data android:scheme="smsto" />
+            </intent-filter>
+        </activity>
+    </application>
     <instrumentation
         android:name="app.lomehakim.p5probe.P5ProbeInstrumentation"
         android:targetPackage="app.lomehakim.sos"

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 3,
+  "updatedAt": "2026-09-18",
+  "status": "P4_PASS_P5_OPEN",
+  "promotionAllowed": true,
+  "currentRc": {
+    "ref": "build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "sha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "tree": "f9876a3bdf54a40a4db5e030995915c23f3bd1ea",
+    "immutable": true,
+    "fullShaBound": true,
+    "p4ArtifactBranch": "artifacts/sos-local-p4-af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "p4ArtifactCommit": "99803e00d19d897495d131bacc5b27b080b18c5a",
+    "p4IndependentEvidenceBranch": "evidence/sos-p4-independent-af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "p4IndependentEvidenceCommit": "d263e2632bfba35e48e6716684f77691e43f5d8b",
+    "p4Result": "PASS",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "aabSha256": "c16610450c9b88d041978e00064a65ebda7a021f2eb3aa30377e6657923176a7",
+    "reproducibility": "PASS",
+    "buildToolsVersion": "36.0.0",
+    "zipalign16k": "PASS",
+    "aabSignatureState": "UNSIGNED_VERIFIED",
+    "playUploadReady": false
+  },
+  "previousRc": {
+    "ref": "build/sos-rc-2026-09-17-82e39d0bb7e064186e1a7609c0374f0527f2305b",
+    "sha": "82e39d0bb7e064186e1a7609c0374f0527f2305b",
+    "classification": "SUPERSEDED_BY_P4_VERIFIED_RC"
+  },
+  "nextGate": "P5_EMULATOR_ACCEPTANCE_SAME_EXACT_APK",
+  "requiredForP5Pass": [
+    "use exact P4 APK hash without rebuild substitution",
+    "install and launch through exported LauncherActivity",
+    "create and persist one private test target through real UI",
+    "verify RED selects the exact private target",
+    "permission-denied direct SMS path fails safely to user-mediated fallback",
+    "accessibility/dark/large-font acceptance",
+    "unexpected sensitive permissions absent",
+    "fatal app crash absent",
+    "real SMS sent = 0"
+  ],
+  "p6ReservedForPhysicalDeviceSimCarrier": true,
+  "doNotTreatInfrastructureFailureAsProductFailure": true,
+  "doNotRebuildForP5": true
+}
