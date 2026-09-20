@@ -268,6 +268,11 @@ try {
   if($LASTEXITCODE -ne 0){ Fail 'API36 same-APK runtime harness failed.' 23 }
 
   Write-Host "API36 AUTOMATED RUNTIME READY: $Out" -ForegroundColor Green
+  Write-Host 'Persisting API36 runtime/visual evidence to a dedicated GitHub evidence branch...' -ForegroundColor Cyan
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\persist_api36_runtime_evidence.ps1') -EvidenceDir $Out -ExitCode 0
+  if($LASTEXITCODE -ne 0){
+    Fail 'API36 runtime passed, but durable evidence persistence failed; no API36 PASS may be claimed.' 24
+  }
   Write-Host 'Visual review remains REVIEW_REQUIRED; no API36 PASS is claimed yet.' -ForegroundColor Yellow
   exit 0
 }
