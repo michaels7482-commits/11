@@ -107,3 +107,135 @@ RED / QUICK HELP
 
 לאחר אישור:
 Visual RC חדש הוא שינוי מוצר נפרד ולכן עובר מחדש P4 -> P5 -> P6. ה-APK הנוכחי אינו מוחלף בדיעבד.
+
+## G. סדר שילוב קנוני — מתי מכניסים מה
+
+### G0 — עכשיו, בזמן P5 של ה-APK הקפוא
+מותר:
+- חקר, מיפוי, הדמיות, interaction map, copy, נגישות ובדיקת עקביות.
+- שמירת כל רעיון ב-ledger הזה.
+- הכנת approval board מלא.
+
+אסור:
+- שינוי `app/src`.
+- שינוי הרשאות/Manifest.
+- שינוי התנהגות RED.
+- הכנסת Location / Push / Backend / Torch / auto-retry.
+- כל שינוי שעלול ליצור APK אחר במקום ה-APK הקנוני שכבר עבר P4.
+
+הסיבה: run הקנוני של P5 חייב להמשיך לבדוק את אותו artifact, בלי self-inflicted reset.
+
+### G1 — מיד אחרי P5 PASS של ה-APK הקפוא
+- מבצעים P6 פיזי/SIM על אותו APK בדיוק.
+- לפני SMS אמיתי מוכיחים installer route + יכולת החזקה בפועל של `SEND_SMS`; אין הנחה שסיידלואד רגיל מספיק.
+- לא מערבבים בשלב הזה את העיצוב החדש עם ה-baseline evidence.
+
+### G2 — אחרי סגירת P6 baseline
+מכינים Final Visual RC כמוצר חדש ונפרד:
+- Home Light / Dark / 200%.
+- כל 25 המצבים שבסעיף E.
+- מפת כל כפתור -> יעד -> מצב אמת.
+- "לכתוב משהו" זמין תמיד.
+- שמירה על RED one-tap semantics ללא מסך ביניים חדש שמעכב חירום.
+
+### G3 — רק אחרי שהמראה הסופי הוצג למיכאל ואושר
+- פותחים product branch ייעודי ל-Visual RC.
+- מיישמים רק את מה שסווג ADOPT/NEXT VISUAL RC.
+- מריצים preflight/Red Team מחדש.
+- בונים artifact חדש ועוברים מחדש P4 -> P5 -> P6.
+- ה-APK הישן נשמר כ-baseline evidence ואינו "מתעדכן" בדיעבד.
+
+### G4 — פיצ'רים שמרחיבים משטח הרשאות/רשת
+Location / Push / paired responders / backend / auto-ack הם artifact עתידי נפרד:
+- permission/privacy/data-safety review;
+- threat model;
+- cost/reliability review;
+- visual approval חדש;
+- P4 -> P5 -> P6 חדש.
+הם אינם נדחפים לתוך Visual RC רק משום שהם רעיונות טובים.
+
+## H. Idea Ledger — שום רעיון לא הולך לאיבוד
+
+| רעיון | החלטה | מתי | הערה מחייבת |
+|---|---|---|---|
+| רמזור גדול כמרכז המסך | ADOPT | NEXT VISUAL RC | שלושת המצבים נשארים הליבה |
+| "לא מחכים לקצה" + "לחיצה אחת כשאין מילים" | ADOPT | NEXT VISUAL RC | copy קצר, לא מטיף |
+| צ'קלקה/Beacon ויזואלי | ADOPT WITH GUARDRAIL | NEXT VISUAL RC | סטטית ב-idle; ללא הבהוב |
+| Light + Dark | ADOPT | NEXT VISUAL RC | שניהם עוברים 200% font |
+| צבע + אייקון + טקסט | ADOPT | NEXT VISUAL RC | צבע לעולם לא הסמן היחיד |
+| אזור "לכתוב משהו" תמיד זמין | ADOPT | NEXT VISUAL RC | local by default; never auto-dispatch |
+| רקעים/כרטיס כתיבה מתחלפים | ADOPT WITH GUARDRAIL | NEXT VISUAL RC | רקע שקט; contrast נשמר; לא מסתיר רמזור |
+| "האנשים שלי" | ADOPT | NEXT VISUAL RC | private circle נפרד מתמיכה רשמית |
+| הודעות מוכנות | ADOPT | NEXT VISUAL RC | ניתנות לעריכה בזמן רגוע |
+| Green/Yellow user-mediated | KEEP | BASELINE + NEXT RC | אין direct send אוטומטי |
+| Red one-tap ליעד פרטי שנבחר מראש | KEEP | BASELINE + NEXT RC | אין recipient substitution |
+| אמת במצב שליחה | KEEP | ALL | לא כותבים "נמסר/נקרא/עזרה בדרך" בלי evidence |
+| משוב מישושי בלחיצת RED | PARK FOR VISUAL RC | AFTER BASELINE P6 | רק predefined/action-oriented; מכבד הגדרות מערכת |
+| לחיצה רציפה 3 שניות על SOS | PARK / NOT APPROVED | FUTURE REVIEW | עלול לעכב פעולת חירום; לא נכנס בלי בדיקת UX מפורשת |
+| חלון ביטול 5 שניות | PARK / NOT APPROVED | FUTURE REVIEW | לא מעכבים alert ראשי כברירת מחדל |
+| Flash/Torch | PARK / NOT APPROVED | FUTURE REVIEW | לא baseline; דורש הצדקה ונגישות |
+| GPS/Location | FUTURE ARTIFACT | AFTER VISUAL RC | RED-only, one-shot, foreground, opt-in; alert לא מחכה למיקום |
+| Push לאנשים מחוברים | FUTURE ARTIFACT | AFTER VISUAL RC | דורש backend, pairing, privacy + truth states |
+| Human ACK ("קיבלתי") | FUTURE ARTIFACT | WITH PUSH | רק פעולה מפורשת של responder |
+| בחירת SIM אוטומטית | REJECT BASELINE | NOT PLANNED | אין silent SIM substitution |
+| auto-resend | REJECT BASELINE | NOT PLANNED | retry רק בפעולה מפורשת |
+| תמיכה רשמית/עמותות | KEEP SEPARATE | NEXT VISUAL RC | לעולם לא מתערבב אוטומטית במעגל הפרטי |
+| 100/101 | KEEP AS DIALER ACTION | NEXT VISUAL RC | baseline ללא CALL_PHONE direct |
+| התאמת צבעים למשתמש | ADOPT WITH GUARDRAIL | NEXT VISUAL RC | semantic colors נשארים מובחנים ונגישים |
+
+## I. Guardrails עיצוביים/טכניים נעולים
+
+- Android 16 / targetSdk 36: ה-UI חייב להיות edge-to-edge safe; אין להסתמך על opt-out.
+- Back navigation: כל מסכי Visual RC חייבים לעבוד עם Predictive Back APIs ולא עם הנחות ישנות על `onBackPressed`.
+- Touch targets: מינימום 48dp לכל control אינטראקטיבי; בכפתורי הרמזור היעד בפועל גדול משמעותית.
+- Contrast: טקסט קטן נשמר לפחות 4.5:1; אין שילוב צבעים שמחליש RED/YELLOW/GREEN.
+- Haptics: אם יאושר, משתמשים ב-`HapticFeedbackConstants`/predefined effects; לא waveform "מזמזם" ארוך.
+- `SEND_SMS`: נשאר permission מסוכן + hard-restricted; P6 חייב להוכיח installer allowlist/held state בפועל לפני SMS carrier אמיתי.
+- אין Internet/Location/Microphone/Notifications ב-baseline רק בשביל "נוחות עיצובית".
+- שום טקסט חופשי לא מצטרף אוטומטית ל-RED one-tap.
+- שום visual polish לא רשאי להסתיר failure/fallback/uncertain/duplicate-guard states.
+
+## J. Definition of Ready ל-Visual Approval Package
+
+החבילה שמוצגת למיכאל לפני שינוי מוצר חייבת להיות יחידה ומלאה:
+1. Home Light.
+2. Home Dark.
+3. Home 200%.
+4. Home + writing card populated.
+5. GREEN selected.
+6. YELLOW selected.
+7. RED not configured.
+8. RED configured.
+9. SEND_SMS denied fallback.
+10. SMS confirmed failure.
+11. SMS uncertain timeout.
+12. Duplicate-send prevented.
+13. People manager.
+14. Manual person add.
+15. Contact edit + level assignments.
+16. Prepared messages.
+17. One-tap target selection.
+18. One-tap consent.
+19. Permission-denied setup result.
+20. Support/emergency hub.
+21. Privacy.
+22. Private-data locked.
+23. Secure-reset confirmation.
+24. Widget configuration.
+25. Widget home state.
+
+לכל מצב מצורפים:
+- screenshot/mockup;
+- שם ה-control;
+- tap result;
+- destination screen/action;
+- האם יש dispatch;
+- recipient;
+- channel;
+- truth state;
+- fallback;
+- accessibility note;
+- baseline / next RC / future classification.
+
+ה-Gate נשאר: אין product mutation עד שהחבילה הזאת מוצגת ואושרת חזותית.
+
