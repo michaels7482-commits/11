@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-FILES=("p5-final.png","p5-final.xml","p5-fallback.png","p5-fallback.xml")
+FILES=("p5-final.png","p5-final.xml","p5-fallback.png","p5-fallback.xml","P5_VISUAL_STATE.txt")
 CRITERIA=(
     "noTextClipping","noTextOverlap","noHiddenPrimaryActions",
     "trafficLightButtonsVisible","rtlHebrewReadable","darkModeUsable",
