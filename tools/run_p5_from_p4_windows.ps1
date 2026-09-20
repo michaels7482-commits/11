@@ -77,6 +77,9 @@ function Resolve-CommandLineTool([string]$Sdk,[string]$ToolName) {
   $latest=Join-Path $Sdk ("cmdline-tools\latest\bin\" + $ToolName)
   if(Test-Path $latest){ return $latest }
 
+  $pinnedCurrent=Join-Path $Sdk ("cmdline-tools\sos-current-15859902\bin\" + $ToolName)
+  if(Test-Path $pinnedCurrent){ return $pinnedCurrent }
+
   $root=Join-Path $Sdk 'cmdline-tools'
   if(-not (Test-Path $root)){ return $null }
 
@@ -227,17 +230,30 @@ function Install-P5PortableJava17([string]$EvidenceDir) {
     if(Test-Path $TempRoot){ Remove-Item -LiteralPath $TempRoot -Recurse -Force -ErrorAction SilentlyContinue }
   }
 }
+function Test-Java17Plus([string]$JavaExe) {
+  if(-not $JavaExe -or -not (Test-Path $JavaExe)){ return $false }
+  try {
+    $out=@(& $JavaExe -XshowSettings:properties -version 2>&1)
+    $line=@($out | Select-String -Pattern '^\s*java\.specification\.version\s*=\s*(.+)\s*$' | Select-Object -First 1)
+    if(-not $line){ return $false }
+    $m=[regex]::Match($line.Line,'=\s*([0-9]+)')
+    if(-not $m.Success){ return $false }
+    return ([int]$m.Groups[1].Value -ge 17)
+  } catch {
+    return $false
+  }
+}
 function Resolve-SdkJava {
   $java=Get-Command java -ErrorAction SilentlyContinue
-  if($java){
-    return [pscustomobject]@{ Java=$java.Source; Source='PATH' }
+  if($java -and (Test-Java17Plus $java.Source)){
+    return [pscustomobject]@{ Java=$java.Source; Source='PATH_JAVA17_PLUS' }
   }
 
   $candidates=@(
     (Join-Path $env:ProgramFiles 'Android\Android Studio\jbr\bin\java.exe'),
     (Join-Path $env:ProgramFiles 'Android\Android Studio\jre\bin\java.exe'),
     (Join-Path $env:LOCALAPPDATA 'Programs\Android Studio\jbr\bin\java.exe')
-  ) | Where-Object { $_ -and (Test-Path $_) }
+  ) | Where-Object { $_ -and (Test-Path $_) -and (Test-Java17Plus $_) }
 
   if($candidates.Count -gt 0){
     $javaExe=$candidates[0]
@@ -283,7 +299,7 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
       ),
       [Text.UTF8Encoding]::new($false)
     )
-    Fail "sdkmanager requires Java, but neither PATH Java nor Android Studio bundled JBR was found. Diagnostic evidence: $RepairLog" 32
+    Fail "sdkmanager requires Java 17+, but no compatible PATH Java, Android Studio JBR, or verified portable OpenJDK fallback was available. Diagnostic evidence: $RepairLog" 32
   }
 
   Write-Host "P5 SDK Java: $($SdkJava.Java) [$($SdkJava.Source)]" -ForegroundColor Cyan
