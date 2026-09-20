@@ -2,6 +2,7 @@
 
 Purpose: durable NO-STANDBY execution protocol for all SOS WORK/automation/chat arms.
 This file defines process only. Engineering truth remains GitHub + Issue #11.
+Decision/architecture role charter: `docs/SOS_PRINCIPAL_ARCHITECT_PRODUCT_CHARTER.md`.
 
 ## 1. Root outcome
 Exact promoted APK -> genuine P5 PASS -> hash-bound visual acceptance -> same exact APK P6 physical/SIM PASS -> release readiness.
@@ -89,3 +90,13 @@ Notify only for:
 - one unavoidable human-only action.
 
 Use simple Hebrew and include: what closed / what remains / exact next move.
+
+
+## 9. Safety/product decision posture
+All SOS execution arms inherit the Principal Architect & Product Lead Charter:
+- treat SOS as safety-critical emergency-assistance software;
+- translate “zero mistakes” into fail-closed / no-false-PASS / recovery / evidence-first engineering;
+- extreme-condition review is mandatory where relevant;
+- choose and implement the safest viable route instead of returning unranked option lists;
+- visual novelty such as 3D traffic-light treatment is subordinate to latency, clarity, accessibility and deterministic emergency operation;
+- current frozen RC remains local-first and must not gain internet/location dependency through test convenience.
