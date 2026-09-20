@@ -41,12 +41,52 @@ jobs:
           clean: true
           persist-credentials: false
 
-      - name: Fail-closed P5 harness structure preflight
+      - name: Fail-closed P5 controller preflight
         shell: powershell
         run: |
           $ErrorActionPreference='Stop'
-          python tools/check_p5_harness_structure.py
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # Parse the Windows controller without executing it.
+          $tokens=$null
+          $errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $env:GITHUB_WORKSPACE 'tools\run_p5_from_p4_windows.ps1'),
+            [ref]$tokens,
+            [ref]$errors
+          )
+          if($errors -and $errors.Count -gt 0){
+            $errors | ForEach-Object { Write-Error $_.Message }
+            throw 'PowerShell controller syntax validation failed.'
+          }
+
+          # Use whichever real Python 3 launcher is available.
+          $python=Get-Command python -ErrorAction SilentlyContinue
+          $py=Get-Command py -ErrorAction SilentlyContinue
+          if($python){
+            & $python.Source tools/check_p5_harness_structure.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python.Source tools/check_p5_execution_lane_policy.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } elseif($py) {
+            & $py.Source -3 tools/check_p5_harness_structure.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $py.Source -3 tools/check_p5_execution_lane_policy.py
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            throw 'Python 3 is required for P5 controller preflight.'
+          }
+
+          # The canonical acceptance harness is Bash. Validate its exact current
+          # blob with Bash itself before any emulator/toolchain work starts.
+          $bashCandidates=@(
+            "$env:ProgramFiles\Git\bin\bash.exe",
+            "$env:ProgramFiles\Git\usr\bin\bash.exe"
+          ) | Where-Object { $_ -and (Test-Path $_) }
+          if($bashCandidates.Count -eq 0){ throw 'Git Bash missing for P5 preflight.' }
+          & $bashCandidates[0] -n ci/p5_emulator_from_p4.sh
+          if ($LASTEXITCODE -ne 0) { throw 'bash -n rejected current P5 harness.' }
+
+          Write-Host 'P5_CONTROLLER_PREFLIGHT_PASS' -ForegroundColor Green
 
       - name: Run exact same-APK P5
         shell: powershell
