@@ -684,10 +684,41 @@ try {
   $baseArgs=@('-avd',$EffectiveAvdName,'-port',"$port",'-no-snapshot','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-camera-back','none','-camera-front','none')
   $bootLimit=240
   $UiSmokeTimeout=20
+  $virtEvidence=New-Object System.Collections.Generic.List[string]
+  try {
+    $virtEvidence.Add("utc=$([DateTime]::UtcNow.ToString('o'))")
+    $virtEvidence.Add("computer=$env:COMPUTERNAME")
+    $virtEvidence.Add("os=$([Environment]::OSVersion.VersionString)")
+    $cpu=Get-CimInstance Win32_Processor -ErrorAction Stop | Select-Object -First 1
+    if($cpu){
+      $virtEvidence.Add("cpu_name=$($cpu.Name)")
+      $virtEvidence.Add("virtualization_firmware_enabled=$($cpu.VirtualizationFirmwareEnabled)")
+      $virtEvidence.Add("second_level_address_translation=$($cpu.SecondLevelAddressTranslationExtensions)")
+      $virtEvidence.Add("vm_monitor_mode_extensions=$($cpu.VMMonitorModeExtensions)")
+    }
+  } catch {
+    $virtEvidence.Add("cpu_probe_error=$($_.Exception.Message)")
+  }
+  try {
+    $whpx=Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -ErrorAction Stop
+    $virtEvidence.Add("whpx_state=$($whpx.State)")
+  } catch {
+    $virtEvidence.Add("whpx_probe_error=$($_.Exception.Message)")
+  }
+  try {
+    $systemInfo=@(& systeminfo.exe 2>&1)
+    $systemInfo | Where-Object { $_ -match '(?i)Hyper-V|Virtualization|VM Monitor|Second Level Address Translation|Data Execution Prevention' } |
+      ForEach-Object { $virtEvidence.Add("systeminfo=$($_.ToString())") }
+  } catch {
+    $virtEvidence.Add("systeminfo_probe_error=$($_.Exception.Message)")
+  }
+  [IO.File]::WriteAllLines((Join-Path $P5 'WINDOWS_VIRTUALIZATION_STATE.txt'),$virtEvidence,[Text.UTF8Encoding]::new($false))
+
   $AccelCheck=@(& $Emulator -accel-check 2>&1)
+  $AccelExit=$LASTEXITCODE
   [IO.File]::WriteAllLines((Join-Path $P5 'EMULATOR_ACCEL_CHECK.txt'),@($AccelCheck | ForEach-Object { $_.ToString() }),[Text.UTF8Encoding]::new($false))
-  if($LASTEXITCODE -ne 0){
-    Fail 'Hardware virtualization is unavailable. Software-emulated Android is a rejected P5 lane after repeated no-KVM failures; no slow fallback was started.' 38
+  if($AccelExit -ne 0){
+    Fail 'Hardware virtualization is unavailable. See WINDOWS_VIRTUALIZATION_STATE.txt + EMULATOR_ACCEL_CHECK.txt. Software-emulated Android is a rejected P5 lane; no slow fallback was started.' 38
   }
   $args=@($baseArgs)
   $emu=Start-Process -FilePath $Emulator -ArgumentList $args -PassThru -WindowStyle Hidden
