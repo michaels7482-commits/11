@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "6523742e3b68863350b310eaa29babc3e2aaa9c8",
+  "controllerSha": "018cd421a4ac595a3388b7192b4420e65cb11f10",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -46,7 +46,10 @@
     "exactFrozenSourceReceiptRequired": true,
     "exactFrozenApkReceiptRequired": true,
     "alternateSelfConsistentIdentityRejected": true,
-    "visualApprovalArmSeparatedFromCurrentRc": true
+    "visualApprovalArmSeparatedFromCurrentRc": true,
+    "visualSystemStateObserved": true,
+    "fontScale200Observed": true,
+    "darkModeObserved": true
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows + direct-local-fallback",
@@ -54,8 +57,8 @@
     "activeRunVerified": true,
     "runtimeEvidencePresent": false,
     "lastKnownRun": {
-      "runId": 35511692505,
-      "jobId": 106080590205,
+      "runId": 35514217447,
+      "jobId": 106087299104,
       "status": "queued",
       "conclusion": null,
       "runnerAllocated": false,
@@ -63,7 +66,7 @@
       "artifactPresent": false,
       "evidenceClassification": "QUEUED_NO_RUNTIME_EVIDENCE"
     },
-    "currentControllerHead": "6523742e3b68863350b310eaa29babc3e2aaa9c8",
+    "currentControllerHead": "018cd421a4ac595a3388b7192b4420e65cb11f10",
     "productFailure": false,
     "blindRetryAllowed": false,
     "acceptanceBlockedUntil": {
@@ -81,7 +84,7 @@
       "reason": "no verified accelerated runtime evidence exists after the last known run was cancelled before runner allocation; the local one-click contains the material capability delta required for the next admissible attempt"
     }
   },
-  "invariant": "P5 remains OPEN. Current self-hosted run 35511692505 / job 106080590205 is queued with no steps or artifacts, so no runtime evidence or PASS exists. Two prior local exit-32 attempts were pre-emulator infrastructure failures. One further canonical Windows one-click execution is admissible only because the controller now contains the material capability delta and evidence persistence. No rebuild/substitution; P6 remains locked.",
+  "invariant": "P5 remains OPEN. Current self-hosted run 35514217447 / job 106087299104 is queued with no steps or artifacts, so no runtime evidence or PASS exists. The controller now also binds observed font_scale=2.0 and observed Night mode: yes into the receipt and hash-bound visual review. Two prior local exit-32 attempts were pre-emulator infrastructure failures. No rebuild/substitution; P6 remains locked.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
     "runId": 35499880343,
