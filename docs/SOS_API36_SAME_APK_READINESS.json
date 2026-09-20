@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_SAME_APK_READINESS",
+  "generatedDate": "2026-09-20",
+  "status": "PREPARED_LOCKED_UNTIL_GENUINE_P5_PASS",
+  "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "prerequisite": {
+    "p5PassRequired": true,
+    "localCopiedP5BundleRequired": true
+  },
+  "executor": {
+    "windows": "tools/run_api36_same_apk_windows.ps1",
+    "runtimeHarness": "ci/api36_same_apk_from_p5.sh",
+    "visualTemplate": "tools/api36_make_visual_review_template.py",
+    "finalizer": "tools/finalize_api36_same_apk_receipt.py",
+    "finalContract": "tools/api36_same_apk_contract_check.py",
+    "executionGate": "tools/check_api36_execution_contract.py",
+    "persistence": "tools/persist_api36_runtime_evidence.ps1"
+  },
+  "acceptance": {
+    "androidSdk": 36,
+    "targetSdk": 36,
+    "qemuRequired": true,
+    "exactInstalledApk": true,
+    "hardwareAccelerationRequired": true,
+    "gestureNavigation": true,
+    "threeButtonNavigation": true,
+    "predictiveBackVideo": true,
+    "edgeToEdgeVisualReview": true,
+    "fontScale200": true,
+    "darkMode": true,
+    "fatalCrashAbsent": true,
+    "anrAbsent": true,
+    "sendSmsDenied": true,
+    "realSmsSent": false,
+    "hashBoundVisualReview": true,
+    "finalReceiptRequiresVisualPass": true
+  },
+  "staticReadback": {
+    "overall": true,
+    "appSrcDrift": [],
+    "p5RunStillQueued": true
+  },
+  "pass": false,
+  "runtimeEvidencePresent": false,
+  "invariant": "API36 is additive after canonical P5 and never replaces P5 or P6. No API36 PASS without exact APK runtime on API36 plus hash-bound visual review plus copied canonical P5 prerequisite bundle."
+}
