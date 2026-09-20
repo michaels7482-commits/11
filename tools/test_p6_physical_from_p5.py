@@ -112,6 +112,23 @@ def main() -> None:
         "adb is required after P5/APK/current-RC binding PASS",
     )
 
+    script = SCRIPT.read_text(encoding="utf-8")
+    required_physical_guards = (
+        'pm list packages -i "$EXPECTED_APP_ID"',
+        'P6_INSTALLER_IDENTITY.txt',
+        'cmd package check-permission android.permission.SEND_SMS',
+        'pm grant "$EXPECTED_APP_ID" android.permission.SEND_SMS',
+        'P6_SEND_SMS_GRANTABILITY.txt',
+        'send_sms_grantability_gate=PASS',
+        'send_sms_held_gate=PASS',
+        'installer_identity_verified=1',
+        'send_sms_grantability_verified=1',
+        'send_sms_held_verified=1',
+    )
+    for needle in required_physical_guards:
+        if needle not in script:
+            raise SystemExit(f"P6 permission-route regression: missing {needle}")
+
     print("P6_BINDING_REGRESSION_PASS")
 
 
