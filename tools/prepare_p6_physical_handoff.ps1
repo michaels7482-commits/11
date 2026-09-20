@@ -66,6 +66,7 @@ foreach($dir in $candidates){
   if([string]$r.apkSha256 -ne $CanonicalApkSha){ continue }
   if([string]$r.p4ApkSha256 -ne $CanonicalApkSha){ continue }
   if([string]$r.installedApkSha256 -ne $CanonicalApkSha){ continue }
+
   if($r.checks.installLaunch -ne 'PASS'){ continue }
   if($r.checks.installedExactApk -ne 'PASS'){ continue }
   if($r.checks.privateTargetPersistence -ne 'PASS'){ continue }
@@ -78,9 +79,6 @@ foreach($dir in $candidates){
   if($r.checks.fatalCrash -ne 'ABSENT'){ continue }
   if($r.checks.realSmsSent -ne $false){ continue }
 
-  # A schema-valid receipt alone is insufficient: P6 unlock also requires the
-  # current harness checkpoints proving SEND_SMS was denied before any RED
-  # interaction, immediately before RED, and immediately before the send action.
   $permissionEvidenceNames=@(
     'P5_SEND_SMS_PRECONDITION.txt',
     'P5_SEND_SMS_PRE_RED.txt',
@@ -89,14 +87,28 @@ foreach($dir in $candidates){
   $permissionEvidence=@()
   $permissionEvidenceValid=$true
   $receiptDir=Split-Path $receipt -Parent
+
   foreach($name in $permissionEvidenceNames){
     $path=Join-Path $receiptDir $name
     if(-not (Test-Path -LiteralPath $path)){
       $permissionEvidenceValid=$false
       break
     }
+
     $proof=Get-Content -Raw -LiteralPath $path
-    if($proof -notmatch '(?m)^permission=android\.permission\.SEND_SMS\r?
+    if(
+      $proof -notmatch '(?m)^permission=android\.permission\.SEND_SMS\r?$' -or
+      $proof -notmatch '(?m)^state=denied\r?$'
+    ){
+      $permissionEvidenceValid=$false
+      break
+    }
+
+    $permissionEvidence += $path
+  }
+  if(-not $permissionEvidenceValid){ continue }
+
+  $actual=Sha256 $apk
   if($actual -ne $CanonicalApkSha){ continue }
 
   $selected=[pscustomobject]@{
@@ -116,11 +128,14 @@ if(-not $selected){
 
 $bash=Resolve-GitBash
 if(-not $bash){ Fail 'Git Bash is required to validate the canonical P5 receipt before P6 handoff.' 11 }
+
 $cygpath=Resolve-Cygpath $bash
 if(-not $cygpath){ Fail 'cygpath.exe is required to validate the canonical P5 receipt.' 12 }
+
 $repoPosix=(& $cygpath -u $RepoRoot).Trim()
 $selectedReceiptPosix=(& $cygpath -u $selected.Receipt).Trim()
 if(-not $repoPosix -or -not $selectedReceiptPosix){ Fail 'Could not map selected P5 receipt into Git Bash.' 12 }
+
 & $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$selectedReceiptPosix'"
 if($LASTEXITCODE -ne 0){ Fail 'Selected P5 receipt failed the canonical receipt contract validator.' 9 }
 
@@ -131,6 +146,7 @@ $handoffReceipt=Join-Path $handoffDir 'P5_RECEIPT.json'
 $handoffApk=Join-Path $handoffDir 'SOS_CURRENT_TEST.apk'
 Copy-Item -LiteralPath $selected.Receipt -Destination $handoffReceipt -Force
 Copy-Item -LiteralPath $selected.Apk -Destination $handoffApk -Force
+
 foreach($proof in $selected.PermissionEvidence){
   Copy-Item -LiteralPath $proof -Destination (Join-Path $handoffDir (Split-Path $proof -Leaf)) -Force
 }
@@ -176,218 +192,6 @@ $handoffObject=[ordered]@{
 $json=$handoffObject | ConvertTo-Json -Depth 4
 [IO.File]::WriteAllText($handoffJson,$json,$Utf8NoBom)
 
-$repoPosix=(& $cygpath -u $RepoRoot).Trim()
-$receiptPosix=(& $cygpath -u $handoffReceipt).Trim()
-$apkPosix=(& $cygpath -u $handoffApk).Trim()
-$bashEsc=$bash.Replace('%','%%')
-
-$cmd=Join-Path $handoffDir 'RUN_P6_PHYSICAL.cmd'
-Write-Utf8NoBom $cmd @(
-  '@echo off',
-  'setlocal',
-  'title SOS RAMZOR - P6 PHYSICAL SAME APK',
-  'echo =================================================',
-  'echo SOS P6 - PHYSICAL ANDROID + SIM/CARRIER',
-  "echo Source SHA : $RcSha",
-  "echo APK SHA256 : $CanonicalApkSha",
-  'echo Same exact APK from P5. No rebuild.',
-  'echo =================================================',
-  'echo.',
-  ('"' + $bashEsc + '" -lc "cd ''' + $repoPosix + ''' && bash ci/p5_to_p6_handoff.sh ''' + $receiptPosix + ''' ''' + $apkPosix + '''"'),
-  'set "RC=%ERRORLEVEL%"',
-  'echo.',
-  'if "%RC%"=="0" (',
-  '  echo P6 execution script completed. Review generated dist\p6 evidence before any PASS claim.',
-  ') else (',
-  '  echo P6 is not complete. No PASS was claimed.',
-  ')',
-  'exit /b %RC%'
-)
-
-Write-Host "P6_HANDOFF_READY: $handoffDir" -ForegroundColor Green
-Write-Host "P5 receipt + exact APK hash verified. P6 PASS is NOT claimed." -ForegroundColor Yellow
-exit 0
- -or
-       $proof -notmatch '(?m)^state=denied\r?
-  if($actual -ne $CanonicalApkSha){ continue }
-
-  $selected=[pscustomobject]@{
-    Dir=$dir.FullName
-    Receipt=$receipt
-    Apk=$apk
-    ReceiptObject=$r
-    ApkSha=$actual
-  }
-  break
-}
-
-if(-not $selected){
-  Fail 'No current-contract P5 PASS bound to the exact canonical APK was found. P6 handoff cannot be prepared.' 9
-}
-
-$bash=Resolve-GitBash
-if(-not $bash){ Fail 'Git Bash is required to validate the canonical P5 receipt before P6 handoff.' 11 }
-$cygpath=Resolve-Cygpath $bash
-if(-not $cygpath){ Fail 'cygpath.exe is required to validate the canonical P5 receipt.' 12 }
-$repoPosix=(& $cygpath -u $RepoRoot).Trim()
-$selectedReceiptPosix=(& $cygpath -u $selected.Receipt).Trim()
-if(-not $repoPosix -or -not $selectedReceiptPosix){ Fail 'Could not map selected P5 receipt into Git Bash.' 12 }
-& $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$selectedReceiptPosix'"
-if($LASTEXITCODE -ne 0){ Fail 'Selected P5 receipt failed the canonical receipt contract validator.' 9 }
-
-$handoffDir=Join-Path $selected.Dir 'P6_HANDOFF'
-New-Item -ItemType Directory -Force -Path $handoffDir | Out-Null
-
-$handoffReceipt=Join-Path $handoffDir 'P5_RECEIPT.json'
-$handoffApk=Join-Path $handoffDir 'SOS_CURRENT_TEST.apk'
-Copy-Item -LiteralPath $selected.Receipt -Destination $handoffReceipt -Force
-Copy-Item -LiteralPath $selected.Apk -Destination $handoffApk -Force
-
-if((Sha256 $handoffApk) -ne $CanonicalApkSha){ Fail 'Copied P6 handoff APK hash mismatch.' 10 }
-
-$status=Join-Path $handoffDir 'P6_HANDOFF_PREPARED.txt'
-Write-Utf8NoBom $status @(
-  'result=READY_FOR_P6_PHYSICAL_EXECUTION',
-  'p6_pass_claimed=0',
-  'p5_prerequisite=PASS',
-  "source_sha=$RcSha",
-  "apk_sha256=$CanonicalApkSha",
-  'same_apk_required=1',
-  'physical_android_required=1',
-  'sim_carrier_required=1',
-  'real_sms_acceptance_required=1',
-  'next=RUN_P6_PHYSICAL.cmd'
-)
-
-$handoffJson=Join-Path $handoffDir 'P6_HANDOFF_PREPARED.json'
-$handoffObject=[ordered]@{
-  schemaVersion=1
-  kind='SOS_P6_HANDOFF_PREPARED'
-  result='READY_FOR_PHYSICAL_DEVICE'
-  p6Pass=$false
-  p5Prerequisite='PASS'
-  sourceSha=$RcSha
-  apkSha256=$CanonicalApkSha
-  p5Receipt=$handoffReceipt
-  exactApk=$handoffApk
-  sameApkRequired=$true
-  physicalAndroidRequired=$true
-  simCarrierRequired=$true
-  carrierSmsAcceptanceVerified=$false
-}
-$json=$handoffObject | ConvertTo-Json -Depth 4
-[IO.File]::WriteAllText($handoffJson,$json,$Utf8NoBom)
-
-$repoPosix=(& $cygpath -u $RepoRoot).Trim()
-$receiptPosix=(& $cygpath -u $handoffReceipt).Trim()
-$apkPosix=(& $cygpath -u $handoffApk).Trim()
-$bashEsc=$bash.Replace('%','%%')
-
-$cmd=Join-Path $handoffDir 'RUN_P6_PHYSICAL.cmd'
-Write-Utf8NoBom $cmd @(
-  '@echo off',
-  'setlocal',
-  'title SOS RAMZOR - P6 PHYSICAL SAME APK',
-  'echo =================================================',
-  'echo SOS P6 - PHYSICAL ANDROID + SIM/CARRIER',
-  "echo Source SHA : $RcSha",
-  "echo APK SHA256 : $CanonicalApkSha",
-  'echo Same exact APK from P5. No rebuild.',
-  'echo =================================================',
-  'echo.',
-  ('"' + $bashEsc + '" -lc "cd ''' + $repoPosix + ''' && bash ci/p5_to_p6_handoff.sh ''' + $receiptPosix + ''' ''' + $apkPosix + '''"'),
-  'set "RC=%ERRORLEVEL%"',
-  'echo.',
-  'if "%RC%"=="0" (',
-  '  echo P6 execution script completed. Review generated dist\p6 evidence before any PASS claim.',
-  ') else (',
-  '  echo P6 is not complete. No PASS was claimed.',
-  ')',
-  'exit /b %RC%'
-)
-
-Write-Host "P6_HANDOFF_READY: $handoffDir" -ForegroundColor Green
-Write-Host "P5 receipt + exact APK hash verified. P6 PASS is NOT claimed." -ForegroundColor Yellow
-exit 0
-){
-      $permissionEvidenceValid=$false
-      break
-    }
-    $permissionEvidence += $path
-  }
-  if(-not $permissionEvidenceValid){ continue }
-
-  $actual=Sha256 $apk
-  if($actual -ne $CanonicalApkSha){ continue }
-
-  $selected=[pscustomobject]@{
-    Dir=$dir.FullName
-    Receipt=$receipt
-    Apk=$apk
-    ReceiptObject=$r
-    ApkSha=$actual
-  }
-  break
-}
-
-if(-not $selected){
-  Fail 'No current-contract P5 PASS bound to the exact canonical APK was found. P6 handoff cannot be prepared.' 9
-}
-
-$bash=Resolve-GitBash
-if(-not $bash){ Fail 'Git Bash is required to validate the canonical P5 receipt before P6 handoff.' 11 }
-$cygpath=Resolve-Cygpath $bash
-if(-not $cygpath){ Fail 'cygpath.exe is required to validate the canonical P5 receipt.' 12 }
-$repoPosix=(& $cygpath -u $RepoRoot).Trim()
-$selectedReceiptPosix=(& $cygpath -u $selected.Receipt).Trim()
-if(-not $repoPosix -or -not $selectedReceiptPosix){ Fail 'Could not map selected P5 receipt into Git Bash.' 12 }
-& $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$selectedReceiptPosix'"
-if($LASTEXITCODE -ne 0){ Fail 'Selected P5 receipt failed the canonical receipt contract validator.' 9 }
-
-$handoffDir=Join-Path $selected.Dir 'P6_HANDOFF'
-New-Item -ItemType Directory -Force -Path $handoffDir | Out-Null
-
-$handoffReceipt=Join-Path $handoffDir 'P5_RECEIPT.json'
-$handoffApk=Join-Path $handoffDir 'SOS_CURRENT_TEST.apk'
-Copy-Item -LiteralPath $selected.Receipt -Destination $handoffReceipt -Force
-Copy-Item -LiteralPath $selected.Apk -Destination $handoffApk -Force
-
-if((Sha256 $handoffApk) -ne $CanonicalApkSha){ Fail 'Copied P6 handoff APK hash mismatch.' 10 }
-
-$status=Join-Path $handoffDir 'P6_HANDOFF_PREPARED.txt'
-Write-Utf8NoBom $status @(
-  'result=READY_FOR_P6_PHYSICAL_EXECUTION',
-  'p6_pass_claimed=0',
-  'p5_prerequisite=PASS',
-  "source_sha=$RcSha",
-  "apk_sha256=$CanonicalApkSha",
-  'same_apk_required=1',
-  'physical_android_required=1',
-  'sim_carrier_required=1',
-  'real_sms_acceptance_required=1',
-  'next=RUN_P6_PHYSICAL.cmd'
-)
-
-$handoffJson=Join-Path $handoffDir 'P6_HANDOFF_PREPARED.json'
-$handoffObject=[ordered]@{
-  schemaVersion=1
-  kind='SOS_P6_HANDOFF_PREPARED'
-  result='READY_FOR_PHYSICAL_DEVICE'
-  p6Pass=$false
-  p5Prerequisite='PASS'
-  sourceSha=$RcSha
-  apkSha256=$CanonicalApkSha
-  p5Receipt=$handoffReceipt
-  exactApk=$handoffApk
-  sameApkRequired=$true
-  physicalAndroidRequired=$true
-  simCarrierRequired=$true
-  carrierSmsAcceptanceVerified=$false
-}
-$json=$handoffObject | ConvertTo-Json -Depth 4
-[IO.File]::WriteAllText($handoffJson,$json,$Utf8NoBom)
-
-$repoPosix=(& $cygpath -u $RepoRoot).Trim()
 $receiptPosix=(& $cygpath -u $handoffReceipt).Trim()
 $apkPosix=(& $cygpath -u $handoffApk).Trim()
 $bashEsc=$bash.Replace('%','%%')
