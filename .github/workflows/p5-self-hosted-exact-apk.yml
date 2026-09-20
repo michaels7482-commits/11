@@ -183,3 +183,5 @@ jobs:
           if((Test-Path $adb) -and $env:ANDROID_SERIAL) {
             & $adb -s $env:ANDROID_SERIAL emu kill 2>$null
           }
+
+# morning-p5-queue-2026-09-20
