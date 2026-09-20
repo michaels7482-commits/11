@@ -162,6 +162,10 @@ def main() -> None:
     # P5 consumes an already-promoted APK and must not depend on P4 build
     # prerequisites such as Gradle/platform 36/Build Tools 36 or a separately
     # installed build JDK. Existing Java/JBR may be reused solely by sdkmanager.
+    require(canonical_one_click, "tools\\setup_self_hosted_runner.ps1", "canonical existing-runner self-heal")
+    require(canonical_one_click, "Continuing with direct local P5.", "runner failure must not block direct local P5")
+    forbid(canonical_one_click, "-RunnerToken", "canonical one-click must never require first-time runner registration")
+
     require(canonical_one_click, "tools\\ensure_local_p5_prereqs.ps1", "canonical P5-only prerequisite self-heal")
     forbid(canonical_one_click, "tools\\ensure_local_p4_prereqs.ps1", "canonical one-click P4 build prerequisite")
     require(p5_prereqs, "P5_PREREQS_PASS=1", "P5 prerequisite completion marker")
