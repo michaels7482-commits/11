@@ -98,18 +98,19 @@ Status: ACTIVE
 - Issue #11 remains canonical execution ledger.
 
 ## Lane E — Repository cleanup
-Status: OPEN / NON-BLOCKING
+Status: CLEANED / ONE DOC-ONLY DRAFT REMAINS
 
-Open draft PRs currently visible:
-- #16 Safety: recover SMS dispatch outcome across process death
-- #17 P4 exact-RC permission/provenance
-- #19 Peer human-support integration
-- #25 historical P4 integration candidate
-- #28 SHMIDT AI ONE boundary docs
+Closed as superseded/historical on 2026-09-20:
+- #16 Safety: recover SMS dispatch outcome across process death — absorbed/evolved in frozen RC.
+- #17 P4 exact-RC permission/provenance — obsolete after later P4 PASS/freeze.
+- #19 Peer human-support integration — divergent pre-freeze product branch; any future peer-support redesign must enter after Visual RC approval as a new product RC.
+- #25 historical P4 integration candidate — explicitly superseded.
+
+Remaining:
+- #28 SHMIDT AI ONE boundary docs — draft documentation/operator boundary only; not on SOS runtime/release path.
 
 Rule:
-audit against current candidate before closing/merging.
-No stale PR may be merged into the frozen current release by accident.
+No closed superseded PR may be reopened/merged into the frozen release without a new explicit product decision.
 SHMIDT AI ONE remains documentation/operator boundary only and may not alter SOS runtime.
 
 ## Lane F — Paused/excluded
