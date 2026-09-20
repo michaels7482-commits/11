@@ -34,6 +34,12 @@ def main():
     req(t, '"permissionDeniedFallbackExactTargetMessage": "PASS"', "receipt fallback identity")
     req(t, '"installedExactApk": "PASS"', "receipt installed exact APK")
     req(t, '"realSmsSent": False', "receipt no-real-SMS")
+    req(t, 'settings get system font_scale', "observed font-scale readback")
+    req(t, 'cmd uimode night |', "observed dark-mode readback")
+    req(t, 'P5_VISUAL_STATE.txt', "visual system-state evidence")
+    req(t, '"fontScaleObserved": float(font_scale)', "receipt observed font-scale binding")
+    req(t, '"nightModeObserved": night_mode', "receipt observed dark-mode binding")
+
     req(t, 'bash "$ROOT/ci/p5_receipt_contract_check.sh"', "receipt contract validation")
     for permission in (
         "READ_CONTACTS",
