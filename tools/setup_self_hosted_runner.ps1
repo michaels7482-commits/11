@@ -39,6 +39,13 @@ function Start-ExistingRunner {
   return $false
 }
 
+# First try to revive any already-configured runner on this Windows machine,
+# regardless of where its working directory lives. This path never needs a
+# registration token and performs no new registration.
+if (Start-ExistingRunner -Dir $RunnerDir) {
+  exit 0
+}
+
 New-Item -ItemType Directory -Force -Path $RunnerDir | Out-Null
 Set-Location $RunnerDir
 if (Test-Path '.runner') {
