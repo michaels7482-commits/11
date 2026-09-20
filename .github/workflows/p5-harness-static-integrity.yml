@@ -1,0 +1,28 @@
+name: P5 harness static integrity
+
+on:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - ci/p5_emulator_from_p4.sh
+      - tools/check_p5_harness_structure.py
+      - .github/workflows/p5-harness-static-integrity.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Bash syntax
+        run: bash -n ci/p5_emulator_from_p4.sh
+      - name: Fail-closed structure oracle
+        run: python3 tools/check_p5_harness_structure.py
