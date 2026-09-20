@@ -71,7 +71,10 @@ def main() -> None:
     required_contract = (
         "r.get('roKernelQemu') != '1'",
         "r.get('androidSdk') != 35",
+        "r.get('fontScaleObserved') != 2.0",
+        "nightModeObserved != yes",
         "'anr':'ABSENT'",
+        "P5_VISUAL_STATE.txt",
     )
     for needle in required_contract:
         if needle not in contract:
