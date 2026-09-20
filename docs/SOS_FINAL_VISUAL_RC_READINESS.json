@@ -25,5 +25,17 @@
     "michaelExplicitApprovalRequired": true,
     "appSrcChangesBeforeApprovalForbidden": true,
     "afterApprovalRequiresNewP4P5P6": true
+  },
+  "mockupBoard": "docs/SOS_FINAL_VISUAL_MOCKUP_BOARD_V1.json",
+  "mockupBoardValidator": "tools/check_visual_mockup_board.py",
+  "mockupBoardStateCount": 25,
+  "mockupBoardQc": {
+    "states": 25,
+    "unique": 25,
+    "hasHomeWrite": true,
+    "redLocked": true,
+    "localNoDispatch": true,
+    "allControls": true,
+    "allMustShow": true
   }
 }
