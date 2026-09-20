@@ -71,6 +71,14 @@ if errorlevel 1 exit /b 14
 git -C "%REPO%" reset --hard "origin/%BRANCH%"
 if errorlevel 1 exit /b 15
 
+echo [2.5/5] Reviving an existing trusted self-hosted runner if one is already configured...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\setup_self_hosted_runner.ps1"
+if errorlevel 1 (
+  echo No reusable self-hosted runner was revived. Continuing with direct local P5.
+) else (
+  echo Existing trusted self-hosted runner is active.
+)
+
 echo [3/5] Repairing P5-only local prerequisites without rebuilding or accepting Android terms...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\ensure_local_p5_prereqs.ps1"
 if errorlevel 1 (
