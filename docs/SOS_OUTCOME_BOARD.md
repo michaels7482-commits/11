@@ -16,11 +16,13 @@ Exact APK:
 
 ### P5
 Status: OPEN
-Last known self-hosted run:
-- run 35501599137
-- job 106054214049
-- completed/cancelled before runner allocation
-- no runtime evidence
+Current self-hosted run:
+- run 35511692505
+- job 106080590205
+- queued
+- steps=null
+- no artifacts/runtime evidence yet
+- controller includes exact RC/APK binding, real API35/QEMU receipt binding, and explicit ANR absence proof
 
 Closed blocker-removal work:
 - failed-run diagnostics persistence;
@@ -33,8 +35,9 @@ Closed blocker-removal work:
 - hash-bound visual review fail-closed.
 
 Next runtime action:
-- one canonical Windows one-click execution.
-This human-only action is already reduced/prepared and must not be repeatedly requested.
+- keep the single current self-hosted run deduplicated while queued;
+- if it does not allocate, the already-prepared canonical Windows one-click is the sole admissible human-only fallback.
+That human-only action is already reduced/prepared and must not be repeatedly requested.
 
 ### P6
 Status: LOCKED until genuine P5 PASS.
