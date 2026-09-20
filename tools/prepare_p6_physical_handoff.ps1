@@ -211,11 +211,9 @@ $handoffObject=[ordered]@{
 $json=$handoffObject | ConvertTo-Json -Depth 4
 [IO.File]::WriteAllText($handoffJson,$json,$Utf8NoBom)
 
-$receiptPosix=(& $cygpath -u $handoffReceipt).Trim()
-$apkPosix=(& $cygpath -u $handoffApk).Trim()
-$bashEsc=$bash.Replace('%','%%')
-
 $cmd=Join-Path $handoffDir 'RUN_P6_PHYSICAL.cmd'
+$wrapper=Join-Path $RepoRoot 'tools\run_p6_from_p5_windows.ps1'
+$finalizer=Join-Path $RepoRoot 'tools\finalize_p6_carrier_acceptance.ps1'
 Write-Utf8NoBom $cmd @(
   '@echo off',
   'setlocal',
@@ -227,11 +225,19 @@ Write-Utf8NoBom $cmd @(
   'echo Same exact APK from P5. No rebuild.',
   'echo =================================================',
   'echo.',
-  ('"' + $bashEsc + '" -lc "cd ''' + $repoPosix + ''' && bash ci/p5_to_p6_handoff.sh ''' + $receiptPosix + ''' ''' + $apkPosix + '''"'),
+  ('powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + $wrapper + '" -Handoff "' + $handoffJson + '"'),
   'set "RC=%ERRORLEVEL%"',
+  'if not "%RC%"=="0" (',
+  '  echo P6 pre-carrier gate stopped. No P6 PASS was claimed.',
+  '  exit /b %RC%',
+  ')',
   'echo.',
+  'echo Pre-carrier evidence passed. Starting the final physical carrier acceptance.',
+  'echo This final step does NOT send automatically; it waits for one explicit RED press on the phone.',
+  ('powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + $finalizer + '" -Handoff "' + $handoffJson + '"'),
+  'set "RC=%ERRORLEVEL%"',
   'if "%RC%"=="0" (',
-  '  echo P6 execution script completed. Review generated dist\p6 evidence before any PASS claim.',
+  '  echo P6 PASS receipt validated.',
   ') else (',
   '  echo P6 is not complete. No PASS was claimed.',
   ')',
