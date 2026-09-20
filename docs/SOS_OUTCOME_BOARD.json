@@ -13,10 +13,10 @@
         "status": "OPEN",
         "exactApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
         "lastKnownRun": {
-          "runId": 35514217447,
-          "jobId": 106087299104,
+          "runId": 35527389598,
+          "jobId": 106121824264,
           "status": "queued_no_runner",
-          "headSha": "018cd421a4ac595a3388b7192b4420e65cb11f10",
+          "headSha": "71bc339943a9fb6d1aa1d7fceaab6fd26573a8bc",
           "runtimeEvidence": false,
           "steps": null,
           "artifactPresent": false
@@ -31,7 +31,8 @@
           "hashBoundVisualReviewRequired": true,
           "observedFontScale200Required": true,
           "observedDarkModeRequired": true,
-          "visualSystemStateHashBound": true
+          "visualSystemStateHashBound": true,
+          "harnessStructureOracleRequired": true
         }
       },
       "p6": {

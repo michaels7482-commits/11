@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "018cd421a4ac595a3388b7192b4420e65cb11f10",
+  "controllerSha": "71bc339943a9fb6d1aa1d7fceaab6fd26573a8bc",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -49,7 +49,8 @@
     "visualApprovalArmSeparatedFromCurrentRc": true,
     "visualSystemStateObserved": true,
     "fontScale200Observed": true,
-    "darkModeObserved": true
+    "darkModeObserved": true,
+    "harnessStructureOracle": true
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows + direct-local-fallback",
@@ -57,8 +58,8 @@
     "activeRunVerified": true,
     "runtimeEvidencePresent": false,
     "lastKnownRun": {
-      "runId": 35514217447,
-      "jobId": 106087299104,
+      "runId": 35527389598,
+      "jobId": 106121824264,
       "status": "queued",
       "conclusion": null,
       "runnerAllocated": false,
@@ -66,7 +67,7 @@
       "artifactPresent": false,
       "evidenceClassification": "QUEUED_NO_RUNTIME_EVIDENCE"
     },
-    "currentControllerHead": "018cd421a4ac595a3388b7192b4420e65cb11f10",
+    "currentControllerHead": "0747f1a66a76ee7c02010e32986dc41731730068",
     "productFailure": false,
     "blindRetryAllowed": false,
     "acceptanceBlockedUntil": {
@@ -84,7 +85,7 @@
       "reason": "no verified accelerated runtime evidence exists after the last known run was cancelled before runner allocation; the local one-click contains the material capability delta required for the next admissible attempt"
     }
   },
-  "invariant": "P5 remains OPEN. Current self-hosted run 35514217447 / job 106087299104 is queued with no steps or artifacts, so no runtime evidence or PASS exists. The controller now also binds observed font_scale=2.0 and observed Night mode: yes into the receipt and hash-bound visual review. Two prior local exit-32 attempts were pre-emulator infrastructure failures. No rebuild/substitution; P6 remains locked.",
+  "invariant": "P5 remains OPEN. Current self-hosted run 35527389598 / job 106121824264 is queued at runtime controller 71bc339943a9fb6d1aa1d7fceaab6fd26573a8bc with no steps or artifacts, so no runtime evidence or PASS exists. Prior run 35514217447 was cancelled before runner allocation and is non-evidence. The repaired harness is guarded by the fail-closed structure oracle. No rebuild/substitution; P6 remains locked.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
     "runId": 35499880343,

@@ -17,12 +17,12 @@ Exact APK:
 ### P5
 Status: OPEN
 Current self-hosted run:
-- run 35514217447
-- job 106087299104
+- run 35527389598
+- job 106121824264
 - queued
 - steps=null
 - no artifacts/runtime evidence yet
-- controller includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, and observed 200% font + dark-mode state bound into visual evidence
+- runtime controller `71bc339943a9fb6d1aa1d7fceaab6fd26573a8bc` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
 
 Closed blocker-removal work:
 - failed-run diagnostics persistence;
