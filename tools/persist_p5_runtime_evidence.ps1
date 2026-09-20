@@ -39,8 +39,29 @@ try {
   $dest=Join-Path $tmp ($rel -replace '/','\')
   New-Item -ItemType Directory -Force -Path $dest | Out-Null
 
-  # IMPORTANT: use -Path, not -LiteralPath, because wildcard expansion is required.
-  Copy-Item -Path (Join-Path $src '*') -Destination $dest -Recurse -Force -ErrorAction SilentlyContinue
+  $sourceFiles=@(Get-ChildItem -LiteralPath $src -Recurse -File -ErrorAction SilentlyContinue)
+  @(
+    "source_root=$src",
+    "file_count=$($sourceFiles.Count)",
+    $sourceFiles | ForEach-Object {
+      $relative=$_.FullName.Substring($src.Length).TrimStart('\\','/')
+      "file=$relative|bytes=$($_.Length)|mtime_utc=$($_.LastWriteTimeUtc.ToString('o'))"
+    }
+  ) | Set-Content -LiteralPath (Join-Path $dest 'P5_SOURCE_INVENTORY.txt') -Encoding UTF8
+
+  foreach($file in $sourceFiles){
+    if($file.Extension -in @('.apk','.aab')){ continue }
+    $relative=$file.FullName.Substring($src.Length).TrimStart('\\','/')
+    $target=Join-Path $dest $relative
+    $targetDir=Split-Path $target -Parent
+    if($targetDir){ New-Item -ItemType Directory -Force -Path $targetDir | Out-Null }
+    Copy-Item -LiteralPath $file.FullName -Destination $target -Force
+  }
+
+  $copied=@(Get-ChildItem -LiteralPath $dest -Recurse -File -ErrorAction SilentlyContinue)
+  if($copied.Count -le 1){
+    Write-Host "P5_EVIDENCE_PERSIST_WARN: source contained no diagnostic files beyond generated inventory/pointer." -ForegroundColor Yellow
+  }
 
   # Evidence branches must not duplicate promoted APK/AAB bytes.
   Get-ChildItem -LiteralPath $dest -Recurse -File -ErrorAction SilentlyContinue |
