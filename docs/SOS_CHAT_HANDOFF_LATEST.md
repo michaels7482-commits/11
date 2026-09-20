@@ -140,6 +140,28 @@ Anti-loop:
 - no P6 before valid P5 receipt
 - no reopening P4 without evidence that P4 evidence itself is invalid
 
+## 5A. Final Visual RC approval arm
+
+This arm is NON-PRODUCT until Michael explicitly approves the visual direction.
+It must not mutate the frozen APK or current `app/src`.
+
+Canonical visual-preparation files:
+- `docs/SOS_CURRENT_UI_INTERACTION_MAP.md` — factual map of frozen RC screens/actions.
+- `docs/SOS_FINAL_VISUAL_RC_APPROVAL_SPEC.md` — proposed visual approval contract.
+- `docs/SOS_UI_INTERACTION_MAP_V1.json` — machine-readable current/planned interaction graph.
+
+Locked visual requirements before any product change:
+- show complete screen/state coverage, including failures;
+- show exactly what every button does and where it leads;
+- light + dark + 200% font review;
+- always-available writing path in the proposed Visual RC;
+- writing must not dispatch automatically;
+- one-tap RED target/message semantics must remain deterministic;
+- no current screen/state may silently disappear in a redesign.
+
+Only after Michael approves the visual board may a new Visual RC change `app/src`.
+That future product change must restart P4 -> P5 -> P6 on its new APK.
+
 ## 6. Chat / WORK synchronization rule
 
 For every active SOS chat, WORK continuation, research arm or automation:
