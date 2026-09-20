@@ -6,7 +6,7 @@
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "35c731d51bfe372358d161c519b017a1b4ee2648",
+  "controllerSha": "0a5b4d64da5b6177ccc1c5a6faac7c3b5f755c4f",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -55,7 +55,12 @@
     "exactFailureReasonEvidence": true,
     "windowsTranscriptEvidence": true,
     "explicitEvidenceInventory": true,
-    "wildcardEvidenceCopyForbidden": true
+    "wildcardEvidenceCopyForbidden": true,
+    "currentOfficialCommandLineToolsPinned": true,
+    "currentOfficialCommandLineToolsSha256Verified": true,
+    "java17PlusRequired": true,
+    "portableMicrosoftOpenJdk17Fallback": true,
+    "pinnedCommandLineToolPriority": true
   },
   "liveExecution": {
     "provider": "github-self-hosted-windows + direct-local-fallback",
@@ -63,8 +68,8 @@
     "activeRunVerified": true,
     "runtimeEvidencePresent": false,
     "lastKnownRun": {
-      "runId": 35528626532,
-      "jobId": 106125117649,
+      "runId": 35530436835,
+      "jobId": 106129954618,
       "status": "queued",
       "conclusion": null,
       "runnerAllocated": false,
@@ -72,7 +77,7 @@
       "artifactPresent": false,
       "evidenceClassification": "QUEUED_NO_RUNTIME_EVIDENCE"
     },
-    "currentControllerHead": "35c731d51bfe372358d161c519b017a1b4ee2648",
+    "currentControllerHead": "0a5b4d64da5b6177ccc1c5a6faac7c3b5f755c4f",
     "productFailure": false,
     "blindRetryAllowed": false,
     "acceptanceBlockedUntil": {
@@ -91,7 +96,7 @@
     },
     "branchHeadAtReconciliation": "dad95538bce898d188308101e92932f861110ab0"
   },
-  "invariant": "P5 remains OPEN. Current self-hosted run 35528626532 / job 106125117649 is queued at controller 35c731d51bfe372358d161c519b017a1b4ee2648 with no steps or artifacts, so no runtime evidence or PASS exists. A third local Windows attempt at 2026-09-20T18:15:48Z failed pre-emulator with exit 32 and produced only an evidence pointer, proving an evidence-transport gap. The controller now writes an exact P5_FAILURE.txt, a PowerShell transcript, an explicit source inventory, and performs per-file diagnostic copying. No rebuild/substitution; P6 remains locked.",
+  "invariant": "P5 remains OPEN. Current self-hosted run 35530436835 is queued at controller 0a5b4d64da5b6177ccc1c5a6faac7c3b5f755c4f with no runtime evidence or PASS. Historical exit-32 recovery now uses the current checksum-pinned Android Command-Line Tools package, requires Java 17+, provides a portable Microsoft OpenJDK 17 fallback, and preserves exact failure transcript/inventory. The prior research claim that sdkmanager itself was deprecated is corrected: the deprecated item is the old SDK Tools package; current Command-Line Tools still use sdkmanager. No rebuild/substitution; P6 remains locked.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
     "runId": 35499880343,
@@ -173,7 +178,12 @@
       "write exact P5_FAILURE.txt before every local failure exit",
       "capture P5_WINDOWS_TRANSCRIPT.log",
       "inventory diagnostic source files before evidence commit",
-      "copy diagnostic files explicitly without wildcard transport"
+      "copy diagnostic files explicitly without wildcard transport",
+      "replace stale cmdline-tools 23 fallback with current official 15859902 SHA256-pinned package",
+      "reject PATH/JBR Java below version 17",
+      "portable Microsoft OpenJDK 17 no-admin fallback with checksum sidecar",
+      "prefer checksum-pinned current cmdline-tools before generic older versioned installs",
+      "remove contradictory wildcard evidence policy requirement"
     ]
   },
   "visualApprovalArm": {
