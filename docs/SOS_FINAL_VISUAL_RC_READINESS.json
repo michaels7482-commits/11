@@ -37,5 +37,33 @@
     "localNoDispatch": true,
     "allControls": true,
     "allMustShow": true
+  },
+  "designIntegration": {
+    "branch": "design/final-visual-integration-ledger-2026-09-20",
+    "ledgerCommit": "9a10e0903a6c1645b937ad5fc7c2792e3f092ec4",
+    "baselineSequence": [
+      "P5_EXACT_APK",
+      "P6_PHYSICAL_SAME_APK",
+      "VISUAL_APPROVAL_PACKAGE",
+      "NEW_VISUAL_RC",
+      "NEW_P4_P5_P6"
+    ],
+    "futureArtifactOnly": [
+      "LOCATION",
+      "PUSH",
+      "PAIRED_RESPONDERS",
+      "HUMAN_ACK_BACKEND"
+    ],
+    "preserveRejectedIdeasInLedger": true,
+    "controllerFreezeRespected": true
+  },
+  "externalGuardrailsVerified": {
+    "verifiedDate": "2026-09-20",
+    "android16EdgeToEdge": true,
+    "android16PredictiveBack": true,
+    "minimumTouchTargetDp": 48,
+    "smallTextContrastMinimum": "4.5:1",
+    "sendSmsHardRestricted": true,
+    "sendSmsPlayEmergencyUseSubjectToReview": true
   }
 }
