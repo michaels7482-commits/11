@@ -79,6 +79,12 @@ if errorlevel 1 (
 )
 
 echo [4/5] Running P5 on exact promoted APK...
+set "P5_RUN_STARTED_UTC="
+for /f "delims=" %%T in ('powershell.exe -NoProfile -Command "[DateTime]::UtcNow.ToString('o')"') do set "P5_RUN_STARTED_UTC=%%T"
+if not defined P5_RUN_STARTED_UTC (
+  echo Could not establish the current-run P5 evidence window.
+  exit /b 31
+)
 call "%REPO%\SOS_P5_RUN_NOW.cmd"
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (
@@ -91,12 +97,12 @@ if not "%RC%"=="0" (
 
 echo [5/5] P5 PASS confirmed by local controller. Locating P6 handoff...
 set "P6CMD="
-for /f "delims=" %%F in ('powershell.exe -NoProfile -Command "$r=Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT') -Directory -Filter 'P5-*' -ErrorAction SilentlyContinue ^| Sort-Object LastWriteTimeUtc -Descending; foreach($d in $r){$p=Join-Path $d.FullName 'P6_HANDOFF\RUN_P6_PHYSICAL.cmd'; if(Test-Path $p){Write-Output $p; break}}"') do (
+for /f "delims=" %%F in ('powershell.exe -NoProfile -Command "$s=[DateTime]::Parse($env:P5_RUN_STARTED_UTC).ToUniversalTime(); $r=Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT') -Directory -Filter 'P5-*' -ErrorAction SilentlyContinue ^| Where-Object { $_.LastWriteTimeUtc -ge $s.AddSeconds(-5) } ^| Sort-Object LastWriteTimeUtc -Descending; foreach($d in $r){$p=Join-Path $d.FullName 'P6_HANDOFF\RUN_P6_PHYSICAL.cmd'; if((Test-Path $p) -and ((Get-Item $p).LastWriteTimeUtc -ge $s.AddSeconds(-5))){Write-Output $p; break}}"') do (
   set "P6CMD=%%F"
 )
 
 if not defined P6CMD (
-  echo P5 PASS exists, but P6 handoff launcher was not found.
+  echo P5 PASS exists, but no current-run P6 handoff launcher was found. Stale handoffs are rejected.
   exit /b 20
 )
 
