@@ -10,6 +10,7 @@ LEGACY_CHAIN = ROOT / "tools/run_p5_p6_one_click.ps1"
 LEGACY_CORE = ROOT / "tools/run_p5_emulator_if_available.ps1"
 P5_PREREQS = ROOT / "tools/ensure_local_p5_prereqs.ps1"
 P5_EVIDENCE_PERSIST = ROOT / "tools/persist_p5_runtime_evidence.ps1"
+P5_PREFLIGHT = ROOT / "tools/run_p5_controller_preflight.ps1"
 CANONICAL_ONE_CLICK = ROOT / "SOS_FINISH_P5_P6_ONE_CLICK.cmd"
 ROOT_LAUNCHERS = [
     ROOT / "SOS_RUN_NOW.cmd",
@@ -49,6 +50,7 @@ def main() -> None:
     root_launchers = [(p, p.read_text(encoding="utf-8")) for p in ROOT_LAUNCHERS]
     p5_prereqs = P5_PREREQS.read_text(encoding="utf-8")
     p5_evidence_persist = P5_EVIDENCE_PERSIST.read_text(encoding="utf-8")
+    p5_preflight = P5_PREFLIGHT.read_text(encoding="utf-8")
     canonical_one_click = CANONICAL_ONE_CLICK.read_text(encoding="utf-8")
 
     # GitHub-hosted P5 already failed before runner allocation on Linux and macOS.
@@ -75,6 +77,12 @@ def main() -> None:
     require(self_hosted, "ci/p5_emulator_from_p4.sh", "self-hosted harness trigger")
     require(self_hosted, "ci/p5_receipt_contract_check.sh", "self-hosted visual contract trigger")
     require(self_hosted, "ci/p5_input_contract_check.py", "self-hosted canonical input trigger")
+    require(self_hosted, "tools/run_p5_controller_preflight.ps1", "self-hosted shared controller preflight trigger")
+    require(p5_preflight, "System.Management.Automation.Language.Parser", "shared preflight PowerShell AST parse")
+    require(p5_preflight, "check_p5_harness_structure.py", "shared preflight harness structure oracle")
+    require(p5_preflight, "check_p5_execution_lane_policy.py", "shared preflight execution-lane policy")
+    require(p5_preflight, "-n (Join-Path $RepoRoot 'ci\\p5_emulator_from_p4.sh')", "shared preflight bash syntax check")
+    require(p5_preflight, "P5_CONTROLLER_PREFLIGHT_PASS=1", "shared preflight pass marker")
 
     # Self-hosted evidence must be from the current workflow run only; never
     # upload an arbitrary "latest" directory from previous executions.
@@ -200,6 +208,9 @@ def main() -> None:
     forbid(canonical_one_click, "-RunnerToken", "canonical one-click must never require first-time runner registration")
 
     require(canonical_one_click, "tools\\ensure_local_p5_prereqs.ps1", "canonical P5-only prerequisite self-heal")
+    require(canonical_one_click, "tools\\run_p5_controller_preflight.ps1", "canonical local shared controller preflight")
+    require(canonical_one_click, "-ExitCode 39", "canonical local preflight failure evidence binding")
+    require(p5_preflight, "P5_CONTROLLER_PREFLIGHT.txt", "shared preflight durable evidence")
     forbid(canonical_one_click, "tools\\ensure_local_p4_prereqs.ps1", "canonical one-click P4 build prerequisite")
     require(p5_prereqs, "P5_PREREQS_PASS=1", "P5 prerequisite completion marker")
     require(p5_prereqs, "performs no product build", "P5 no-build prerequisite boundary")
