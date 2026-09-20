@@ -100,6 +100,15 @@ if errorlevel 1 (
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\persist_p5_runtime_evidence.ps1" -RunStartedUtc "%P5_RUN_STARTED_UTC%" -ExitCode 30
   exit /b 30
 )
+
+echo Running the same fail-closed controller preflight used by GitHub P5...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\run_p5_controller_preflight.ps1" -EvidenceDir "%P5_PRECHECK_DIR%\p5"
+if errorlevel 1 (
+  echo P5 controller preflight failed. No runtime attempt was started.
+  echo Persisting preflight diagnostics before exit...
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\persist_p5_runtime_evidence.ps1" -RunStartedUtc "%P5_RUN_STARTED_UTC%" -ExitCode 39
+  exit /b 39
+)
 rmdir /s /q "%P5_PRECHECK_DIR%" >nul 2>nul
 
 echo [4/5] Running P5 on exact promoted APK...
