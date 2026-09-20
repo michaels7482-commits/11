@@ -76,7 +76,7 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
   $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
   $Emulator=Join-Path $Sdk 'emulator\emulator.exe'
   $AvdManager=Resolve-AvdManager $Sdk
-  $SystemImage=Join-Path $Sdk 'system-images\android-35\google_apis\x86_64\package.xml'
+  $SystemImage=Join-Path $Sdk 'system-images\android-35\google_apis_playstore\x86_64\package.xml'
   $needRepair=(-not (Test-Path $Adb)) -or (-not (Test-Path $Emulator)) -or (-not $AvdManager) -or (-not (Test-Path $SystemImage))
   if(-not $needRepair){ return }
 
@@ -87,7 +87,7 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
   }
 
   Write-Host 'Repairing P5 emulator components using existing Android SDK license state only...' -ForegroundColor Cyan
-  'N' | & $SdkManager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
+  'N' | & $SdkManager 'platform-tools' 'emulator' 'system-images;android-35;google_apis_playstore;x86_64'
   if($LASTEXITCODE -ne 0){
     Fail 'P5 emulator component repair failed. No Android SDK license was accepted automatically.' 32
   }
@@ -178,7 +178,7 @@ $env:ANDROID_SDK_ROOT=$Sdk
 $env:Path="$(Join-Path $Sdk 'platform-tools');$(Join-Path $Sdk 'emulator');$env:Path"
 
 Write-Host '[3/6] Preparing dedicated P5 AVD...' -ForegroundColor Cyan
-$ExpectedImageToken='system-images\android-35\google_apis\x86_64'
+$ExpectedImageToken='system-images\android-35\google_apis_playstore\x86_64'
 $AvdHome=if($env:ANDROID_AVD_HOME){$env:ANDROID_AVD_HOME}else{Join-Path $env:USERPROFILE '.android\avd'}
 $EffectiveAvdName=$AvdName
 $avds=(& $Emulator -list-avds) -join "`n"
@@ -192,12 +192,12 @@ if($avds -match "(?m)^$([regex]::Escape($EffectiveAvdName))$"){
   }
   if(-not $matchesExpected){
     $EffectiveAvdName="$AvdName-exact35"
-    Write-Host "Existing AVD '$AvdName' is not proven API35/google_apis/x86_64; using isolated '$EffectiveAvdName' instead." -ForegroundColor Yellow
+    Write-Host "Existing AVD '$AvdName' is not proven API35/google_apis_playstore/x86_64; using isolated '$EffectiveAvdName' instead." -ForegroundColor Yellow
   }
 }
 $avds=(& $Emulator -list-avds) -join "`n"
 if($avds -notmatch "(?m)^$([regex]::Escape($EffectiveAvdName))$"){
-  'no' | & $AvdManager create avd --force --name $EffectiveAvdName --package 'system-images;android-35;google_apis;x86_64' --device 'pixel_6'
+  'no' | & $AvdManager create avd --force --name $EffectiveAvdName --package 'system-images;android-35;google_apis_playstore;x86_64' --device 'pixel_6'
   if($LASTEXITCODE -ne 0){ Fail 'AVD creation failed.' 34 }
 }
 $EffectiveConfig=Join-Path $AvdHome "$EffectiveAvdName.avd\config.ini"
