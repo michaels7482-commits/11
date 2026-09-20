@@ -17,21 +17,23 @@ Exact APK:
 ### P5
 Status: OPEN
 Current self-hosted run:
-- run 35528626532
-- job 106125117649
+- run 35530436835
+- job 106129954618
 - queued
 - steps=null
 - no artifacts/runtime evidence yet
-- runtime controller `35c731d51bfe372358d161c519b017a1b4ee2648` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
+- runtime controller `0a5b4d64da5b6177ccc1c5a6faac7c3b5f755c4f` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
 
 Closed blocker-removal work:
+- research correction locked: `sdkmanager` itself is not deprecated; the deprecated component is the old SDK Tools package;
 - failed-run diagnostics persistence;
 - prerequisite failures are persisted before emulator startup;
 - exact local failure reason + transcript are written before exit;
 - evidence transport inventories and copies diagnostic files explicitly without wildcard loss;
-- Java/JBR resolution for sdkmanager;
+- Java 17+ validation for sdkmanager;
+- portable Microsoft OpenJDK 17 checksum-verified fallback when PATH/JBR is unavailable;
 - newest installed command-line-tools selection;
-- checksum-pinned official cmdline-tools 23.0 fallback;
+- current checksum-pinned official Android Command-Line Tools 15859902 fallback;
 - existing-runner self-heal;
 - exact frozen RC/APK identity enforced in receipt contract;
 - grant-all install semantics forbidden;
