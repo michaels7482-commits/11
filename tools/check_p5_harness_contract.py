@@ -49,6 +49,8 @@ def main():
     ):
         req(t, permission, f"forbidden permission audit: {permission}")
 
+    forbid(t, 'adb install -g', "P5 must not blanket-grant runtime permissions")
+    forbid(t, 'install -g', "P5 must not use grant-all install semantics")
     forbid(t, 'adb shell pm grant "$PACKAGE" android.permission.SEND_SMS', "P5 must not grant SEND_SMS")
     forbid(t, 'ONE_PRESS_SMS_RESULT=OK" || true', "P5 must not tolerate direct-send success")
     forbid(t, 'com.android.messaging >/dev/null', "hardcoded messaging cleanup")
