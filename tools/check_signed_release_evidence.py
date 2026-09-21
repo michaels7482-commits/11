@@ -35,7 +35,8 @@ def main():
     required=("status.txt","SOURCE_COMMIT.txt","SHA256SUMS.txt","APK_BADGING.txt",
               "APK_SIGNATURE.txt","AAB_SIGNATURE.txt","KEYSTORE_CERT.txt","AAB_CERT.txt",
               "SIGNING_CERT_MATCH.txt","ZIPALIGN_16KB.txt","README.txt",
-              "GOOGLE_PLAY_DATA_SAFETY_HE.md","GOOGLE_PLAY_SMS_DECLARATION_HE.md")
+              "GOOGLE_PLAY_DATA_SAFETY_HE.md","GOOGLE_PLAY_SMS_DECLARATION_HE.md",
+              "PLAY_POLICY_PACKAGE_RECEIPT.json")
     for name in required:
         p=root/name
         if not p.is_file() or p.stat().st_size==0: fail(f"missing/empty {name}")
@@ -63,6 +64,16 @@ def main():
     if "Verification succesful" not in (root/"ZIPALIGN_16KB.txt").read_text(encoding="utf-8",errors="replace") and \
        "Verification successful" not in (root/"ZIPALIGN_16KB.txt").read_text(encoding="utf-8",errors="replace"):
         fail("16KB zipalign verification marker missing")
+    policy=root/"PLAY_POLICY_PACKAGE_RECEIPT.json"
+    try: p=json.loads(policy.read_text(encoding="utf-8"))
+    except Exception as exc: fail(f"Play policy receipt invalid: {exc}")
+    if p.get("kind")!="SOS_PLAY_POLICY_PACKAGE_STATIC_RECEIPT" or p.get("result")!="PASS":
+        fail("Play policy package receipt not PASS")
+    if p.get("sourceSha")!=SOURCE or p.get("canonicalApkSha256")!=BASELINE:
+        fail("Play policy package identity mismatch")
+    checks=p.get("checks") or {}
+    if not checks or any(value is not True for value in checks.values()):
+        fail("Play policy package static checks incomplete")
     eq=root/"RELEASE_APK_EQUIVALENCE.json"
     if not eq.is_file(): fail("RELEASE_APK_EQUIVALENCE.json missing")
     try: e=json.loads(eq.read_text(encoding="utf-8"))
@@ -83,6 +94,7 @@ def main():
         "signedReleaseAabSha256":sha(aab),
         "uploadCertificateSha256":certs[0],
         "semanticEquivalenceSha256":sha(eq),
+        "playPolicyPackageSha256":sha(policy),
         "permissionsVerified":True,
         "signaturesVerified":True,
         "zipalign16kVerified":True,
