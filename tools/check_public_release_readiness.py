@@ -97,6 +97,22 @@ def main():
     except Exception as e: fail(f"invalid readiness JSON: {e}")
     if s.get("schemaVersion")!=1 or s.get("kind")!="SOS_PUBLIC_RELEASE_READINESS": fail("schema/kind mismatch")
     if s.get("sourceSha")!=SOURCE or s.get("validatedApkSha256")!=APK: fail("frozen identity mismatch")
+    planned=s.get("plannedPlayAnswers")
+    if not isinstance(planned,dict): fail("plannedPlayAnswers missing")
+    expected_planned={
+        "adsDeclaration":"NO_ADS",
+        "appAccessDeclaration":"NO_SPECIAL_ACCESS",
+        "healthAppsDeclaration":"MENTAL_AND_BEHAVIORAL_HEALTH",
+        "medicalDeviceDeclaration":"NOT_A_MEDICAL_DEVICE",
+        "targetAudience":"AGES_18_AND_OVER_ONLY",
+        "restrictMinorAccess":"ENABLE_FOR_V1",
+        "developerAccountRequiredType":"ORGANIZATION_FOR_HEALTH_APP",
+        "dunsVerificationRequired":"YES",
+    }
+    for key,value in expected_planned.items():
+        if planned.get(key)!=value:
+            fail(f"plannedPlayAnswers mismatch: {key}={planned.get(key)!r}, expected {value!r}")
+
     gates=s.get("gates")
     if not isinstance(gates,dict) or not gates: fail("gates missing")
     false=[k for k,v in gates.items() if v is not True]
@@ -166,14 +182,17 @@ def main():
             fail(f"{key} missing/invalid")
     if not ext.get("smsDeclarationReviewId"): fail("smsDeclarationReviewId missing")
     if not ext.get("signedReleaseArtifactRunId"): fail("signedReleaseArtifactRunId missing")
-    if ext.get("adsDeclaration") not in ("NO_ADS","CONTAINS_ADS"): fail("adsDeclaration missing/invalid")
-    if ext.get("appAccessDeclaration") not in ("NO_SPECIAL_ACCESS","SPECIAL_ACCESS_INSTRUCTIONS_PROVIDED"): fail("appAccessDeclaration missing/invalid")
+    if ext.get("adsDeclaration")!="NO_ADS":
+        fail("adsDeclaration must match v1 NO_ADS plan")
+    if ext.get("appAccessDeclaration")!="NO_SPECIAL_ACCESS":
+        fail("appAccessDeclaration must match v1 NO_SPECIAL_ACCESS plan")
     if ext.get("targetAudienceSelection")!="AGES_18_AND_OVER_ONLY":
         fail("targetAudienceSelection must match adults-only v1 plan")
     if ext.get("restrictMinorAccessStatus")!="ENABLED":
         fail("restrictMinorAccessStatus must be ENABLED for v1")
     if not ext.get("contentRatingId"): fail("contentRatingId missing")
-    if not ext.get("healthAppsDeclarationSelection"): fail("healthAppsDeclarationSelection missing")
+    if ext.get("healthAppsDeclarationSelection")!="MENTAL_AND_BEHAVIORAL_HEALTH":
+        fail("healthAppsDeclarationSelection must match truthful v1 Mental and Behavioral Health plan")
     if ext.get("playConsoleDeveloperRequirementsStatus")!="VERIFIED":
         fail("playConsoleDeveloperRequirementsStatus must be VERIFIED")
     if ext.get("developerAccountType")!="ORGANIZATION":
