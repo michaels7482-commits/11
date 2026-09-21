@@ -26,6 +26,31 @@ jobs:
           clean: true
           persist-credentials: false
 
+      - name: Harden runner continuity for this machine
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $runnerRoot=Split-Path $env:RUNNER_WORKSPACE -Parent
+          $svc=Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'actions.runner.*' } | Select-Object -First 1
+          if($svc){
+            try{
+              Set-Service -Name $svc.Name -StartupType Automatic
+              if($svc.Status -ne 'Running'){ Start-Service $svc.Name }
+              Write-Host "RUNNER_CONTINUITY_SERVICE=$($svc.Name)"
+            }catch{
+              Write-Host "RUNNER_CONTINUITY_WARN=$($_.Exception.Message)" -ForegroundColor Yellow
+            }
+          } else {
+            Write-Host 'RUNNER_CONTINUITY_SERVICE=ABSENT_INTERACTIVE_RUNNER' -ForegroundColor Yellow
+          }
+          $marker=Join-Path $env:RUNNER_TEMP 'RUNNER_CONTINUITY.txt'
+          @(
+            "utc=$([DateTime]::UtcNow.ToString('o'))",
+            "computer=$env:COMPUTERNAME",
+            "service=$($svc.Name)",
+            "status=$($svc.Status)"
+          ) | Set-Content -LiteralPath $marker -Encoding UTF8
+
       - name: Fail-closed P5 controller preflight
         shell: powershell
         run: |
