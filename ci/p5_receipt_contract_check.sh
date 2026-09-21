@@ -2,14 +2,20 @@
 set -euo pipefail
 
 RECEIPT="${1:-}"
+MODE="${2:-final}"
 [ -n "$RECEIPT" ] || { echo "P5_RECEIPT_CONTRACT_FAIL: receipt path required" >&2; exit 2; }
 [ -s "$RECEIPT" ] || { echo "P5_RECEIPT_CONTRACT_FAIL: receipt missing/empty" >&2; exit 3; }
+case "$MODE" in
+  final|--runtime-only) ;;
+  *) echo "P5_RECEIPT_CONTRACT_FAIL: unsupported mode: $MODE" >&2; exit 4 ;;
+esac
 
-python3 - "$RECEIPT" <<'PY'
+python3 - "$RECEIPT" "$MODE" <<'PY'
 import hashlib, json, re, sys
 from pathlib import Path
 
 p=Path(sys.argv[1]).resolve()
+mode=sys.argv[2]
 out=p.parent
 with p.open(encoding='utf-8') as f:
     r=json.load(f)
@@ -71,6 +77,10 @@ for key,value in required.items():
         raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: checks.{key} != {value}')
 if checks.get('realSmsSent') is not False:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: P5 must not claim a real SMS send')
+
+if mode == '--runtime-only':
+    print(f'P5_RUNTIME_RECEIPT_CONTRACT_PASS source_sha={source} apk_sha256={h} installed_exact=PASS visual_review=PENDING')
+    raise SystemExit(0)
 
 # Visual acceptance is deliberately external to text-only automation but remains
 # cryptographically bound to the exact P5 evidence directory. The canonical
