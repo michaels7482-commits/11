@@ -79,8 +79,13 @@ if($code -ne 0){ Fail "canonical P6 gate stopped with exit code $code" $code }
 $status=Join-Path $RepoRoot 'dist\p6\P6_STATUS.txt'
 if(-not (Test-Path $status)){ Fail 'P6_STATUS.txt missing after gate.' 16 }
 $raw=Get-Content -Raw -LiteralPath $status
-if($raw -notmatch '(?m)^result=PARTIAL_PASS\s*$'){ Fail 'physical pre-carrier gate did not reach PARTIAL_PASS.' 17 }
-if($raw -notmatch '(?m)^physical_installed_exact_apk_verified=1\s*
+if($raw -notmatch '(?m)^result=PARTIAL_PASS\\s*$'){ Fail 'physical pre-carrier gate did not reach PARTIAL_PASS.' 17 }
+if($raw -notmatch '(?m)^physical_installed_exact_apk_verified=1\\s*$'){ Fail 'physical installed exact-APK proof missing.' 18 }
+if($raw -notmatch '(?m)^installer_identity_verified=1\\s*$'){ Fail 'installer identity proof missing.' 19 }
+if($raw -notmatch '(?m)^send_sms_grantability_verified=1\\s*$'){ Fail 'SEND_SMS hard-restricted grantability proof missing.' 20 }
+if($raw -notmatch '(?m)^send_sms_held_verified=1\\s*$'){ Fail 'SEND_SMS held-state proof missing.' 21 }
+if($raw -notmatch '(?m)^carrier_sms_acceptance_verified=0\\s*$'){ Fail 'carrier acceptance truth boundary missing.' 22 }
+
 Write-Host 'P6 PHYSICAL PRE-CARRIER PASS.' -ForegroundColor Green
 Write-Host 'Same APK installed/launched on physical Android with SIM READY; installer identity and SEND_SMS grantability/held-state are proven.' -ForegroundColor Green
 Write-Host 'P6 is NOT complete yet: real carrier/SMS cases still require evidence.' -ForegroundColor Yellow
