@@ -77,7 +77,10 @@
     "contentRatingsCurrentVerified": "2026-09-21",
     "healthAppsDeclarationCurrentVerified": "2026-09-21",
     "contactsPermissionsCurrentVerified": "2026-09-21",
-    "userDataPrivacyRequirementsCurrentVerified": "2026-09-21"
+    "userDataPrivacyRequirementsCurrentVerified": "2026-09-21",
+    "personalAccountTestingRuleCurrentVerified": "2026-09-21",
+    "healthCategoryDefinitionsCurrentVerified": "2026-09-21",
+    "packageRegistrationVerificationCurrentVerified": "2026-09-21"
   },
   "invariant": "Public release is forbidden until every gates field is true and its evidence is durable. P5/P6/API36 acceptance cannot be replaced by Play declarations, and Play approval/signing/privacy/App Content cannot be replaced by test-device acceptance. Target audience and Health declaration must be explicitly resolved rather than inferred.",
   "staticPreparation": {
@@ -93,5 +96,14 @@
       "policy-byte hash binding",
       "signed-evidence verification before upload"
     ]
+  },
+  "plannedPlayAnswers": {
+    "adsDeclaration": "NO_ADS",
+    "appAccessDeclaration": "NO_SPECIAL_ACCESS",
+    "healthAppsDeclaration": "MENTAL_AND_BEHAVIORAL_HEALTH",
+    "medicalDeviceDeclaration": "NOT_A_MEDICAL_DEVICE",
+    "targetAudience": "UNRESOLVED_PRODUCT_DISTRIBUTION_DECISION",
+    "personalAccountTesting": "UNRESOLVED_ACCOUNT_AGE_TYPE_EVIDENCE",
+    "packageRegistrationVerification": "REQUIRED_BY_2026_09_30_UNLESS_PLAY_CONSOLE_EVIDENCE_PROVES_COMPLETE"
   }
 }
