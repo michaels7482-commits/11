@@ -1,19 +1,22 @@
 param(
   [Parameter(Mandatory=$true)][string]$RunStartedUtc,
-  [Parameter(Mandatory=$true)][int]$ExitCode
+  [Parameter(Mandatory=$true)][int]$ExitCode,
+  [switch]$RuntimePendingVisual
 )
 
 $ErrorActionPreference='Stop'
 $RepoRoot=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $OutputRoot=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT'
 $Started=[DateTime]::Parse($RunStartedUtc).ToUniversalTime()
-$DurablePassRequired=($ExitCode -eq 0)
+$RuntimePending=($ExitCode -eq 0 -and $RuntimePendingVisual)
+$DurablePassRequired=($ExitCode -eq 0 -and -not $RuntimePendingVisual)
+$PersistenceRequired=($DurablePassRequired -or $RuntimePending)
 $SourceSha='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
 $ApkSha='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
 $Utf8NoBom=[Text.UTF8Encoding]::new($false)
 
 function Stop-Persist([string]$Message,[int]$Code=50){
-  if($DurablePassRequired){
+  if($PersistenceRequired){
     Write-Host "P5_EVIDENCE_PERSIST_FAIL: $Message" -ForegroundColor Red
     exit $Code
   }
@@ -49,7 +52,7 @@ if(-not (Test-Path -LiteralPath $src)){ Stop-Persist "current-run p5 directory m
 
 $receipt=$null
 $receiptSha=$null
-if($DurablePassRequired){
+if($DurablePassRequired -or $RuntimePending){
   $receipt=Join-Path $src 'P5_RECEIPT.json'
   if(-not (Test-Path -LiteralPath $receipt)){ Stop-Persist 'P5 PASS receipt missing before durable persistence.' 53 }
 
@@ -74,13 +77,30 @@ if($DurablePassRequired){
   $receiptPosix=(& $cygpath -u $receipt).Trim()
   if(-not $repoPosix -or -not $receiptPosix){ Stop-Persist 'could not map P5 receipt into Git Bash.' 62 }
 
-  & $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$receiptPosix'"
-  if($LASTEXITCODE -ne 0){ Stop-Persist 'canonical P5 receipt contract rejected PASS evidence.' 63 }
+  if($RuntimePending){
+    & $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$receiptPosix' --runtime-only"
+    if($LASTEXITCODE -ne 0){ Stop-Persist 'canonical P5 runtime-only receipt contract rejected runtime evidence.' 63 }
+
+    $review=Join-Path $src 'P5_VISUAL_REVIEW.json'
+    if(-not (Test-Path -LiteralPath $review)){ Stop-Persist 'hash-bound P5 visual-review template missing after runtime PASS.' 65 }
+    try { $vr=Get-Content -Raw -LiteralPath $review | ConvertFrom-Json }
+    catch { Stop-Persist "P5 visual-review template invalid JSON: $($_.Exception.Message)" 66 }
+    if(
+      $vr.schemaVersion -ne 1 -or
+      $vr.kind -ne 'SOS_P5_VISUAL_REVIEW' -or
+      $vr.result -ne 'REVIEW_REQUIRED' -or
+      [string]$vr.sourceSha -ne $SourceSha -or
+      [string]$vr.apkSha256 -ne $ApkSha
+    ){ Stop-Persist 'P5 visual-review template is not correctly bound/pending.' 67 }
+  } else {
+    & $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$receiptPosix'"
+    if($LASTEXITCODE -ne 0){ Stop-Persist 'canonical P5 final receipt contract rejected PASS evidence.' 63 }
+  }
   $receiptSha=(Get-FileHash -LiteralPath $receipt -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
 $stamp=[DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss')
-$kind=if($DurablePassRequired){'pass'}else{'local'}
+$kind=if($DurablePassRequired){'pass'}elseif($RuntimePending){'runtime'}else{'local'}
 $branch="evidence/sos-p5-$kind-$stamp"
 $tmp=Join-Path $env:TEMP "sos-p5-evidence-$stamp"
 $rel="evidence/p5/$kind-$stamp"
@@ -125,7 +145,7 @@ try {
   $pointer=[ordered]@{
     schemaVersion=1
     kind='SOS_P5_DURABLE_EVIDENCE_POINTER'
-    result=if($DurablePassRequired){'PASS'}else{'DIAGNOSTIC'}
+    result=if($DurablePassRequired){'PASS'}elseif($RuntimePending){'RUNTIME_PASS_PENDING_VISUAL'}else{'DIAGNOSTIC'}
     startedUtc=$Started.ToString('o')
     controllerCommit=$controller
     sourceSha=$SourceSha
@@ -133,6 +153,8 @@ try {
     localP5ExitCode=$ExitCode
     sourceOutput=$run.FullName
     diagnosticOnly=($ExitCode -ne 0)
+    runtimePass=($DurablePassRequired -or $RuntimePending)
+    visualReviewPending=$RuntimePending
     p5Pass=$DurablePassRequired
     p5ReceiptSha256=$receiptSha
     binariesExcludedFromEvidenceBranch=$true
@@ -158,11 +180,13 @@ try {
   Write-Host "P5_EVIDENCE_PERSISTED_COMMIT=$commit" -ForegroundColor Green
   if($DurablePassRequired){
     Write-Host "P5_DURABLE_PASS_EVIDENCE=1" -ForegroundColor Green
+  } elseif($RuntimePending) {
+    Write-Host "P5_RUNTIME_EVIDENCE_PENDING_VISUAL=1" -ForegroundColor Green
   }
   exit 0
 }
 catch {
-  if($DurablePassRequired){
+  if($PersistenceRequired){
     Write-Host "P5_EVIDENCE_PERSIST_FAIL: $($_.Exception.Message)" -ForegroundColor Red
     exit 64
   }
