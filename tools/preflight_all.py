@@ -51,6 +51,8 @@ GATES = [
     [sys.executable, "tools/check_p5_execution_lane_policy.py"],
     [sys.executable, "tools/check_p6_windows_wrapper_contract.py"],
     [sys.executable, "tools/check_p6_handoff_preparation_contract.py"],
+    [sys.executable, "tools/test_p6_physical_from_p5.py"],
+    [sys.executable, "tools/test_api36_same_apk_contract.py"],
     [sys.executable, "tools/release_gate_77.py"],
     [sys.executable, "tools/check_toolchain_contract.py"],
     [sys.executable, "tools/check_android16_ui_readiness.py"],
