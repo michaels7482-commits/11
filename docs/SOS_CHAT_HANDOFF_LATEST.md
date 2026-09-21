@@ -356,3 +356,40 @@ Engineering truth at closure:
 - exact APK `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`;
 - recovery run `35564441440` / job `106223370641`: queued, no runner/steps/artifacts/runtime evidence at last verified read;
 - no rebuild, no RC replacement, no false PASS.
+
+
+## CONTROL ROOM RETIREMENT — 2026-09-21 14:23+03
+
+Michael explicitly instructed: close this chat completely; the active SOS main conversation is in another chat.
+
+This chat is now **RETIRED / READ-ONLY**:
+- do not continue SOS work here;
+- do not report PASS/status/blockers here;
+- do not ask Michael to repeat context here;
+- all continuation must occur only in the active SOS main chat designated by Michael.
+
+Durable transfer checkpoint at retirement:
+- candidate head verified: `827639f768c4d5d59bad3322bf01404d1f4741de`;
+- P4 remains CLOSED/PASS;
+- frozen source remains `af6f71cc14e8721022f0e1aa442d11b9b4d52223`;
+- exact canonical APK remains `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`;
+- recovery self-hosted P5 run `35564441440` / job `106223370641` remains QUEUED with no runner/steps/artifacts and no P5 PASS;
+- no P5 PASS evidence branch, no P6 evidence branch and no API36 evidence branch observed at final read-back;
+- latest P5 runtime/final-acceptance separation is present:
+  - `bed55f1ef410dc092fb963b681fd8edaa68b4f0d` — runtime-only receipt-contract mode;
+  - `61ae75a6cc21d7cb8ee9d354c5e01f05e7496c66` — runtime stops at pending-visual boundary rather than falsely claiming final PASS;
+  - `f6837d3fed89a2450bf87baf932628b856b08b60` — harness structure gate locks runtime-vs-final separation;
+- subsequent controller hardening is present through head `827639f768c4d5d59bad3322bf01404d1f4741de`, including serialized heavy-lane ownership / KVM fallback boundary work;
+- two recent `P5 harness static integrity` workflow runs failed before usable step/log evidence was available via the connector; treat that as OPEN controller/static-integrity work in the main chat, not as P5 runtime evidence and never as PASS;
+- final compare against frozen product source shows ZERO `app/src` / `app/build.gradle` drift.
+
+Continuation rule for the active main chat:
+1. fresh-read Issue #11 + this handoff + current candidate head;
+2. reconcile the failed static-integrity workflow before any hosted-KVM execution;
+3. preserve one heavy P5 lane only;
+4. no rebuild/substitute APK;
+5. genuine P5 PASS only after runtime + hash-bound visual review + durable evidence;
+6. then same-APK P6 physical/SIM + API36 compatibility;
+7. keep Visual RC/product mutation blocked until explicit visual approval.
+
+This retirement checkpoint supersedes any earlier statement naming this chat as canonical.
