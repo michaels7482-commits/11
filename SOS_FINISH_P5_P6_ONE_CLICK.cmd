@@ -133,16 +133,24 @@ if not "%RC%"=="0" (
   exit /b %RC%
 )
 
-echo [4.5/5] Validating and persisting P5 PASS durably before any downstream gate...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\persist_p5_runtime_evidence.ps1" -RunStartedUtc "%P5_RUN_STARTED_UTC%" -ExitCode 0
+echo [4.5/5] Persisting exact-APK P5 runtime evidence for hash-bound visual review...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\persist_p5_runtime_evidence.ps1" -RunStartedUtc "%P5_RUN_STARTED_UTC%" -ExitCode 0 -RuntimePendingVisual
 if errorlevel 1 (
-  echo P5 runtime returned success, but durable PASS evidence persistence failed.
-  echo P6 and API36 remain locked. No downstream acceptance was started.
+  echo P5 runtime succeeded, but durable runtime-evidence persistence failed.
+  echo No final P5 PASS claimed. P6 and API36 remain locked.
   exit /b 42
 )
-echo P5 PASS evidence is durable.
+echo.
+echo =================================================
+echo P5 RUNTIME PASS - VISUAL REVIEW PACKAGE PERSISTED
+echo SAME CANONICAL APK - NO REBUILD
+echo P6/API36 remain locked until FINAL P5 visual contract PASS.
+echo =================================================
+exit /b 0
 
-echo [5/5] P5 PASS confirmed and persisted. Locating P6 handoff...
+rem Final P6/API36 continuation is intentionally unreachable until a reviewed
+rem P5_VISUAL_REVIEW.json is validated against the same runtime evidence.
+echo [5/5] FINAL P5 PASS confirmed. Locating P6 handoff...
 set "P6CMD="
 for /f "delims=" %%F in ('powershell.exe -NoProfile -Command "$s=[DateTime]::Parse($env:P5_RUN_STARTED_UTC).ToUniversalTime(); $r=Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT') -Directory -Filter 'P5-*' -ErrorAction SilentlyContinue ^| Where-Object { $_.LastWriteTimeUtc -ge $s.AddSeconds(-5) } ^| Sort-Object LastWriteTimeUtc -Descending; foreach($d in $r){$p=Join-Path $d.FullName 'P6_HANDOFF\RUN_P6_PHYSICAL.cmd'; if((Test-Path $p) -and ((Get-Item $p).LastWriteTimeUtc -ge $s.AddSeconds(-5))){Write-Output $p; break}}"') do (
   set "P6CMD=%%F"
