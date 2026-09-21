@@ -168,7 +168,10 @@ def main():
     if not ext.get("signedReleaseArtifactRunId"): fail("signedReleaseArtifactRunId missing")
     if ext.get("adsDeclaration") not in ("NO_ADS","CONTAINS_ADS"): fail("adsDeclaration missing/invalid")
     if ext.get("appAccessDeclaration") not in ("NO_SPECIAL_ACCESS","SPECIAL_ACCESS_INSTRUCTIONS_PROVIDED"): fail("appAccessDeclaration missing/invalid")
-    if not ext.get("targetAudienceSelection"): fail("targetAudienceSelection missing")
+    if ext.get("targetAudienceSelection")!="AGES_18_AND_OVER_ONLY":
+        fail("targetAudienceSelection must match adults-only v1 plan")
+    if ext.get("restrictMinorAccessStatus")!="ENABLED":
+        fail("restrictMinorAccessStatus must be ENABLED for v1")
     if not ext.get("contentRatingId"): fail("contentRatingId missing")
     if not ext.get("healthAppsDeclarationSelection"): fail("healthAppsDeclarationSelection missing")
     if not ext.get("playConsoleDeveloperRequirementsStatus"): fail("playConsoleDeveloperRequirementsStatus missing")
