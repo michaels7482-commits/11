@@ -42,6 +42,11 @@ jobs:
             exit 92
           }
 
+      - name: Verify release-controller provenance contract
+        shell: bash
+        working-directory: controller
+        run: python3 tools/check_release_workflow_contract.py
+
       - name: Checkout exact frozen product RC
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
