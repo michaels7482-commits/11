@@ -1,0 +1,8 @@
+P5_KVM_OWNERSHIP_TRANSFER
+date=2026-09-21
+reason=obsolete self-hosted run 35564441440 cancelled after >6h queued with no runner/steps/artifacts
+source_sha=af6f71cc14e8721022f0e1aa442d11b9b4d52223
+apk_sha256=c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734
+api=35
+rebuild=false
+authority=.github/workflows/sos-p5-kvm.yml
