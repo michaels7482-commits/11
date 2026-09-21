@@ -326,3 +326,33 @@ Final decisions:
 
 External AI intake rule:
 every new AI handoff is automatically VERIFY -> CLASSIFY -> ADOPT/MODIFY/REJECT/PARK -> sync to Issue #11, without requiring Michael to repeat the instruction.
+
+
+## FINAL AUXILIARY-CHAT CLOSURE — 2026-09-21 10:38+03
+
+Michael instructed that every material delta from this auxiliary AI-intake/reconciliation chat be absorbed into all canonical roots before this chat is closed.
+
+Transferred and locked:
+- generic external "all passed / production ready" report classification;
+- Claude handoff classification + accepted independent installed-APK re-hash hardening;
+- Grok provider/executor research, with canonical corrections;
+- current P5 runtime truth;
+- executor ordering and single-heavy-lane policy;
+- no-action rule for Michael;
+- automatic future external-AI ingestion rule.
+
+Canonical human routing after this checkpoint:
+- sole human control room: the SOS main chat Michael declared on 2026-09-21 07:16+03 ("רמזורר");
+- this auxiliary chat is RETIRED / READ-ONLY after transfer;
+- no future SOS status, decisions, blockers, or outputs should be rooted here;
+- Issue #11 + this handoff + Outcome Board + AI Reconciliation document carry the durable state into the main chat;
+- Michael must not be asked to repeat anything transferred here.
+
+Engineering truth at closure:
+- P4 CLOSED/PASS;
+- P5 OPEN;
+- P6/API36 locked pending genuine P5 PASS;
+- exact frozen source `af6f71cc14e8721022f0e1aa442d11b9b4d52223`;
+- exact APK `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`;
+- recovery run `35564441440` / job `106223370641`: queued, no runner/steps/artifacts/runtime evidence at last verified read;
+- no rebuild, no RC replacement, no false PASS.
