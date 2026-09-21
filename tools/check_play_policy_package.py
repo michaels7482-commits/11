@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "app/src/main/AndroidManifest.xml"
 SMS_DECL = ROOT / "docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md"
 DATA_SAFETY = ROOT / "docs/GOOGLE_PLAY_DATA_SAFETY_HE.md"
+HEALTH_DECL = ROOT / "docs/GOOGLE_PLAY_HEALTH_DECLARATION_HE.md"
 PRIVACY = ROOT / "docs/PRIVACY_HE.md"
 PUBLIC_PRIVACY = ROOT / "web/privacy.html"
 STORE = ROOT / "org-config/store-listing-he.json"
@@ -75,6 +76,7 @@ def main() -> None:
     manifest = read(MANIFEST)
     sms = read(SMS_DECL)
     data = read(DATA_SAFETY)
+    health = read(HEALTH_DECL)
     privacy = read(PRIVACY)
     public_privacy = read(PUBLIC_PRIVACY)
     store_raw = read(STORE)
@@ -135,6 +137,29 @@ def main() -> None:
         "Data Safety",
     )
     require("No data collected" not in data, "Data Safety must not blindly claim No data collected")
+
+    require_phrases(
+        health,
+        (
+            "Health Apps Declaration",
+            "Mental and Behavioral Health",
+            "אינה מאבחנת",
+            "אינה נותנת טיפול רפואי",
+            "אינה מחליפה שירותי חירום",
+            "SEND_SMS",
+            "Privacy Policy",
+        ),
+        "Health Apps declaration",
+    )
+    planned = readiness.get("plannedPlayAnswers") or {}
+    require(
+        planned.get("healthAppsDeclaration") == "MENTAL_AND_BEHAVIORAL_HEALTH",
+        "release readiness health declaration plan mismatch",
+    )
+    require(
+        planned.get("medicalDeviceDeclaration") == "NOT_A_MEDICAL_DEVICE",
+        "release readiness medical-device plan mismatch",
+    )
 
     require_phrases(
         privacy,
@@ -206,6 +231,7 @@ def main() -> None:
         "manifestSha256": sha256_text(manifest),
         "smsDeclarationSha256": sha256_text(sms),
         "dataSafetySha256": sha256_text(data),
+        "healthDeclarationSha256": sha256_text(health),
         "privacySha256": sha256_text(privacy),
         "publicPrivacySha256": sha256_text(public_privacy),
         "storeListingSha256": sha256_text(store_raw),
@@ -218,6 +244,8 @@ def main() -> None:
             "whatsAppUserMediatedTruthAligned": True,
             "sameRecipientFallbackTruthAligned": True,
             "dataSafetyConservativeCollectionModel": True,
+            "healthDeclarationProductBoundaryAligned": True,
+            "healthDeclarationReadinessPlanAligned": True,
             "privacyProductIdentityPresent": True,
             "publicPrivacyTrackerFree": True,
         },
