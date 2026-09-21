@@ -4,6 +4,7 @@ import json, sys
 
 ROOT=Path(__file__).resolve().parents[1]
 BOARD=ROOT/"docs/SOS_FINAL_VISUAL_MOCKUP_BOARD_V1.json"
+INTERACTION=ROOT/"docs/SOS_UI_INTERACTION_MAP_V1.json"
 
 def fail(msg):
     print("VISUAL_MOCKUP_BOARD_FAIL: "+msg,file=sys.stderr)
@@ -12,7 +13,10 @@ def fail(msg):
 def main():
     if not BOARD.is_file():
         fail("board missing")
+    if not INTERACTION.is_file():
+        fail("interaction map missing")
     data=json.loads(BOARD.read_text(encoding="utf-8"))
+    interaction=json.loads(INTERACTION.read_text(encoding="utf-8"))
     if data.get("schemaVersion") != 1 or data.get("kind") != "SOS_FINAL_VISUAL_MOCKUP_BOARD":
         fail("schema/kind mismatch")
     if data.get("status") != "DRAFT_FOR_MICHAEL_APPROVAL_NO_PRODUCT_MUTATION":
@@ -61,7 +65,49 @@ def main():
     local=next(s for s in states if s["id"]=="04_home_with_local_text")
     if local.get("dispatch") is not False:
         fail("local writing may not auto-dispatch")
-    print("VISUAL_MOCKUP_BOARD_PASS states=25")
+
+    if interaction.get("schemaVersion") != 1 or interaction.get("kind") != "SOS_UI_INTERACTION_MAP":
+        fail("interaction map schema/kind mismatch")
+    nodes=interaction.get("nodes")
+    edges=interaction.get("edges")
+    if not isinstance(nodes,list) or not nodes:
+        fail("interaction map nodes missing")
+    if not isinstance(edges,list) or not edges:
+        fail("interaction map edges missing")
+    node_ids=[n.get("id") for n in nodes]
+    if any(not isinstance(x,str) or not x.strip() for x in node_ids):
+        fail("interaction map node id missing")
+    if len(node_ids)!=len(set(node_ids)):
+        fail("interaction map duplicate node ids")
+    node_set=set(node_ids)
+    for edge in edges:
+        src=edge.get("from")
+        dst=edge.get("to")
+        control=edge.get("control")
+        if not isinstance(control,str) or not control.strip():
+            fail(f"interaction edge control missing: {edge!r}")
+        if src not in node_set:
+            fail(f"interaction edge source missing node: {src}")
+        if dst not in node_set:
+            fail(f"interaction edge destination missing node: {dst}")
+    for terminal in (
+        "external-whatsapp","external-sms-composer",
+        "external-dialer","external-same-target-channels"
+    ):
+        node=next((n for n in nodes if n.get("id")==terminal),None)
+        if not node:
+            fail(f"external boundary node missing: {terminal}")
+        if node.get("recipientSubstitutionForbidden") is not True:
+            fail(f"recipient substitution guard missing: {terminal}")
+    rules=interaction.get("rules") or {}
+    if rules.get("currentProductUnchanged") is not True:
+        fail("interaction map current-product invariant missing")
+    if rules.get("plannedWritingAreaDoesNotDispatch") is not True:
+        fail("interaction map writing-dispatch invariant missing")
+    if rules.get("redOneTapSemanticsMustRemainOneTap") is not True:
+        fail("interaction map RED one-tap invariant missing")
+
+    print(f"VISUAL_MOCKUP_BOARD_PASS states=25 interaction_nodes={len(node_ids)} edges={len(edges)}")
 
 if __name__=="__main__":
     main()
