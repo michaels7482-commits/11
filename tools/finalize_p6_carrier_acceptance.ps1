@@ -212,6 +212,13 @@ if(-not $python){ Fail 'Python 3 unavailable for final P6 receipt validation.' 2
 if($LASTEXITCODE -ne 0){ Fail 'final P6 receipt contract rejected the evidence bundle' 30 }
 
 Write-Host ''
-Write-Host 'P6 PASS — physical device + SIM/carrier + exact APK + real SMS + recipient confirmation verified.' -ForegroundColor Green
+Write-Host 'Persisting validated P6 carrier evidence to a dedicated GitHub evidence branch...' -ForegroundColor Cyan
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\persist_p6_carrier_evidence.ps1') -EvidenceDir $Dist
+if($LASTEXITCODE -ne 0){
+  Fail 'P6 carrier acceptance validated locally, but durable evidence persistence failed; no P6 PASS may be claimed.' 31
+}
+
+Write-Host ''
+Write-Host 'P6 PASS — physical device + SIM/carrier + exact APK + real SMS + recipient confirmation verified and persisted.' -ForegroundColor Green
 Write-Host "Receipt: $receiptPath" -ForegroundColor Green
 exit 0
