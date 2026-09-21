@@ -325,6 +325,6 @@ with open(out, "w", encoding="utf-8") as f:
     f.write("\n")
 PY
 
-bash "$ROOT/ci/p5_receipt_contract_check.sh" "$OUT/P5_RECEIPT.json" | tee "$OUT/P5_RECEIPT_CONTRACT.txt"
+bash "$ROOT/ci/p5_receipt_contract_check.sh" "$OUT/P5_RECEIPT.json" --runtime-only | tee "$OUT/P5_RUNTIME_RECEIPT_CONTRACT.txt"
 
-echo "P5_FROM_P4_PASS source_sha=$EXPECTED_SHA apk_sha256=$ACTUAL_APK_SHA receipt=$OUT/P5_RECEIPT.json evidence=$OUT"
+echo "P5_FROM_P4_RUNTIME_PASS_PENDING_VISUAL source_sha=$EXPECTED_SHA apk_sha256=$ACTUAL_APK_SHA receipt=$OUT/P5_RECEIPT.json evidence=$OUT"
