@@ -16,9 +16,8 @@ concurrency:
 
 jobs:
   p5:
-    if: github.event.head_commit.message == 'p5: queue corrected local runtime once'
     name: Corrected P5 exact APK on trusted Windows runner
-    runs-on: [self-hosted, Windows, X64, sos-ci]
+    runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 45
     steps:
       - name: Checkout immutable corrected controller
