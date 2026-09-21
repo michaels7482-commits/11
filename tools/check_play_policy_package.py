@@ -164,6 +164,14 @@ def main() -> None:
         "release readiness medical-device plan mismatch",
     )
     require(
+        planned.get("targetAudience") == "AGES_18_AND_OVER_ONLY",
+        "release readiness target-audience plan mismatch",
+    )
+    require(
+        planned.get("restrictMinorAccess") == "ENABLE_FOR_V1",
+        "release readiness minor-access plan mismatch",
+    )
+    require(
         planned.get("dataSafetySmsMmsCollected") == "YES",
         "release readiness Data Safety SMS collection plan mismatch",
     )
@@ -271,6 +279,8 @@ def main() -> None:
             "dataSafetyTransitEncryptionClaimConservative": True,
             "healthDeclarationProductBoundaryAligned": True,
             "healthDeclarationReadinessPlanAligned": True,
+            "targetAudienceAdultsOnlyPlanAligned": True,
+            "restrictMinorAccessPlanAligned": True,
             "privacyProductIdentityPresent": True,
             "publicPrivacyTrackerFree": True,
         },
