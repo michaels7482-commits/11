@@ -1,6 +1,6 @@
 # SOS רמזור — OUTCOME BOARD
 
-Updated: 2026-09-20
+Updated: 2026-09-21
 Role: management view only. GitHub Issue #11 remains the engineering/execution ledger.
 
 ## ROOT OUTCOME
@@ -68,6 +68,29 @@ Status: LOCKED until genuine P5 PASS; REQUIRED before public release.
 - uses the exact promoted APK with no rebuild;
 - must cover targetSdk 36 behavior, predictive back, safe areas, gesture navigation and 3-button navigation;
 - may execute alongside/after P6 once P5 unlocks, but release readiness remains blocked until PASS.
+
+## Lane A2 — Public release readiness
+Status: PREPARED / BLOCKED UNTIL ACCEPTANCE + EXTERNAL PLAY EVIDENCE
+
+Closed preparation work on 2026-09-21:
+- current Play policy package static consistency checker + hash-bound receipt;
+- signed-release evidence validator requires exact Play-policy bytes;
+- signed-release controller and frozen-product checkout are separated;
+- product build is bound to the immutable frozen RC source, not the moving controller branch;
+- canonical P4 APK is independently materialized and SHA-verified before signed-APK semantic-equivalence proof;
+- signed APK equivalence must pass before signed evidence can be uploaded;
+- Play App Content readiness explicitly tracks Ads, App access, Target audience, IARC content rating, Health apps declaration, Data Safety, privacy URL/contact, SEND_SMS declaration, signing evidence and developer-account/testing requirements.
+
+Still external/unclosed:
+- public HTTPS privacy URL + privacy inquiry/contact mechanism;
+- explicit target-audience decision;
+- Health apps declaration answer;
+- IARC content rating;
+- Play Console declarations/approvals and signing fingerprints;
+- account-specific production/testing eligibility;
+- P5/P6/API36 runtime acceptance.
+
+No signed-distribution evidence can substitute for P5/P6/API36 acceptance.
 
 ## Lane B — Final Visual RC
 Status: PREPARED FOR MICHAEL APPROVAL / NO PRODUCT MUTATION
@@ -160,14 +183,19 @@ SHMIDT AI ONE remains documentation/operator boundary only and may not alter SOS
 6. Push/location implementation only after visual + data-flow + privacy approvals.
 
 
-## CHAT TRANSFER
-Status: CURRENT CHAT RETIRED / NEXT RAMZOR SOS CHAT = CANONICAL HUMAN CONTROL ROOM.
+## HUMAN CONTROL ROOM
+Status: ACTIVE / SINGLE CONTROL ROOM.
 
-Transfer snapshot:
-- current P5 run 35535437256 / job 106143507604;
-- controller 7de8f27dd971773c4a171dc8cedb0a8e46799650;
+- The current centralized SOS chat is the sole canonical human control room.
+- Michael is not asked to post, repeat, confirm, or manage work in any other SOS chat.
+- Older SOS chats/WORK/research are read-only/subordinate evidence inputs only.
+- GitHub + Issue #11 remain engineering/execution truth, not a second human control room.
+- Any future control-room transfer requires Michael's explicit instruction.
+
+Current runtime snapshot:
+- P5 run 35535437256 / job 106143507604;
+- frozen runtime controller 7de8f27dd971773c4a171dc8cedb0a8e46799650;
 - queued, no steps/artifacts/runtime evidence;
 - controller freeze active;
 - P4 PASS / P5 OPEN / P6 LOCKED;
-- exact APK unchanged;
-- next chat must read docs/SOS_CHAT_HANDOFF_LATEST.md + Issue #11 and continue without asking Michael to repeat state.
+- exact APK unchanged.
