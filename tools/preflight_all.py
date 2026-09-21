@@ -56,6 +56,7 @@ GATES = [
     [sys.executable, "tools/release_gate_77.py"],
     [sys.executable, "tools/check_toolchain_contract.py"],
     [sys.executable, "tools/check_android16_ui_readiness.py"],
+    [sys.executable, "tools/check_api36_execution_contract.py"],
     [sys.executable, "tools/check_play_future_readiness.py"],
     [sys.executable, "tools/check_release_workflow_contract.py"],
 ]
