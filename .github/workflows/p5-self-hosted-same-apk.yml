@@ -15,7 +15,7 @@ concurrency:
 jobs:
   p5:
     name: P5 exact canonical APK on trusted Windows runner
-    runs-on: [self-hosted, Windows, X64, sos-ci]
+    runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 45
     steps:
       - name: Checkout immutable controller commit
