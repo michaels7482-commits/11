@@ -70,7 +70,7 @@
   "policyBasis": {
     "smsEmergencyExceptionCurrentVerified": "2026-09-20",
     "privacyPolicyRequirementsCurrentVerified": "2026-09-20",
-    "dataSafetyDefinitionsCurrentVerified": "2026-09-20",
+    "dataSafetyDefinitionsCurrentVerified": "2026-09-21",
     "playAppSigningCurrentVerified": "2026-09-20",
     "targetApi36CurrentVerified": "2026-09-21",
     "appContentRequirementsCurrentVerified": "2026-09-21",
@@ -104,6 +104,11 @@
     "medicalDeviceDeclaration": "NOT_A_MEDICAL_DEVICE",
     "targetAudience": "UNRESOLVED_PRODUCT_DISTRIBUTION_DECISION",
     "personalAccountTesting": "UNRESOLVED_ACCOUNT_AGE_TYPE_EVIDENCE",
-    "packageRegistrationVerification": "REQUIRED_BY_2026_09_30_UNLESS_PLAY_CONSOLE_EVIDENCE_PROVES_COMPLETE"
+    "packageRegistrationVerification": "REQUIRED_BY_2026_09_30_UNLESS_PLAY_CONSOLE_EVIDENCE_PROVES_COMPLETE",
+    "dataSafetySmsMmsCollected": "YES",
+    "dataSafetySmsMmsCollectionOptionality": "OPTIONAL_USER_ENABLED",
+    "dataSafetySmsMmsPurpose": "APP_FUNCTIONALITY",
+    "dataSafetySmsMmsShared": "NO_USER_INITIATED_ACTION_EXCEPTION",
+    "dataSafetyAllCollectedDataEncryptedInTransit": "NO"
   }
 }
