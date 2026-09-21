@@ -43,10 +43,21 @@ Reviewer instructions are already prepared in `docs/GOOGLE_PLAY_SMS_DECLARATION_
 Play Console App access declaration still must be completed and captured.
 
 ### Target audience and content
-MUST be explicitly selected in Play Console.
-Do not infer or silently select age groups.
-If any child age group is selected, Families requirements become applicable.
-This remains an owner/product-distribution decision before submission.
+Resolved product-distribution plan for v1: **Ages 18 and over only**.
+
+Rationale:
+- the current v1 was not designed, usability-tested or policy-reviewed for minors;
+- it contains private emergency-support/SMS behavior and mental/behavioral-health support context;
+- Google states that child age groups should be selected only when the app was actually designed and made appropriate for those groups;
+- selecting any child age group would add Families-policy and child-data obligations that are outside the frozen v1 release scope.
+
+Planned Play answer:
+- Target age group: **18 and over only**.
+- Do not select 5 and under / 6–8 / 9–12 / 13–15 / 16–17 for v1.
+- Plan to enable **Restrict Minor Access** for v1 when presented by Play Console for an 18+ only target.
+- This target-audience decision is separate from IARC content rating; an app can have a lower content rating while still targeting adults only.
+
+A future release that intentionally supports minors requires an explicit new product/privacy/policy decision and a new RC/gate cycle; do not silently broaden the v1 audience.
 
 ### Permissions Declaration
 SEND_SMS is a restricted permission.
@@ -113,7 +124,7 @@ Current project evidence does not prove the Play developer account creation date
 2. P6 physical/SIM same APK + carrier/recipient confirmation.
 3. API36 same-APK compatibility PASS.
 4. Final public privacy URL + privacy contact mechanism.
-5. Resolve target audience.
+5. Apply the resolved v1 target audience: Ages 18 and over only + Restrict Minor Access.
 6. Resolve Health apps declaration.
 7. Complete Ads + App access + Content rating + Data Safety.
 8. Produce signed release artifact with semantic equivalence evidence.
