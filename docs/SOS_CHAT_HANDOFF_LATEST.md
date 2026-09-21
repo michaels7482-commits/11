@@ -18,8 +18,21 @@ Activation rule now:
 - prior chats/WORK/research remain read-only/subordinate evidence only;
 - no future chat becomes canonical unless Michael explicitly transfers control again.
 
-Updated: 2026-09-20
-Purpose: single bootstrap for the next canonical SOS chat. This file does not replace engineering truth in GitHub/Issue #11; it points every chat/WORK/agent to the same truth and prevents duplicate control rooms.
+Updated: 2026-09-21
+Purpose: single bootstrap for the canonical SOS control room. This file does not replace engineering truth in GitHub/Issue #11; it points every chat/WORK/agent to the same truth and prevents duplicate control rooms.
+
+## LATEST P5 RECONCILIATION — 2026-09-21
+
+- P4 remains CLOSED / VERIFIED PASS; frozen product and exact APK are unchanged.
+- Historical canonical P5 run `35535437256` / job `106143507604` on controller `7de8f27dd971773c4a171dc8cedb0a8e46799650` was auto-cancelled before runner allocation at 2026-09-21T05:24:23Z.
+- Root cause: candidate commit `d7d64116a6aaff31f7acbee9915df67af74248ca` matched a P5 push path; run `35564441440` entered the same concurrency group while `cancel-in-progress: true`, cancelling the older queued run.
+- Current recovery P5 run: `35564441440`; job `106223370641`; controller `d7d64116a6aaff31f7acbee9915df67af74248ca`; status QUEUED; steps=null; artifacts=0; NO runtime evidence; NO PASS.
+- Control defect is closed on the candidate branch: self-hosted P5 is now `workflow_dispatch` only and `cancel-in-progress: false`; candidate maintenance cannot auto-supersede/cancel an admissible P5 run.
+- Canonical local one-click no longer starts/revives a self-hosted runner. If an SOS runner is already active it exits 41 rather than starting a duplicate local P5.
+- Michael already launched the prepared local one-click once. Do not ask him to launch it again while that attempt may still be active.
+- No new P5/P6/API36 evidence branch has been observed since that launch at the latest read-back.
+- P6 and API36 remain locked until genuine P5 PASS on the exact promoted APK.
+- No further P5 controller/executor mutation without fresh runtime evidence or a new evidence-backed defect.
 
 ## 0. Hierarchy / source of truth
 
@@ -109,10 +122,11 @@ Final transfer snapshot — 2026-09-20:
 - P6 = LOCKED until genuine P5 PASS on the exact promoted APK.
 - Exact frozen source: `af6f71cc14e8721022f0e1aa442d11b9b4d52223`.
 - Exact promoted APK SHA-256: `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
-- Current canonical P5 run: `35535437256`.
-- Current canonical job: `106143507604`.
-- Current runtime controller: `7de8f27dd971773c4a171dc8cedb0a8e46799650`.
-- Runtime state at transfer: QUEUED, runner not allocated, steps=null, artifacts=0, therefore NO P5 runtime evidence and NO PASS.
+- Historical P5 run `35535437256` / job `106143507604` / controller `7de8f27dd971773c4a171dc8cedb0a8e46799650` was cancelled before runner allocation by the now-removed auto-supersede concurrency policy.
+- Current recovery P5 run: `35564441440`.
+- Current recovery job: `106223370641`.
+- Current runtime controller: `d7d64116a6aaff31f7acbee9915df67af74248ca`.
+- Runtime state: QUEUED, runner not allocated, steps=null, artifacts=0, therefore NO P5 runtime evidence and NO PASS.
 - Controller FREEZE is active: no more P5 executor/controller mutations unless fresh runtime evidence or an evidence-backed Red Team defect requires it.
 - GitHub and local one-click use the same shared fail-closed preflight:
   1. PowerShell AST parse;
@@ -138,16 +152,16 @@ Governance:
 - Studio Shmidt remains a separate project with a hard isolation firewall.
 
 Immediate next-value order for the active control room:
-1. fresh-read run `35535437256` + any new evidence branches;
+1. fresh-read recovery run `35564441440` + any new evidence branches;
 2. if genuine P5 evidence appears, validate exact receipt/hashes/visual bundle and only then declare P5 PASS;
 3. after genuine P5 PASS, immediately prepare/execute P6 on the same APK, including the new installer/SEND_SMS hard-restricted permission proof;
 4. complete same-APK Android 16/API36 compatibility before public release;
 5. keep Visual RC/push/location separate from the frozen current release until their approval gates.
 
 Human-only action rule:
-- if the queued runner never allocates and no new evidence appears, the already-prepared canonical Windows one-click remains the single reduced owner action;
-- do not repeatedly request it;
-- prepare everything else first and continue all non-dependent work.
+- Michael already launched the canonical Windows one-click once; do not request another launch while it may still be active;
+- the GitHub recovery run remains queued only while no trusted runner is allocated;
+- do not create a second heavy runtime; prepare everything else first and continue all non-dependent work.
 
 ## 4. P5 tooling hardening already completed
 
@@ -260,8 +274,9 @@ Latest verified state transferred back to canonical main chat "רמזור הצא
 - P4 remains CLOSED/PASS.
 - exact frozen source: `af6f71cc14e8721022f0e1aa442d11b9b4d52223`.
 - exact canonical APK SHA-256: `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
-- canonical P5 run `35535437256` / job `106143507604` remains queued on frozen controller `7de8f27dd971773c4a171dc8cedb0a8e46799650`; no executed steps/artifacts/PASS.
-- do not rerun/cancel/mutate P5 controller without fresh evidenced defect.
+- historical P5 run `35535437256` / job `106143507604` was auto-cancelled before execution by the concurrency defect now closed.
+- current recovery run `35564441440` / job `106223370641` is queued on controller `d7d64116a6aaff31f7acbee9915df67af74248ca`; no executed steps/artifacts/PASS.
+- self-hosted P5 is now manual-only with auto-cancel disabled; do not create another runtime without fresh evidence.
 
 P6 anti-stall repairs transferred:
 - `9043de9c564721535c12f3c01672d9de36c99dee` — repaired malformed Windows pre-carrier status guards.
