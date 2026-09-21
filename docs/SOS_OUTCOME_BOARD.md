@@ -203,3 +203,24 @@ Current runtime snapshot:
 - controller freeze active;
 - P4 PASS / P5 OPEN / P6 LOCKED;
 - exact APK unchanged.
+
+
+## Lane G — External AI reconciliation
+Status: ACTIVE / DEDUPLICATED
+
+Canonical supporting document:
+- `docs/SOS_AI_RECONCILIATION_2026-09-21.md`
+
+Decisions:
+- Generic production-ready report: rejected as release evidence.
+- Claude: one new evidence-hardening idea adopted — independent re-hash of the P5 installed APK at P6 handoff; no second validator authority.
+- Grok: official-source provider research retained, but adapted to the existing gate design.
+- Current self-hosted recovery queue is not caused by hosted-minute quota; no matching self-hosted runner is allocated.
+- Local Windows exact-APK lane remains primary; Michael already launched once.
+- Hosted Linux `ubuntu-24.04` + KVM is failover-only and must preserve the canonical API35 P5 contract.
+- API36 remains a separate post-P5 same-APK compatibility gate.
+- Firebase Test Lab may provide supplementary API36 smoke only.
+- No duplicate heavy runtime, paid/card route, public repo, rebuild, or new RC.
+
+Automation rule:
+all future external-AI handoffs are ingested automatically as advisory input, deduplicated against current repository truth, and written to Issue #11 only when they materially change execution.
