@@ -54,7 +54,7 @@ jobs:
           fetch-depth: 0
           path: product
           clean: true
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Assert frozen product source
         shell: bash
