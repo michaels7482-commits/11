@@ -174,9 +174,16 @@ def main():
         fail("restrictMinorAccessStatus must be ENABLED for v1")
     if not ext.get("contentRatingId"): fail("contentRatingId missing")
     if not ext.get("healthAppsDeclarationSelection"): fail("healthAppsDeclarationSelection missing")
-    if not ext.get("playConsoleDeveloperRequirementsStatus"): fail("playConsoleDeveloperRequirementsStatus missing")
-    if ext.get("personalAccountTestingRequirementStatus") not in ("NOT_APPLICABLE","COMPLETED"):
-        fail("personalAccountTestingRequirementStatus missing/invalid")
+    if ext.get("playConsoleDeveloperRequirementsStatus")!="VERIFIED":
+        fail("playConsoleDeveloperRequirementsStatus must be VERIFIED")
+    if ext.get("developerAccountType")!="ORGANIZATION":
+        fail("developerAccountType must be ORGANIZATION for the v1 Health-app declaration")
+    if ext.get("dunsVerificationStatus")!="VERIFIED":
+        fail("dunsVerificationStatus must be VERIFIED")
+    if not ext.get("organizationAccountVerificationEvidence"):
+        fail("organizationAccountVerificationEvidence missing")
+    if ext.get("personalAccountTestingRequirementStatus")!="NOT_APPLICABLE":
+        fail("personalAccountTestingRequirementStatus must be NOT_APPLICABLE after Organization compliance")
 
     prepared=s.get("preparedEvidence") or {}
     for label,path in prepared.items():
