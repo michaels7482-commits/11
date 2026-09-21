@@ -1,0 +1,142 @@
+# רמזור SOS — Google Play App Content Readiness
+
+עודכן: 2026-09-21  
+מעמד: PRE-SUBMISSION / NO PRODUCT MUTATION  
+מקור אמת הנדסי: repo + Issue #11. מסמך זה אינו PASS ואינו מחליף Play Console evidence.
+
+## עובדות מוצר שכבר ניתנות להצהרה
+
+- שם האפליקציה: **לא מחכים לקצה**.
+- אין חשבון משתמש ואין login.
+- אין פרסומות ואין SDK פרסומי.
+- אין analytics.
+- אין Android INTERNET permission.
+- אין READ_CONTACTS; בחירת איש קשר נעשית נקודתית או ידנית.
+- אין READ_SMS / RECEIVE_SMS.
+- אין מיקום, מיקרופון או CALL_PHONE.
+- SEND_SMS משמש רק למסלול SOS בלחיצה אחת ליעד פרטי שנבחר מראש.
+- האפליקציה אינה שירות חירום רפואי, אינה מאבחנת ואינה מבטיחה מסירה/קריאה/הגעה של עזרה.
+
+## App Content — מה מוכן ומה עדיין חיצוני
+
+### Privacy policy
+Prepared:
+- `docs/PRIVACY_HE.md`
+- `web/privacy.html`
+- consistency gate: `tools/check_play_policy_package.py`
+
+Still required before submission:
+- public HTTPS URL, non-PDF, non-editable, non-geofenced;
+- privacy point of contact / inquiry mechanism;
+- link/visibility in Play listing;
+- verify privacy policy is accessible from within the submitted app or that the in-app privacy text satisfies the current policy requirement.
+
+### Ads declaration
+Product evidence supports the intended answer **No ads**.
+Play Console declaration still must be completed and captured as external evidence.
+
+### App access
+There is no account or restricted login.
+Reviewer instructions are already prepared in `docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md`.
+Play Console App access declaration still must be completed and captured.
+
+### Target audience and content
+MUST be explicitly selected in Play Console.
+Do not infer or silently select age groups.
+If any child age group is selected, Families requirements become applicable.
+This remains an owner/product-distribution decision before submission.
+
+### Permissions Declaration
+SEND_SMS is a restricted permission.
+Prepared declaration basis:
+- physical safety / emergency alert core functionality;
+- exact private RED target;
+- one-press direct SMS;
+- same-recipient fail-safe;
+- WhatsApp remains user-mediated;
+- no READ_SMS/RECEIVE_SMS/READ_CONTACTS/Call Log permissions.
+
+Prepared source:
+- `docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md`
+
+Submission + approval remain external gates.
+
+### Content rating / IARC
+Every Play app must receive a content rating.
+Questionnaire must be completed accurately for the submitted product.
+No "Unrated" release is admissible.
+
+### Health apps declaration
+Every app published on Google Play must complete the Health apps declaration, including apps that claim no health features.
+
+For SOS, classification must not be guessed:
+- product contains distress/support language;
+- it does not diagnose, treat, provide clinical decision support, or access health data;
+- whether Play Console classifies the current functionality as a health feature must be resolved explicitly during the declaration.
+
+Allowed final states:
+- exact declared health feature classification; or
+- explicit "My app doesn't provide any health features" only if the actual Play wording and product behavior support it.
+
+### Data Safety
+Prepared:
+- `docs/GOOGLE_PLAY_DATA_SAFETY_HE.md`
+
+Current conservative model:
+- direct SMS may count as off-device collection under Play's definition;
+- user-initiated same-recipient transfer may qualify for the sharing exclusion;
+- Contacts are not collected by the developer when kept on-device;
+- final answers must match the exact form presented on submission date.
+
+### Developer / Play Console requirements
+Before release, verify all developer-account / app-registration requirements that are active for the account at submission time.
+
+Current policy note:
+- additional Play Console / Android developer verification requirements become effective 2026-09-30.
+- release readiness therefore requires an explicit verification status, not an assumption.
+
+### New personal-account testing requirement
+Applicability depends on the actual Play developer account history/type.
+Before production release, classify one of:
+- NOT_APPLICABLE, with evidence; or
+- COMPLETED, with closed-testing evidence.
+
+Do not infer account eligibility from repository history.
+
+## Canonical pre-submission order
+
+1. Genuine P5 PASS on exact promoted APK.
+2. P6 physical/SIM same APK + carrier/recipient confirmation.
+3. API36 same-APK compatibility PASS.
+4. Final public privacy URL + privacy contact mechanism.
+5. Resolve target audience.
+6. Resolve Health apps declaration.
+7. Complete Ads + App access + Content rating + Data Safety.
+8. Produce signed release artifact with semantic equivalence evidence.
+9. Complete SEND_SMS Permissions Declaration and Play App Signing evidence.
+10. Run `tools/check_public_release_readiness.py`.
+11. Submission is allowed only on PASS.
+
+## Official policy references re-verified 2026-09-21
+
+- https://support.google.com/googleplay/android-developer/answer/9859455
+- https://support.google.com/googleplay/android-developer/answer/9867159
+- https://support.google.com/googleplay/android-developer/answer/9898843
+- https://support.google.com/googleplay/android-developer/answer/14738291
+- https://support.google.com/googleplay/android-developer/answer/10208820
+- https://support.google.com/googleplay/android-developer/answer/10787469
+- https://support.google.com/googleplay/android-developer/answer/10144311
+- https://support.google.com/googleplay/android-developer/answer/10788890
+- https://developer.android.com/google/play/requirements/target-sdk
+
+## Gate truth
+
+This document prepares submission. It does not claim:
+- P5 PASS;
+- P6 PASS;
+- API36 PASS;
+- SEND_SMS approval;
+- IARC rating;
+- Health declaration completion;
+- production eligibility;
+- public release readiness.
