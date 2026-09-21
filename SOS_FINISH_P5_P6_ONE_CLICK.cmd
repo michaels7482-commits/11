@@ -71,12 +71,15 @@ if errorlevel 1 exit /b 14
 git -C "%REPO%" reset --hard "origin/%BRANCH%"
 if errorlevel 1 exit /b 15
 
-echo [2.5/5] Reviving an existing trusted self-hosted runner if one is already configured...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%REPO%\tools\setup_self_hosted_runner.ps1"
-if errorlevel 1 (
-  echo No reusable self-hosted runner was revived. Continuing with direct local P5.
+echo [2.5/5] Checking for an already-active trusted self-hosted runner...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$runnerDir=Join-Path $env:USERPROFILE 'sos-ci-runner'; $proc=@(Get-CimInstance Win32_Process -Filter \"Name='Runner.Listener.exe'\" -ErrorAction SilentlyContinue ^| Where-Object { ($_.ExecutablePath -and $_.ExecutablePath.StartsWith($runnerDir,[System.StringComparison]::OrdinalIgnoreCase)) -or ($_.CommandLine -match 'sos-ci') }); $svc=@(Get-Service -ErrorAction SilentlyContinue ^| Where-Object { $_.Name -like 'actions.runner.*sos-ci-*' -and $_.Status -eq 'Running' }); if($proc.Count -gt 0 -or $svc.Count -gt 0){ exit 0 } else { exit 1 }"
+if not errorlevel 1 (
+  echo Active trusted SOS runner detected.
+  echo Canonical GitHub P5 owns the heavy lane; local duplicate forbidden.
+  echo No local P5 was started.
+  exit /b 41
 ) else (
-  echo Existing trusted self-hosted runner is active.
+  echo No active SOS runner detected. Continuing with direct local P5 only.
 )
 
 echo [3/5] Repairing P5-only local prerequisites without rebuilding or accepting Android terms...
