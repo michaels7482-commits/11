@@ -178,3 +178,16 @@ Main Control owns:
   https://firebase.google.com/docs/test-lab/android/firebase-console
 - Android 16 emulator:
   https://developer.android.com/about/versions/16/get
+
+
+## 8. Intake closure
+
+This reconciliation batch is COMPLETE for the auxiliary chat that collected the generic AI report, Claude, and Grok.
+
+Durable routing:
+- Issue #11 remains the execution ledger.
+- `docs/SOS_CHAT_HANDOFF_LATEST.md` remains the chat continuity root.
+- `docs/SOS_OUTCOME_BOARD.md` remains the management root.
+- The main SOS chat declared by Michael on 2026-09-21 07:16+03 is the only active human control room.
+- The auxiliary intake chat is retired/read-only.
+- Future external-AI material must be ingested in the main control room under the standing verification/classification rule.
