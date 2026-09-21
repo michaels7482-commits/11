@@ -1,0 +1,6 @@
+﻿result=PASS
+message=Android SDK root exists at C:\Users\מיכאל חיים\AppData\Local\Android\Sdk
+utc=2026-09-21T13:36:52.7673546Z
+android_home=C:\Users\מיכאל חיים\AppData\Local\Android\Sdk
+android_sdk_root=C:\Users\מיכאל חיים\AppData\Local\Android\Sdk
+java_home=

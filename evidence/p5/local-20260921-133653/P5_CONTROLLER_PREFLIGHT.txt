@@ -1,0 +1,5 @@
+﻿result=FAIL
+message=P5 execution-lane policy failed.
+utc=2026-09-21T13:36:53.4132441Z
+controller=6128f46a1f8ac118e87d57f6d32bed5f4e78f6a1
+.Trim()

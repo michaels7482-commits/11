@@ -1,0 +1,18 @@
+{
+    "schemaVersion":  1,
+    "kind":  "SOS_P5_DURABLE_EVIDENCE_POINTER",
+    "result":  "DIAGNOSTIC",
+    "startedUtc":  "2026-09-21T13:36:51.8616397Z",
+    "controllerCommit":  "6128f46a1f8ac118e87d57f6d32bed5f4e78f6a1",
+    "sourceSha":  "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "canonicalApkSha256":  "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "localP5ExitCode":  39,
+    "sourceOutput":  "C:\\Users\\מיכאל חיים\\LO_MEHAKIM_SOS_OUTPUT\\P5-PRECHECK-20260921-163652",
+    "diagnosticOnly":  true,
+    "runtimePass":  false,
+    "visualReviewPending":  false,
+    "p5Pass":  false,
+    "p5ReceiptSha256":  null,
+    "binariesExcludedFromEvidenceBranch":  true,
+    "generatedUtc":  "2026-09-21T13:36:54.6346478Z"
+}
