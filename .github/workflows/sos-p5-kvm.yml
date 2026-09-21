@@ -1,28 +1,31 @@
 name: SOS P5 KVM exact APK
 
-# Hosted Linux failed before runner allocation. Keep manual-only until a
-# recorded account/provider capability delta exists.
+# Manual-only fallback. This lane may run only after local/self-hosted ownership
+# is explicitly declared inactive in Issue #11. It never rebuilds the product.
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Shared ownership group with self-hosted P5: a fallback dispatch cannot execute
+# concurrently with the canonical queued/running heavy P5 lane.
 concurrency:
-  group: sos-p5-kvm-exact-apk
+  group: sos-p5-heavy-exact-apk
   cancel-in-progress: false
 
 jobs:
   p5:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Checkout current P5 controller harness
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: candidate/sos-integrated-2026-09-12
+          ref: ${{ github.sha }}
           path: controller
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Checkout immutable P4 artifacts
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -30,6 +33,7 @@ jobs:
           ref: artifacts/sos-local-p4-af6f71cc14e8721022f0e1aa442d11b9b4d52223
           path: p4-artifacts
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Checkout independent P4 receipt
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -37,6 +41,7 @@ jobs:
           ref: evidence/sos-p4-independent-af6f71cc14e8721022f0e1aa442d11b9b4d52223
           path: p4-evidence
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Bind exact P4 input
         shell: bash
@@ -48,15 +53,7 @@ jobs:
           echo 'af6f71cc14e8721022f0e1aa442d11b9b4d52223' > p5-input/SOURCE_COMMIT.txt
           echo 'c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734  p5-input/SOS_CURRENT_TEST.apk' | sha256sum -c -
           git -C controller rev-parse HEAD > p5-input/P5_CONTROLLER_SHA.txt
-          python3 - <<'PY'
-          import json
-          s=json.load(open('controller/docs/SOS_RC_STATE.json',encoding='utf-8'))
-          rc=s.get('currentRc') or {}
-          assert rc.get('sha')=='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
-          assert rc.get('apkSha256')=='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
-          assert rc.get('p4Result')=='PASS'
-          print('P5_CONTROLLER_BINDING_PASS')
-          PY
+          python3 controller/ci/p5_input_contract_check.py controller/docs/SOS_RC_STATE.json p5-input/P4_INDEPENDENT_RECEIPT.json p5-input/SOS_CURRENT_TEST.apk
 
       - name: Enable KVM
         shell: bash
@@ -67,7 +64,7 @@ jobs:
           test -e /dev/kvm
           ls -l /dev/kvm
 
-      - name: Run P5 on exact P4 APK
+      - name: Run P5 runtime on exact P4 APK
         uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a
         with:
           api-level: 35
@@ -82,30 +79,14 @@ jobs:
           working-directory: controller
           script: bash ci/p5_emulator_from_p4.sh ../p5-input ../p5-output
 
-      - name: Verify P5 receipt
+      - name: Verify runtime receipt before visual review
         if: success()
         shell: bash
         run: |
           set -euo pipefail
           test -s p5-output/P5_RECEIPT.json
-          python3 - <<'PY'
-          import json
-          p='p5-output/P5_RECEIPT.json'
-          x=json.load(open(p,encoding='utf-8'))
-          assert x['result']=='PASS'
-          assert x['p5Pass'] is True
-          apk='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
-          assert x['sourceSha']=='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
-          assert x['apkSha256']==apk
-          assert x['p4ApkSha256']==apk
-          assert x['installedApkSha256']==apk
-          assert x['deviceClass']=='EMULATOR'
-          assert x['p6Eligible'] is True
-          assert x['checks']['installedExactApk']=='PASS'
-          assert x['checks']['permissionDeniedFallbackExactTargetMessage']=='PASS'
-          assert x['checks']['realSmsSent'] is False
-          print('P5_WORKFLOW_PASS')
-          PY
+          bash controller/ci/p5_receipt_contract_check.sh p5-output/P5_RECEIPT.json --runtime-only
+          echo 'P5_RUNTIME_PASS_PENDING_HASH_BOUND_VISUAL_REVIEW'
 
       - name: Upload P5 evidence
         if: always()
@@ -115,6 +96,3 @@ jobs:
           path: p5-output/
           if-no-files-found: error
           retention-days: 7
-
-# morning-retry-2026-09-20
-# autonomous-trigger-fix-2026-09-20
