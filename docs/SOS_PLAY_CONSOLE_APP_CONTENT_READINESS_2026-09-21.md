@@ -33,10 +33,12 @@ Still required before submission:
 
 ### Ads declaration
 Product evidence supports the intended answer **No ads**.
+Planned Play answer: **NO_ADS**.
 Play Console declaration still must be completed and captured as external evidence.
 
 ### App access
 There is no account or restricted login.
+Planned Play answer: **NO_SPECIAL_ACCESS**.
 Reviewer instructions are already prepared in `docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md`.
 Play Console App access declaration still must be completed and captured.
 
@@ -67,16 +69,14 @@ Questionnaire must be completed accurately for the submitted product.
 No "Unrated" release is admissible.
 
 ### Health apps declaration
-Every app published on Google Play must complete the Health apps declaration, including apps that claim no health features.
+Every app published on Google Play must complete the Health apps declaration.
 
-For SOS, classification must not be guessed:
-- product contains distress/support language;
-- it does not diagnose, treat, provide clinical decision support, or access health data;
-- whether Play Console classifies the current functionality as a health feature must be resolved explicitly during the declaration.
+Current conservative declaration recommendation:
+- **Mental and Behavioral Health** — Google explicitly includes tools for mental health support in this category.
+- Do **not** select Medical Device Apps: the current product does not diagnose, treat, calculate clinical risk, prescribe, or interface with medical-device hardware.
+- Do not add Emergency and First Aid merely because the product has an SOS path; Google's category is framed around emergency preparedness, first-aid instructions and disaster-response information, which is not the current core function.
 
-Allowed final states:
-- exact declared health feature classification; or
-- explicit "My app doesn't provide any health features" only if the actual Play wording and product behavior support it.
+This is a policy-preparation recommendation, not evidence that the Play form has been submitted or accepted. The exact form presented by Play Console must still be reviewed at submission time.
 
 ### Data Safety
 Prepared:
@@ -96,12 +96,14 @@ Current policy note:
 - release readiness therefore requires an explicit verification status, not an assumption.
 
 ### New personal-account testing requirement
+Google currently requires personal developer accounts created **after 13 November 2023** to run a closed test with at least **12 testers continuously opted in for 14 days** before applying for production access.
+
 Applicability depends on the actual Play developer account history/type.
 Before production release, classify one of:
-- NOT_APPLICABLE, with evidence; or
-- COMPLETED, with closed-testing evidence.
+- NOT_APPLICABLE, with account-age/type evidence; or
+- COMPLETED, with closed-testing + production-access evidence.
 
-Do not infer account eligibility from repository history.
+Current project evidence does not prove the Play developer account creation date/type. Do not infer eligibility from GitHub, Gmail noise, or repository history.
 
 ## Canonical pre-submission order
 
