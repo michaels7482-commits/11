@@ -131,6 +131,21 @@ def main():
     }
     out=Path(sys.argv[2]).resolve() if len(sys.argv)==3 else root/"API36_RECEIPT.json"
     out.write_text(json.dumps(receipt,ensure_ascii=False,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+
+    # Do not announce a finalized PASS until the canonical final contract independently
+    # validates the just-written receipt and its hash-bound P5/runtime/visual evidence.
+    final_contract=repo/"tools"/"api36_same_apk_contract_check.py"
+    completed=subprocess.run(
+        [sys.executable,str(final_contract),str(out),str(p5_path)],
+        text=True,capture_output=True,
+    )
+    if completed.returncode!=0:
+        try:
+            out.unlink()
+        except OSError:
+            pass
+        fail("canonical final contract rejected generated receipt: "+(completed.stderr or completed.stdout).strip())
+
     print(f"API36_FINALIZED output={out}")
 
 if __name__=="__main__":
