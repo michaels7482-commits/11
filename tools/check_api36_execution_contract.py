@@ -50,8 +50,7 @@ def main():
     for x in ("--licenses","-accel','off","API36_CONTRACT_PASS","API36_FINALIZED output="):
         forbid(w,x,"Windows executor")
 
-    # Structural anti-corruption lock for the Windows executor. A prior malformed
-    # patch duplicated the executor tail and truncated the portable-JDK selector.
+    # Structural anti-corruption lock for the Windows executor.
     if w.count("param(") != 1:
         fail("Windows executor: duplicate/missing top-level param block")
     if w.count("function Resolve-CommandLineTool") != 1:
@@ -60,65 +59,15 @@ def main():
         fail("Windows executor: duplicate/missing evidence persistence call")
     if w.count("Stop-Transcript | Out-Null") != 1:
         fail("Windows executor: duplicate/missing terminal transcript cleanup")
+
     java_selector = (
         "$java=Get-ChildItem -LiteralPath $Extract -Recurse -Filter java.exe -File | "
-        "Where-Object { $_.FullName -match '\\\\bin\\\\java\\.exe    for x in (
-        "p5_receipt_contract_check.sh","git diff --quiet","p5-prerequisite",
-        'if [ -n "${ANDROID_SERIAL:-}" ]; then',
-        'requested Android serial is not online',
-        'QEMU="$(adb shell getprop ro.kernel.qemu','[ "$SDK" = "36" ]',"targetSdk=36",
-        "android.permission.SEND_SMS",'[ "$SEND_SMS" = "denied" ]',
-        "check_android16_ui_readiness.py",
-        "com.android.internal.systemui.navbar.gestural",
-        "com.android.internal.systemui.navbar.threebutton",
-        "enable-exclusive --category",'^\[x\][[:space:]]+$overlay$',
-        "api36-predictive-back.mp4","input swipe 2","input keyevent 4",
-        "font_scale 2.0","Night mode:[[:space:]]*yes","FATAL EXCEPTION","ANR in app",
-        "ONE_PRESS_SMS_DISPATCH_REQUESTED|ONE_PRESS_SMS_RESULT=OK",
-        '"realSmsSent":False',"api36_make_visual_review_template.py","API36_AUTOMATED_RUNTIME_PASS",
-    ):
-        req(h,x,"runtime harness")
-    forbid(h,"pm grant","API36 SEND_SMS grant")
-    forbid(h,"sendTextMessage","API36 direct SMS")
-    forbid(h,"API36_CONTRACT_PASS","runtime false final PASS")
-
-    for x in (
-        "predictiveBackTransitionUsable","edgeToEdgeGesturalSafe",
-        "edgeToEdgeThreeButtonSafe","largeFont200Readable","darkModeUsable",
-        "api36-predictive-back.mp4","runtimeSha256",'"result":"REVIEW_REQUIRED"',
-    ):
-        req(t,x,"visual template")
-
-    for x in (
-        '"result":"PASS"','"api36Pass":True',"runtimeSha256",
-        "visualReviewSha256","p5-prerequisite","visual criterion not PASS",
-    ):
-        req(f,x,"finalizer")
-
-    for x in (
-        "runtimeSha256","visualReviewSha256","p5-prerequisite",
-        "visual evidence hash mismatch","canonical P5 prerequisite rejected",
-        "checks.realSmsSent != false",
-    ):
-        req(c,x,"final contract")
-
-    for x in (
-        "evidence/sos-api36-local-","API36_SOURCE_INVENTORY.txt",
-        "API36_EVIDENCE_POINTER.txt","local_exit_code=",
-        "Get-FileHash","API36_EVIDENCE_PERSISTED_BRANCH=",
-        "if($file.Extension -in @('.apk','.aab'))",
-    ):
-        req(p,x,"evidence persistence")
-
-    print("API36_EXECUTION_GATE_PASS")
-
-if __name__=="__main__":
-    main()
- } | Select-Object -First 1"
+        "Where-Object { $_.FullName -match '\\\\bin\\\\java\\.exe$' } | Select-Object -First 1"
     )
     req(w, java_selector, "Windows executor portable-JDK selector")
     if "Where-Object { $_.FullName -match '\\\\bin\\\\java\\.exe\n" in w:
         fail("Windows executor: truncated portable-JDK regex")
+
     terminal = (
         "  try { Stop-Transcript | Out-Null } catch {}\n"
         "}\n"
@@ -135,7 +84,7 @@ if __name__=="__main__":
         "check_android16_ui_readiness.py",
         "com.android.internal.systemui.navbar.gestural",
         "com.android.internal.systemui.navbar.threebutton",
-        "enable-exclusive --category",'^\[x\][[:space:]]+$overlay$',
+        "enable-exclusive --category",'^\\[x\\][[:space:]]+$overlay$',
         "api36-predictive-back.mp4","input swipe 2","input keyevent 4",
         "font_scale 2.0","Night mode:[[:space:]]*yes","FATAL EXCEPTION","ANR in app",
         "ONE_PRESS_SMS_DISPATCH_REQUESTED|ONE_PRESS_SMS_RESULT=OK",
@@ -156,6 +105,7 @@ if __name__=="__main__":
     for x in (
         '"result":"PASS"','"api36Pass":True',"runtimeSha256",
         "visualReviewSha256","p5-prerequisite","visual criterion not PASS",
+        "api36_same_apk_contract_check.py",
     ):
         req(f,x,"finalizer")
 
