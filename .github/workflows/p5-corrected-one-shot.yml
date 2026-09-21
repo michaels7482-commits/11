@@ -1,0 +1,79 @@
+name: SOS P5 corrected one-shot autoqueue
+
+on:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/p5-corrected-one-shot.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sos-p5-heavy-exact-apk
+  cancel-in-progress: false
+
+jobs:
+  p5:
+    if: github.event.head_commit.message == 'p5: queue corrected local runtime once'
+    name: Corrected P5 exact APK on trusted Windows runner
+    runs-on: [self-hosted, Windows, X64, sos-ci]
+    timeout-minutes: 45
+    steps:
+      - name: Checkout immutable corrected controller
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          clean: true
+          persist-credentials: false
+
+      - name: Verify exact frozen identity and controller policy
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          if((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA){ throw 'Controller checkout mismatch.' }
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\run_p5_controller_preflight.ps1
+          if($LASTEXITCODE -ne 0){ exit $LASTEXITCODE }
+
+      - name: Run canonical P5 exact APK
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $started=[DateTime]::UtcNow.ToString('o')
+          "SOS_P5_RUN_STARTED_UTC=$started" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\run_p5_from_p4_windows.ps1
+          if($LASTEXITCODE -ne 0){ exit $LASTEXITCODE }
+
+      - name: Collect current-run evidence
+        if: always()
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $dest="$env:RUNNER_TEMP\p5-evidence"
+          Remove-Item -Recurse -Force $dest -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          if(-not $env:SOS_P5_RUN_STARTED_UTC){
+            'runtime_not_started=1' | Set-Content -LiteralPath (Join-Path $dest 'P5_NO_RUNTIME.txt') -Encoding UTF8
+            exit 0
+          }
+          $root=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT'
+          $started=[DateTime]::Parse($env:SOS_P5_RUN_STARTED_UTC).ToUniversalTime()
+          $current=@(
+            Get-ChildItem $root -Directory -Filter 'P5-*' -ErrorAction SilentlyContinue |
+              Where-Object { $_.CreationTimeUtc -ge $started.AddSeconds(-5) -or $_.LastWriteTimeUtc -ge $started.AddSeconds(-5) } |
+              Sort-Object LastWriteTimeUtc -Descending
+          )
+          if($current.Count -ne 1){ throw "Expected exactly one current-run P5 evidence directory; found $($current.Count)." }
+          Copy-Item -Recurse -Force (Join-Path $current[0].FullName '*') "$dest\"
+          [IO.File]::WriteAllText((Join-Path $dest 'CONTROLLER_COMMIT.txt'), $env:GITHUB_SHA + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+
+      - name: Upload P5 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sos-p5-corrected-one-shot-${{ github.run_id }}
+          path: ${{ runner.temp }}\p5-evidence
+          if-no-files-found: error
+          retention-days: 14
