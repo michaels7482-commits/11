@@ -22,6 +22,9 @@ def main() -> None:
         "$h.physicalAndroidRequired -ne $true",
         "$h.simCarrierRequired -ne $true",
         "$h.carrierSmsAcceptanceVerified -ne $false",
+        "$h.p5InstalledApkRehashVerified -ne $true",
+        "independently rehashed P5 installed APK evidence missing",
+        "P5 installed APK handoff re-hash mismatch",
     )
     for needle in handoff_required:
         if needle not in text:
