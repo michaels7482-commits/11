@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "kind": "SOS_P5_RUNTIME_READINESS",
-  "generatedDate": "2026-09-20",
+  "generatedDate": "2026-09-21",
   "result": "READY_FOR_RUNTIME_EXECUTION",
   "p5Pass": false,
   "runtimeEvidencePresent": false,
   "controllerBranch": "candidate/sos-integrated-2026-09-12",
-  "controllerSha": "7de8f27dd971773c4a171dc8cedb0a8e46799650",
+  "controllerSha": "d7d64116a6aaff31f7acbee9915df67af74248ca",
   "productSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "canonicalApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "p4Status": "PASS_CLOSED",
@@ -42,7 +42,7 @@
     "newestCommandLineToolsSelection": true,
     "isolatedOfficialCommandLineToolsFallback": true,
     "failedRuntimeEvidencePersistence": true,
-    "runnerSelfHealBeforeLocalFallback": true,
+    "runnerSelfHealBeforeLocalFallback": false,
     "exactFrozenSourceReceiptRequired": true,
     "exactFrozenApkReceiptRequired": true,
     "alternateSelfConsistentIdentityRejected": true,
@@ -67,24 +67,28 @@
     "executionLanePolicyBeforeRuntime": true,
     "sharedControllerPreflight": true,
     "sharedPreflightWorkflowAndLocal": true,
-    "preflightFailureEvidenceBinding": true
+    "preflightFailureEvidenceBinding": true,
+    "singleHeavyLaneOwnership": true,
+    "localRunnerRevivalBeforeDirectP5Forbidden": true,
+    "selfHostedPushAutoTriggerForbidden": true,
+    "selfHostedAutoCancelForbidden": true
   },
   "liveExecution": {
-    "provider": "github-self-hosted-windows + direct-local-fallback",
+    "provider": "github-self-hosted-windows queued recovery + direct-local fallback",
     "workflow": "P5 self-hosted Windows same APK",
     "activeRunVerified": true,
     "runtimeEvidencePresent": false,
     "lastKnownRun": {
-      "runId": 35535437256,
-      "jobId": 106143507604,
+      "runId": 35564441440,
+      "jobId": 106223370641,
       "status": "queued",
       "conclusion": null,
       "runnerAllocated": false,
       "steps": null,
       "artifactPresent": false,
-      "evidenceClassification": "QUEUED_NO_RUNTIME_EVIDENCE"
+      "evidenceClassification": "QUEUED_NO_RUNTIME_EVIDENCE_AFTER_CONCURRENCY_RECOVERY"
     },
-    "currentControllerHead": "7de8f27dd971773c4a171dc8cedb0a8e46799650",
+    "currentControllerHead": "d7d64116a6aaff31f7acbee9915df67af74248ca",
     "productFailure": false,
     "blindRetryAllowed": false,
     "acceptanceBlockedUntil": {
@@ -94,26 +98,31 @@
       "executedControllerShaProven": true,
       "hashBoundVisualReviewPass": true
     },
-    "ownerActionRequired": true,
+    "ownerActionRequired": false,
     "ownerActionAlreadyReducedAndRecorded": true,
     "ownerAction": {
-      "type": "RUN_CANONICAL_ONE_CLICK_ON_WINDOWS_ONCE",
-      "action": "launch the canonical SOS_FINISH_P5_P6_ONE_CLICK.cmd from the synchronized controller; it revives an existing trusted runner if present and otherwise continues direct local exact-APK P5",
-      "reason": "no verified accelerated runtime evidence exists after the last known run was cancelled before runner allocation; the local one-click contains the material capability delta required for the next admissible attempt"
+      "type": "LOCAL_ONE_CLICK_ALREADY_LAUNCHED_BY_OWNER",
+      "action": "Do not ask Michael to launch again. Observe durable local evidence and keep the queued GitHub lane non-duplicative.",
+      "reason": "Michael already launched the prepared local one-click. No second human launch is admissible while that attempt may still be active."
     },
-    "branchHeadAtReconciliation": "dad95538bce898d188308101e92932f861110ab0",
+    "branchHeadAtReconciliation": "80cda99a81492b792f23608a20b41384d387a3b9",
     "controllerFreeze": true,
-    "controllerFreezeReason": "Shared fail-closed preflight is now identical for GitHub and local one-click; no further executor mutation until fresh runtime evidence or a new evidence-backed Red Team defect."
+    "controllerFreezeReason": "Fresh concurrency defect was repaired: self-hosted P5 is now workflow_dispatch-only with cancel-in-progress=false, and local one-click no longer revives a runner. No further P5 controller mutation without new runtime evidence or a new evidence-backed defect."
   },
-  "invariant": "P5 remains OPEN. Current run 35535437256 is queued on controller 7de8f27dd971773c4a171dc8cedb0a8e46799650 with no executed steps/artifacts. GitHub and local one-click now share the same canonical preflight: PowerShell AST parse + harness structure oracle + execution-lane policy + bash -n, with preflight failure evidence persisted locally. Independent read-back of the shared wiring passed and app/src drift remains zero. Controller is frozen until fresh runtime evidence or an evidence-backed defect. P6 remains locked.",
+  "invariant": "P5 remains OPEN. Historical canonical run 35535437256 was auto-cancelled at 2026-09-21T05:24:23Z when push-triggered run 35564441440 entered the same concurrency group with cancel-in-progress=true. Root cause is closed on the candidate branch: self-hosted P5 is now manual-only, cancel-in-progress=false, and the local one-click passively detects an active SOS runner instead of starting one. Recovery run 35564441440 / job 106223370641 is queued with no steps/artifacts/runtime evidence on controller d7d64116a6aaff31f7acbee9915df67af74248ca; it is not PASS. Michael already launched the local one-click once; do not request a duplicate launch. Exact frozen APK remains unchanged; P6 stays locked.",
   "previousSelfHostedExecution": {
     "provider": "github-self-hosted-windows",
-    "runId": 35499880343,
+    "runId": 35535437256,
+    "jobId": 106143507604,
+    "controllerSha": "7de8f27dd971773c4a171dc8cedb0a8e46799650",
     "status": "completed",
     "conclusion": "cancelled",
     "runnerAllocated": false,
     "steps": null,
-    "evidenceClassification": "SUPERSEDED_BY_CURRENT_CONTROLLER_NO_RUNTIME_EVIDENCE"
+    "artifactPresent": false,
+    "cancelledAt": "2026-09-21T05:24:23Z",
+    "cancellationCause": "AUTO_SUPERSEDED_BY_PUSH_RUN_35564441440_UNDER_CANCEL_IN_PROGRESS_TRUE",
+    "evidenceClassification": "NO_RUNTIME_EVIDENCE_CONCURRENCY_CONTROL_DEFECT"
   },
   "previousHostedExecution": {
     "provider": "github-hosted-ubuntu-kvm",
@@ -192,7 +201,11 @@
       "reject PATH/JBR Java below version 17",
       "portable Microsoft OpenJDK 17 no-admin fallback with checksum sidecar",
       "prefer checksum-pinned current cmdline-tools before generic older versioned installs",
-      "remove contradictory wildcard evidence policy requirement"
+      "remove contradictory wildcard evidence policy requirement",
+      "self-hosted P5 workflow frozen to workflow_dispatch-only",
+      "self-hosted P5 cancel-in-progress disabled",
+      "canonical local one-click no longer revives a self-hosted runner before local P5",
+      "active SOS runner causes local duplicate prevention exit 41"
     ]
   },
   "visualApprovalArm": {
