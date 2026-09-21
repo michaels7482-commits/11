@@ -4,6 +4,11 @@ name: SOS P5 KVM exact APK
 # is explicitly declared inactive in Issue #11. It never rebuilds the product.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - control/P5_KVM_RUN_NOW.txt
 
 permissions:
   contents: read
