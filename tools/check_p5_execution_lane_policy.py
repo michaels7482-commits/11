@@ -48,7 +48,8 @@ def main() -> None:
     # silently move to a newer candidate head after dispatch.
     require(self_hosted, "ref: ${{ github.sha }}", "self-hosted immutable controller ref")
     require(self_hosted, "persist-credentials: false", "self-hosted credential isolation")
-    require(self_hosted, "tools/run_p5_controller_preflight.ps1", "self-hosted controller preflight")
+    normalized_self_hosted = self_hosted.replace("\\", "/")
+    require(normalized_self_hosted, "tools/run_p5_controller_preflight.ps1", "self-hosted controller preflight")
     require(self_hosted, "SOS_P5_RUN_STARTED_UTC", "self-hosted current-run timestamp")
     require(self_hosted, "Expected exactly one current-run P5 evidence directory", "self-hosted stale-evidence rejection")
 
