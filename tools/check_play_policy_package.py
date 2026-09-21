@@ -172,6 +172,18 @@ def main() -> None:
         "release readiness minor-access plan mismatch",
     )
     require(
+        planned.get("developerAccountRequiredType") == "ORGANIZATION_FOR_HEALTH_APP",
+        "release readiness Health-app developer-account plan mismatch",
+    )
+    require(
+        planned.get("dunsVerificationRequired") == "YES",
+        "release readiness D-U-N-S requirement mismatch",
+    )
+    require(
+        planned.get("personalAccountTesting") == "NOT_APPLICABLE_AFTER_ORGANIZATION_COMPLIANCE",
+        "release readiness personal-account testing plan mismatch",
+    )
+    require(
         planned.get("dataSafetySmsMmsCollected") == "YES",
         "release readiness Data Safety SMS collection plan mismatch",
     )
@@ -281,6 +293,8 @@ def main() -> None:
             "healthDeclarationReadinessPlanAligned": True,
             "targetAudienceAdultsOnlyPlanAligned": True,
             "restrictMinorAccessPlanAligned": True,
+            "healthAppOrganizationAccountPlanAligned": True,
+            "dunsVerificationPlanAligned": True,
             "privacyProductIdentityPresent": True,
             "publicPrivacyTrackerFree": True,
         },
