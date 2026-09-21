@@ -1,5 +1,13 @@
 # SOS רמזור — CANONICAL CONTROL ROOM HANDOFF
 
+CONTROL ROOM STATUS: **"רמזור הצאט" (20.09.2026) IS THE SOLE CANONICAL HUMAN CONTROL ROOM.**
+CURRENT TRANSFER CHAT STATUS: **RETIRED / READ-ONLY. DO NOT REPORT OR REQUEST WORK HERE.**
+
+Machine routing:
+- canonical Main Control automation is bound to conversation_id `6aae5f2e-6e44-83ed-bb70-da3563c230bc`;
+- all SOS automations bound to the retired transfer chat are disabled;
+- GitHub repo + Issue #11 remain engineering truth only, not a human control room.
+
 CONTROL ROOM STATUS: ACTIVE. The current SOS chat in which Michael ordered all SOS work to be centralized is the sole canonical human control room.
 
 Activation rule now:
@@ -244,3 +252,36 @@ The current canonical SOS chat continues from this file + Issue #11. A future tr
 ## 7. Role charter inheritance
 Every future SOS chat/WORK/automation inherits the Principal Software Architect + Lead Product Manager charter.
 This means outcome ownership, fail-closed safety, extreme-condition analysis, decisive engineering choices, Red Team challenge, research-to-execution conversion, and minimal human burden.
+
+## TRANSFER CHECKPOINT — 2026-09-21 (retiring temporary transfer chat)
+
+Latest verified state transferred back to canonical main chat "רמזור הצאט":
+
+- P4 remains CLOSED/PASS.
+- exact frozen source: `af6f71cc14e8721022f0e1aa442d11b9b4d52223`.
+- exact canonical APK SHA-256: `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
+- canonical P5 run `35535437256` / job `106143507604` remains queued on frozen controller `7de8f27dd971773c4a171dc8cedb0a8e46799650`; no executed steps/artifacts/PASS.
+- do not rerun/cancel/mutate P5 controller without fresh evidenced defect.
+
+P6 anti-stall repairs transferred:
+- `9043de9c564721535c12f3c01672d9de36c99dee` — repaired malformed Windows pre-carrier status guards.
+- `9d5bfbbc509a5f176d21d8806a7915d0f4cf0a4b` — restored/hardened P6 regression.
+- `4f7d905f7c66b7c52d0afb667f3e2a1bcba296d3` — restored canonical P6 wrapper contract gate.
+- `772579e052789ceda6f654049e6622203d3651c8` — connected P6/API36 regressions to canonical preflight.
+
+API36 anti-stall repairs transferred:
+- `ac138302443194d84555acfd679904ccb81c2613` — reconstructed corrupted Windows API36 executor and corrected portable-JDK selector.
+- `14306c68c92d5259abb4734e6f47153d5c6b0a99` — hardened existing API36 execution-contract checker against structural corruption.
+- `b15fb21d6faeb607995ecd81f1296e9100ea4e6c` — wired API36 execution-contract checker into canonical preflight.
+
+Invariant:
+- latest verification shows ZERO `app/src` / `app/build.gradle` drift from the frozen product source;
+- Visual RC remains approval-only; 25-state package/button map remain required before product mutation;
+- Location / Push / paired responders / Human ACK remain a separate future artifact;
+- ZERO status-only cycles; P5 queue is a watched dependency, never a reason to idle the project.
+
+Human routing:
+- report only in "רמזור הצאט";
+- this transfer chat is retired and must receive no further SOS automation output;
+- do not ask Michael to repeat anything from this retired chat.
+
