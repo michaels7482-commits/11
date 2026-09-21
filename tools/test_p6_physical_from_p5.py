@@ -113,6 +113,147 @@ def main() -> None:
     )
 
     script = SCRIPT.read_text(encoding="utf-8")
+    wrapper = (ROOT / "tools" / "run_p6_from_p5_windows.ps1").read_text(encoding="utf-8")
+    required_wrapper_guards = (
+        "if($raw -notmatch '(?m)^result=PARTIAL_PASS\\\\s*    required_physical_guards = (
+        'pm list packages -i "$EXPECTED_APP_ID"',
+        'P6_INSTALLER_IDENTITY.txt',
+        'cmd package check-permission android.permission.SEND_SMS',
+        'pm grant "$EXPECTED_APP_ID" android.permission.SEND_SMS',
+        'P6_SEND_SMS_GRANTABILITY.txt',
+        'send_sms_grantability_gate=PASS',
+        'send_sms_held_gate=PASS',
+        'installer_identity_verified=1',
+        'send_sms_grantability_verified=1',
+        'send_sms_held_verified=1',
+    )
+    for needle in required_physical_guards:
+        if needle not in script:
+            raise SystemExit(f"P6 permission-route regression: missing {needle}")
+
+    print("P6_BINDING_REGRESSION_PASS")
+
+
+if __name__ == "__main__":
+    main()
+)",
+        "if($raw -notmatch '(?m)^physical_installed_exact_apk_verified=1\\\\s*    required_physical_guards = (
+        'pm list packages -i "$EXPECTED_APP_ID"',
+        'P6_INSTALLER_IDENTITY.txt',
+        'cmd package check-permission android.permission.SEND_SMS',
+        'pm grant "$EXPECTED_APP_ID" android.permission.SEND_SMS',
+        'P6_SEND_SMS_GRANTABILITY.txt',
+        'send_sms_grantability_gate=PASS',
+        'send_sms_held_gate=PASS',
+        'installer_identity_verified=1',
+        'send_sms_grantability_verified=1',
+        'send_sms_held_verified=1',
+    )
+    for needle in required_physical_guards:
+        if needle not in script:
+            raise SystemExit(f"P6 permission-route regression: missing {needle}")
+
+    print("P6_BINDING_REGRESSION_PASS")
+
+
+if __name__ == "__main__":
+    main()
+)",
+        "if($raw -notmatch '(?m)^installer_identity_verified=1\\\\s*    required_physical_guards = (
+        'pm list packages -i "$EXPECTED_APP_ID"',
+        'P6_INSTALLER_IDENTITY.txt',
+        'cmd package check-permission android.permission.SEND_SMS',
+        'pm grant "$EXPECTED_APP_ID" android.permission.SEND_SMS',
+        'P6_SEND_SMS_GRANTABILITY.txt',
+        'send_sms_grantability_gate=PASS',
+        'send_sms_held_gate=PASS',
+        'installer_identity_verified=1',
+        'send_sms_grantability_verified=1',
+        'send_sms_held_verified=1',
+    )
+    for needle in required_physical_guards:
+        if needle not in script:
+            raise SystemExit(f"P6 permission-route regression: missing {needle}")
+
+    print("P6_BINDING_REGRESSION_PASS")
+
+
+if __name__ == "__main__":
+    main()
+)",
+        "if($raw -notmatch '(?m)^send_sms_grantability_verified=1\\\\s*    required_physical_guards = (
+        'pm list packages -i "$EXPECTED_APP_ID"',
+        'P6_INSTALLER_IDENTITY.txt',
+        'cmd package check-permission android.permission.SEND_SMS',
+        'pm grant "$EXPECTED_APP_ID" android.permission.SEND_SMS',
+        'P6_SEND_SMS_GRANTABILITY.txt',
+        'send_sms_grantability_gate=PASS',
+        'send_sms_held_gate=PASS',
+        'installer_identity_verified=1',
+        'send_sms_grantability_verified=1',
+        'send_sms_held_verified=1',
+    )
+    for needle in required_physical_guards:
+        if needle not in script:
+            raise SystemExit(f"P6 permission-route regression: missing {needle}")
+
+    print("P6_BINDING_REGRESSION_PASS")
+
+
+if __name__ == "__main__":
+    main()
+)",
+        "if($raw -notmatch '(?m)^send_sms_held_verified=1\\\\s*    required_physical_guards = (
+        'pm list packages -i "$EXPECTED_APP_ID"',
+        'P6_INSTALLER_IDENTITY.txt',
+        'cmd package check-permission android.permission.SEND_SMS',
+        'pm grant "$EXPECTED_APP_ID" android.permission.SEND_SMS',
+        'P6_SEND_SMS_GRANTABILITY.txt',
+        'send_sms_grantability_gate=PASS',
+        'send_sms_held_gate=PASS',
+        'installer_identity_verified=1',
+        'send_sms_grantability_verified=1',
+        'send_sms_held_verified=1',
+    )
+    for needle in required_physical_guards:
+        if needle not in script:
+            raise SystemExit(f"P6 permission-route regression: missing {needle}")
+
+    print("P6_BINDING_REGRESSION_PASS")
+
+
+if __name__ == "__main__":
+    main()
+)",
+        "if($raw -notmatch '(?m)^carrier_sms_acceptance_verified=0\\\\s*    required_physical_guards = (
+        'pm list packages -i "$EXPECTED_APP_ID"',
+        'P6_INSTALLER_IDENTITY.txt',
+        'cmd package check-permission android.permission.SEND_SMS',
+        'pm grant "$EXPECTED_APP_ID" android.permission.SEND_SMS',
+        'P6_SEND_SMS_GRANTABILITY.txt',
+        'send_sms_grantability_gate=PASS',
+        'send_sms_held_gate=PASS',
+        'installer_identity_verified=1',
+        'send_sms_grantability_verified=1',
+        'send_sms_held_verified=1',
+    )
+    for needle in required_physical_guards:
+        if needle not in script:
+            raise SystemExit(f"P6 permission-route regression: missing {needle}")
+
+    print("P6_BINDING_REGRESSION_PASS")
+
+
+if __name__ == "__main__":
+    main()
+)",
+    )
+    for needle in required_wrapper_guards:
+        if needle not in wrapper:
+            raise SystemExit(f"P6 Windows-wrapper regression: missing {needle}")
+    if "physical_installed_exact_apk_verified=1\\\\s*\\nWrite-Host" in wrapper:
+        raise SystemExit("P6 Windows-wrapper regression: status regex swallowed executable code")
+
     required_physical_guards = (
         'pm list packages -i "$EXPECTED_APP_ID"',
         'P6_INSTALLER_IDENTITY.txt',
