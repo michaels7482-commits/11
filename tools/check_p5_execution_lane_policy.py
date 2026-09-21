@@ -203,8 +203,13 @@ def main() -> None:
     # P5 consumes an already-promoted APK and must not depend on P4 build
     # prerequisites such as Gradle/platform 36/Build Tools 36 or a separately
     # installed build JDK. Existing Java/JBR may be reused solely by sdkmanager.
-    require(canonical_one_click, "tools\\setup_self_hosted_runner.ps1", "canonical existing-runner self-heal")
-    require(canonical_one_click, "Continuing with direct local P5.", "runner failure must not block direct local P5")
+    forbid(canonical_one_click, "setup_self_hosted_runner.ps1", "canonical one-click must not revive a runner before local P5")
+    require(canonical_one_click, "Checking for an already-active trusted self-hosted runner", "canonical passive runner ownership probe")
+    require(canonical_one_click, "Get-CimInstance Win32_Process", "canonical active runner process probe")
+    require(canonical_one_click, "actions.runner.*sos-ci-*", "canonical SOS runner service probe")
+    require(canonical_one_click, "Canonical GitHub P5 owns the heavy lane; local duplicate forbidden.", "canonical heavy-lane ownership boundary")
+    require(canonical_one_click, "No active SOS runner detected. Continuing with direct local P5 only.", "canonical local fallback boundary")
+    require(canonical_one_click, "exit /b 41", "canonical active-runner duplicate prevention exit")
     forbid(canonical_one_click, "-RunnerToken", "canonical one-click must never require first-time runner registration")
 
     require(canonical_one_click, "tools\\ensure_local_p5_prereqs.ps1", "canonical P5-only prerequisite self-heal")
