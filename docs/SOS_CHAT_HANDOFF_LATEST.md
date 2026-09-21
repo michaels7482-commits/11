@@ -305,3 +305,24 @@ Human routing:
 ## CONTROL ROOM TRANSFER — 2026-09-21 07:16+03
 
 Michael explicitly declared the current chat to be the canonical main SOS chat. The previous human control room is retired/read-only. A new hourly SOS Main Control automation is bound to the current chat, and the previously active Main Control automation bound to the older chat was disabled. Engineering truth remains GitHub repo `michaels7482-commits/11` + Issue #11; no product/runtime gate state was changed by this control-room transfer.
+
+
+## EXTERNAL AI RECONCILIATION — 2026-09-21
+
+Canonical supporting reconciliation:
+- `docs/SOS_AI_RECONCILIATION_2026-09-21.md`
+- Issue #11 remains the execution ledger / Source of Truth.
+
+Final decisions:
+- generic "all passed / production ready" report: REJECTED as release authority.
+- Claude: PARTLY VERIFIED; independent P5 installed-APK re-hash was adopted inside the existing P5→P6 boundary; Claude's standalone validator was rejected as a second/weaker authority.
+- Grok: provider research verified selectively against official sources.
+- Current queued recovery job is self-hosted Windows, so hosted-minute quota is NOT the cause of its queue; it has no matching runner allocation.
+- Local Windows exact-APK P5 remains primary and has already been launched once by Michael; do not request another launch.
+- GitHub-hosted `ubuntu-24.04` x64 + KVM is a failover candidate only after the current/local lanes are conclusively unavailable; do not launch it in parallel.
+- Canonical P5 remains API35. API36 remains the separate same-APK compatibility gate after genuine P5 PASS.
+- Firebase Test Lab is supplementary smoke only, never P5 authority.
+- No card/PAYG/public-repo workaround is authorized.
+
+External AI intake rule:
+every new AI handoff is automatically VERIFY -> CLASSIFY -> ADOPT/MODIFY/REJECT/PARK -> sync to Issue #11, without requiring Michael to repeat the instruction.
