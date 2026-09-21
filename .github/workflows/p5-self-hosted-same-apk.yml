@@ -2,31 +2,13 @@ name: P5 self-hosted Windows same APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - candidate/sos-integrated-2026-09-12
-    paths:
-      - .github/workflows/p5-self-hosted-same-apk.yml
-      - SOS_P5_RUN_NOW.cmd
-      - tools/run_p5_from_p4_windows.ps1
-      - ci/p5_emulator_from_p4.sh
-      - ci/p5_receipt_contract_check.sh
-      - ci/p5_input_contract_check.py
-      - ci/p5_make_visual_review_template.py
-      - ci/test_p5_contract_hardening.py
-      - tools/check_p5_single_authority.py
-      - tools/check_p5_execution_lane_policy.py
-      - tools/check_p5_harness_structure.py
-      - tools/run_p5_controller_preflight.ps1
-      - tools/ui_smoke.py
-      - docs/SOS_RC_STATE.json
 
 permissions:
   contents: read
 
 concurrency:
   group: sos-p5-self-hosted-same-apk
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   p5:
