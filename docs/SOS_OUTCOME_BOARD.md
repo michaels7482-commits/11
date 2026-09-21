@@ -224,3 +224,12 @@ Decisions:
 
 Automation rule:
 all future external-AI handoffs are ingested automatically as advisory input, deduplicated against current repository truth, and written to Issue #11 only when they materially change execution.
+
+
+## AUXILIARY CHAT RETIREMENT — 2026-09-21 10:38+03
+
+- External-AI intake/reconciliation from this auxiliary chat is fully absorbed into canonical roots.
+- This chat is now RETIRED / READ-ONLY.
+- The sole human control room remains the SOS main chat declared by Michael on 2026-09-21 07:16+03 ("רמזורר").
+- Future AI handoffs go directly through the main control process: VERIFY -> CLASSIFY -> ADOPT/MODIFY/REJECT/PARK -> Issue #11 sync.
+- No user repetition is required.
