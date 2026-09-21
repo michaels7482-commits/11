@@ -782,10 +782,19 @@ try {
     Fail 'P5 receipt failed final exact-artifact/fallback-identity/P6 eligibility verification.' 42
   }
 
-  Write-Host '[6/6] P5 PASS — SAME EXACT APK' -ForegroundColor Green
+  $VisualTemplate=Join-Path $RepoRoot 'ci\p5_make_visual_review_template.py'
+  if(-not (Test-Path $VisualTemplate)){ Fail 'P5 visual-review template generator missing.' 43 }
+  $VisualArgs=@($Python3.PrefixArgs) + @($VisualTemplate,$P5)
+  & $Python3.Exe @VisualArgs
+  if($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $P5 'P5_VISUAL_REVIEW.json'))){
+    Fail 'Could not create the hash-bound P5 visual-review sidecar.' 43
+  }
+
+  Write-Host '[6/6] P5 RUNTIME PASS — SAME EXACT APK — VISUAL REVIEW PENDING' -ForegroundColor Green
   Write-Host "P5_RECEIPT=$P5Receipt" -ForegroundColor Green
+  Write-Host "P5_VISUAL_REVIEW=$(Join-Path $P5 'P5_VISUAL_REVIEW.json')" -ForegroundColor Green
   Write-Host "APK_SHA256=$ApkSha" -ForegroundColor Green
-  Write-Host 'NEXT=P6_PHYSICAL_SAME_APK' -ForegroundColor Green
+  Write-Host 'P6/API36 remain locked until FINAL visual contract PASS.' -ForegroundColor Yellow
   exit 0
 }
 finally {
