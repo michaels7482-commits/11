@@ -17,6 +17,7 @@ GATES = [
     [sys.executable, "tools/check_emergency_channels_config.py"],
     [sys.executable, "tools/check_trusted_responders_config.py"],
     [sys.executable, "tools/check_final_visual_rc_boundary.py"],
+    [sys.executable, "tools/check_visual_mockup_board.py"],
     [sys.executable, "tools/check_focused_home.py"],
     [sys.executable, "tools/check_widget_contract.py"],
     [sys.executable, "tools/check_entrypoint_security.py"],
