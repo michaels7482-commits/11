@@ -7,6 +7,7 @@ PREP = ROOT / "tools" / "prepare_p6_physical_handoff.ps1"
 P5_CONTRACT = ROOT / "ci" / "p5_receipt_contract_check.sh"
 P6_PHYSICAL = ROOT / "ci" / "p6_physical_from_p5.sh"
 P6_FINALIZER = ROOT / "tools" / "finalize_p6_carrier_acceptance.ps1"
+P6_PERSIST = ROOT / "tools" / "persist_p6_carrier_evidence.ps1"
 P6_WRAPPER = ROOT / "tools" / "run_p6_from_p5_windows.ps1"
 
 
@@ -30,12 +31,16 @@ def main() -> None:
         fail("p6_physical_from_p5.sh missing")
     if not P6_FINALIZER.is_file():
         fail("finalize_p6_carrier_acceptance.ps1 missing")
+    if not P6_PERSIST.is_file():
+        fail("persist_p6_carrier_evidence.ps1 missing")
     if not P6_WRAPPER.is_file():
         fail("run_p6_from_p5_windows.ps1 missing")
 
     prep = PREP.read_text(encoding="utf-8")
     contract = P5_CONTRACT.read_text(encoding="utf-8")
     physical = P6_PHYSICAL.read_text(encoding="utf-8")
+    finalizer = P6_FINALIZER.read_text(encoding="utf-8")
+    persist = P6_PERSIST.read_text(encoding="utf-8")
 
     required_prep = (
         "schemaVersion -ne 1",
@@ -100,6 +105,32 @@ def main() -> None:
     for needle in required_contract:
         if needle not in contract:
             fail(f"P6 handoff validator missing current P5 requirement: {needle}")
+
+    required_finalizer = (
+        "check_p6_carrier_receipt.py",
+        "persist_p6_carrier_evidence.ps1",
+        "durable evidence persistence failed; no P6 PASS may be claimed",
+        "verified and persisted",
+    )
+    for needle in required_finalizer:
+        if needle not in finalizer:
+            fail(f"missing P6 finalizer persistence requirement: {needle}")
+
+    required_persist = (
+        "SOS_P6_DURABLE_EVIDENCE_POINTER",
+        "evidence/sos-p6-carrier-",
+        "P6_RECEIPT.json",
+        "P6_FINAL_INSTALLED_BASE.apk",
+        "check_p6_carrier_receipt.py",
+        "installedApkBinaryExcludedFromEvidenceBranch=$true",
+        "P6_EVIDENCE_PERSISTED_BRANCH=",
+        "P6_EVIDENCE_PERSISTED_COMMIT=",
+        "artifacts/sos-local-p4-af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+        "99803e00d19d897495d131bacc5b27b080b18c5a",
+    )
+    for needle in required_persist:
+        if needle not in persist:
+            fail(f"missing P6 durable-evidence requirement: {needle}")
 
     required_physical = (
         'pm list packages -i "$EXPECTED_APP_ID"',
