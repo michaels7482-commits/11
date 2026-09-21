@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "SOS_PUBLIC_RELEASE_READINESS",
-  "generatedDate": "2026-09-20",
+  "generatedDate": "2026-09-21",
   "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "validatedApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "status": "BLOCKED_ON_ACCEPTANCE_AND_PLAY_CONSOLE_EVIDENCE",
@@ -23,7 +23,7 @@
     "storeListingFinalized": false,
     "reviewerVideoReady": false,
     "reviewerInstructionsReady": true,
-    "playPolicyStaticConsistencyPass": false,
+    "playPolicyStaticConsistencyPass": true,
     "adsDeclarationCompleted": false,
     "appAccessDeclarationCompleted": false,
     "targetAudienceContentCompleted": false,
@@ -61,7 +61,11 @@
     "signedApkEquivalence": "tools/check_release_apk_semantic_equivalence.py",
     "api36Readiness": "docs/SOS_API36_SAME_APK_READINESS.json",
     "playPolicyStaticChecker": "tools/check_play_policy_package.py",
-    "playConsoleAppContentReadiness": "docs/SOS_PLAY_CONSOLE_APP_CONTENT_READINESS_2026-09-21.md"
+    "playConsoleAppContentReadiness": "docs/SOS_PLAY_CONSOLE_APP_CONTENT_READINESS_2026-09-21.md",
+    "releaseWorkflowContract": "tools/check_release_workflow_contract.py",
+    "canonicalP4ApkMaterializer": "ci/materialize_canonical_p4_apk.sh",
+    "signedReleaseEvidenceVerifier": "tools/check_signed_release_evidence.py",
+    "playPolicyPackageChecker": "tools/check_play_policy_package.py"
   },
   "policyBasis": {
     "smsEmergencyExceptionCurrentVerified": "2026-09-20",
@@ -75,5 +79,19 @@
     "contactsPermissionsCurrentVerified": "2026-09-21",
     "userDataPrivacyRequirementsCurrentVerified": "2026-09-21"
   },
-  "invariant": "Public release is forbidden until every gates field is true and its evidence is durable. P5/P6/API36 acceptance cannot be replaced by Play declarations, and Play approval/signing/privacy/App Content cannot be replaced by test-device acceptance. Target audience and Health declaration must be explicitly resolved rather than inferred."
+  "invariant": "Public release is forbidden until every gates field is true and its evidence is durable. P5/P6/API36 acceptance cannot be replaced by Play declarations, and Play approval/signing/privacy/App Content cannot be replaced by test-device acceptance. Target audience and Health declaration must be explicitly resolved rather than inferred.",
+  "staticPreparation": {
+    "result": "PASS",
+    "verifiedDate": "2026-09-21",
+    "productMutation": false,
+    "checks": [
+      "Play policy package consistency",
+      "controller/product checkout separation",
+      "immutable frozen RC build provenance",
+      "canonical P4 APK materialization",
+      "signed APK semantic equivalence",
+      "policy-byte hash binding",
+      "signed-evidence verification before upload"
+    ]
+  }
 }
