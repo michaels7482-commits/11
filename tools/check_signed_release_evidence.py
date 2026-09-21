@@ -32,7 +32,7 @@ def main():
     if len(sys.argv)!=2: fail("usage: check_signed_release_evidence.py DIST_DIR")
     root=Path(sys.argv[1]).resolve()
     if not root.is_dir(): fail("release evidence dir missing")
-    required=("status.txt","SOURCE_COMMIT.txt","SHA256SUMS.txt","APK_BADGING.txt",
+    required=("status.txt","SOURCE_COMMIT.txt","CONTROLLER_COMMIT.txt","SHA256SUMS.txt","APK_BADGING.txt",
               "APK_SIGNATURE.txt","AAB_SIGNATURE.txt","KEYSTORE_CERT.txt","AAB_CERT.txt",
               "SIGNING_CERT_MATCH.txt","ZIPALIGN_16KB.txt","README.txt",
               "GOOGLE_PLAY_DATA_SAFETY_HE.md","GOOGLE_PLAY_SMS_DECLARATION_HE.md",
@@ -46,6 +46,9 @@ def main():
     if status.get("result")!="PASS" or status.get("exit_code")!="0" or status.get("source_sha")!=SOURCE:
         fail("release status/source mismatch")
     if (root/"SOURCE_COMMIT.txt").read_text().strip()!=SOURCE: fail("SOURCE_COMMIT mismatch")
+    controller_sha=(root/"CONTROLLER_COMMIT.txt").read_text().strip()
+    if re.fullmatch(r"[0-9a-f]{40}",controller_sha) is None:
+        fail("CONTROLLER_COMMIT invalid")
     apk=one(root,"LO_MEHAKIM_SOS_RELEASE_*.apk")
     aab=one(root,"LO_MEHAKIM_SOS_PLAY_*.aab")
     sums=(root/"SHA256SUMS.txt").read_text(encoding="utf-8",errors="replace")
@@ -102,6 +105,7 @@ def main():
         "kind":"SOS_SIGNED_RELEASE_EVIDENCE_RECEIPT",
         "result":"PASS",
         "sourceSha":SOURCE,
+        "releaseControllerSha":controller_sha,
         "validatedBaselineApkSha256":BASELINE,
         "signedReleaseApkSha256":sha(apk),
         "signedReleaseAabSha256":sha(aab),
