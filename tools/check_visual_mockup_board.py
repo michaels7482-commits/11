@@ -128,7 +128,7 @@ def main():
                     f"visual review HTML control mapping drift: "
                     f"{state['id']} {control}->{destination}"
                 )
-    if review_html.count('<article class="state') != 26:
+    if review_html.count('<article class="state') != 25:
         fail("visual review HTML state/article count drifted")
 
     print(
