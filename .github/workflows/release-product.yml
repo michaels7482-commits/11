@@ -105,6 +105,7 @@ jobs:
           cp controller/org-config/store-listing-he.json product/dist/release/RELEASE_STORE_LISTING_HE.json
           cp controller/docs/GOOGLE_PLAY_DATA_SAFETY_HE.md product/dist/release/GOOGLE_PLAY_DATA_SAFETY_HE.md
           cp controller/docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md product/dist/release/GOOGLE_PLAY_SMS_DECLARATION_HE.md
+          cp controller/docs/GOOGLE_PLAY_HEALTH_DECLARATION_HE.md product/dist/release/GOOGLE_PLAY_HEALTH_DECLARATION_HE.md
           python3 controller/tools/check_play_policy_package.py \
             --receipt "$GITHUB_WORKSPACE/product/dist/release/PLAY_POLICY_PACKAGE_RECEIPT.json"
 
