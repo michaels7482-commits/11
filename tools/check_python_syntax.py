@@ -3,13 +3,18 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOLS = ROOT / "tools"
+PYTHON_ROOTS = (ROOT / "tools", ROOT / "ci")
 
 def main() -> None:
     failures = []
-    files = sorted(TOOLS.rglob("*.py"))
+    files = sorted(
+        path
+        for base in PYTHON_ROOTS
+        if base.is_dir()
+        for path in base.rglob("*.py")
+    )
     if not files:
-        raise SystemExit("PYTHON SYNTAX GATE FAIL: no Python tools found")
+        raise SystemExit("PYTHON SYNTAX GATE FAIL: no Python tools/CI scripts found")
 
     for path in files:
         try:
@@ -24,7 +29,7 @@ def main() -> None:
             print(f" - {item}", file=sys.stderr)
         raise SystemExit(1)
 
-    print(f"PYTHON SYNTAX GATE PASS: {len(files)} tools compiled")
+    print(f"PYTHON SYNTAX GATE PASS: {len(files)} tools/CI scripts compiled")
 
 if __name__ == "__main__":
     main()
