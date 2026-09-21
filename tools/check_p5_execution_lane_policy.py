@@ -67,9 +67,12 @@ def main() -> None:
     require(mac, EMULATOR_PIN, "macOS emulator runner pin")
     require(mac, "if-no-files-found: error", "macOS missing evidence rejection")
 
-    # Self-hosted is the sole automatically queued lane. New safety commits must
-    # supersede stale queued controllers, and only immutable actions may run.
-    require(self_hosted, "cancel-in-progress: true", "self-hosted stale queue cancellation")
+    # The self-hosted lane is frozen/manual-only once a canonical P5 controller
+    # has been selected. Candidate-branch maintenance must never auto-supersede
+    # or cancel an admissible queued/running P5 job.
+    require(self_hosted, "workflow_dispatch:", "self-hosted manual trigger")
+    forbid(self_hosted, "  push:", "self-hosted automatic push trigger")
+    require(self_hosted, "cancel-in-progress: false", "self-hosted no-auto-cancel policy")
     require(self_hosted, CHECKOUT_PIN, "self-hosted checkout pin")
     require(self_hosted, "persist-credentials: false", "self-hosted credential isolation")
     require(self_hosted, UPLOAD_PIN, "self-hosted upload pin")
@@ -264,7 +267,7 @@ def main() -> None:
 
     print(
         "P5 EXECUTION LANE POLICY PASS: hosted lanes are manual-only after repeated "
-        "pre-runner failures; self-hosted supersedes stale queues; active actions "
+        "pre-runner failures; self-hosted is frozen/manual-only and cannot auto-cancel; active actions "
         "are pinned and missing evidence fails closed; direct Windows execution "
         "supports versioned Android command-line tools and provides a validated "
         "ephemeral python3 bridge plus BOM-free evidence extraction"
