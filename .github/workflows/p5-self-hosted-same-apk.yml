@@ -6,8 +6,10 @@ on:
 permissions:
   contents: read
 
+# Shared heavy-lane ownership with hosted KVM fallback. Never cancel an active
+# owner automatically; fallback transfer must be explicit and serialized.
 concurrency:
-  group: sos-p5-self-hosted-same-apk
+  group: sos-p5-heavy-exact-apk
   cancel-in-progress: false
 
 jobs:
