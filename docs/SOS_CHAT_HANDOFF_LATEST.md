@@ -1,11 +1,11 @@
 # SOS רמזור — CANONICAL CONTROL ROOM HANDOFF
 
-CONTROL ROOM STATUS: **"רמזור הצאט" (20.09.2026) IS THE SOLE CANONICAL HUMAN CONTROL ROOM.**
-CURRENT TRANSFER CHAT STATUS: **RETIRED / READ-ONLY. DO NOT REPORT OR REQUEST WORK HERE.**
+CONTROL ROOM STATUS: **THE CURRENT CHAT DECLARED BY MICHAEL ON 21.09.2026 ("כאן הצט הראשי") IS THE SOLE CANONICAL HUMAN CONTROL ROOM.**
+PRIOR SOS CONTROL ROOMS: **RETIRED / READ-ONLY. DO NOT REPORT OR REQUEST WORK THERE.**
 
 Machine routing:
-- canonical Main Control automation is bound to conversation_id `6aae5f2e-6e44-83ed-bb70-da3563c230bc`;
-- all SOS automations bound to the retired transfer chat are disabled;
+- canonical Main Control automation is bound to the current chat declared by Michael on 21.09.2026;
+- all older SOS Main Control automations bound to prior chats are disabled;
 - GitHub repo + Issue #11 remain engineering truth only, not a human control room.
 
 CONTROL ROOM STATUS: ACTIVE. The current SOS chat in which Michael ordered all SOS work to be centralized is the sole canonical human control room.
@@ -281,7 +281,12 @@ Invariant:
 - ZERO status-only cycles; P5 queue is a watched dependency, never a reason to idle the project.
 
 Human routing:
-- report only in "רמזור הצאט";
-- this transfer chat is retired and must receive no further SOS automation output;
-- do not ask Michael to repeat anything from this retired chat.
+- report only in the current chat declared by Michael on 21.09.2026 as the main SOS chat;
+- all prior SOS control chats are retired/read-only and must receive no further SOS automation output;
+- do not ask Michael to repeat anything already present in prior chats, Issue #11, or this handoff.
 
+
+
+## CONTROL ROOM TRANSFER — 2026-09-21 07:16+03
+
+Michael explicitly declared the current chat to be the canonical main SOS chat. The previous human control room is retired/read-only. A new hourly SOS Main Control automation is bound to the current chat, and the previously active Main Control automation bound to the older chat was disabled. Engineering truth remains GitHub repo `michaels7482-commits/11` + Issue #11; no product/runtime gate state was changed by this control-room transfer.
