@@ -1,13 +1,14 @@
-# SOS רמזור — CANONICAL CHAT HANDOFF
+# SOS רמזור — CANONICAL CONTROL ROOM HANDOFF
 
-TRANSFER STATUS: CURRENT CHAT RETIRED / NEXT SOS CHAT OPENED BY MICHAEL BECOMES THE SOLE CANONICAL HUMAN CONTROL ROOM.
+CONTROL ROOM STATUS: ACTIVE. The current SOS chat in which Michael ordered all SOS work to be centralized is the sole canonical human control room.
 
-Activation rule for the next chat:
+Activation rule now:
 - read this file first;
 - read GitHub Issue #11;
-- do not ask Michael to repeat project state;
+- do not ask Michael to repeat project state or post in any other SOS chat;
 - continue from the exact gate/run/controller state below;
-- prior chats/WORK/research remain subordinate evidence only.
+- prior chats/WORK/research remain read-only/subordinate evidence only;
+- no future chat becomes canonical unless Michael explicitly transfers control again.
 
 Updated: 2026-09-20
 Purpose: single bootstrap for the next canonical SOS chat. This file does not replace engineering truth in GitHub/Issue #11; it points every chat/WORK/agent to the same truth and prevents duplicate control rooms.
@@ -24,7 +25,7 @@ Management overview (does not replace Issue #11):
 1. Engineering Source of Truth: private GitHub repo `michaels7482-commits/11`.
 2. Canonical execution ledger / human-readable delta log: GitHub Issue #11.
 3. Current canonical controller branch: `candidate/sos-integrated-2026-09-12`.
-4. THIS CHAT IS RETIRED. The next SOS chat Michael opens for Ramzor SOS becomes the sole canonical human control room immediately.
+4. The current centralized SOS chat is the sole canonical human control room. All other SOS chats are retired/subordinate and must not receive operational requests or parallel management.
 5. All prior SOS chats, branches, research arms, automations and WORK continuations are subordinate inputs only. They must not create a competing ROOT/MASTER/CORE.
 6. WORK/continuation files are execution aids only; they never override GitHub truth.
 7. Continuous execution process is defined by `docs/SOS_CONTINUOUS_EXECUTION_PROTOCOL.md`; it defines process only and never replaces Issue #11 as execution truth.
@@ -128,7 +129,7 @@ Governance:
 - Continuous Main Control and Evidence Red Team are subordinate autonomous arms;
 - Studio Shmidt remains a separate project with a hard isolation firewall.
 
-Immediate next-value order for the new chat:
+Immediate next-value order for the active control room:
 1. fresh-read run `35535437256` + any new evidence branches;
 2. if genuine P5 evidence appears, validate exact receipt/hashes/visual bundle and only then declare P5 PASS;
 3. after genuine P5 PASS, immediately prepare/execute P6 on the same APK, including the new installer/SEND_SMS hard-restricted permission proof;
@@ -237,7 +238,7 @@ For every active SOS chat, WORK continuation, research arm or automation:
 - do not require Michael to repeat project state already present in canonical sources
 - simple user reporting only: מוכן / לא מוכן / מה נסגר / מה נשאר
 
-The next canonical SOS chat should start from this file + Issue #11 and continue P5 immediately.
+The current canonical SOS chat continues from this file + Issue #11. A future transfer requires Michael's explicit instruction.
 
 
 ## 7. Role charter inheritance
