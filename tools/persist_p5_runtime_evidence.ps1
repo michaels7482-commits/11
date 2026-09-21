@@ -7,27 +7,83 @@ $ErrorActionPreference='Stop'
 $RepoRoot=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $OutputRoot=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT'
 $Started=[DateTime]::Parse($RunStartedUtc).ToUniversalTime()
+$DurablePassRequired=($ExitCode -eq 0)
+$SourceSha='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
+$ApkSha='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
+$Utf8NoBom=[Text.UTF8Encoding]::new($false)
+
+function Stop-Persist([string]$Message,[int]$Code=50){
+  if($DurablePassRequired){
+    Write-Host "P5_EVIDENCE_PERSIST_FAIL: $Message" -ForegroundColor Red
+    exit $Code
+  }
+  Write-Host "P5_EVIDENCE_PERSIST_WARN: $Message" -ForegroundColor Yellow
+  exit 0
+}
+function Resolve-GitBash {
+  foreach($p in @(
+    "$env:ProgramFiles\Git\bin\bash.exe",
+    "$env:ProgramFiles\Git\usr\bin\bash.exe"
+  )){
+    if($p -and (Test-Path -LiteralPath $p)){ return $p }
+  }
+  return $null
+}
+function Resolve-Cygpath([string]$Bash){
+  $p=Join-Path (Split-Path $Bash -Parent) 'cygpath.exe'
+  if(Test-Path -LiteralPath $p){ return $p }
+  $p=Join-Path (Split-Path (Split-Path $Bash -Parent) -Parent) 'usr\bin\cygpath.exe'
+  if(Test-Path -LiteralPath $p){ return $p }
+  return $null
+}
 
 $run=Get-ChildItem -LiteralPath $OutputRoot -Directory -Filter 'P5-*' -ErrorAction SilentlyContinue |
-  Where-Object { $_.LastWriteTimeUtc -ge $Started.AddSeconds(-10) } |
+  Where-Object { $_.CreationTimeUtc -ge $Started.AddSeconds(-10) -or $_.LastWriteTimeUtc -ge $Started.AddSeconds(-10) } |
   Sort-Object LastWriteTimeUtc -Descending |
   Select-Object -First 1
 
-if(-not $run){
-  Write-Host 'P5_EVIDENCE_PERSIST_SKIP: no current-run P5 directory found.' -ForegroundColor Yellow
-  exit 0
-}
+if(-not $run){ Stop-Persist 'no current-run P5 directory found.' 51 }
 
 $src=Join-Path $run.FullName 'p5'
-if(-not (Test-Path -LiteralPath $src)){
-  Write-Host "P5_EVIDENCE_PERSIST_SKIP: current-run p5 directory missing: $src" -ForegroundColor Yellow
-  exit 0
+if(-not (Test-Path -LiteralPath $src)){ Stop-Persist "current-run p5 directory missing: $src" 52 }
+
+$receipt=$null
+$receiptSha=$null
+if($DurablePassRequired){
+  $receipt=Join-Path $src 'P5_RECEIPT.json'
+  if(-not (Test-Path -LiteralPath $receipt)){ Stop-Persist 'P5 PASS receipt missing before durable persistence.' 53 }
+
+  try { $r=Get-Content -Raw -LiteralPath $receipt | ConvertFrom-Json }
+  catch { Stop-Persist "P5 PASS receipt invalid JSON: $($_.Exception.Message)" 54 }
+
+  if($r.schemaVersion -ne 1 -or $r.kind -ne 'SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT'){ Stop-Persist 'P5 PASS receipt schema/kind mismatch.' 55 }
+  if($r.result -ne 'PASS' -or $r.p5Pass -ne $true -or $r.p6Eligible -ne $true){ Stop-Persist 'P5 receipt is not a genuine PASS/P6-eligible receipt.' 56 }
+  if([string]$r.sourceSha -ne $SourceSha){ Stop-Persist 'P5 receipt source SHA mismatch.' 57 }
+  if(
+    [string]$r.apkSha256 -ne $ApkSha -or
+    [string]$r.p4ApkSha256 -ne $ApkSha -or
+    [string]$r.installedApkSha256 -ne $ApkSha
+  ){ Stop-Persist 'P5 receipt exact-APK identity mismatch.' 58 }
+  if($r.checks.realSmsSent -ne $false){ Stop-Persist 'P5 receipt illegally claims a real SMS send.' 59 }
+
+  $bash=Resolve-GitBash
+  if(-not $bash){ Stop-Persist 'Git Bash missing for canonical P5 receipt validation.' 60 }
+  $cygpath=Resolve-Cygpath $bash
+  if(-not $cygpath){ Stop-Persist 'cygpath missing for canonical P5 receipt validation.' 61 }
+  $repoPosix=(& $cygpath -u $RepoRoot).Trim()
+  $receiptPosix=(& $cygpath -u $receipt).Trim()
+  if(-not $repoPosix -or -not $receiptPosix){ Stop-Persist 'could not map P5 receipt into Git Bash.' 62 }
+
+  & $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$receiptPosix'"
+  if($LASTEXITCODE -ne 0){ Stop-Persist 'canonical P5 receipt contract rejected PASS evidence.' 63 }
+  $receiptSha=(Get-FileHash -LiteralPath $receipt -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
 $stamp=[DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss')
-$branch="evidence/sos-p5-local-$stamp"
+$kind=if($DurablePassRequired){'pass'}else{'local'}
+$branch="evidence/sos-p5-$kind-$stamp"
 $tmp=Join-Path $env:TEMP "sos-p5-evidence-$stamp"
-$rel="evidence/p5/runtime-$stamp"
+$rel="evidence/p5/$kind-$stamp"
 
 try {
   & git -C $RepoRoot worktree add --detach $tmp HEAD
@@ -40,59 +96,78 @@ try {
   New-Item -ItemType Directory -Force -Path $dest | Out-Null
 
   $sourceFiles=@(Get-ChildItem -LiteralPath $src -Recurse -File -ErrorAction SilentlyContinue)
-  @(
-    "source_root=$src",
-    "file_count=$($sourceFiles.Count)",
-    $sourceFiles | ForEach-Object {
-      $relative=$_.FullName.Substring($src.Length).TrimStart('\\','/')
-      "file=$relative|bytes=$($_.Length)|mtime_utc=$($_.LastWriteTimeUtc.ToString('o'))"
+  $inventory=New-Object System.Collections.Generic.List[string]
+  $inventory.Add("source_root=$src")
+  $inventory.Add("source_sha=$SourceSha")
+  $inventory.Add("canonical_apk_sha256=$ApkSha")
+  $inventory.Add("file_count=$($sourceFiles.Count)")
+  foreach($file in $sourceFiles){
+    $relative=$file.FullName.Substring($src.Length).TrimStart('\','/')
+    $hash=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    if($file.Extension -in @('.apk','.aab')){
+      $inventory.Add("excluded_binary=$relative|bytes=$($file.Length)|sha256=$hash")
+    } else {
+      $inventory.Add("file=$relative|bytes=$($file.Length)|sha256=$hash")
     }
-  ) | Set-Content -LiteralPath (Join-Path $dest 'P5_SOURCE_INVENTORY.txt') -Encoding UTF8
+  }
+  [IO.File]::WriteAllLines((Join-Path $dest 'P5_SOURCE_INVENTORY.txt'),$inventory,$Utf8NoBom)
 
   foreach($file in $sourceFiles){
     if($file.Extension -in @('.apk','.aab')){ continue }
-    $relative=$file.FullName.Substring($src.Length).TrimStart('\\','/')
+    $relative=$file.FullName.Substring($src.Length).TrimStart('\','/')
     $target=Join-Path $dest $relative
     $targetDir=Split-Path $target -Parent
     if($targetDir){ New-Item -ItemType Directory -Force -Path $targetDir | Out-Null }
     Copy-Item -LiteralPath $file.FullName -Destination $target -Force
   }
 
-  $copied=@(Get-ChildItem -LiteralPath $dest -Recurse -File -ErrorAction SilentlyContinue)
-  if($copied.Count -le 1){
-    Write-Host "P5_EVIDENCE_PERSIST_WARN: source contained no diagnostic files beyond generated inventory/pointer." -ForegroundColor Yellow
-  }
-
-  # Evidence branches must not duplicate promoted APK/AAB bytes.
-  Get-ChildItem -LiteralPath $dest -Recurse -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Extension -in @('.apk','.aab') } |
-    Remove-Item -Force -ErrorAction SilentlyContinue
-
   $controller=((& git -C $RepoRoot rev-parse HEAD) | Out-String).Trim()
-  @(
-    "started_utc=$($Started.ToString('o'))",
-    "controller_commit=$controller",
-    "local_p5_exit_code=$ExitCode",
-    "source_output=$($run.FullName)",
-    "diagnostic_only=$([int]($ExitCode -ne 0))",
-    "p5_pass=$([int]($ExitCode -eq 0))"
-  ) | Set-Content -LiteralPath (Join-Path $dest 'P5_EVIDENCE_POINTER.txt') -Encoding UTF8
+  $pointer=[ordered]@{
+    schemaVersion=1
+    kind='SOS_P5_DURABLE_EVIDENCE_POINTER'
+    result=if($DurablePassRequired){'PASS'}else{'DIAGNOSTIC'}
+    startedUtc=$Started.ToString('o')
+    controllerCommit=$controller
+    sourceSha=$SourceSha
+    canonicalApkSha256=$ApkSha
+    localP5ExitCode=$ExitCode
+    sourceOutput=$run.FullName
+    diagnosticOnly=($ExitCode -ne 0)
+    p5Pass=$DurablePassRequired
+    p5ReceiptSha256=$receiptSha
+    binariesExcludedFromEvidenceBranch=$true
+    generatedUtc=[DateTime]::UtcNow.ToString('o')
+  }
+  [IO.File]::WriteAllText(
+    (Join-Path $dest 'P5_EVIDENCE_POINTER.json'),
+    ($pointer | ConvertTo-Json -Depth 4),
+    $Utf8NoBom
+  )
 
   & git -C $tmp add $rel
   if($LASTEXITCODE -ne 0){ throw 'Could not stage P5 evidence.' }
 
-  & git -C $tmp -c user.name='SOS P5 Evidence' -c user.email='sos-p5-evidence@users.noreply.github.com' commit -m "evidence: persist P5 runtime $stamp"
+  & git -C $tmp -c user.name='SOS P5 Evidence' -c user.email='sos-p5-evidence@users.noreply.github.com' commit -m "evidence: persist P5 $kind $stamp"
   if($LASTEXITCODE -ne 0){ throw 'Could not commit P5 evidence.' }
+  $commit=((& git -C $tmp rev-parse HEAD) | Out-String).Trim()
 
   & git -C $tmp push origin "HEAD:refs/heads/$branch"
   if($LASTEXITCODE -ne 0){ throw 'Could not push P5 evidence branch.' }
 
   Write-Host "P5_EVIDENCE_PERSISTED_BRANCH=$branch" -ForegroundColor Green
+  Write-Host "P5_EVIDENCE_PERSISTED_COMMIT=$commit" -ForegroundColor Green
+  if($DurablePassRequired){
+    Write-Host "P5_DURABLE_PASS_EVIDENCE=1" -ForegroundColor Green
+  }
   exit 0
 }
 catch {
+  if($DurablePassRequired){
+    Write-Host "P5_EVIDENCE_PERSIST_FAIL: $($_.Exception.Message)" -ForegroundColor Red
+    exit 64
+  }
   Write-Host "P5_EVIDENCE_PERSIST_WARN: $($_.Exception.Message)" -ForegroundColor Yellow
-  # Evidence-persistence failure must never replace the real P5 exit code.
+  # Diagnostic persistence failure must never replace the real nonzero P5 exit code.
   exit 0
 }
 finally {
