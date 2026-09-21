@@ -36,6 +36,7 @@ def main():
               "APK_SIGNATURE.txt","AAB_SIGNATURE.txt","KEYSTORE_CERT.txt","AAB_CERT.txt",
               "SIGNING_CERT_MATCH.txt","ZIPALIGN_16KB.txt","README.txt",
               "GOOGLE_PLAY_DATA_SAFETY_HE.md","GOOGLE_PLAY_SMS_DECLARATION_HE.md",
+              "GOOGLE_PLAY_HEALTH_DECLARATION_HE.md",
               "PLAY_POLICY_PACKAGE_RECEIPT.json","RELEASE_PRIVACY_HE.md",
               "RELEASE_PUBLIC_PRIVACY.html","RELEASE_STORE_LISTING_HE.json")
     for name in required:
@@ -78,6 +79,7 @@ def main():
     policy_files={
         "smsDeclarationSha256": root/"GOOGLE_PLAY_SMS_DECLARATION_HE.md",
         "dataSafetySha256": root/"GOOGLE_PLAY_DATA_SAFETY_HE.md",
+        "healthDeclarationSha256": root/"GOOGLE_PLAY_HEALTH_DECLARATION_HE.md",
         "privacySha256": root/"RELEASE_PRIVACY_HE.md",
         "publicPrivacySha256": root/"RELEASE_PUBLIC_PRIVACY.html",
         "storeListingSha256": root/"RELEASE_STORE_LISTING_HE.json",
