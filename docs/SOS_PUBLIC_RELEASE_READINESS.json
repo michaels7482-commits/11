@@ -82,7 +82,7 @@
     "healthCategoryDefinitionsCurrentVerified": "2026-09-21",
     "packageRegistrationVerificationCurrentVerified": "2026-09-21"
   },
-  "invariant": "Public release is forbidden until every gates field is true and its evidence is durable. P5/P6/API36 acceptance cannot be replaced by Play declarations, and Play approval/signing/privacy/App Content cannot be replaced by test-device acceptance. Target audience and Health declaration must be explicitly resolved rather than inferred.",
+  "invariant": "Public release is forbidden until every gates field is true, status is explicitly READY_FOR_PUBLIC_RELEASE, and P5/P6/API36 durable acceptance receipts are independently fetched and hash/schema/identity verified from their private evidence branches. P5/P6/API36 acceptance cannot be replaced by Play declarations, and Play approval/signing/privacy/App Content cannot be replaced by test-device acceptance. Target audience and Health declaration must be explicitly resolved rather than inferred.",
   "staticPreparation": {
     "result": "PASS",
     "verifiedDate": "2026-09-21",
@@ -94,7 +94,8 @@
       "canonical P4 APK materialization",
       "signed APK semantic equivalence",
       "policy-byte hash binding",
-      "signed-evidence verification before upload"
+      "signed-evidence verification before upload",
+      "remote durable P5/P6/API36 receipt verification before public-release PASS"
     ]
   },
   "plannedPlayAnswers": {
@@ -110,5 +111,25 @@
     "dataSafetySmsMmsPurpose": "APP_FUNCTIONALITY",
     "dataSafetySmsMmsShared": "NO_USER_INITIATED_ACTION_EXCEPTION",
     "dataSafetyAllCollectedDataEncryptedInTransit": "NO"
+  },
+  "durableAcceptanceEvidence": {
+    "p5": {
+      "branch": null,
+      "commit": null,
+      "receiptPath": null,
+      "receiptSha256": null
+    },
+    "p6": {
+      "branch": null,
+      "commit": null,
+      "receiptPath": null,
+      "receiptSha256": null
+    },
+    "api36": {
+      "branch": null,
+      "commit": null,
+      "receiptPath": null,
+      "receiptSha256": null
+    }
   }
 }
