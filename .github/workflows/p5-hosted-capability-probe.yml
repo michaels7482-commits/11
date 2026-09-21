@@ -1,0 +1,26 @@
+name: P5 hosted KVM capability probe
+
+on:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/p5-hosted-capability-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Prove hosted allocation and KVM
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "HOSTED_RUNNER_ALLOCATED=1"
+          uname -a
+          test -e /dev/kvm
+          ls -l /dev/kvm
+          echo "KVM_AVAILABLE=1"
