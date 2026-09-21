@@ -16,13 +16,16 @@ Exact APK:
 
 ### P5
 Status: OPEN
-Current self-hosted run:
-- run 35535437256
-- job 106143507604
+Current recovery self-hosted run:
+- run 35564441440
+- job 106223370641
 - queued
 - steps=null
 - no artifacts/runtime evidence yet
-- runtime controller `7de8f27dd971773c4a171dc8cedb0a8e46799650` includes exact RC/APK binding, real API35/QEMU receipt binding, explicit ANR absence proof, observed 200% font + dark-mode state, and the fail-closed harness structure oracle
+- runtime controller `d7d64116a6aaff31f7acbee9915df67af74248ca`
+- previous canonical run 35535437256 / job 106143507604 was auto-cancelled before allocation at 2026-09-21T05:24:23Z when a newer push-triggered run entered the same concurrency group
+- root cause closed: self-hosted P5 is now workflow_dispatch-only with cancel-in-progress=false; candidate maintenance can no longer auto-supersede an admissible P5 run
+- local one-click no longer revives a runner; if an SOS runner is already active it exits 41 instead of starting a duplicate local P5
 
 Closed blocker-removal work:
 - research correction locked: `sdkmanager` itself is not deprecated; the deprecated component is the old SDK Tools package;
@@ -35,7 +38,7 @@ Closed blocker-removal work:
 - newest installed command-line-tools selection;
 - current checksum-pinned official Android Command-Line Tools 15859902 fallback;
 - official Android CLI SDK-package repair failover before Java/sdkmanager fallback, while classic emulator acceptance remains authoritative on Windows;
-- existing-runner self-heal;
+- single-heavy-lane ownership: local one-click passively detects an existing SOS runner and never revives one;
 - exact frozen RC/APK identity enforced in receipt contract;
 - grant-all install semantics forbidden;
 - hash-bound visual review fail-closed;
@@ -48,12 +51,13 @@ Latest local evidence:
 - this exposed an evidence-transport gap, now closed by exact failure/transcript/inventory capture.
 
 CONTROLLER FREEZE:
-- no further P5 executor/controller commits until fresh runtime evidence or a new evidence-backed Red Team defect.
+- concurrency defect was a fresh evidence-backed control defect and is now repaired;
+- no further P5 executor/controller commits until fresh runtime evidence or another new evidence-backed defect.
 
 Next runtime action:
-- keep the single current self-hosted run deduplicated while queued;
-- if it does not allocate, the already-prepared canonical Windows one-click is the sole admissible human-only fallback.
-That human-only action is already reduced/prepared and must not be repeatedly requested.
+- keep run 35564441440 as the sole queued GitHub recovery lane while no runner is allocated;
+- Michael already launched the prepared Windows one-click once; do not ask him to launch it again;
+- observe durable local evidence if it appears, and do not create another heavy runtime.
 
 ### P6
 Status: LOCKED until genuine P5 PASS.
@@ -191,9 +195,11 @@ Status: ACTIVE / SINGLE CONTROL ROOM.
 - Any future control-room transfer requires Michael's explicit instruction.
 
 Current runtime snapshot:
-- P5 run 35535437256 / job 106143507604;
-- frozen runtime controller 7de8f27dd971773c4a171dc8cedb0a8e46799650;
+- P5 recovery run 35564441440 / job 106223370641;
+- runtime controller d7d64116a6aaff31f7acbee9915df67af74248ca;
 - queued, no steps/artifacts/runtime evidence;
+- previous run 35535437256 was cancelled by the now-removed auto-supersede policy before runner allocation;
+- self-hosted workflow is manual-only / cancel-in-progress=false;
 - controller freeze active;
 - P4 PASS / P5 OPEN / P6 LOCKED;
 - exact APK unchanged.
