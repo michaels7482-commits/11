@@ -136,3 +136,19 @@ jobs:
           path: product/dist/release/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Remove protected signing material
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          KEYSTORE="$RUNNER_TEMP/lo-mehakim-release.jks"
+          if [ -f "$KEYSTORE" ]; then
+            chmod 600 "$KEYSTORE" 2>/dev/null || true
+            if command -v shred >/dev/null 2>&1; then
+              shred -u "$KEYSTORE" 2>/dev/null || rm -f "$KEYSTORE"
+            else
+              rm -f "$KEYSTORE"
+            fi
+          fi
+          test ! -e "$KEYSTORE"
