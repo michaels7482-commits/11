@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "SOS_FINAL_VISUAL_RC_READINESS",
-  "generatedDate": "2026-09-20",
+  "generatedDate": "2026-09-21",
   "status": "AWAITING_MICHAEL_VISUAL_APPROVAL",
   "productMutationAllowed": false,
   "frozenProductSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
@@ -39,8 +39,15 @@
     "allMustShow": true
   },
   "designIntegration": {
-    "branch": "design/final-visual-integration-ledger-2026-09-20",
-    "ledgerCommit": "9a10e0903a6c1645b937ad5fc7c2792e3f092ec4",
+    "canonicalBranch": "candidate/sos-integrated-2026-09-12",
+    "canonicalizedDate": "2026-09-21",
+    "canonicalizationCommits": [
+      "a47a07c5c68e71ec2d033dc2e2ae645ac93c426a",
+      "92ef2ef18d7d242e00c1179e2cd4d1f21d1251e8",
+      "2456126f4e6b2325ca2b7023e32a933289a98c96"
+    ],
+    "legacyDesignBranch": "design/final-visual-integration-ledger-2026-09-20",
+    "legacyBranchAuthority": "HISTORICAL_SOURCE_ONLY",
     "baselineSequence": [
       "P5_EXACT_APK",
       "P6_PHYSICAL_SAME_APK",
@@ -65,5 +72,6 @@
     "smallTextContrastMinimum": "4.5:1",
     "sendSmsHardRestricted": true,
     "sendSmsPlayEmergencyUseSubjectToReview": true
-  }
+  },
+  "reviewBoard": "docs/SOS_FINAL_VISUAL_REVIEW_BOARD.html"
 }
