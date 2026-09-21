@@ -106,6 +106,10 @@ def main():
         '"result":"PASS"','"api36Pass":True',"runtimeSha256",
         "visualReviewSha256","p5-prerequisite","visual criterion not PASS",
         "api36_same_apk_contract_check.py",
+        "persist_api36_runtime_evidence.ps1",
+        '"-Stage","Final"',
+        "durable API36 final evidence persistence failed",
+        "API36_FINALIZED_PERSISTED",
     ):
         req(f,x,"finalizer")
 
@@ -117,10 +121,16 @@ def main():
         req(c,x,"final contract")
 
     for x in (
-        "evidence/sos-api36-local-","API36_SOURCE_INVENTORY.txt",
-        "API36_EVIDENCE_POINTER.txt","local_exit_code=",
+        "evidence/sos-api36-","API36_SOURCE_INVENTORY.txt",
+        "API36_EVIDENCE_POINTER.json","local_exit_code=",
         "Get-FileHash","API36_EVIDENCE_PERSISTED_BRANCH=",
+        "API36_EVIDENCE_PERSISTED_COMMIT=",
         "if($file.Extension -in @('.apk','.aab'))",
+        "[ValidateSet('Runtime','Final')]",
+        "SOS_API36_DURABLE_EVIDENCE_POINTER",
+        "API36_RECEIPT.json",
+        "api36ReceiptSha256",
+        "99803e00d19d897495d131bacc5b27b080b18c5a",
     ):
         req(p,x,"evidence persistence")
 
