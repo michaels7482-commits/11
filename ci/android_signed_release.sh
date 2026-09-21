@@ -123,6 +123,9 @@ fi
 step "Canonical release preflight"
 python3 tools/preflight_all.py
 
+step "Google Play policy package consistency"
+python3 tools/check_play_policy_package.py --receipt "$DIST/PLAY_POLICY_PACKAGE_RECEIPT.json"
+
 # A release artifact may only be built from tracked source that already matches config.
 git diff --exit-code -- .
 
@@ -221,6 +224,7 @@ cp docs/PRIVACY_HE.md "$DIST/RELEASE_PRIVACY_HE.md"
 cp web/privacy.html "$DIST/RELEASE_PUBLIC_PRIVACY.html"
 cp docs/GOOGLE_PLAY_DATA_SAFETY_HE.md "$DIST/GOOGLE_PLAY_DATA_SAFETY_HE.md"
 cp docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md "$DIST/GOOGLE_PLAY_SMS_DECLARATION_HE.md"
+test -s "$DIST/PLAY_POLICY_PACKAGE_RECEIPT.json"
 
 cat > "$DIST/README.txt" <<EOF
 SOS signed Android release evidence
@@ -234,6 +238,7 @@ signing_certificate_matches_release_keystore=1
 artifact_identity_verified=1
 merged_sensitive_permissions_verified=1
 zipalign_16kb_verified=1
+play_policy_package_static_verified=1
 NOTE: Google Play submission still requires Play Console review, Permissions Declaration, Data Safety and the physical-device/SIM acceptance gate.
 EOF
 
