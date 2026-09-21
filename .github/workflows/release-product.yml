@@ -6,27 +6,60 @@ on:
 permissions:
   contents: read
 
+env:
+  SOS_CONTROLLER_BRANCH: candidate/sos-integrated-2026-09-12
+  SOS_FROZEN_SOURCE_SHA: af6f71cc14e8721022f0e1aa442d11b9b4d52223
+  SOS_FROZEN_SOURCE_REF: build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223
+  SOS_CANONICAL_APK_SHA256: c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734
+
 jobs:
   release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     environment: production-release
+
     steps:
-      - name: Checkout exact source
-        # actions/checkout v6 pinned for release supply-chain stability.
+      - name: Checkout immutable release controller
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          fetch-depth: 0
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          path: controller
+          clean: true
+          persist-credentials: false
 
-      - name: Assert frozen exact-SHA release source
+      - name: Lock controller invocation
         shell: bash
+        working-directory: controller
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "$SOS_CONTROLLER_BRANCH" || {
+            echo "RELEASE_CONTROLLER_FAIL: dispatch must run from $SOS_CONTROLLER_BRANCH; got $GITHUB_REF_NAME" >&2
+            exit 91
+          }
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
+            echo "RELEASE_CONTROLLER_FAIL: controller checkout mismatch" >&2
+            exit 92
+          }
+
+      - name: Checkout exact frozen product RC
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOS_FROZEN_SOURCE_REF }}
+          fetch-depth: 0
+          path: product
+          clean: true
+          persist-credentials: true
+
+      - name: Assert frozen product source
+        shell: bash
+        working-directory: product
         env:
-          SOS_EXPECTED_RELEASE_SHA: ${{ github.sha }}
-          SOS_EXPECTED_RELEASE_REF: ${{ github.ref_name }}
-        run: bash ci/assert_release_source.sh
+          SOS_EXPECTED_RELEASE_SHA: ${{ env.SOS_FROZEN_SOURCE_SHA }}
+          SOS_EXPECTED_RELEASE_REF: ${{ env.SOS_FROZEN_SOURCE_REF }}
+        run: bash ../controller/ci/assert_release_source.sh
 
       - name: Setup Java 17
-        # actions/setup-java v5 pinned for release supply-chain stability.
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with:
           distribution: temurin
@@ -42,30 +75,59 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/lo-mehakim-release.jks"
           chmod 600 "$RUNNER_TEMP/lo-mehakim-release.jks"
 
-      - name: Build and verify signed Android release
+      - name: Build signed release from frozen RC only
         shell: bash
+        working-directory: product
         env:
-          SOS_EXPECTED_RELEASE_SHA: ${{ github.sha }}
-          SOS_EXPECTED_RELEASE_REF: ${{ github.ref_name }}
+          SOS_EXPECTED_RELEASE_SHA: ${{ env.SOS_FROZEN_SOURCE_SHA }}
+          SOS_EXPECTED_RELEASE_REF: ${{ env.SOS_FROZEN_SOURCE_REF }}
           RELEASE_STORE_FILE: ${{ runner.temp }}/lo-mehakim-release.jks
           RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          bash ci/assert_release_source.sh
+          set -euo pipefail
+          bash ../controller/ci/assert_release_source.sh
           bash ci/android_signed_release.sh
+
+      - name: Bind current Play policy package to release evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d product/dist/release
+          cp controller/docs/PRIVACY_HE.md product/dist/release/RELEASE_PRIVACY_HE.md
+          cp controller/web/privacy.html product/dist/release/RELEASE_PUBLIC_PRIVACY.html
+          cp controller/org-config/store-listing-he.json product/dist/release/RELEASE_STORE_LISTING_HE.json
+          cp controller/docs/GOOGLE_PLAY_DATA_SAFETY_HE.md product/dist/release/GOOGLE_PLAY_DATA_SAFETY_HE.md
+          cp controller/docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md product/dist/release/GOOGLE_PLAY_SMS_DECLARATION_HE.md
+          python3 controller/tools/check_play_policy_package.py \
+            --receipt "$GITHUB_WORKSPACE/product/dist/release/PLAY_POLICY_PACKAGE_RECEIPT.json"
+
+      - name: Prove semantic equivalence to exact promoted P4 APK
+        shell: bash
+        working-directory: product
+        run: |
+          set -euo pipefail
+          BASELINE="$RUNNER_TEMP/sos-canonical-p4-baseline.apk"
+          bash ../controller/ci/materialize_canonical_p4_apk.sh "$BASELINE"
+          printf '%s  %s\n' "$SOS_CANONICAL_APK_SHA256" "$BASELINE" | sha256sum -c -
+          python3 ../controller/tools/check_release_apk_semantic_equivalence.py \
+            "$BASELINE" \
+            "$GITHUB_WORKSPACE/product/app/build/outputs/apk/release/app-release.apk" \
+            "$GITHUB_WORKSPACE/product/dist/release/RELEASE_APK_EQUIVALENCE.json"
+          rm -f "$BASELINE"
 
       - name: Verify complete signed release evidence
         shell: bash
         run: |
-          python3 tools/check_signed_release_evidence.py dist/release
-          test -s dist/release/SIGNED_RELEASE_RECEIPT.json
+          set -euo pipefail
+          python3 controller/tools/check_signed_release_evidence.py product/dist/release
+          test -s product/dist/release/SIGNED_RELEASE_RECEIPT.json
 
       - name: Upload signed product evidence
-        # actions/upload-artifact v4 pinned for release supply-chain stability.
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: lo-mehakim-sos-signed-release-${{ github.sha }}
-          path: dist/release/
+          name: lo-mehakim-sos-signed-release-${{ env.SOS_FROZEN_SOURCE_SHA }}
+          path: product/dist/release/
           if-no-files-found: error
           retention-days: 30
