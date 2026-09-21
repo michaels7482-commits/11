@@ -7,6 +7,8 @@ MATERIALIZER=ROOT/'ci/materialize_canonical_p4_apk.sh'
 POLICY=ROOT/'tools/check_play_policy_package.py'
 SIGNED=ROOT/'tools/check_signed_release_evidence.py'
 EQUIV=ROOT/'tools/check_release_apk_semantic_equivalence.py'
+PUBLIC_GATE=ROOT/'tools/check_public_release_readiness.py'
+READINESS=ROOT/'docs/SOS_PUBLIC_RELEASE_READINESS.json'
 
 FROZEN_SOURCE='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
 FROZEN_REF='build/sos-rc-2026-09-18-af6f71cc14e8721022f0e1aa442d11b9b4d52223'
@@ -27,7 +29,7 @@ def step_block(text,name):
     return tail.split('\n      - name:',1)[0]
 
 def main():
-    w=read(WF); m=read(MATERIALIZER); p=read(POLICY); s=read(SIGNED); e=read(EQUIV)
+    w=read(WF); m=read(MATERIALIZER); p=read(POLICY); s=read(SIGNED); e=read(EQUIV); g=read(PUBLIC_GATE); r=read(READINESS)
     req(w,'path: controller','controller checkout')
     req(w,'path: product','product checkout')
     req(w,'ref: ${{ github.sha }}','immutable controller checkout')
@@ -70,6 +72,30 @@ def main():
     req(e,'IGNORED_PREFIXES=("META-INF/",)','signature-only ignore boundary')
     req(e,'IGNORED_EXACT={"AndroidManifest.xml"}','manifest-only ignore boundary')
     req(e,'allComparedEntryHashesEqual','entry hash equality')
+    for needle in (
+        'durableAcceptanceEvidence',
+        'READY_FOR_PUBLIC_RELEASE',
+        'git("ls-remote","--exit-code","origin"',
+        'git("fetch","--no-tags","--depth=1","origin",commit)',
+        'evidence/sos-p5-pass-',
+        'evidence/sos-p6-carrier-',
+        'evidence/sos-api36-final-',
+        'SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT',
+        'SOS_P6_PHYSICAL_CARRIER_ACCEPTANCE_RECEIPT',
+        'SOS_API36_SAME_APK_COMPATIBILITY_RECEIPT',
+        'durable receipt SHA256 mismatch',
+        'durable receipt frozen identity mismatch',
+    ):
+        req(g,needle,'public release durable acceptance gate')
+    for needle in (
+        '"durableAcceptanceEvidence"',
+        '"p5"',
+        '"p6"',
+        '"api36"',
+        '"receiptSha256"',
+        'remote durable P5/P6/API36 receipt verification before public-release PASS',
+    ):
+        req(r,needle,'public release readiness durable evidence ledger')
     print('RELEASE_WORKFLOW_CONTRACT_PASS')
 
 if __name__=='__main__': main()
