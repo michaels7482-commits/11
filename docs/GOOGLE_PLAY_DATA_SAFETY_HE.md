@@ -1,6 +1,6 @@
 # Google Play — טיוטת Data Safety שמרנית
 
-עודכן: 15.09.2026
+עודכן: 21.09.2026
 
 מטרת המסמך: למנוע הצהרה מקלה או מטעה ב־Play Console. יש להצליב את הטופס בפועל מול הגרסה שנשלחת, משום ש־Google עשויה לשנות ניסוחים ושדות.
 
@@ -24,16 +24,19 @@ Google מגדיר Collection כמצב שבו נתוני משתמש מועברי�
 
 שני ערכי ההגנה למניעת כפילות אינם Collection: הם נשארים מקומיים, אינם מזהים אדם ואינם נשלחים למפתח או לצד שלישי.
 
-לכן ברירת המחדל השמרנית להגשה היא לבדוק בטופס Play Console האם יש לסמן:
+לפי הגדרת Data Safety החיה שנבדקה ב־21.09.2026, `Collect` פירושו העברת נתונים מהאפליקציה אל מחוץ למכשיר. לכן direct SMS אינו יכול להיות מסווג כ־“No data collected”.
+
+תשובת ההכנה הקנונית לגרסה הנוכחית היא:
 
 - Category: **Messages**
 - Data type: **SMS or MMS**
-- Collected: **Yes**, אם הטופס מתייחס ל־direct SEND_SMS כהעברה מחוץ למכשיר
-- Required/Optional: **Optional / user-enabled**, משום שהמשתמש יכול שלא לאשר SEND_SMS ולהישאר במסלול composer
+- Collected: **Yes**
+- Required/Optional: **Optional / user-enabled**, משום שהמשתמש יכול לא להפעיל SEND_SMS ולהמשיך להשתמש באפליקציה במסלול composer/user-mediated
 - Purpose: **App functionality**
-- Sharing: **No / user-initiated transfer exclusion**, אם שדות הטופס וההנחיות העדכניות מאפשרים זאת, משום שהנמען המדויק נבחר מראש והשליחה מתרחשת בעקבות פעולת SOS מפורשת של המשתמש
+- Sharing: **No — user-initiated action exception**, משום שההעברה לנמען הפרטי מתבצעת בעקבות פעולה מפורשת של המשתמש, לנמען שהוא בחר מראש ושאליו הוא מצפה שההודעה תועבר
+- Encryption in transit: **Do not claim Yes for all collected data**; ה־SMS עובר דרך תשתית הסלולר ואין למוצר מנגנון end-to-end encryption משלו שמכסה את ההעברה
 
-אין לסמן את ההמלצה הזו באופן עיוור: יש לקרוא את נוסח השאלה המדויק ב־Play Console ביום ההגשה ולוודא שהוא תואם להגדרות העדכניות.
+עדיין יש לקרוא את נוסח השדות המדויק ב־Play Console ביום ההגשה, אבל אין להשאיר את שאלת ה־Collection כלא־פתורה כל עוד ההתנהגות הנוכחית היא direct SEND_SMS.
 
 ## Contacts
 
@@ -56,7 +59,7 @@ Google מגדיר Collection כמצב שבו נתוני משתמש מועברי�
 
 ## Sharing
 
-אין מכירת מידע ואין שיתוף עם מפרסמים, analytics או שרת צד שלישי. הודעת SOS נשלחת לאדם שהמשתמש עצמו בחר. יש לבדוק את חריג ה־user-initiated action בנוסח Play Console העדכני לפני סימון Sharing=No.
+אין מכירת מידע ואין שיתוף עם מפרסמים, analytics או שרת צד שלישי. הודעת SOS נשלחת רק לאדם שהמשתמש עצמו בחר מראש. לפי הנחיות Data Safety שנבדקו ב־21.09.2026, העברה לצד שלישי בעקבות פעולה ספציפית שהמשתמש יזם ושבה הוא מצפה באופן סביר לשיתוף אינה חייבת להיות מדווחת כ־Sharing. לכן תשובת ההכנה הקנונית היא **Sharing: No — user-initiated action exception** עבור direct SOS SMS לגרסה הנוכחית.
 
 ## Security practices
 
