@@ -5,6 +5,7 @@ import json, sys
 ROOT=Path(__file__).resolve().parents[1]
 BOARD=ROOT/"docs/SOS_FINAL_VISUAL_MOCKUP_BOARD_V1.json"
 INTERACTION=ROOT/"docs/SOS_UI_INTERACTION_MAP_V1.json"
+REVIEW_HTML=ROOT/"docs/SOS_FINAL_VISUAL_REVIEW_BOARD.html"
 
 def fail(msg):
     print("VISUAL_MOCKUP_BOARD_FAIL: "+msg,file=sys.stderr)
@@ -15,8 +16,11 @@ def main():
         fail("board missing")
     if not INTERACTION.is_file():
         fail("interaction map missing")
+    if not REVIEW_HTML.is_file():
+        fail("visual review HTML missing")
     data=json.loads(BOARD.read_text(encoding="utf-8"))
     interaction=json.loads(INTERACTION.read_text(encoding="utf-8"))
+    review_html=REVIEW_HTML.read_text(encoding="utf-8")
     if data.get("schemaVersion") != 1 or data.get("kind") != "SOS_FINAL_VISUAL_MOCKUP_BOARD":
         fail("schema/kind mismatch")
     if data.get("status") != "DRAFT_FOR_MICHAEL_APPROVAL_NO_PRODUCT_MUTATION":
@@ -107,7 +111,30 @@ def main():
     if rules.get("redOneTapSemanticsMustRemainOneTap") is not True:
         fail("interaction map RED one-tap invariant missing")
 
-    print(f"VISUAL_MOCKUP_BOARD_PASS states=25 interaction_nodes={len(node_ids)} edges={len(edges)}")
+    # The human-facing review board must be the same approval package that the
+    # machine gate validates. Prevent stale HTML from silently diverging from
+    # the canonical 25-state JSON board.
+    frozen_apk=data.get("frozenApkSha256")
+    if frozen_apk not in review_html:
+        fail("visual review HTML frozen APK binding missing")
+    for state in states:
+        title=state["title"]
+        if title not in review_html:
+            fail(f"visual review HTML missing state title: {state['id']}")
+        for control,destination in state["controls"].items():
+            expected=f"<b>{control}</b> → {destination}"
+            if expected not in review_html:
+                fail(
+                    f"visual review HTML control mapping drift: "
+                    f"{state['id']} {control}->{destination}"
+                )
+    if review_html.count('<article class="state') != 26:
+        fail("visual review HTML state/article count drifted")
+
+    print(
+        f"VISUAL_MOCKUP_BOARD_PASS states=25 "
+        f"interaction_nodes={len(node_ids)} edges={len(edges)} html_sync=PASS"
+    )
 
 if __name__=="__main__":
     main()
