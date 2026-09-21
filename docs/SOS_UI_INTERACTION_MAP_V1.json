@@ -155,6 +155,38 @@
       "label": "צרף את מה שכתבתי",
       "status": "PLANNED_VISUAL_RC",
       "type": "explicit-choice"
+    },
+    {
+      "id": "external-whatsapp",
+      "label": "WhatsApp — יציאה מפורשת",
+      "status": "CURRENT_BOUNDARY",
+      "type": "external-action",
+      "userMediated": true,
+      "recipientSubstitutionForbidden": true
+    },
+    {
+      "id": "external-sms-composer",
+      "label": "SMS composer — יציאה מפורשת",
+      "status": "CURRENT_BOUNDARY",
+      "type": "external-action",
+      "userMediated": true,
+      "recipientSubstitutionForbidden": true
+    },
+    {
+      "id": "external-dialer",
+      "label": "Dialer — יציאה מפורשת",
+      "status": "CURRENT_BOUNDARY",
+      "type": "external-action",
+      "userMediated": true,
+      "recipientSubstitutionForbidden": true
+    },
+    {
+      "id": "external-same-target-channels",
+      "label": "ערוצי fallback לאותו יעד קנוני",
+      "status": "CURRENT_BOUNDARY",
+      "type": "external-action-group",
+      "userMediatedOrExistingConditional": true,
+      "recipientSubstitutionForbidden": true
     }
   ],
   "edges": [
