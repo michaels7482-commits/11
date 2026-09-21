@@ -77,7 +77,8 @@ def main() -> None:
     data = read(DATA_SAFETY)
     privacy = read(PRIVACY)
     public_privacy = read(PUBLIC_PRIVACY)
-    store = json.loads(read(STORE))
+    store_raw = read(STORE)
+    store = json.loads(store_raw)
     readiness = json.loads(read(READINESS))
     listing = "\n".join(
         (
@@ -207,7 +208,7 @@ def main() -> None:
         "dataSafetySha256": sha256_text(data),
         "privacySha256": sha256_text(privacy),
         "publicPrivacySha256": sha256_text(public_privacy),
-        "storeListingSha256": sha256_text(json.dumps(store, ensure_ascii=False, sort_keys=True)),
+        "storeListingSha256": sha256_text(store_raw),
         "staticExternalBlockers": static_blockers,
         "submissionReady": len(static_blockers) == 0,
         "checks": {
