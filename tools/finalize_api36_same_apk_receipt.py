@@ -146,7 +146,31 @@ def main():
             pass
         fail("canonical final contract rejected generated receipt: "+(completed.stderr or completed.stdout).strip())
 
-    print(f"API36_FINALIZED output={out}")
+    # A final API36 PASS is not durable until the validated receipt + hash-bound
+    # visual/runtime evidence are persisted to a dedicated evidence branch.
+    persist=repo/"tools"/"persist_api36_runtime_evidence.ps1"
+    try:
+        persisted=subprocess.run(
+            [
+                "powershell.exe","-NoProfile","-ExecutionPolicy","Bypass",
+                "-File",str(persist),"-EvidenceDir",str(root),"-ExitCode","0","-Stage","Final",
+            ],
+            text=True,capture_output=True,
+        )
+    except FileNotFoundError:
+        try:
+            out.unlink()
+        except OSError:
+            pass
+        fail("powershell.exe unavailable for durable API36 final evidence persistence")
+    if persisted.returncode!=0:
+        try:
+            out.unlink()
+        except OSError:
+            pass
+        fail("durable API36 final evidence persistence failed: "+(persisted.stderr or persisted.stdout).strip())
+
+    print(f"API36_FINALIZED_PERSISTED output={out}")
 
 if __name__=="__main__":
     main()
