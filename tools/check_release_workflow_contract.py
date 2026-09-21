@@ -50,6 +50,12 @@ def main():
     req(w,'check_signed_release_evidence.py','final signed evidence gate')
     req(w,'product/dist/release/','only verified product evidence uploaded')
     req(w,'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02','pinned upload action')
+    cleanup=step_block(w,'Remove protected signing material')
+    req(cleanup,'if: always()','signing cleanup must always run')
+    req(cleanup,'$RUNNER_TEMP/lo-mehakim-release.jks','signing cleanup keystore target')
+    req(cleanup,'shred -u','signing cleanup secure-delete attempt')
+    req(cleanup,'rm -f','signing cleanup fallback')
+    req(cleanup,'test ! -e "$KEYSTORE"','signing cleanup verification')
     for needle in ('p4ArtifactBranch','p4ArtifactCommit','p4IndependentEvidenceBranch','p4IndependentEvidenceCommit','P4_INDEPENDENT_RECEIPT.json','promotionEligible','independentRetrievalVerified','sha256sum'):
         req(m,needle,'canonical P4 materializer')
     req(m,FROZEN_SOURCE,'materializer frozen source')
