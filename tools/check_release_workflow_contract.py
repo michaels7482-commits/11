@@ -19,12 +19,24 @@ def read(path):
 def req(text,needle,label):
     if needle not in text: fail(label+': missing '+needle)
 
+def step_block(text,name):
+    marker='- name: '+name
+    if marker not in text:
+        fail('workflow step missing: '+name)
+    tail=text.split(marker,1)[1]
+    return tail.split('\n      - name:',1)[0]
+
 def main():
     w=read(WF); m=read(MATERIALIZER); p=read(POLICY); s=read(SIGNED); e=read(EQUIV)
     req(w,'path: controller','controller checkout')
     req(w,'path: product','product checkout')
     req(w,'ref: ${{ github.sha }}','immutable controller checkout')
-    req(w,'persist-credentials: false','controller credential isolation')
+    if 'persist-credentials: true' in w:
+        fail('release workflow must not persist GitHub checkout credentials')
+    controller_checkout=step_block(w,'Checkout immutable release controller')
+    product_checkout=step_block(w,'Checkout exact frozen product RC')
+    req(controller_checkout,'persist-credentials: false','controller credential isolation')
+    req(product_checkout,'persist-credentials: false','frozen product credential isolation')
     req(w,'SOS_FROZEN_SOURCE_SHA: '+FROZEN_SOURCE,'frozen source')
     req(w,'SOS_FROZEN_SOURCE_REF: '+FROZEN_REF,'frozen ref')
     req(w,'SOS_CANONICAL_APK_SHA256: '+APK,'canonical APK')
