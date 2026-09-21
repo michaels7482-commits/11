@@ -36,7 +36,8 @@ def main():
               "APK_SIGNATURE.txt","AAB_SIGNATURE.txt","KEYSTORE_CERT.txt","AAB_CERT.txt",
               "SIGNING_CERT_MATCH.txt","ZIPALIGN_16KB.txt","README.txt",
               "GOOGLE_PLAY_DATA_SAFETY_HE.md","GOOGLE_PLAY_SMS_DECLARATION_HE.md",
-              "PLAY_POLICY_PACKAGE_RECEIPT.json")
+              "PLAY_POLICY_PACKAGE_RECEIPT.json","RELEASE_PRIVACY_HE.md",
+              "RELEASE_PUBLIC_PRIVACY.html","RELEASE_STORE_LISTING_HE.json")
     for name in required:
         p=root/name
         if not p.is_file() or p.stat().st_size==0: fail(f"missing/empty {name}")
@@ -74,6 +75,16 @@ def main():
     checks=p.get("checks") or {}
     if not checks or any(value is not True for value in checks.values()):
         fail("Play policy package static checks incomplete")
+    policy_files={
+        "smsDeclarationSha256": root/"GOOGLE_PLAY_SMS_DECLARATION_HE.md",
+        "dataSafetySha256": root/"GOOGLE_PLAY_DATA_SAFETY_HE.md",
+        "privacySha256": root/"RELEASE_PRIVACY_HE.md",
+        "publicPrivacySha256": root/"RELEASE_PUBLIC_PRIVACY.html",
+        "storeListingSha256": root/"RELEASE_STORE_LISTING_HE.json",
+    }
+    for key,path in policy_files.items():
+        if p.get(key)!=sha(path):
+            fail(f"Play policy receipt hash mismatch for {key}")
     eq=root/"RELEASE_APK_EQUIVALENCE.json"
     if not eq.is_file(): fail("RELEASE_APK_EQUIVALENCE.json missing")
     try: e=json.loads(eq.read_text(encoding="utf-8"))
