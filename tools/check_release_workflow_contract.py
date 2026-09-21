@@ -43,7 +43,7 @@ def main():
     req(w,'working-directory: product','product build directory')
     req(w,'bash ../controller/ci/assert_release_source.sh','frozen product assertion')
     req(w,'bash ci/android_signed_release.sh','product-owned release builder')
-    for needle in ('controller/docs/PRIVACY_HE.md','controller/web/privacy.html','controller/org-config/store-listing-he.json','controller/docs/GOOGLE_PLAY_DATA_SAFETY_HE.md','controller/docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md','check_play_policy_package.py','PLAY_POLICY_PACKAGE_RECEIPT.json'):
+    for needle in ('controller/docs/PRIVACY_HE.md','controller/web/privacy.html','controller/org-config/store-listing-he.json','controller/docs/GOOGLE_PLAY_DATA_SAFETY_HE.md','controller/docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md','controller/docs/GOOGLE_PLAY_HEALTH_DECLARATION_HE.md','check_play_policy_package.py','PLAY_POLICY_PACKAGE_RECEIPT.json'):
         req(w,needle,'policy evidence binding')
     req(w,'materialize_canonical_p4_apk.sh','canonical P4 materialization')
     req(w,'check_release_apk_semantic_equivalence.py','semantic equivalence')
@@ -60,9 +60,9 @@ def main():
         req(m,needle,'canonical P4 materializer')
     req(m,FROZEN_SOURCE,'materializer frozen source')
     req(m,APK,'materializer canonical APK')
-    for needle in ('SOS_PLAY_POLICY_PACKAGE_STATIC_RECEIPT','smsDeclarationSha256','dataSafetySha256','privacySha256','publicPrivacySha256','storeListingSha256'):
+    for needle in ('SOS_PLAY_POLICY_PACKAGE_STATIC_RECEIPT','smsDeclarationSha256','dataSafetySha256','healthDeclarationSha256','privacySha256','publicPrivacySha256','storeListingSha256'):
         req(p,needle,'Play policy receipt')
-    for needle in ('PLAY_POLICY_PACKAGE_RECEIPT.json','RELEASE_APK_EQUIVALENCE.json','playPolicyPackageSha256','semanticEquivalenceSha256','RELEASE_PRIVACY_HE.md','RELEASE_PUBLIC_PRIVACY.html','RELEASE_STORE_LISTING_HE.json'):
+    for needle in ('PLAY_POLICY_PACKAGE_RECEIPT.json','RELEASE_APK_EQUIVALENCE.json','playPolicyPackageSha256','semanticEquivalenceSha256','GOOGLE_PLAY_HEALTH_DECLARATION_HE.md','healthDeclarationSha256','RELEASE_PRIVACY_HE.md','RELEASE_PUBLIC_PRIVACY.html','RELEASE_STORE_LISTING_HE.json'):
         req(s,needle,'signed evidence verifier')
     req(e,APK,'equivalence canonical baseline')
     req(e,'IGNORED_PREFIXES=("META-INF/",)','signature-only ignore boundary')
