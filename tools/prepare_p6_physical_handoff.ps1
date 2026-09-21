@@ -165,6 +165,17 @@ foreach($name in $visualEvidenceNames){
   Copy-Item -LiteralPath $source -Destination (Join-Path $handoffDir $name) -Force
 }
 
+# Independent handoff-stage re-hash of the APK bytes that P5 actually pulled
+# back from the emulator. This is deliberately outside the P5 harness so a
+# self-reported installedApkSha256 cannot be the only trust anchor.
+$p5InstalledSource=Join-Path $receiptDir 'installed-base.apk'
+if(-not (Test-Path -LiteralPath $p5InstalledSource)){ Fail 'P5 installed-base.apk evidence missing; independent re-hash cannot be performed.' 9 }
+$p5InstalledHash=Sha256 $p5InstalledSource
+if($p5InstalledHash -ne $CanonicalApkSha){ Fail "P5 installed-base.apk re-hash mismatch: $p5InstalledHash" 10 }
+$p5InstalledCopy=Join-Path $handoffDir 'P5_INSTALLED_BASE.apk'
+Copy-Item -LiteralPath $p5InstalledSource -Destination $p5InstalledCopy -Force
+if((Sha256 $p5InstalledCopy) -ne $CanonicalApkSha){ Fail 'Copied P5 installed-base.apk changed during handoff.' 10 }
+
 $handoffReceiptPosix=(& $cygpath -u $handoffReceipt).Trim()
 if(-not $handoffReceiptPosix){ Fail 'Could not map copied P5 receipt into Git Bash.' 12 }
 & $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$handoffReceiptPosix'"
@@ -186,6 +197,7 @@ Write-Utf8NoBom $status @(
   'send_sms_denied_before_any_red=PASS',
   'send_sms_denied_before_red=PASS',
   'send_sms_denied_before_send=PASS',
+  'p5_installed_apk_rehash_verified=1',
   'next=RUN_P6_PHYSICAL.cmd'
 )
 
@@ -204,6 +216,8 @@ $handoffObject=[ordered]@{
   physicalAndroidRequired=$true
   simCarrierRequired=$true
   carrierSmsAcceptanceVerified=$false
+  p5InstalledApkEvidence=$p5InstalledCopy
+  p5InstalledApkRehashVerified=$true
   p5SendSmsDeniedBeforeAnyRed=$true
   p5SendSmsDeniedBeforeRed=$true
   p5SendSmsDeniedBeforeSend=$true
