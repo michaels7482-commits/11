@@ -4,7 +4,7 @@
   "generatedDate": "2026-09-20",
   "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "validatedApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
-  "status": "BLOCKED_ON_ACCEPTANCE_AND_EXTERNAL_RELEASE_EVIDENCE",
+  "status": "BLOCKED_ON_ACCEPTANCE_AND_PLAY_CONSOLE_EVIDENCE",
   "gates": {
     "p4Pass": true,
     "p5Pass": false,
@@ -22,7 +22,15 @@
     "privacyPolicyLinkedInAppAndStore": false,
     "storeListingFinalized": false,
     "reviewerVideoReady": false,
-    "reviewerInstructionsReady": true
+    "reviewerInstructionsReady": true,
+    "playPolicyStaticConsistencyPass": false,
+    "adsDeclarationCompleted": false,
+    "appAccessDeclarationCompleted": false,
+    "targetAudienceContentCompleted": false,
+    "contentRatingCompleted": false,
+    "healthAppsDeclarationCompleted": false,
+    "playConsoleDeveloperRequirementsVerified": false,
+    "personalAccountTestingRequirementResolved": false
   },
   "externalEvidence": {
     "privacyPolicyUrl": null,
@@ -32,7 +40,15 @@
     "smsDeclarationReviewId": null,
     "signedReleaseArtifactRunId": null,
     "signedReleaseApkSha256": null,
-    "signedReleaseAabSha256": null
+    "signedReleaseAabSha256": null,
+    "adsDeclaration": null,
+    "appAccessDeclaration": null,
+    "targetAudienceSelection": null,
+    "contentRatingId": null,
+    "healthAppsDeclarationSelection": null,
+    "playConsoleDeveloperRequirementsStatus": null,
+    "developerAccountType": null,
+    "personalAccountTestingRequirementStatus": null
   },
   "preparedEvidence": {
     "smsDeclaration": "docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md",
@@ -43,13 +59,21 @@
     "signedReleaseWorkflow": ".github/workflows/release-product.yml",
     "signedReleaseScript": "ci/android_signed_release.sh",
     "signedApkEquivalence": "tools/check_release_apk_semantic_equivalence.py",
-    "api36Readiness": "docs/SOS_API36_SAME_APK_READINESS.json"
+    "api36Readiness": "docs/SOS_API36_SAME_APK_READINESS.json",
+    "playPolicyStaticChecker": "tools/check_play_policy_package.py",
+    "playConsoleAppContentReadiness": "docs/SOS_PLAY_CONSOLE_APP_CONTENT_READINESS_2026-09-21.md"
   },
   "policyBasis": {
     "smsEmergencyExceptionCurrentVerified": "2026-09-20",
     "privacyPolicyRequirementsCurrentVerified": "2026-09-20",
     "dataSafetyDefinitionsCurrentVerified": "2026-09-20",
-    "playAppSigningCurrentVerified": "2026-09-20"
+    "playAppSigningCurrentVerified": "2026-09-20",
+    "targetApi36CurrentVerified": "2026-09-21",
+    "appContentRequirementsCurrentVerified": "2026-09-21",
+    "contentRatingsCurrentVerified": "2026-09-21",
+    "healthAppsDeclarationCurrentVerified": "2026-09-21",
+    "contactsPermissionsCurrentVerified": "2026-09-21",
+    "userDataPrivacyRequirementsCurrentVerified": "2026-09-21"
   },
-  "invariant": "Public release is forbidden until every gates field is true and its evidence is durable. P5/P6/API36 acceptance cannot be replaced by Play declarations, and Play approval/signing/privacy cannot be replaced by test-device acceptance."
+  "invariant": "Public release is forbidden until every gates field is true and its evidence is durable. P5/P6/API36 acceptance cannot be replaced by Play declarations, and Play approval/signing/privacy/App Content cannot be replaced by test-device acceptance. Target audience and Health declaration must be explicitly resolved rather than inferred."
 }
