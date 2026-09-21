@@ -49,7 +49,9 @@
     "playConsoleDeveloperRequirementsStatus": null,
     "developerAccountType": null,
     "personalAccountTestingRequirementStatus": null,
-    "restrictMinorAccessStatus": null
+    "restrictMinorAccessStatus": null,
+    "dunsVerificationStatus": null,
+    "organizationAccountVerificationEvidence": null
   },
   "preparedEvidence": {
     "smsDeclaration": "docs/GOOGLE_PLAY_SMS_DECLARATION_HE.md",
@@ -82,7 +84,9 @@
     "personalAccountTestingRuleCurrentVerified": "2026-09-21",
     "healthCategoryDefinitionsCurrentVerified": "2026-09-21",
     "packageRegistrationVerificationCurrentVerified": "2026-09-21",
-    "targetAudienceCurrentVerified": "2026-09-21"
+    "targetAudienceCurrentVerified": "2026-09-21",
+    "healthAppOrganizationAccountRuleCurrentVerified": "2026-09-21",
+    "dunsOrganizationRequirementCurrentVerified": "2026-09-21"
   },
   "invariant": "Public release is forbidden until every gates field is true, status is explicitly READY_FOR_PUBLIC_RELEASE, and P5/P6/API36 durable acceptance receipts are independently fetched and hash/schema/identity verified from their private evidence branches. P5/P6/API36 acceptance cannot be replaced by Play declarations, and Play approval/signing/privacy/App Content cannot be replaced by test-device acceptance. Target audience and Health declaration must be explicitly resolved rather than inferred.",
   "staticPreparation": {
@@ -97,7 +101,8 @@
       "signed APK semantic equivalence",
       "policy-byte hash binding",
       "signed-evidence verification before upload",
-      "remote durable P5/P6/API36 receipt verification before public-release PASS"
+      "remote durable P5/P6/API36 receipt verification before public-release PASS",
+      "health-app Organization account + D-U-N-S requirement fail-closed"
     ]
   },
   "plannedPlayAnswers": {
@@ -106,14 +111,16 @@
     "healthAppsDeclaration": "MENTAL_AND_BEHAVIORAL_HEALTH",
     "medicalDeviceDeclaration": "NOT_A_MEDICAL_DEVICE",
     "targetAudience": "AGES_18_AND_OVER_ONLY",
-    "personalAccountTesting": "UNRESOLVED_ACCOUNT_AGE_TYPE_EVIDENCE",
+    "personalAccountTesting": "NOT_APPLICABLE_AFTER_ORGANIZATION_COMPLIANCE",
     "packageRegistrationVerification": "REQUIRED_BY_2026_09_30_UNLESS_PLAY_CONSOLE_EVIDENCE_PROVES_COMPLETE",
     "dataSafetySmsMmsCollected": "YES",
     "dataSafetySmsMmsCollectionOptionality": "OPTIONAL_USER_ENABLED",
     "dataSafetySmsMmsPurpose": "APP_FUNCTIONALITY",
     "dataSafetySmsMmsShared": "NO_USER_INITIATED_ACTION_EXCEPTION",
     "dataSafetyAllCollectedDataEncryptedInTransit": "NO",
-    "restrictMinorAccess": "ENABLE_FOR_V1"
+    "restrictMinorAccess": "ENABLE_FOR_V1",
+    "developerAccountRequiredType": "ORGANIZATION_FOR_HEALTH_APP",
+    "dunsVerificationRequired": "YES"
   },
   "durableAcceptanceEvidence": {
     "p5": {
