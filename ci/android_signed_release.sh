@@ -212,6 +212,12 @@ else
   exit 81
 fi
 
+step "Canonical P4 baseline + signed APK semantic equivalence"
+BASELINE_APK="$RUNNER_TEMP/sos-canonical-p4-baseline.apk"
+bash ci/materialize_canonical_p4_apk.sh "$BASELINE_APK"
+python3 tools/check_release_apk_semantic_equivalence.py "$BASELINE_APK" "$APK_SRC" "$DIST/RELEASE_APK_EQUIVALENCE.json"
+rm -f "$BASELINE_APK"
+
 step "Release evidence bundle"
 cp "$APK_SRC" "$APK_OUT"
 cp "$AAB_SRC" "$AAB_OUT"
@@ -239,6 +245,7 @@ artifact_identity_verified=1
 merged_sensitive_permissions_verified=1
 zipalign_16kb_verified=1
 play_policy_package_static_verified=1
+semantic_equivalence_to_canonical_p4_apk_verified=1
 NOTE: Google Play submission still requires Play Console review, Permissions Declaration, Data Safety and the physical-device/SIM acceptance gate.
 EOF
 
