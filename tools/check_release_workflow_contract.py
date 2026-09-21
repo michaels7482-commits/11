@@ -48,6 +48,8 @@ def main():
     req(w,'materialize_canonical_p4_apk.sh','canonical P4 materialization')
     req(w,'check_release_apk_semantic_equivalence.py','semantic equivalence')
     req(w,'check_signed_release_evidence.py','final signed evidence gate')
+    req(w,'CONTROLLER_COMMIT.txt','release controller provenance evidence')
+    req(w,'"$GITHUB_SHA"','controller SHA evidence source')
     req(w,'product/dist/release/','only verified product evidence uploaded')
     req(w,'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02','pinned upload action')
     cleanup=step_block(w,'Remove protected signing material')
@@ -62,7 +64,7 @@ def main():
     req(m,APK,'materializer canonical APK')
     for needle in ('SOS_PLAY_POLICY_PACKAGE_STATIC_RECEIPT','smsDeclarationSha256','dataSafetySha256','healthDeclarationSha256','privacySha256','publicPrivacySha256','storeListingSha256'):
         req(p,needle,'Play policy receipt')
-    for needle in ('PLAY_POLICY_PACKAGE_RECEIPT.json','RELEASE_APK_EQUIVALENCE.json','playPolicyPackageSha256','semanticEquivalenceSha256','GOOGLE_PLAY_HEALTH_DECLARATION_HE.md','healthDeclarationSha256','RELEASE_PRIVACY_HE.md','RELEASE_PUBLIC_PRIVACY.html','RELEASE_STORE_LISTING_HE.json'):
+    for needle in ('PLAY_POLICY_PACKAGE_RECEIPT.json','RELEASE_APK_EQUIVALENCE.json','CONTROLLER_COMMIT.txt','releaseControllerSha','playPolicyPackageSha256','semanticEquivalenceSha256','GOOGLE_PLAY_HEALTH_DECLARATION_HE.md','healthDeclarationSha256','RELEASE_PRIVACY_HE.md','RELEASE_PUBLIC_PRIVACY.html','RELEASE_STORE_LISTING_HE.json'):
         req(s,needle,'signed evidence verifier')
     req(e,APK,'equivalence canonical baseline')
     req(e,'IGNORED_PREFIXES=("META-INF/",)','signature-only ignore boundary')
