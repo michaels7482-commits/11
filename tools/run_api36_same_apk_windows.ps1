@@ -95,7 +95,7 @@ function Install-PortableJava17 {
     @("url=$Url","expected_sha256=$expected","actual_sha256=$actual") | Set-Content -LiteralPath $Log -Encoding UTF8
     if($actual -ne $expected){ throw 'Portable JDK SHA256 mismatch.' }
     Expand-Archive -LiteralPath $Zip -DestinationPath $Extract -Force
-    $java=Get-ChildItem -LiteralPath $Extract -Recurse -Filter java.exe -File | Where-Object { $_.FullName -match '\\bin\\java\.exe | Select-Object -First 1
+    $java=Get-ChildItem -LiteralPath $Extract -Recurse -Filter java.exe -File | Where-Object { $_.FullName -match '\\bin\\java\.exe
     if(-not $java){ throw 'Portable JDK contains no bin\java.exe.' }
     $home=Split-Path (Split-Path $java.FullName -Parent) -Parent
     if(Test-Path $Owned){ Remove-Item -LiteralPath $Owned -Recurse -Force }
@@ -455,6 +455,11 @@ try {
   if($LASTEXITCODE -ne 0){ Fail 'API36 same-APK runtime harness failed.' 23 }
 
   Write-Host "API36 AUTOMATED RUNTIME READY: $Out" -ForegroundColor Green
+  Write-Host 'Persisting API36 runtime/visual evidence to a dedicated GitHub evidence branch...' -ForegroundColor Cyan
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'tools\persist_api36_runtime_evidence.ps1') -EvidenceDir $Out -ExitCode 0
+  if($LASTEXITCODE -ne 0){
+    Fail 'API36 runtime passed, but durable evidence persistence failed; no API36 PASS may be claimed.' 24
+  }
   Write-Host 'Visual review remains REVIEW_REQUIRED; no API36 PASS is claimed yet.' -ForegroundColor Yellow
   exit 0
 }
