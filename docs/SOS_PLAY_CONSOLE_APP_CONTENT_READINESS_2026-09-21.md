@@ -92,8 +92,10 @@ Current conservative model:
 Before release, verify all developer-account / app-registration requirements that are active for the account at submission time.
 
 Current policy note:
-- additional Play Console / Android developer verification requirements become effective 2026-09-30.
-- release readiness therefore requires an explicit verification status, not an assumption.
+- effective **30 September 2026**, Play package names must be registered to a verified developer under Android developer verification requirements;
+- Google states most Play apps are auto-registered, but registration status must still be checked in Play Console;
+- developer account contact/identity information must remain verified and current;
+- release readiness therefore requires explicit Play Console evidence rather than assuming registration/verification from repository ownership.
 
 ### New personal-account testing requirement
 Google currently requires personal developer accounts created **after 13 November 2023** to run a closed test with at least **12 testers continuously opted in for 14 days** before applying for production access.
