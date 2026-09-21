@@ -102,11 +102,20 @@ Current conservative model:
 ### Developer / Play Console requirements
 Before release, verify all developer-account / app-registration requirements that are active for the account at submission time.
 
+**Resolved v1 account-type requirement:** because the truthful Health Apps declaration for this product is **Mental and Behavioral Health**, treat v1 as a Health app for Play policy. Google states that developers providing Health apps should use / must register as an **Organization** account, and an Organization account requires a **D-U-N-S number** for identity verification.
+
+Release plan:
+- required developer account type: **Organization**;
+- D-U-N-S verification: **required**;
+- do not change or weaken the Health declaration merely to fit a Personal account;
+- current connected Gmail search found no reliable Play Console account-type / account-creation / D-U-N-S evidence, so actual account compliance remains an external evidence gate;
+- once Organization compliance is proven, the special 12-testers/14-days rule for new **Personal** developer accounts is expected to be **NOT_APPLICABLE** to the release account; do not mark it so until Organization evidence is captured.
+
 Current policy note:
 - effective **30 September 2026**, Play package names must be registered to a verified developer under Android developer verification requirements;
 - Google states most Play apps are auto-registered, but registration status must still be checked in Play Console;
 - developer account contact/identity information must remain verified and current;
-- release readiness therefore requires explicit Play Console evidence rather than assuming registration/verification from repository ownership.
+- release readiness requires explicit Play Console evidence of Organization account status, verified D-U-N-S identity, and package/developer verification rather than assuming compliance from repository ownership.
 
 ### New personal-account testing requirement
 Google currently requires personal developer accounts created **after 13 November 2023** to run a closed test with at least **12 testers continuously opted in for 14 days** before applying for production access.
