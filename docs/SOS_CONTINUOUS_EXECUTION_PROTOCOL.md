@@ -100,3 +100,55 @@ All SOS execution arms inherit the Principal Architect & Product Lead Charter:
 - choose and implement the safest viable route instead of returning unranked option lists;
 - visual novelty such as 3D traffic-light treatment is subordinate to latency, clarity, accessibility and deterministic emergency operation;
 - current frozen RC remains local-first and must not gain internet/location dependency through test convenience.
+
+## 10. Anti-stall / smooth execution lock
+
+This section is mandatory for every SOS control/automation run.
+
+### Zero idle cycles
+A run may not end only because the canonical self-hosted P5 job is still queued.
+A queued job with no runner allocation / no executed steps is a watched dependency, not an execution result.
+
+### Runner queue rule
+For self-hosted Actions:
+- the job is eligible only when an online, idle runner matches every `runs-on` label;
+- if no matching runner is available, the job remains queued;
+- GitHub may keep a self-hosted job queued for up to 24 hours before failing it.
+
+Therefore:
+- never spend repeated runs merely re-reading the same queued state;
+- never blind-rerun the same heavy P5 while the canonical run remains admissible;
+- never mutate the frozen P5 controller solely to create activity;
+- keep one canonical P5 heavy runtime authority.
+
+### Mandatory fallback after unchanged P5 read-back
+If P5 has no new executed evidence, the same control run must complete one verified, non-duplicate delta from the first useful open arm:
+1. P6 readiness / physical evidence contract;
+2. API36 same-APK readiness / final receipt contract;
+3. signed-release semantic-equivalence / policy / Play evidence chain;
+4. Final Visual Approval completeness without `app/src` mutation;
+5. repository risk cleanup only when it removes a concrete future blocker.
+
+A docs-only change counts only when it closes a newly evidenced safety/release/control gap.
+
+### Deduplication before work
+Before creating a checker, workflow, launcher, readiness file or handoff:
+- search the repository for the existing owner;
+- extend/reuse it when possible;
+- reject a second authority for the same gate.
+
+### Verification after every delta
+Every tooling/CI/control delta must be followed by:
+- read-back of the exact changed file(s);
+- confirmation that frozen product identity is unchanged;
+- confirmation that `app/src` / product build configuration did not drift unless an explicitly approved new RC is in progress;
+- confirmation that the canonical queued P5 run was not unintentionally cancelled/replaced.
+
+### Same-root failure freeze
+After two failures with the same root cause, that lane is frozen until a real capability delta exists.
+Renaming the attempt, changing cosmetic parameters, or moving the same failure to another wrapper is not a capability delta.
+
+### Reporting discipline
+Routine queue state is not user-facing news.
+Notify Michael only for PASS, a completed material delta, a plan-changing blocker, or one unavoidable human/physical action.
+
