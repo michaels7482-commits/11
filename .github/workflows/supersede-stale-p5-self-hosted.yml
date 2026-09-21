@@ -1,0 +1,34 @@
+name: SOS supersede stale self-hosted P5 queue
+
+on:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/supersede-stale-p5-self-hosted.yml
+
+permissions:
+  contents: read
+
+# Intentionally matches the historical stale P5 self-hosted concurrency group.
+# This hosted control-only run cancels the obsolete queued/running owner.
+# It does not build, install, launch an emulator, or touch the frozen APK.
+concurrency:
+  group: sos-p5-self-hosted-same-apk
+  cancel-in-progress: true
+
+jobs:
+  transfer-ownership:
+    name: Retire obsolete P5 self-hosted owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record explicit ownership transfer
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'P5_STALE_SELF_HOSTED_SUPERSEDED=1'
+          echo 'STALE_RUN_ID=35564441440'
+          echo 'NO_APK_BUILD=1'
+          echo 'NO_EMULATOR=1'
+          echo 'NEXT_OWNER=sos-p5-heavy-exact-apk'
