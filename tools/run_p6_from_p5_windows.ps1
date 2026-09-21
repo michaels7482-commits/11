@@ -28,18 +28,23 @@ if(
   $h.sameApkRequired -ne $true -or
   $h.physicalAndroidRequired -ne $true -or
   $h.simCarrierRequired -ne $true -or
-  $h.carrierSmsAcceptanceVerified -ne $false
+  $h.carrierSmsAcceptanceVerified -ne $false -or
+  $h.p5InstalledApkRehashVerified -ne $true
 ){
-  Fail 'handoff safety requirements are missing or already over-claimed' 6
+  Fail 'handoff safety requirements are missing, installed-APK rehash is absent, or state is already over-claimed' 6
 }
 if($h.sourceSha -ne $RcSha -or $h.apkSha256 -ne $ApkSha){ Fail 'handoff identity mismatch' 7 }
 
 $receipt=[string]$h.p5Receipt
 $apk=[string]$h.exactApk
+$p5Installed=[string]$h.p5InstalledApkEvidence
 if(-not (Test-Path -LiteralPath $receipt)){ Fail "P5 receipt missing: $receipt" 8 }
 if(-not (Test-Path -LiteralPath $apk)){ Fail "canonical APK missing: $apk" 9 }
+if(-not (Test-Path -LiteralPath $p5Installed)){ Fail "independently rehashed P5 installed APK evidence missing: $p5Installed" 9 }
 $actual=(Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash.ToLowerInvariant()
 if($actual -ne $ApkSha){ Fail "canonical APK hash mismatch: $actual" 10 }
+$p5InstalledActual=(Get-FileHash -LiteralPath $p5Installed -Algorithm SHA256).Hash.ToLowerInvariant()
+if($p5InstalledActual -ne $ApkSha){ Fail "P5 installed APK handoff re-hash mismatch: $p5InstalledActual" 10 }
 
 $bashCandidates=@(
   "$env:ProgramFiles\Git\bin\bash.exe",
