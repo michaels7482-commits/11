@@ -55,6 +55,12 @@ jobs:
           bash ci/assert_release_source.sh
           bash ci/android_signed_release.sh
 
+      - name: Verify complete signed release evidence
+        shell: bash
+        run: |
+          python3 tools/check_signed_release_evidence.py dist/release
+          test -s dist/release/SIGNED_RELEASE_RECEIPT.json
+
       - name: Upload signed product evidence
         # actions/upload-artifact v4 pinned for release supply-chain stability.
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
