@@ -130,6 +130,9 @@ def main() -> None:
             "SMS or MMS",
             "Optional / user-enabled",
             "App functionality",
+            "Collected: **Yes**",
+            "Sharing: **No — user-initiated action exception**",
+            "Do not claim Yes for all collected data",
             "user-initiated",
             "Contacts collected: **No**",
             "אין analytics, ads או SDK מעקב",
@@ -159,6 +162,26 @@ def main() -> None:
     require(
         planned.get("medicalDeviceDeclaration") == "NOT_A_MEDICAL_DEVICE",
         "release readiness medical-device plan mismatch",
+    )
+    require(
+        planned.get("dataSafetySmsMmsCollected") == "YES",
+        "release readiness Data Safety SMS collection plan mismatch",
+    )
+    require(
+        planned.get("dataSafetySmsMmsCollectionOptionality") == "OPTIONAL_USER_ENABLED",
+        "release readiness Data Safety optionality plan mismatch",
+    )
+    require(
+        planned.get("dataSafetySmsMmsPurpose") == "APP_FUNCTIONALITY",
+        "release readiness Data Safety purpose plan mismatch",
+    )
+    require(
+        planned.get("dataSafetySmsMmsShared") == "NO_USER_INITIATED_ACTION_EXCEPTION",
+        "release readiness Data Safety sharing plan mismatch",
+    )
+    require(
+        planned.get("dataSafetyAllCollectedDataEncryptedInTransit") == "NO",
+        "release readiness Data Safety transit-encryption plan mismatch",
     )
 
     require_phrases(
@@ -243,7 +266,9 @@ def main() -> None:
             "storeListingCoreFunctionAligned": True,
             "whatsAppUserMediatedTruthAligned": True,
             "sameRecipientFallbackTruthAligned": True,
-            "dataSafetyConservativeCollectionModel": True,
+            "dataSafetyDirectSmsCollectionResolved": True,
+            "dataSafetyUserInitiatedSharingExceptionAligned": True,
+            "dataSafetyTransitEncryptionClaimConservative": True,
             "healthDeclarationProductBoundaryAligned": True,
             "healthDeclarationReadinessPlanAligned": True,
             "privacyProductIdentityPresent": True,
