@@ -2,7 +2,6 @@
 from pathlib import Path
 import re
 import subprocess
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN = "af6f71cc14e8721022f0e1aa442d11b9b4d52223"
@@ -45,13 +44,28 @@ def extract_harness_value(text: str, name: str) -> str:
         fail(f"harness constant {name} missing")
     return m.group(1)
 
+def launcher_activity_block(manifest: str) -> str:
+    # Bind launcher assertions to the LauncherActivity element itself. A loose search for
+    # android:exported="true" could otherwise be satisfied by WidgetSetupActivity while
+    # the actual launcher silently becomes non-exported or loses its MAIN/LAUNCHER intent.
+    m = re.search(
+        r'<activity\b(?=[^>]*android:name="app\.lomehakim\.pilot\.LauncherActivity")[^>]*>.*?</activity>',
+        manifest,
+        flags=re.DOTALL,
+    )
+    if not m:
+        fail("launcher manifest: LauncherActivity block missing")
+    return m.group(0)
+
 def main() -> None:
     harness = HARNESS.read_text(encoding="utf-8")
     frozen = {name: git_show(path) for name, path in FILES.items()}
 
     require(frozen["build"], "applicationId 'app.lomehakim.sos'", "application id")
-    require(frozen["manifest"], 'android:name="app.lomehakim.pilot.LauncherActivity"', "launcher manifest")
-    require(frozen["manifest"], 'android:exported="true"', "launcher exported boundary")
+    launcher_manifest = launcher_activity_block(frozen["manifest"])
+    require(launcher_manifest, 'android:exported="true"', "launcher exported boundary")
+    require(launcher_manifest, '<action android:name="android.intent.action.MAIN" />', "launcher MAIN intent")
+    require(launcher_manifest, '<category android:name="android.intent.category.LAUNCHER" />', "launcher category")
     require(frozen["launcher"], "startActivity(new Intent(this, HomeActivity.class));", "launcher routing")
 
     required_ui = {
