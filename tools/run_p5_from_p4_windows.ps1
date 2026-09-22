@@ -32,7 +32,7 @@ $P4=Join-Path $OutRoot 'p4'
 $P5=Join-Path $OutRoot 'p5'
 New-Item -ItemType Directory -Force -Path $P4,$P5 | Out-Null
 try {
-  Start-Transcript -Path (Join-Path $P5 'P5_WINDOWS_TRANSCRIPT.log') -Force | Out-Null
+  Start-Transcript -Path (Join-Path $OutRoot 'P5_WINDOWS_TRANSCRIPT.log') -Force | Out-Null
 } catch {
   Write-Host "P5_TRANSCRIPT_WARN: $($_.Exception.Message)" -ForegroundColor Yellow
 }
