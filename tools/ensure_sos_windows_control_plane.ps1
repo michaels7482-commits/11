@@ -1,0 +1,138 @@
+param(
+  [switch]$InstallTask,
+  [int]$WatchSeconds = 0
+)
+
+$ErrorActionPreference='Stop'
+$RepoRoot=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$LogRoot=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT\control-plane'
+New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
+$Log=Join-Path $LogRoot 'SOS_WINDOWS_CONTROL_PLANE.log'
+$RunnerBootstrap=Join-Path $RepoRoot 'tools\setup_self_hosted_runner.ps1'
+$DeviceState=Join-Path $env:USERPROFILE '.desktop-commander-device\device.json'
+$DcConfig=Join-Path $env:USERPROFILE '.claude-server-commander\config.json'
+
+function Log([string]$Message){
+  $line="{0} {1}" -f ([DateTime]::UtcNow.ToString('o')),$Message
+  Add-Content -LiteralPath $Log -Value $line -Encoding UTF8
+  Write-Host $line
+}
+
+function Test-JsonFile([string]$Path){
+  if(-not (Test-Path -LiteralPath $Path)){ return $true }
+  try { Get-Content -Raw -LiteralPath $Path | ConvertFrom-Json | Out-Null; return $true }
+  catch { return $false }
+}
+
+function Ensure-RemoteAgent {
+  $owned=@(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+    $_.CommandLine -and
+    $_.CommandLine -match '@wonderwhy-er[\\/]desktop-commander' -and
+    $_.CommandLine -match '\bremote\b'
+  })
+  if($owned.Count -gt 0){
+    Log "REMOTE_AGENT_READY pid=$($owned[0].ProcessId)"
+    return $true
+  }
+
+  if(-not (Test-Path -LiteralPath $DeviceState)){
+    Log 'REMOTE_AGENT_NOT_PAIRED device.json missing; refusing unattended browser pairing.'
+    return $false
+  }
+
+  if(-not (Test-JsonFile $DcConfig)){
+    $backup="$DcConfig.bad.$([DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss'))"
+    Move-Item -LiteralPath $DcConfig -Destination $backup -Force
+    Log "REMOTE_CONFIG_RECOVERED invalid config moved to $backup"
+  }
+
+  $npx=(Get-Command npx.cmd -ErrorAction SilentlyContinue)
+  if(-not $npx){ $npx=(Get-Command npx -ErrorAction SilentlyContinue) }
+  if(-not $npx){
+    Log 'REMOTE_AGENT_BLOCKED npx not found'
+    return $false
+  }
+
+  $stdout=Join-Path $LogRoot 'desktop-commander.stdout.log'
+  $stderr=Join-Path $LogRoot 'desktop-commander.stderr.log'
+  Start-Process -FilePath $npx.Source -ArgumentList @('@wonderwhy-er/desktop-commander@latest','remote') -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+  Start-Sleep -Seconds 5
+
+  $owned=@(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+    $_.CommandLine -and
+    $_.CommandLine -match '@wonderwhy-er[\\/]desktop-commander' -and
+    $_.CommandLine -match '\bremote\b'
+  })
+  if($owned.Count -gt 0){
+    Log "REMOTE_AGENT_STARTED pid=$($owned[0].ProcessId)"
+    return $true
+  }
+
+  Log 'REMOTE_AGENT_START_FAILED'
+  return $false
+}
+
+function Ensure-SosRunner {
+  if(-not (Test-Path -LiteralPath $RunnerBootstrap)){
+    Log "RUNNER_BOOTSTRAP_MISSING $RunnerBootstrap"
+    return $false
+  }
+
+  $resolvedRunner=Join-Path $env:USERPROFILE 'sos-ci-runner'
+  $services=@(Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object {
+    $_.Name -like 'actions.runner.*' -and $_.PathName -and
+    $_.PathName.IndexOf($resolvedRunner,[System.StringComparison]::OrdinalIgnoreCase) -ge 0
+  })
+
+  if($services.Count -gt 0){
+    $name=[string]$services[0].Name
+    try { Set-Service -Name $name -StartupType Automatic -ErrorAction Stop } catch {}
+    try { Start-Service -Name $name -ErrorAction SilentlyContinue } catch {}
+    $svc=Get-Service -Name $name -ErrorAction SilentlyContinue
+    if($svc -and $svc.Status -eq 'Running'){
+      Log "SOS_RUNNER_READY service=$name"
+      return $true
+    }
+  }
+
+  $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
+  $principal=New-Object Security.Principal.WindowsPrincipal($identity)
+  if($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $RunnerBootstrap -InstallAsService
+    if($LASTEXITCODE -eq 0){
+      Log 'SOS_RUNNER_BOOTSTRAP_PASS'
+      return $true
+    }
+    Log "SOS_RUNNER_BOOTSTRAP_FAIL exit=$LASTEXITCODE"
+    return $false
+  }
+
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $RunnerBootstrap
+  if($LASTEXITCODE -eq 0){
+    Log 'SOS_RUNNER_INTERACTIVE_PASS'
+    return $true
+  }
+  Log "SOS_RUNNER_INTERACTIVE_FAIL exit=$LASTEXITCODE"
+  return $false
+}
+
+function Install-ControlTask {
+  $taskName='SOS Windows Control Plane'
+  $cmd="powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -WatchSeconds 86400"
+  schtasks.exe /Create /TN $taskName /SC ONLOGON /TR $cmd /F | Out-Null
+  if($LASTEXITCODE -ne 0){ throw 'Could not create SOS control-plane logon task.' }
+  Log "CONTROL_TASK_INSTALLED name=$taskName"
+}
+
+if($InstallTask){ Install-ControlTask }
+
+$deadline=if($WatchSeconds -gt 0){ [DateTime]::UtcNow.AddSeconds($WatchSeconds) } else { [DateTime]::UtcNow }
+do {
+  $remote=Ensure-RemoteAgent
+  $runner=Ensure-SosRunner
+  if($remote -and $runner){ Log 'CONTROL_PLANE_READY remote=1 runner=1' }
+  else { Log "CONTROL_PLANE_DEGRADED remote=$([int]$remote) runner=$([int]$runner)" }
+
+  if($WatchSeconds -le 0){ break }
+  Start-Sleep -Seconds 30
+} while([DateTime]::UtcNow -lt $deadline)
