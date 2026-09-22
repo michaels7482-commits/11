@@ -602,11 +602,30 @@ $NeedsPythonShim=$false
 & $Bash -lc "python3 -c 'import sys; raise SystemExit(0 if sys.version_info.major == 3 else 1)' >/dev/null 2>&1"
 if($LASTEXITCODE -ne 0){ $NeedsPythonShim=$true }
 
-Write-Host '[1/6] Fetching immutable P4 artifact/evidence refs...' -ForegroundColor Cyan
-& git fetch --no-tags origin `
-  "refs/heads/$ArtifactBranch`:refs/remotes/origin/p5-artifact" `
-  "refs/heads/$EvidenceBranch`:refs/remotes/origin/p5-evidence"
-if($LASTEXITCODE -ne 0){ Fail 'Could not fetch canonical P4 artifact/evidence branches.' 24 }
+Write-Host '[1/6] Resolving immutable P4 artifact/evidence refs...' -ForegroundColor Cyan
+$ArtifactSourceRef="refs/remotes/origin/$ArtifactBranch"
+$EvidenceSourceRef="refs/remotes/origin/$EvidenceBranch"
+$ArtifactLocalRef='refs/remotes/origin/p5-artifact'
+$EvidenceLocalRef='refs/remotes/origin/p5-evidence'
+
+& git show-ref --verify --quiet $ArtifactSourceRef
+$HasArtifactRef=($LASTEXITCODE -eq 0)
+& git show-ref --verify --quiet $EvidenceSourceRef
+$HasEvidenceRef=($LASTEXITCODE -eq 0)
+
+if($HasArtifactRef -and $HasEvidenceRef){
+  & git update-ref $ArtifactLocalRef $ArtifactSourceRef
+  if($LASTEXITCODE -ne 0){ Fail 'Could not bind preloaded canonical P4 artifact ref.' 24 }
+  & git update-ref $EvidenceLocalRef $EvidenceSourceRef
+  if($LASTEXITCODE -ne 0){ Fail 'Could not bind preloaded canonical P4 evidence ref.' 24 }
+  Write-Host 'Using P4 artifact/evidence refs already present from immutable checkout; no additional repository authentication required.' -ForegroundColor Green
+} else {
+  Write-Host 'Preloaded P4 refs unavailable; attempting authenticated origin fetch for local/manual execution.' -ForegroundColor Yellow
+  & git fetch --no-tags origin `
+    "refs/heads/$ArtifactBranch`:$ArtifactLocalRef" `
+    "refs/heads/$EvidenceBranch`:$EvidenceLocalRef"
+  if($LASTEXITCODE -ne 0){ Fail 'Could not resolve canonical P4 artifact/evidence branches from preloaded refs or authenticated origin fetch.' 24 }
+}
 
 $Apk=Join-Path $P4 'SOS_CURRENT_TEST.apk'
 $Receipt=Join-Path $P4 'P4_INDEPENDENT_RECEIPT.json'
