@@ -11,6 +11,7 @@ RUNNER_BOOTSTRAP = ROOT / "tools/setup_self_hosted_runner.ps1"
 STARTER = ROOT / "tools/start_sos_ci.ps1"
 VISUAL_FINALIZER = ROOT / "tools/finalize_p5_visual_review.py"
 FINAL_PIPELINE = ROOT / "tools/complete_p5_final.ps1"
+POST_P5_CONTINUATION = ROOT / "tools/continue_after_p5_final.ps1"
 
 CHECKOUT_PIN = "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
 UPLOAD_PIN = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
@@ -42,6 +43,7 @@ def main() -> None:
     starter = STARTER.read_text(encoding="utf-8")
     visual_finalizer = VISUAL_FINALIZER.read_text(encoding="utf-8")
     final_pipeline = FINAL_PIPELINE.read_text(encoding="utf-8")
+    post_p5_continuation = POST_P5_CONTINUATION.read_text(encoding="utf-8")
 
     # Both heavy P5 lanes remain manual-only and serialized. A fallback can be
     # dispatched only after ownership transfer; it can never auto-cancel an owner.
@@ -107,6 +109,12 @@ def main() -> None:
     require(final_pipeline, "p5_receipt_contract_check.sh", "P5 final pipeline canonical receipt contract")
     require(final_pipeline, "persist_p5_runtime_evidence.ps1", "P5 final pipeline durable persistence")
     require(final_pipeline, "P5_FINAL_PIPELINE_PASS=1", "P5 final pipeline terminal marker")
+    require(post_p5_continuation, "complete_p5_final.ps1", "post-P5 continuation FINAL prerequisite")
+    require(post_p5_continuation, "prepare_p6_physical_handoff.ps1", "post-P5 continuation P6 handoff")
+    require(post_p5_continuation, "$runDir=Split-Path $EvidenceDir -Parent", "post-P5 continuation current-run handoff")
+    require(post_p5_continuation, "Multiple physical Android devices detected; refusing ambiguous P6 ownership", "post-P5 continuation physical-device ambiguity rejection")
+    require(post_p5_continuation, "run_api36_same_apk_windows.ps1", "post-P5 continuation API36 lane")
+    require(post_p5_continuation, "SOS_POST_P5_CONTINUATION_READY=1", "post-P5 continuation terminal marker")
     require(visual_finalizer, 'review["criteria"] = {k: True for k in CRITERIA}', "visual finalizer canonical criteria closure")
     require(receipt, "startedUtc", "receipt current-run start binding")
     require(receipt, "p5ReceiptSha256", "visual review exact receipt binding")
