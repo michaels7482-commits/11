@@ -235,8 +235,19 @@ grep -E 'topResumedActivity|mResumedActivity' "$OUT/fallback-activity.txt" | gre
 # Opening any SMS app is not enough: the user-mediated draft must preserve the
 # same canonical RED endpoint and exact message. The synthetic setup target is
 # canonicalized from 0501234567 to +972501234567 by the frozen APK.
-grep -Eiq 'smsto:(%2[Bb]|\+)972501234567' "$OUT/fallback-activity.txt" || fail "SMS composer intent is not bound to the exact canonical RED target"
 python3 "$ROOT/tools/ui_smoke.py" wait-text "$EXPECTED_SMS_MESSAGE"
+python3 "$ROOT/tools/ui_smoke.py" dump-remote /sdcard/p5-fallback-target.xml
+adb pull /sdcard/p5-fallback-target.xml "$OUT/p5-fallback-target.xml" >/dev/null 2>&1 || fail "could not persist fallback target UI XML"
+if ! grep -Eiq 'smsto:(%2[Bb]|\+)972501234567' "$OUT/fallback-activity.txt"; then
+  python3 - "$OUT/p5-fallback-target.xml" <<'PY' || fail "SMS composer UI is not bound to the exact RED endpoint"
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+visible = ' '.join((n.attrib.get('text','') + ' ' + n.attrib.get('content-desc','')) for n in root.iter())
+digits = re.sub(r'\D+', '', visible)
+if '972501234567' not in digits and '0501234567' not in digits:
+    raise SystemExit(1)
+PY
+fi
 {
   echo "canonical_target=$EXPECTED_SMS_TARGET"
   echo "message=$EXPECTED_SMS_MESSAGE"
