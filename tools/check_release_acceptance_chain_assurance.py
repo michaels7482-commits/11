@@ -40,18 +40,19 @@ def main() -> None:
     ):
         need(P6, needle, label)
 
-    # API36 remains compatibility evidence for the same APK, never a P5 substitute.
+    # API36 remains compatibility evidence, never a P5 substitute.
     for needle, label in (
-        ("target 36", "API36 target behavior"),
-        ("hardware acceleration", "API36 hardware acceleration"),
-        ("gesture", "API36 gesture navigation"),
-        ("3-button", "API36 three-button navigation"),
-        ("predictive", "API36 predictive back"),
-        ("realSmsSent=false", "API36 no-real-SMS boundary"),
+        ('a.get("androidSdk") == 36', "API36 SDK"),
+        ('a.get("targetSdk") == 36', "API36 target SDK"),
+        ('a.get("hardwareAccelerationRequired") is True', "API36 hardware acceleration"),
+        ('a.get("gestureNavigation") is True', "API36 gesture navigation"),
+        ('a.get("threeButtonNavigation") is True', "API36 three-button navigation"),
+        ('a.get("predictiveBackVideo") is True', "API36 predictive back"),
+        ('a.get("sendSmsDenied") is True and a.get("realSmsSent") is False', "API36 no-real-SMS boundary"),
     ):
         need(API36, needle, label)
 
-    # Public release must independently fetch durable P5/P6/API36 receipts and bind identity.
+    # Public release independently fetches durable P5/P6/API36 receipts and binds identity.
     for needle, label in (
         ("evidence/sos-p5-pass-", "release P5 durable branch"),
         ("evidence/sos-p6-carrier-", "release P6 durable branch"),
