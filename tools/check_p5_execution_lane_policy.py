@@ -112,6 +112,8 @@ def main() -> None:
     require(control_plane, "StartupType Automatic", "SOS runner automatic service persistence")
     require(control_plane, "REMOTE_CONFIG_RECOVERED", "Remote Desktop invalid-config recovery")
     require(control_plane, "WatchSeconds -1", "Windows control-plane persistent watchdog")
+    require(control_plane, "SOSWindowsControlPlane", "Windows control-plane singleton mutex")
+    require(control_plane, "REMOTE_AGENT_DUPLICATE", "Remote Desktop duplicate-agent detection")
 
     print("P5 EXECUTION LANE POLICY PASS: one serialized heavy owner; exact APK/no rebuild; runtime and final visual acceptance separated")
 
