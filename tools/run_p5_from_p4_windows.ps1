@@ -741,7 +741,7 @@ $emu=$null
 
 try {
   Write-Host "[4/6] Starting $EffectiveAvdName as $Serial..." -ForegroundColor Cyan
-  $baseArgs=@('-avd',$EffectiveAvdName,'-port',"$port",'-no-snapshot','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-camera-back','none','-camera-front','none')
+  $baseArgs=@('-avd',$EffectiveAvdName,'-port',"$port",'-no-snapshot','-no-window','-no-audio','-no-boot-anim','-gpu','host','-feature','-Vulkan','-camera-back','none','-camera-front','none')
   $bootLimit=240
   $UiSmokeTimeout=20
   $virtEvidence=New-Object System.Collections.Generic.List[string]
