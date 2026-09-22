@@ -1,0 +1,143 @@
+# DORMANT SERIAL SUCCESSOR TEMPLATE — NOT A WORKFLOW UNTIL COPIED.
+# Main Control may copy this file over .github/workflows/p5-corrected-one-shot.yml
+# ONLY after run 35626407788 is completed and no valid runtime evidence exists.
+# The copy commit itself is the single serialized successor trigger.
+# Frozen product identity must remain unchanged.
+
+name: SOS P5 corrected one-shot autoqueue
+
+on:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/p5-corrected-one-shot.yml
+
+permissions:
+  contents: read
+
+# Shared heavy-lane ownership with hosted KVM fallback. Never cancel an active
+# owner automatically; fallback transfer must be explicit and serialized.
+concurrency:
+  group: sos-p5-heavy-exact-apk
+  cancel-in-progress: false
+
+jobs:
+  p5:
+    name: Corrected P5 exact APK on trusted Windows runner
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 45
+    steps:
+      - name: Checkout immutable controller commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          clean: true
+          persist-credentials: false
+
+      - name: Harden runner continuity for this machine
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $runnerRoot=Split-Path $env:RUNNER_WORKSPACE -Parent
+          $svc=Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'actions.runner.*' } | Select-Object -First 1
+          if($svc){
+            try{
+              Set-Service -Name $svc.Name -StartupType Automatic
+              if($svc.Status -ne 'Running'){ Start-Service $svc.Name }
+              Write-Host "RUNNER_CONTINUITY_SERVICE=$($svc.Name)"
+            }catch{
+              Write-Host "RUNNER_CONTINUITY_WARN=$($_.Exception.Message)" -ForegroundColor Yellow
+            }
+          } else {
+            Write-Host 'RUNNER_CONTINUITY_SERVICE=ABSENT_INTERACTIVE_RUNNER' -ForegroundColor Yellow
+          }
+          $marker=Join-Path $env:RUNNER_TEMP 'RUNNER_CONTINUITY.txt'
+          @(
+            "utc=$([DateTime]::UtcNow.ToString('o'))",
+            "computer=$env:COMPUTERNAME",
+            "service=$($svc.Name)",
+            "status=$($svc.Status)"
+          ) | Set-Content -LiteralPath $marker -Encoding UTF8
+
+      - name: Fail-closed P5 controller preflight
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\run_p5_controller_preflight.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run exact same-APK P5
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $controller=(git rev-parse HEAD).Trim()
+          if($controller -ne $env:GITHUB_SHA){
+            throw "Controller checkout mismatch: HEAD=$controller event=$env:GITHUB_SHA"
+          }
+          "SOS_P5_CONTROLLER_SHA=$controller" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $started=[DateTime]::UtcNow.ToString('o')
+          "SOS_P5_RUN_STARTED_UTC=$started" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\run_p5_from_p4_windows.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect current-run P5 evidence only
+        if: always()
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT'
+          if(-not $env:SOS_P5_RUN_STARTED_UTC){ throw 'Current-run start timestamp missing.' }
+          if(-not $env:SOS_P5_CONTROLLER_SHA){ throw 'Immutable controller commit evidence missing.' }
+          if($env:SOS_P5_CONTROLLER_SHA -ne $env:GITHUB_SHA){ throw 'Controller commit no longer matches workflow event SHA.' }
+          $started=[DateTime]::Parse($env:SOS_P5_RUN_STARTED_UTC).ToUniversalTime()
+          if(-not (Test-Path $root)){ throw 'P5 output root missing for current run.' }
+          $current=@()
+          foreach($d in @(Get-ChildItem $root -Directory -Filter 'P5-*' | Sort-Object LastWriteTimeUtc -Descending)){
+            $receipt=Join-Path $d.FullName 'p5\P5_RECEIPT.json'
+            if(Test-Path $receipt){
+              try{
+                $rr=Get-Content -Raw -LiteralPath $receipt | ConvertFrom-Json
+                $rs=[DateTime]::Parse([string]$rr.startedUtc).ToUniversalTime()
+                if([Math]::Abs(($rs-$started).TotalSeconds) -le 2){ $current += $d }
+              }catch{}
+            } elseif($d.CreationTimeUtc -ge $started.AddSeconds(-5) -or $d.LastWriteTimeUtc -ge $started.AddSeconds(-5)){
+              $current += $d
+            }
+          }
+          if($current.Count -ne 1){
+            throw "Expected exactly one current-run P5 evidence directory; found $($current.Count). Refusing stale/replayed evidence."
+          }
+          $latest=$current[0]
+          $dest="$env:RUNNER_TEMP\p5-evidence"
+          Remove-Item -Recurse -Force $dest -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Copy-Item -Recurse -Force (Join-Path $latest.FullName '*') "$dest\"
+          [IO.File]::WriteAllText((Join-Path $dest 'CONTROLLER_COMMIT.txt'), $env:SOS_P5_CONTROLLER_SHA + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+          $receipt=Join-Path $dest 'p5\P5_RECEIPT.json'
+          if(-not (Test-Path $receipt)){
+            Write-Host 'Current run produced no provisional receipt; evidence remains failure/debug evidence only.' -ForegroundColor Yellow
+          } else {
+            $reviewScript=Join-Path $env:GITHUB_WORKSPACE 'ci\p5_make_visual_review_template.py'
+            $p5Dir=Join-Path $dest 'p5'
+            $python=Get-Command python -ErrorAction SilentlyContinue
+            $py=Get-Command py -ErrorAction SilentlyContinue
+            if($python){
+              & $python.Source $reviewScript $p5Dir
+            } elseif($py){
+              & $py.Source -3 $reviewScript $p5Dir
+            } else {
+              throw 'Python 3 unavailable while preparing the visual-review sidecar.'
+            }
+            if($LASTEXITCODE -ne 0){ throw 'Could not prepare the hash-bound visual-review sidecar.' }
+          }
+
+      - name: Upload P5 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sos-p5-self-hosted-${{ github.run_id }}
+          path: ${{ runner.temp }}\p5-evidence
+          if-no-files-found: error
+          retention-days: 14
