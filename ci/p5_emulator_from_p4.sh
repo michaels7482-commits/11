@@ -171,7 +171,9 @@ python3 "$ROOT/tools/ui_smoke.py" tap-text 'הוסף'
 sleep 1
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'באילו כפתורי רמזור האדם הזה יופיע?'
 python3 "$ROOT/tools/ui_smoke.py" tap-text 'שמור'
-sleep 1
+# Allow the app asynchronous preference write to settle before the later force-stop.
+# This changes only harness timing, never frozen product state.
+sleep 3
 
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'לחיצה אחת כשאין מילים'
