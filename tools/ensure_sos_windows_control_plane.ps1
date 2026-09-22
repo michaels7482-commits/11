@@ -168,12 +168,28 @@ function Ensure-SosRunner {
   return $false
 }
 
+function Ensure-UserControlAutostart {
+  $runKey='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+  $command='powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $PSCommandPath + '" -WatchSeconds -1'
+  New-Item -Path $runKey -Force | Out-Null
+  New-ItemProperty -Path $runKey -Name 'SOSWindowsControlPlane' -PropertyType String -Value $command -Force | Out-Null
+  Log 'CONTROL_USER_AUTOSTART_READY HKCU Run'
+}
+
 function Install-ControlTask {
+  Ensure-UserControlAutostart
   $taskName='SOS Windows Control Plane'
   $cmd="powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -WatchSeconds -1"
-  schtasks.exe /Create /TN $taskName /SC ONLOGON /TR $cmd /F | Out-Null
-  if($LASTEXITCODE -ne 0){ throw 'Could not create SOS control-plane logon task.' }
-  Log "CONTROL_TASK_INSTALLED name=$taskName"
+  try {
+    schtasks.exe /Create /TN $taskName /SC ONLOGON /TR $cmd /F | Out-Null
+    if($LASTEXITCODE -eq 0){
+      Log "CONTROL_TASK_INSTALLED name=$taskName"
+    } else {
+      Log "CONTROL_TASK_INSTALL_WARN exit=$LASTEXITCODE; HKCU fallback remains active."
+    }
+  } catch {
+    Log "CONTROL_TASK_INSTALL_WARN $($_.Exception.Message); HKCU fallback remains active."
+  }
 }
 
 if($InstallTask){ Install-ControlTask }
