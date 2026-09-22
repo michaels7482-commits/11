@@ -14,6 +14,7 @@ FINAL_PIPELINE = ROOT / "tools/complete_p5_final.ps1"
 POST_P5_CONTINUATION = ROOT / "tools/continue_after_p5_final.ps1"
 CONTROL_PLANE_CMD = ROOT / "SOS_WINDOWS_CONTROL_PLANE.cmd"
 VIRTUALIZATION_REPAIR = ROOT / "tools/diagnose_and_repair_windows_virtualization.ps1"
+WINDOWS_ACCEL_TEST = ROOT / "tools/test_windows_accel_gate.py"
 
 CHECKOUT_PIN = "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
 UPLOAD_PIN = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
@@ -48,6 +49,7 @@ def main() -> None:
     post_p5_continuation = POST_P5_CONTINUATION.read_text(encoding="utf-8")
     control_plane_cmd = CONTROL_PLANE_CMD.read_text(encoding="utf-8")
     virtualization_repair = VIRTUALIZATION_REPAIR.read_text(encoding="utf-8")
+    windows_accel_test = WINDOWS_ACCEL_TEST.read_text(encoding="utf-8")
 
     # Both heavy P5 lanes remain manual-only and serialized. A fallback can be
     # dispatched only after ownership transfer; it can never auto-cancel an owner.
@@ -162,6 +164,10 @@ def main() -> None:
     forbid(virtualization_repair, "ACCELERATION_READY_OR_PRESENT", "virtualization ambiguous acceleration readiness")
     require(virtualization_repair, "ACCELERATION_READY", "virtualization strict acceleration readiness")
     require(virtualization_repair, "HypervisorPlatform=Enabled", "WHPX repair target")
+    require(windows_accel_test, "hypervisor driver is not installed", "Windows acceleration negative regression")
+    require(windows_accel_test, "WHPX(10.0.26100) is installed and usable", "Windows acceleration positive regression")
+    require((ROOT / "tools/run_p5_controller_preflight.ps1").read_text(encoding="utf-8"), "test_windows_accel_gate.py", "controller acceleration regression execution")
+
 
     require(serial_successor, "DORMANT SERIAL SUCCESSOR TEMPLATE", "successor must remain dormant outside workflow directory")
     require(serial_successor, "paths:", "successor self-file trigger scope")
