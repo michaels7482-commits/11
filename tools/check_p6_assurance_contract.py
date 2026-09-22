@@ -56,6 +56,10 @@ def main() -> None:
     ):
         need(VALIDATOR, needle, label)
 
+    need(FINALIZER, "LoMehakimSOS:I", "app-tag-only carrier log filter")
+    need(FINALIZER, "ONE_PRESS_[A-Z0-9_]+", "carrier marker minimization")
+    need(FINALIZER, "Get-MinimalCarrierLog", "minimal carrier evidence helper")
+    forbid(FINALIZER, "logcat -d -t 1200 2>$null", "broad device logcat persistence")
     forbid(FINALIZER, "adb shell input tap", "automated RED tap")
     forbid(FINALIZER, "sendTextMessage", "out-of-app SMS send")
 
