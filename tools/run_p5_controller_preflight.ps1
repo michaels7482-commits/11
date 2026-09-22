@@ -64,6 +64,9 @@ try {
   & $python.Exe @($python.Args) (Join-Path $RepoRoot 'tools\check_p5_frozen_ui_contract.py')
   if($LASTEXITCODE -ne 0){ throw 'P5 frozen UI/runtime contract drifted from the exact promoted APK source.' }
 
+  & $python.Exe @($python.Args) (Join-Path $RepoRoot 'tools\test_windows_accel_gate.py')
+  if($LASTEXITCODE -ne 0){ throw 'Windows acceleration fail-closed regression failed.' }
+
   $virtScript=Join-Path $RepoRoot 'tools\diagnose_and_repair_windows_virtualization.ps1'
   if(-not (Test-Path -LiteralPath $virtScript)){ throw 'Windows virtualization diagnostic/repair tool missing.' }
 
