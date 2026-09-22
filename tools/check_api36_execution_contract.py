@@ -131,6 +131,9 @@ def main():
         "API36_RECEIPT.json",
         "api36ReceiptSha256",
         "99803e00d19d897495d131bacc5b27b080b18c5a",
+        "api36_same_apk_contract_check.py",
+        "p5-prerequisite\\P5_RECEIPT.json",
+        "Canonical API36 final contract rejected evidence before persistence.",
     ):
         req(p,x,"evidence persistence")
 
