@@ -93,11 +93,19 @@ jobs:
           if($env:SOS_P5_CONTROLLER_SHA -ne $env:GITHUB_SHA){ throw 'Controller commit no longer matches workflow event SHA.' }
           $started=[DateTime]::Parse($env:SOS_P5_RUN_STARTED_UTC).ToUniversalTime()
           if(-not (Test-Path $root)){ throw 'P5 output root missing for current run.' }
-          $current=@(
-            Get-ChildItem $root -Directory -Filter 'P5-*' |
-              Where-Object { $_.CreationTimeUtc -ge $started.AddSeconds(-5) -or $_.LastWriteTimeUtc -ge $started.AddSeconds(-5) } |
-              Sort-Object LastWriteTimeUtc -Descending
-          )
+          $current=@()
+          foreach($d in @(Get-ChildItem $root -Directory -Filter 'P5-*' | Sort-Object LastWriteTimeUtc -Descending)){
+            $receipt=Join-Path $d.FullName 'p5\P5_RECEIPT.json'
+            if(Test-Path $receipt){
+              try{
+                $rr=Get-Content -Raw -LiteralPath $receipt | ConvertFrom-Json
+                $rs=[DateTime]::Parse([string]$rr.startedUtc).ToUniversalTime()
+                if([Math]::Abs(($rs-$started).TotalSeconds) -le 2){ $current += $d }
+              }catch{}
+            } elseif($d.CreationTimeUtc -ge $started.AddSeconds(-5) -or $d.LastWriteTimeUtc -ge $started.AddSeconds(-5)){
+              $current += $d
+            }
+          }
           if($current.Count -ne 1){
             throw "Expected exactly one current-run P5 evidence directory; found $($current.Count). Refusing stale evidence."
           }
