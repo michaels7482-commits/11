@@ -64,6 +64,7 @@ GATES = [
     [sys.executable, "tools/check_api36_official_behavior_contract.py"],
     [sys.executable, "tools/check_play_future_readiness.py"],
     [sys.executable, "tools/check_release_workflow_contract.py"],
+    [sys.executable, "tools/check_release_acceptance_chain_assurance.py"],
 ]
 
 
