@@ -82,6 +82,7 @@ def main() -> None:
     require(self_hosted, "SOS_P5_RUN_STARTED_UTC", "self-hosted current-run timestamp")
     require(self_hosted, "P5_RECEIPT.json", "self-hosted receipt evidence lookup")
     require(self_hosted, "startedUtc", "self-hosted receipt start binding")
+    require(self_hosted, "P5_VISUAL_REVIEW_LOCAL_PERSISTED", "self-hosted local visual sidecar persistence")
     require(self_hosted, "Expected exactly one current-run P5 evidence directory", "self-hosted stale-evidence rejection")
 
     # Hosted fallback is pinned to the verified Ubuntu image and exact prebuilt
@@ -150,6 +151,7 @@ def main() -> None:
     require(serial_successor, "IndexOf($runnerRootResolved", "successor owning runner path binding")
     require(serial_successor, "ownedService", "successor owning service variable")
     require(serial_successor, "startedUtc", "successor exact current-run evidence selection")
+    require(serial_successor, "P5_VISUAL_REVIEW_LOCAL_PERSISTED", "successor local visual sidecar persistence")
     forbid(serial_successor, "gradlew", "successor product rebuild")
     forbid(serial_successor, "assemble", "successor product assemble")
 
