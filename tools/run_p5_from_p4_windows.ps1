@@ -497,9 +497,21 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
 
   $JavaCmd=Get-Command java -ErrorAction SilentlyContinue
   if($JavaCmd){
-    $JavaInfo=@(& $JavaCmd.Source -version 2>&1)
+    # java -version writes normal version text to STDERR. Under Windows
+    # PowerShell 5 + ErrorActionPreference=Stop that can surface as a
+    # NativeCommandError even when java exits 0, aborting P5 before sdkmanager.
+    $SavedErrorActionPreference=$ErrorActionPreference
+    try {
+      $ErrorActionPreference='Continue'
+      $JavaInfo=@(& $JavaCmd.Source -version 2>&1)
+      $JavaInfoExitCode=$LASTEXITCODE
+    } finally {
+      $ErrorActionPreference=$SavedErrorActionPreference
+    }
+    if($JavaInfoExitCode -ne 0){ Fail "Resolved Java failed -version with exit code $JavaInfoExitCode." 32 }
     $Diag += "java=$($JavaCmd.Source)"
     $Diag += "java_source=$($SdkJava.Source)"
+    $Diag += "java_version_exit_code=$JavaInfoExitCode"
     $Diag += @($JavaInfo | ForEach-Object { "java_info=$($_.ToString())" })
   } else {
     $Diag += 'java=NOT_ON_PATH_AFTER_RESOLUTION'
