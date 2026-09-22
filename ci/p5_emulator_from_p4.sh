@@ -285,13 +285,25 @@ if grep -Ei 'ANR in app\\.lomehakim\\.sos|am_anr.*app\\.lomehakim\\.sos|Input di
   fail "app ANR detected"
 fi
 
-python3 - "$OUT/P5_RECEIPT.json" "$EXPECTED_SHA" "$ACTUAL_APK_SHA" "$INSTALLED_APK_SHA" "$ANDROID_SERIAL" "$QEMU" "$ANDROID_SDK" "$FONT_SCALE_OBSERVED" "$NIGHT_MODE_OBSERVED" <<'PY'
+[ -n "${SOS_P5_RUN_STARTED_UTC:-}" ] || fail "SOS_P5_RUN_STARTED_UTC missing; current-run evidence cannot be bound"
+
+python3 - "$OUT/P5_RECEIPT.json" "$EXPECTED_SHA" "$ACTUAL_APK_SHA" "$INSTALLED_APK_SHA" "$ANDROID_SERIAL" "$QEMU" "$ANDROID_SDK" "$FONT_SCALE_OBSERVED" "$NIGHT_MODE_OBSERVED" "$SOS_P5_RUN_STARTED_UTC" <<'PY'
+import datetime as dt
 import json, sys
-out, source_sha, apk_sha256, installed_apk_sha256, serial, qemu, android_sdk, font_scale, night_mode = sys.argv[1:]
+out, source_sha, apk_sha256, installed_apk_sha256, serial, qemu, android_sdk, font_scale, night_mode, started_utc = sys.argv[1:]
+try:
+    started = dt.datetime.fromisoformat(started_utc.replace("Z","+00:00")).astimezone(dt.timezone.utc)
+except Exception as exc:
+    raise SystemExit(f"P5 receipt run start invalid: {exc}")
+generated = dt.datetime.now(dt.timezone.utc)
+if generated < started or generated - started > dt.timedelta(hours=6):
+    raise SystemExit("P5 receipt run window invalid")
 receipt = {
     "schemaVersion": 1,
     "kind": "SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT",
     "result": "PASS",
+    "startedUtc": started.isoformat(),
+    "generatedUtc": generated.isoformat(),
     "p5Pass": True,
     "sourceSha": source_sha,
     "apkSha256": apk_sha256,
