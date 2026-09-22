@@ -814,6 +814,13 @@ try {
   }
   if(-not $ready){ Fail 'Android emulator did not finish booting.' 37 }
 
+  # Stabilize the post-boot UI channel before UIAutomator-driven acceptance.
+  # This mutates only transient emulator state; the frozen APK/source remain untouched.
+  try { & $Adb -s $Serial shell input keyevent KEYCODE_WAKEUP | Out-Null } catch {}
+  try { & $Adb -s $Serial shell wm dismiss-keyguard | Out-Null } catch {}
+  try { & $Adb -s $Serial shell settings put system screen_off_timeout 2147483647 | Out-Null } catch {}
+  Start-Sleep -Seconds 2
+
   Write-Host '[5/6] Running canonical P5 harness on exact P4 APK...' -ForegroundColor Cyan
   if($NeedsPythonShim){
     $PythonPosix=(& $Cygpath -u $PythonCommand).Trim()
