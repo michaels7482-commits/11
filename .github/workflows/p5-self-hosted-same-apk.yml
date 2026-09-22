@@ -31,12 +31,22 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $runnerRoot=Split-Path $env:RUNNER_WORKSPACE -Parent
-          $svc=Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'actions.runner.*' } | Select-Object -First 1
-          if($svc){
+          $runnerRootResolved=$runnerRoot
+          try { $runnerRootResolved=(Resolve-Path -LiteralPath $runnerRoot -ErrorAction Stop).Path } catch {}
+          $ownedService=Get-CimInstance Win32_Service -ErrorAction SilentlyContinue |
+            Where-Object {
+              $_.Name -like 'actions.runner.*' -and $_.PathName -and
+              $_.PathName.IndexOf($runnerRootResolved,[System.StringComparison]::OrdinalIgnoreCase) -ge 0
+            } |
+            Select-Object -First 1
+          $svc=$null
+          if($ownedService){
+            $svc=Get-Service -Name $ownedService.Name -ErrorAction SilentlyContinue
             try{
-              Set-Service -Name $svc.Name -StartupType Automatic
-              if($svc.Status -ne 'Running'){ Start-Service $svc.Name }
-              Write-Host "RUNNER_CONTINUITY_SERVICE=$($svc.Name)"
+              Set-Service -Name $ownedService.Name -StartupType Automatic
+              if($svc -and $svc.Status -ne 'Running'){ Start-Service $ownedService.Name }
+              $svc=Get-Service -Name $ownedService.Name -ErrorAction SilentlyContinue
+              Write-Host "RUNNER_CONTINUITY_SERVICE=$($ownedService.Name)"
             }catch{
               Write-Host "RUNNER_CONTINUITY_WARN=$($_.Exception.Message)" -ForegroundColor Yellow
             }
