@@ -151,6 +151,7 @@ def main() -> None:
         'send_sms_grantability_verified=1',
         'send_sms_held_verified=1',
         'carrier_sms_acceptance_verified=0',
+        'adb -s "$SERIAL" install -r "$P4_APK"',
     )
     for needle in required_physical:
         if needle not in physical:
@@ -158,6 +159,9 @@ def main() -> None:
 
     if physical.find('send_sms_grantability_verified=1') > physical.find('carrier_sms_acceptance_verified=0'):
         fail("P6 carrier boundary appears before SEND_SMS grantability proof")
+
+    if '--restrict-permissions' in physical:
+        fail("P6 physical install must not disable restricted-permission allowlisting; SEND_SMS is hard-restricted")
 
     structural_exact = (
         ("param(", "PowerShell param block"),
