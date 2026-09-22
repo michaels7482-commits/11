@@ -822,8 +822,12 @@ try {
   $env:ANDROID_SERIAL=$Serial
   $PythonPathPrefix=''
   if($PythonShimPosix){ $PythonPathPrefix="export PATH='$PythonShimPosix':`$PATH && " }
-  & $Bash -lc "cd '$RepoPosix' && $PythonPathPrefix export ANDROID_SERIAL='$Serial' && export SOS_UI_SMOKE_TIMEOUT='$UiSmokeTimeout' && export SOS_P5_RUN_STARTED_UTC='$RunStartedUtc' && bash ci/p5_emulator_from_p4.sh '$P4Posix' '$P5Posix'"
-  if($LASTEXITCODE -ne 0){ Fail "Canonical P5 harness failed with exit code $LASTEXITCODE. Evidence: $P5" 40 }
+  $HarnessLog=Join-Path $P5 'P5_HARNESS.log'
+  $HarnessOutput=@(& $Bash -lc "cd '$RepoPosix' && $PythonPathPrefix export ANDROID_SERIAL='$Serial' && export SOS_UI_SMOKE_TIMEOUT='$UiSmokeTimeout' && export SOS_P5_RUN_STARTED_UTC='$RunStartedUtc' && bash ci/p5_emulator_from_p4.sh '$P4Posix' '$P5Posix'" 2>&1)
+  $HarnessExit=$LASTEXITCODE
+  [IO.File]::WriteAllLines($HarnessLog,@($HarnessOutput | ForEach-Object { $_.ToString() }),[Text.UTF8Encoding]::new($false))
+  $HarnessOutput | ForEach-Object { Write-Host $_ }
+  if($HarnessExit -ne 0){ Fail "Canonical P5 harness failed with exit code $HarnessExit. Evidence: $P5" 40 }
 
   $P5Receipt=Join-Path $P5 'P5_RECEIPT.json'
   if(-not (Test-Path $P5Receipt)){ Fail 'P5 receipt missing after harness PASS.' 41 }
