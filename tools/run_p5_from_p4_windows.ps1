@@ -14,6 +14,17 @@ $ArtifactBranch="artifacts/sos-local-p4-$RcSha"
 $EvidenceBranch="evidence/sos-p4-independent-$RcSha"
 $EvidencePath="evidence/p4/$RcSha/P4_INDEPENDENT_RECEIPT.json"
 
+$RunStartedUtc=$null
+foreach($candidate in @($env:SOS_P5_RUN_STARTED_UTC,$env:P5_RUN_STARTED_UTC)){
+  if([string]::IsNullOrWhiteSpace($candidate)){ continue }
+  try {
+    $RunStartedUtc=[DateTime]::Parse($candidate).ToUniversalTime().ToString('o')
+    break
+  } catch {}
+}
+if(-not $RunStartedUtc){ $RunStartedUtc=[DateTime]::UtcNow.ToString('o') }
+$env:SOS_P5_RUN_STARTED_UTC=$RunStartedUtc
+
 $Stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
 $OutRoot=Join-Path $env:USERPROFILE "LO_MEHAKIM_SOS_OUTPUT\P5-$Stamp"
 $P4=Join-Path $OutRoot 'p4'
@@ -781,7 +792,7 @@ try {
   $env:ANDROID_SERIAL=$Serial
   $PythonPathPrefix=''
   if($PythonShimPosix){ $PythonPathPrefix="export PATH='$PythonShimPosix':`$PATH && " }
-  & $Bash -lc "cd '$RepoPosix' && $PythonPathPrefix export ANDROID_SERIAL='$Serial' && export SOS_UI_SMOKE_TIMEOUT='$UiSmokeTimeout' && bash ci/p5_emulator_from_p4.sh '$P4Posix' '$P5Posix'"
+  & $Bash -lc "cd '$RepoPosix' && $PythonPathPrefix export ANDROID_SERIAL='$Serial' && export SOS_UI_SMOKE_TIMEOUT='$UiSmokeTimeout' && export SOS_P5_RUN_STARTED_UTC='$RunStartedUtc' && bash ci/p5_emulator_from_p4.sh '$P4Posix' '$P5Posix'"
   if($LASTEXITCODE -ne 0){ Fail "Canonical P5 harness failed with exit code $LASTEXITCODE. Evidence: $P5" 40 }
 
   $P5Receipt=Join-Path $P5 'P5_RECEIPT.json'
