@@ -12,6 +12,7 @@ STARTER = ROOT / "tools/start_sos_ci.ps1"
 VISUAL_FINALIZER = ROOT / "tools/finalize_p5_visual_review.py"
 FINAL_PIPELINE = ROOT / "tools/complete_p5_final.ps1"
 POST_P5_CONTINUATION = ROOT / "tools/continue_after_p5_final.ps1"
+VIRTUALIZATION_REPAIR = ROOT / "tools/diagnose_and_repair_windows_virtualization.ps1"
 
 CHECKOUT_PIN = "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
 UPLOAD_PIN = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
@@ -44,6 +45,7 @@ def main() -> None:
     visual_finalizer = VISUAL_FINALIZER.read_text(encoding="utf-8")
     final_pipeline = FINAL_PIPELINE.read_text(encoding="utf-8")
     post_p5_continuation = POST_P5_CONTINUATION.read_text(encoding="utf-8")
+    virtualization_repair = VIRTUALIZATION_REPAIR.read_text(encoding="utf-8")
 
     # Both heavy P5 lanes remain manual-only and serialized. A fallback can be
     # dispatched only after ownership transfer; it can never auto-cancel an owner.
@@ -141,6 +143,15 @@ def main() -> None:
     require(control_plane, "WatchSeconds -1", "Windows control-plane persistent watchdog")
     require(control_plane, "SOSWindowsControlPlane", "Windows control-plane singleton mutex")
     require(control_plane, "REMOTE_AGENT_DUPLICATE", "Remote Desktop duplicate-agent detection")
+    require(control_plane, "Ensure-AndroidAcceleration", "control-plane acceleration gate")
+    require(control_plane, "SOS_RUNNER_HELD", "control-plane runner hold until acceleration")
+    require(control_plane, "ANDROID_ACCEL_READY verified emulator -accel-check", "control-plane acceleration proof")
+    require(virtualization_repair, "accelExitCode", "virtualization accel exit-code binding")
+    require(virtualization_repair, "installed\\s+and\\s+usable", "virtualization usable-hypervisor proof")
+    forbid(virtualization_repair, "ACCELERATION_READY_OR_PRESENT", "virtualization ambiguous acceleration readiness")
+    require(virtualization_repair, "ACCELERATION_READY", "virtualization strict acceleration readiness")
+    require(virtualization_repair, "HypervisorPlatform=Enabled", "WHPX repair target")
+
     require(serial_successor, "DORMANT SERIAL SUCCESSOR TEMPLATE", "successor must remain dormant outside workflow directory")
     require(serial_successor, "paths:", "successor self-file trigger scope")
     require(serial_successor, ".github/workflows/p5-corrected-one-shot.yml", "successor exact one-shot trigger path")
