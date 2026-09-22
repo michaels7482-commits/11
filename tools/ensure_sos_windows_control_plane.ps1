@@ -9,6 +9,14 @@ $LogRoot=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT\control-plane'
 New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
 $Log=Join-Path $LogRoot 'SOS_WINDOWS_CONTROL_PLANE.log'
 $RunnerBootstrap=Join-Path $RepoRoot 'tools\setup_self_hosted_runner.ps1'
+
+$MutexName='Local\SOSWindowsControlPlane'
+$CreatedNew=$false
+$Mutex=New-Object System.Threading.Mutex($false,$MutexName,[ref]$CreatedNew)
+if(-not $Mutex.WaitOne(0)){
+  Write-Host 'SOS_WINDOWS_CONTROL_PLANE_ALREADY_RUNNING'
+  exit 0
+}
 $DeviceState=Join-Path $env:USERPROFILE '.desktop-commander-device\device.json'
 $DcConfig=Join-Path $env:USERPROFILE '.claude-server-commander\config.json'
 
@@ -31,6 +39,7 @@ function Ensure-RemoteAgent {
     $_.CommandLine -match '\bremote\b'
   })
   if($owned.Count -gt 0){
+    if($owned.Count -gt 1){ Log "REMOTE_AGENT_DUPLICATE count=$($owned.Count); refusing to spawn another instance." }
     Log "REMOTE_AGENT_READY pid=$($owned[0].ProcessId)"
     return $true
   }
