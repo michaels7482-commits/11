@@ -1,6 +1,6 @@
 # SOS רמזור — OUTCOME BOARD
 
-Updated: 2026-09-21
+Updated: 2026-09-22
 Role: management view only. GitHub Issue #11 remains the engineering/execution ledger.
 
 ## ROOT OUTCOME
@@ -17,15 +17,17 @@ Exact APK:
 ### P5
 Status: OPEN
 Current recovery self-hosted run:
-- run 35564441440
-- job 106223370641
+- run 35626407788
+- job 106421740566
 - queued
-- steps=null
-- no artifacts/runtime evidence yet
-- runtime controller `d7d64116a6aaff31f7acbee9915df67af74248ca`
-- previous canonical run 35535437256 / job 106143507604 was auto-cancelled before allocation at 2026-09-21T05:24:23Z when a newer push-triggered run entered the same concurrency group
-- root cause closed: self-hosted P5 is now workflow_dispatch-only with cancel-in-progress=false; candidate maintenance can no longer auto-supersede an admissible P5 run
-- local one-click no longer revives a runner; if an SOS runner is already active it exits 41 instead of starting a duplicate local P5
+- labels [self-hosted, Windows, X64]
+- runner_id=0
+- steps=[]
+- artifacts=[]
+- no evidence/sos-p5-runtime-* branch yet
+- controller 5c852e4d111f23ee7d172e9ebc82576e56619ad6
+- exact frozen source/APK unchanged
+- no duplicate heavy P5 may be created while this run is queued/running
 
 Closed blocker-removal work:
 - research correction locked: `sdkmanager` itself is not deprecated; the deprecated component is the old SDK Tools package;
@@ -233,3 +235,35 @@ all future external-AI handoffs are ingested automatically as advisory input, de
 - The sole human control room remains the SOS main chat declared by Michael on 2026-09-21 07:16+03 ("רמזורר").
 - Future AI handoffs go directly through the main control process: VERIFY -> CLASSIFY -> ADOPT/MODIFY/REJECT/PARK -> Issue #11 sync.
 - No user repetition is required.
+
+## Lane H — Multi-arm execution fabric
+Status: ACTIVE / 90%+ SOS PRIORITY
+
+Single scheduling authority: Main Control.
+
+Arms:
+- A CONTROL/TRUTH — Issue #11 + current run/evidence + handoff/outcome state.
+- B EXECUTOR/RUNTIME — sole heavy P5 run 35626407788 / job 106421740566.
+- C EVIDENCE/VISUAL/FINAL — exact-source/APK/install rehash/API35/acceleration/dark+200%/fallback/realSmsSent=false + real PNG/XML/state.
+- D P6 PHYSICAL/CARRIER — locked until genuine P5 FINAL PASS.
+- E API36 COMPATIBILITY — same exact APK, locked until genuine P5 FINAL PASS.
+- F SECURITY/PRIVACY/RED TEAM — static/evidence hardening only; no frozen product mutation.
+- G RELEASE/DISTRIBUTION READINESS — signing/equivalence/Play/privacy declarations, never runtime substitute.
+- H EXTERNAL CAPABILITY/RESEARCH — official web + Drive + Gmail + connected apps/plugins; every result APPLY/PARK/REJECT.
+
+Tool routing:
+- GitHub = engineering/source/run/evidence/Issue authority.
+- Drive = continuity/recovery/research mirror.
+- Gmail = existing account/auth/provider evidence only.
+- Web = current official capabilities/policy.
+- Connected apps/plugins = authorized execution/remote-control capability.
+- Automations = orchestration only.
+
+Current external capability delta:
+- Remote Desktop Commander is available but not yet connected. Once connected, it becomes the preferred direct Windows/runner execution arm.
+- Firebase Test Lab remains supplementary only unless its exact no-cost path can satisfy the canonical acceptance contract; it never weakens P5.
+
+Daily loop:
+P5 FINAL -> P6 physical -> API36 -> release truth.
+Repeated QUEUED state is never a reason to idle while F/G/H have safe non-overlapping work.
+
