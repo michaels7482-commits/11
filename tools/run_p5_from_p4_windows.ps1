@@ -26,7 +26,8 @@ if(-not $RunStartedUtc){ $RunStartedUtc=[DateTime]::UtcNow.ToString('o') }
 $env:SOS_P5_RUN_STARTED_UTC=$RunStartedUtc
 
 $Stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
-$OutRoot=Join-Path $env:USERPROFILE "LO_MEHAKIM_SOS_OUTPUT\P5-$Stamp"
+$OutBase=if($env:SOS_P5_OUT_ROOT){$env:SOS_P5_OUT_ROOT}else{Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT'}
+$OutRoot=Join-Path $OutBase "P5-$Stamp"
 $P4=Join-Path $OutRoot 'p4'
 $P5=Join-Path $OutRoot 'p5'
 New-Item -ItemType Directory -Force -Path $P4,$P5 | Out-Null
