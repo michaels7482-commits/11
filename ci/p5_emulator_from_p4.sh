@@ -60,6 +60,7 @@ print(name)
 print(digest)
 PY
 ) || fail "P4 receipt/current-RC validation failed"
+for i in "${!RECEIPT[@]}"; do RECEIPT[$i]="${RECEIPT[$i]%$'\r'}"; done
 [ "${#RECEIPT[@]}" -eq 3 ] || fail "P4 receipt output incomplete"
 EXPECTED_SHA="${RECEIPT[0]}"
 APK="$EVIDENCE/${RECEIPT[1]}"
