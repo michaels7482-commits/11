@@ -13,6 +13,7 @@ VISUAL_FINALIZER = ROOT / "tools/finalize_p5_visual_review.py"
 FINAL_PIPELINE = ROOT / "tools/complete_p5_final.ps1"
 POST_P5_CONTINUATION = ROOT / "tools/continue_after_p5_final.ps1"
 CONTROL_PLANE_CMD = ROOT / "SOS_WINDOWS_CONTROL_PLANE.cmd"
+RECOVERY_ONE_CLICK = ROOT / "SOS_RECOVER_TO_P5_ONE_CLICK.cmd"
 VIRTUALIZATION_REPAIR = ROOT / "tools/diagnose_and_repair_windows_virtualization.ps1"
 WINDOWS_ACCEL_TEST = ROOT / "tools/test_windows_accel_gate.py"
 
@@ -48,6 +49,7 @@ def main() -> None:
     final_pipeline = FINAL_PIPELINE.read_text(encoding="utf-8")
     post_p5_continuation = POST_P5_CONTINUATION.read_text(encoding="utf-8")
     control_plane_cmd = CONTROL_PLANE_CMD.read_text(encoding="utf-8")
+    recovery_one_click = RECOVERY_ONE_CLICK.read_text(encoding="utf-8")
     virtualization_repair = VIRTUALIZATION_REPAIR.read_text(encoding="utf-8")
     windows_accel_test = WINDOWS_ACCEL_TEST.read_text(encoding="utf-8")
 
@@ -153,6 +155,19 @@ def main() -> None:
     require(control_plane, "/RL HIGHEST", "control-plane highest runlevel")
     require(control_plane, "runlevel=HIGHEST", "control-plane highest-runlevel proof")
     require(control_plane_cmd, "Start-Process -FilePath '%~f0' -Verb RunAs", "control-plane installer self-elevation")
+    require(recovery_one_click, "Start-Process -FilePath '%~f0' -Verb RunAs", "canonical recovery self-elevation")
+    require(recovery_one_click, "FeatureName:HypervisorPlatform", "canonical recovery WHPX enablement")
+    require(recovery_one_click, "hypervisorlaunchtype auto", "canonical recovery hypervisor boot")
+    require(recovery_one_click, "not\\s+installed", "canonical recovery acceleration negative guard")
+    require(recovery_one_click, "installed\\s+and\\s+usable", "canonical recovery usable acceleration proof")
+    require(recovery_one_click, "SOSRemoteDesktopCommander", "canonical recovery remote persistence")
+    require(recovery_one_click, "SOS Recovery Control", "canonical recovery elevated logon persistence")
+    require(recovery_one_click, "Runner.Listener", "canonical recovery scoped runner readiness")
+    require(recovery_one_click, "if exist \"%RUNNER%\\.runner\"", "canonical recovery existing-runner-only boundary")
+    forbid(recovery_one_click, "shutdown /r /fw", "canonical recovery BIOS re-entry")
+    forbid(recovery_one_click, "-accel off", "canonical recovery software emulation")
+    forbid(recovery_one_click, "config.cmd --url", "canonical recovery duplicate runner registration")
+
 
 
 
