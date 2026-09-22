@@ -9,6 +9,9 @@ TEMPLATE=ROOT/"tools/api36_make_visual_review_template.py"
 FINALIZER=ROOT/"tools/finalize_api36_same_apk_receipt.py"
 CONTRACT=ROOT/"tools/api36_same_apk_contract_check.py"
 PERSIST=ROOT/"tools/persist_api36_runtime_evidence.ps1"
+VISUAL_FINALIZER=ROOT/"tools/finalize_api36_visual_review.py"
+COMPLETE=ROOT/"tools/complete_api36_final.ps1"
+VISUAL_TEST=ROOT/"tools/test_api36_visual_finalizer.py"
 
 def fail(msg):
     print("API36_EXECUTION_GATE_FAIL: "+msg,file=sys.stderr)
@@ -23,7 +26,7 @@ def forbid(text,needle,label):
         fail(f"{label}: forbidden {needle}")
 
 def main():
-    for p in (WIN,HARNESS,TEMPLATE,FINALIZER,CONTRACT,PERSIST):
+    for p in (WIN,HARNESS,TEMPLATE,FINALIZER,CONTRACT,PERSIST,VISUAL_FINALIZER,COMPLETE,VISUAL_TEST):
         if not p.is_file():
             fail(f"missing {p.relative_to(ROOT)}")
     w=WIN.read_text(encoding="utf-8")
@@ -32,6 +35,9 @@ def main():
     f=FINALIZER.read_text(encoding="utf-8")
     c=CONTRACT.read_text(encoding="utf-8")
     p=PERSIST.read_text(encoding="utf-8")
+    vf=VISUAL_FINALIZER.read_text(encoding="utf-8")
+    cp=COMPLETE.read_text(encoding="utf-8")
+    vt=VISUAL_TEST.read_text(encoding="utf-8")
 
     for x in (
         "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
@@ -112,6 +118,29 @@ def main():
         "API36_FINALIZED_PERSISTED",
     ):
         req(f,x,"finalizer")
+
+    for x in (
+        "--approve-after-visual-inspection",
+        "visual evidence changed since template creation",
+        "explicit_visual_inspection_completed",
+        'review["criteria"]={k:True for k in CRITERIA}',
+    ):
+        req(vf,x,"visual finalizer")
+
+    for x in (
+        "finalize_api36_visual_review.py",
+        "finalize_api36_same_apk_receipt.py",
+        "API36_FINAL_PIPELINE_PASS=1",
+    ):
+        req(cp,x,"API36 final pipeline")
+
+    for x in (
+        "missing attestation did not fail",
+        "evidence drift did not fail",
+        "valid finalization rejected",
+        "API36_VISUAL_FINALIZER_TEST_PASS",
+    ):
+        req(vt,x,"API36 visual finalizer regression")
 
     for x in (
         "runtimeSha256","visualReviewSha256","p5-prerequisite",
