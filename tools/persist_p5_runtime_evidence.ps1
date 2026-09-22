@@ -40,12 +40,31 @@ function Resolve-Cygpath([string]$Bash){
   return $null
 }
 
-$run=Get-ChildItem -LiteralPath $OutputRoot -Directory -Filter 'P5-*' -ErrorAction SilentlyContinue |
-  Where-Object { $_.CreationTimeUtc -ge $Started.AddSeconds(-10) -or $_.LastWriteTimeUtc -ge $Started.AddSeconds(-10) } |
-  Sort-Object LastWriteTimeUtc -Descending |
-  Select-Object -First 1
+$run=$null
+$candidates=@(Get-ChildItem -LiteralPath $OutputRoot -Directory -Filter 'P5-*' -ErrorAction SilentlyContinue |
+  Sort-Object LastWriteTimeUtc -Descending)
 
-if(-not $run){ Stop-Persist 'no current-run P5 directory found.' 51 }
+if($PersistenceRequired){
+  foreach($candidate in $candidates){
+    $candidateReceipt=Join-Path $candidate.FullName 'p5\P5_RECEIPT.json'
+    if(-not (Test-Path -LiteralPath $candidateReceipt)){ continue }
+    try {
+      $candidateJson=Get-Content -Raw -LiteralPath $candidateReceipt | ConvertFrom-Json
+      if([string]::IsNullOrWhiteSpace([string]$candidateJson.startedUtc)){ continue }
+      $candidateStarted=[DateTime]::Parse([string]$candidateJson.startedUtc).ToUniversalTime()
+      if([Math]::Abs(($candidateStarted-$Started).TotalSeconds) -le 2){
+        $run=$candidate
+        break
+      }
+    } catch {}
+  }
+} else {
+  $run=$candidates |
+    Where-Object { $_.CreationTimeUtc -ge $Started.AddSeconds(-10) -or $_.LastWriteTimeUtc -ge $Started.AddSeconds(-10) } |
+    Select-Object -First 1
+}
+
+if(-not $run){ Stop-Persist 'no current-run P5 directory matched the authoritative run-start identity.' 51 }
 
 $src=Join-Path $run.FullName 'p5'
 if(-not (Test-Path -LiteralPath $src)){ Stop-Persist "current-run p5 directory missing: $src" 52 }
@@ -61,6 +80,9 @@ if($DurablePassRequired -or $RuntimePending){
 
   if($r.schemaVersion -ne 1 -or $r.kind -ne 'SOS_P5_EMULATOR_ACCEPTANCE_RECEIPT'){ Stop-Persist 'P5 PASS receipt schema/kind mismatch.' 55 }
   if($r.result -ne 'PASS' -or $r.p5Pass -ne $true -or $r.p6Eligible -ne $true){ Stop-Persist 'P5 receipt is not a genuine PASS/P6-eligible receipt.' 56 }
+  try { $receiptStarted=[DateTime]::Parse([string]$r.startedUtc).ToUniversalTime() }
+  catch { Stop-Persist 'P5 receipt startedUtc missing/invalid.' 56 }
+  if([Math]::Abs(($receiptStarted-$Started).TotalSeconds) -gt 2){ Stop-Persist 'P5 receipt belongs to a different run start.' 56 }
   if([string]$r.sourceSha -ne $SourceSha){ Stop-Persist 'P5 receipt source SHA mismatch.' 57 }
   if(
     [string]$r.apkSha256 -ne $ApkSha -or
@@ -68,6 +90,7 @@ if($DurablePassRequired -or $RuntimePending){
     [string]$r.installedApkSha256 -ne $ApkSha
   ){ Stop-Persist 'P5 receipt exact-APK identity mismatch.' 58 }
   if($r.checks.realSmsSent -ne $false){ Stop-Persist 'P5 receipt illegally claims a real SMS send.' 59 }
+  $receiptSha=(Get-FileHash -LiteralPath $receipt -Algorithm SHA256).Hash.ToLowerInvariant()
 
   $bash=Resolve-GitBash
   if(-not $bash){ Stop-Persist 'Git Bash missing for canonical P5 receipt validation.' 60 }
@@ -90,13 +113,14 @@ if($DurablePassRequired -or $RuntimePending){
       $vr.kind -ne 'SOS_P5_VISUAL_REVIEW' -or
       $vr.result -ne 'REVIEW_REQUIRED' -or
       [string]$vr.sourceSha -ne $SourceSha -or
-      [string]$vr.apkSha256 -ne $ApkSha
+      [string]$vr.apkSha256 -ne $ApkSha -or
+      [string]$vr.startedUtc -ne [string]$r.startedUtc -or
+      [string]$vr.p5ReceiptSha256 -ne $receiptSha
     ){ Stop-Persist 'P5 visual-review template is not correctly bound/pending.' 67 }
   } else {
     & $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$receiptPosix'"
     if($LASTEXITCODE -ne 0){ Stop-Persist 'canonical P5 final receipt contract rejected PASS evidence.' 63 }
   }
-  $receiptSha=(Get-FileHash -LiteralPath $receipt -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 
 $stamp=[DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss')
