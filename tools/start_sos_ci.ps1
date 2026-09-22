@@ -12,6 +12,16 @@ function Test-IsAdministrator {
   return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
+function Ensure-UserRunnerAutostart {
+  $scriptPath=(Resolve-Path -LiteralPath $PSCommandPath).Path
+  $runKey='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+  $command='powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $scriptPath + '"'
+  New-Item -Path $runKey -Force | Out-Null
+  New-ItemProperty -Path $runKey -Name 'SOSGitHubRunner' -PropertyType String -Value $command -Force | Out-Null
+  Write-Host 'SOS runner user-logon persistence READY (HKCU Run fallback).' -ForegroundColor Green
+}
+
+
 function Get-TokenFromGh {
   if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { return $null }
   & gh auth status --hostname github.com 1>$null 2>$null
@@ -58,7 +68,12 @@ Write-Host ''
 
 if (Test-Path (Join-Path $RunnerDir '.runner')) {
   Write-Host 'Existing SOS runner registration found. Starting it now.' -ForegroundColor Cyan
-  & $RunnerScript
+  if (Test-IsAdministrator) {
+    & $RunnerScript -InstallAsService
+  } else {
+    Ensure-UserRunnerAutostart
+    & $RunnerScript
+  }
   if ($LASTEXITCODE -ne 0) { throw 'Registered SOS runner could not be started.' }
   Write-Host 'SOS runner is online or starting. Queued exact-RC workflow can proceed.' -ForegroundColor Green
   exit 0
@@ -77,6 +92,7 @@ try {
   if (Test-IsAdministrator) {
     & $RunnerScript -RunnerToken $token -InstallAsService
   } else {
+    Ensure-UserRunnerAutostart
     & $RunnerScript -RunnerToken $token
   }
   if ($LASTEXITCODE -ne 0) { throw 'SOS self-hosted runner bootstrap failed.' }
