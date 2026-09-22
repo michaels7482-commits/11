@@ -181,9 +181,12 @@ function Install-ControlTask {
   $taskName='SOS Windows Control Plane'
   $cmd="powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -WatchSeconds -1"
   try {
-    schtasks.exe /Create /TN $taskName /SC ONLOGON /TR $cmd /F | Out-Null
+    # When this installer is elevated, persist the control plane with highest
+    # privileges so future logons can repair WHPX/runner state without another
+    # manual elevation. HKCU remains the non-admin fallback.
+    schtasks.exe /Create /TN $taskName /SC ONLOGON /TR $cmd /RL HIGHEST /F | Out-Null
     if($LASTEXITCODE -eq 0){
-      Log "CONTROL_TASK_INSTALLED name=$taskName"
+      Log "CONTROL_TASK_INSTALLED name=$taskName runlevel=HIGHEST"
     } else {
       Log "CONTROL_TASK_INSTALL_WARN exit=$LASTEXITCODE; HKCU fallback remains active."
     }
