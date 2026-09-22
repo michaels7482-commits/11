@@ -12,6 +12,7 @@ STARTER = ROOT / "tools/start_sos_ci.ps1"
 VISUAL_FINALIZER = ROOT / "tools/finalize_p5_visual_review.py"
 FINAL_PIPELINE = ROOT / "tools/complete_p5_final.ps1"
 POST_P5_CONTINUATION = ROOT / "tools/continue_after_p5_final.ps1"
+CONTROL_PLANE_CMD = ROOT / "SOS_WINDOWS_CONTROL_PLANE.cmd"
 VIRTUALIZATION_REPAIR = ROOT / "tools/diagnose_and_repair_windows_virtualization.ps1"
 
 CHECKOUT_PIN = "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
@@ -45,6 +46,7 @@ def main() -> None:
     visual_finalizer = VISUAL_FINALIZER.read_text(encoding="utf-8")
     final_pipeline = FINAL_PIPELINE.read_text(encoding="utf-8")
     post_p5_continuation = POST_P5_CONTINUATION.read_text(encoding="utf-8")
+    control_plane_cmd = CONTROL_PLANE_CMD.read_text(encoding="utf-8")
     virtualization_repair = VIRTUALIZATION_REPAIR.read_text(encoding="utf-8")
 
     # Both heavy P5 lanes remain manual-only and serialized. A fallback can be
@@ -146,6 +148,11 @@ def main() -> None:
     require(control_plane, "SOSWindowsControlPlane", "control-plane user-logon fallback")
     require(control_plane, "CONTROL_USER_AUTOSTART_READY", "control-plane HKCU persistence proof")
     require(control_plane, "CONTROL_TASK_INSTALL_WARN", "control-plane scheduled-task graceful fallback")
+    require(control_plane, "/RL HIGHEST", "control-plane highest runlevel")
+    require(control_plane, "runlevel=HIGHEST", "control-plane highest-runlevel proof")
+    require(control_plane_cmd, "Start-Process -FilePath '%~f0' -Verb RunAs", "control-plane installer self-elevation")
+
+
 
     require(control_plane, "Ensure-AndroidAcceleration", "control-plane acceleration gate")
     require(control_plane, "SOS_RUNNER_HELD", "control-plane runner hold until acceleration")
