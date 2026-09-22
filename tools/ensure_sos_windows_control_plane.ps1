@@ -9,6 +9,7 @@ $LogRoot=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT\control-plane'
 New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
 $Log=Join-Path $LogRoot 'SOS_WINDOWS_CONTROL_PLANE.log'
 $RunnerBootstrap=Join-Path $RepoRoot 'tools\setup_self_hosted_runner.ps1'
+$VirtualizationRepair=Join-Path $RepoRoot 'tools\diagnose_and_repair_windows_virtualization.ps1'
 
 $MutexName='Local\SOSWindowsControlPlane'
 $CreatedNew=$false
@@ -81,6 +82,48 @@ function Ensure-RemoteAgent {
   return $false
 }
 
+function Ensure-AndroidAcceleration {
+  if(-not (Test-Path -LiteralPath $VirtualizationRepair)){
+    Log "ACCEL_DIAGNOSTIC_MISSING $VirtualizationRepair"
+    return $false
+  }
+
+  $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
+  $principal=New-Object Security.Principal.WindowsPrincipal($identity)
+  $isAdmin=$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
+  if($isAdmin){
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $VirtualizationRepair -ApplyWindowsFixes
+  } else {
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $VirtualizationRepair
+  }
+  $code=$LASTEXITCODE
+
+  if($code -eq 0){
+    Log 'ANDROID_ACCEL_READY verified emulator -accel-check'
+    return $true
+  }
+  if($code -eq 73){
+    Log 'ANDROID_ACCEL_REBOOT_REQUIRED WHPX repair applied; runner remains intentionally offline until reboot+recheck.'
+    return $false
+  }
+  if($code -eq 72){
+    Log 'ANDROID_ACCEL_FIRMWARE_BLOCKED unexpected regression; do not start runner.'
+    return $false
+  }
+  if($code -eq 74){
+    Log 'ANDROID_ACCEL_EMULATOR_MISSING; do not start runner.'
+    return $false
+  }
+  if($code -eq 75){
+    Log "ANDROID_ACCEL_WINDOWS_REPAIR_NEEDED admin=$([int]$isAdmin); do not start runner."
+    return $false
+  }
+
+  Log "ANDROID_ACCEL_INCONCLUSIVE exit=$code; do not start runner."
+  return $false
+}
+
 function Ensure-SosRunner {
   if(-not (Test-Path -LiteralPath $RunnerBootstrap)){
     Log "RUNNER_BOOTSTRAP_MISSING $RunnerBootstrap"
@@ -139,9 +182,16 @@ $forever=($WatchSeconds -lt 0)
 $deadline=if($forever){ [DateTime]::MaxValue }elseif($WatchSeconds -gt 0){ [DateTime]::UtcNow.AddSeconds($WatchSeconds) }else{ [DateTime]::UtcNow }
 do {
   $remote=Ensure-RemoteAgent
-  $runner=Ensure-SosRunner
-  if($remote -and $runner){ Log 'CONTROL_PLANE_READY remote=1 runner=1' }
-  else { Log "CONTROL_PLANE_DEGRADED remote=$([int]$remote) runner=$([int]$runner)" }
+  $accel=Ensure-AndroidAcceleration
+  $runner=$false
+  if($accel){
+    $runner=Ensure-SosRunner
+  } else {
+    Log 'SOS_RUNNER_HELD acceleration not yet proven usable; preserving queued P5 from avoidable failure.'
+  }
+
+  if($remote -and $accel -and $runner){ Log 'CONTROL_PLANE_READY remote=1 accel=1 runner=1' }
+  else { Log "CONTROL_PLANE_DEGRADED remote=$([int]$remote) accel=$([int]$accel) runner=$([int]$runner)" }
 
   if($WatchSeconds -eq 0){ break }
   Start-Sleep -Seconds 30
