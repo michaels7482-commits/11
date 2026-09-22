@@ -64,6 +64,9 @@ try {
   & $python.Exe @($python.Args) (Join-Path $RepoRoot 'tools\check_p5_frozen_ui_contract.py')
   if($LASTEXITCODE -ne 0){ throw 'P5 frozen UI/runtime contract drifted from the exact promoted APK source.' }
 
+  & $python.Exe @($python.Args) (Join-Path $RepoRoot 'tools\test_p5_visual_finalizer.py')
+  if($LASTEXITCODE -ne 0){ throw 'P5 visual finalizer regression test failed.' }
+
   $bashCandidates=@(
     "$env:ProgramFiles\Git\bin\bash.exe",
     "$env:ProgramFiles\Git\usr\bin\bash.exe"
