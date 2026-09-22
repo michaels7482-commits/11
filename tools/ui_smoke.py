@@ -89,10 +89,10 @@ def abort(message: str) -> None:
 
 def dump(path='/sdcard/ui.xml'):
     last_error = None
-    for _ in range(2):
+    for _ in range(3):
         try:
-            subprocess.run([ADB, 'shell', 'uiautomator', 'dump', path], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
-            data = subprocess.check_output([ADB, 'exec-out', 'cat', path], stderr=subprocess.DEVNULL, timeout=4)
+            subprocess.run([ADB, 'shell', 'uiautomator', 'dump', '--compressed', path], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+            data = subprocess.check_output([ADB, 'exec-out', 'cat', path], stderr=subprocess.DEVNULL, timeout=10)
             return ET.fromstring(data.decode('utf-8'))
         except Exception as exc:
             last_error = exc
