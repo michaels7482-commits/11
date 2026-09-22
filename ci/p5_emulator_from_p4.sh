@@ -164,7 +164,7 @@ python3 "$ROOT/tools/ui_smoke.py" tap-edit 1
 adb shell input text 0501234567
 python3 "$ROOT/tools/ui_smoke.py" tap-text 'הוסף'
 sleep 1
-python3 "$ROOT/tools/ui_smoke.py" wait-text 'באילו כפתורי רמזור האדם הזה יופיע'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'באילו כפתורי רמזור האדם הזה יופיע?'
 python3 "$ROOT/tools/ui_smoke.py" tap-text 'שמור'
 sleep 1
 
