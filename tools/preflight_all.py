@@ -44,6 +44,7 @@ GATES = [
     [sys.executable, "tools/check_hosted_rc_workflow.py"],
     [sys.executable, "tools/check_p4_research_hardening.py"],
     [sys.executable, "tools/check_buddy_provider_deferred.py"],
+    [sys.executable, "tools/check_zero_cost_external_executor_contract.py"],
     [sys.executable, "tools/check_p5_no_real_sms_order.py"],
     [sys.executable, "tools/check_p5_harness_contract.py"],
     [sys.executable, "ci/test_p5_contract_hardening.py"],
@@ -58,6 +59,7 @@ GATES = [
     [sys.executable, "tools/check_toolchain_contract.py"],
     [sys.executable, "tools/check_android16_ui_readiness.py"],
     [sys.executable, "tools/check_api36_execution_contract.py"],
+    [sys.executable, "tools/check_api36_official_behavior_contract.py"],
     [sys.executable, "tools/check_play_future_readiness.py"],
     [sys.executable, "tools/check_release_workflow_contract.py"],
 ]
