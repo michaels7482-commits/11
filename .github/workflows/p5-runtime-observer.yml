@@ -1,0 +1,96 @@
+name: SOS P5 runtime observer
+
+on:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/p5-runtime-observer.yml
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  observe:
+    name: Observe existing P5 owner without starting heavy runtime
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 8
+    steps:
+      - name: Inspect current P5 owner and publish evidence
+        shell: powershell
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Continue'
+          $root=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT'
+          $active=@(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+            Where-Object { $_.CommandLine -match 'run_p5_from_p4_windows\.ps1' })
+          $latest=$null
+          if(Test-Path $root){
+            $latest=Get-ChildItem $root -Directory -Filter 'P5-*' |
+              Sort-Object LastWriteTimeUtc -Descending |
+              Select-Object -First 1
+          }
+
+          $lines=New-Object System.Collections.Generic.List[string]
+          $lines.Add('## P5 RUNTIME OBSERVER — fail-closed, no heavy runtime started')
+          $lines.Add('')
+          $lines.Add('Observer does **not** start an emulator or a second P5. It only reads the current Windows owner/evidence.')
+          $lines.Add('')
+          $lines.Add('- active run_p5 process count: ' + $active.Count)
+          foreach($p in $active){ $lines.Add('- active PID: ' + $p.ProcessId) }
+
+          $adb=Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
+          if(Test-Path $adb){
+            $dev=@(& $adb devices -l 2>&1 | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ })
+            $lines.Add('- adb: ' + (($dev -join ' | ') -replace '\r|\n',' '))
+          }
+
+          $emu36='C:\SOS\emu36410\emulator\emulator.exe'
+          if(Test-Path $emu36){
+            $acc=@(& $emu36 -accel-check 2>&1 | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ })
+            $lines.Add('- emulator36 accel: ' + (($acc -join ' | ') -replace '\r|\n',' '))
+          }
+
+          if($latest){
+            $lines.Add('- latest evidence dir: ' + $latest.Name)
+            $p5=Join-Path $latest.FullName 'p5'
+            $receipt=Join-Path $p5 'P5_RECEIPT.json'
+            $failure=Join-Path $p5 'P5_FAILURE.txt'
+            $harness=Join-Path $p5 'P5_HARNESS.log'
+            $transcript=Join-Path $p5 'P5_WINDOWS_TRANSCRIPT.log'
+            $lines.Add('- receipt exists: ' + (Test-Path $receipt))
+            $lines.Add('- failure exists: ' + (Test-Path $failure))
+            if(Test-Path $failure){
+              $f=(Get-Content -Raw -LiteralPath $failure) -replace '\r|\n',' ; '
+              $lines.Add('- failure: ' + $f)
+            }
+            if(Test-Path $harness){
+              $tail=@(Get-Content -LiteralPath $harness -Tail 35 | ForEach-Object { $_.ToString() })
+              $lines.Add('')
+              $lines.Add('Harness tail:')
+              $lines.Add('~~~text')
+              foreach($x in $tail){ $lines.Add($x) }
+              $lines.Add('~~~')
+            } elseif(Test-Path $transcript){
+              $tail=@(Get-Content -LiteralPath $transcript -Tail 35 | ForEach-Object { $_.ToString() })
+              $lines.Add('')
+              $lines.Add('Transcript tail:')
+              $lines.Add('~~~text')
+              foreach($x in $tail){ $lines.Add($x) }
+              $lines.Add('~~~')
+            }
+          } else {
+            $lines.Add('- latest evidence dir: NONE')
+          }
+
+          $body=($lines -join [Environment]::NewLine)
+          $headers=@{
+            Authorization='Bearer ' + $env:GITHUB_TOKEN
+            Accept='application/vnd.github+json'
+            'X-GitHub-Api-Version'='2022-11-28'
+            'User-Agent'='SOS-P5-runtime-observer'
+          }
+          $payload=@{body=$body} | ConvertTo-Json -Depth 4
+          Invoke-RestMethod -Method Post -Uri 'https://api.github.com/repos/michaels7482-commits/11/issues/11/comments' -Headers $headers -Body $payload -ContentType 'application/json'
