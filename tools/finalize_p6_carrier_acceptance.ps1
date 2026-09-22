@@ -25,6 +25,17 @@ function Resolve-AndroidHome {
 function Sha256([string]$Path){
   (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
+function Get-MinimalCarrierLog([string]$Adb,[string]$Serial){
+  # Privacy boundary: collect only the app's dedicated tag, then retain only
+  # canonical ONE_PRESS_* evidence markers. Never persist broad device logcat.
+  $raw=(& $Adb -s $Serial logcat -d -t 1200 'LoMehakimSOS:I' '*:S' 2>$null | Out-String)
+  $lines=@(
+    $raw -split "\r?\n" |
+      Where-Object { $_ -match 'ONE_PRESS_[A-Z0-9_]+(?:=|;)' }
+  )
+  return ($lines -join [Environment]::NewLine)
+}
+
 function Resolve-Python3 {
   $python=Get-Command python -ErrorAction SilentlyContinue
   if($python){
@@ -123,7 +134,7 @@ $final=$null
 $lastLog=''
 while((Get-Date) -lt $deadline){
   Start-Sleep -Seconds 1
-  $log=(& $adb -s $serial logcat -d -t 1200 2>$null | Out-String)
+  $log=Get-MinimalCarrierLog -Adb $adb -Serial $serial
   $lastLog=$log
   if($log -match 'ONE_PRESS_SMS_RESULT=FAILED_CODE_' -or $log -match 'ONE_PRESS_SMS_DISPATCH_ERROR='){
     [IO.File]::WriteAllText($logPath,$log,$Utf8NoBom)
