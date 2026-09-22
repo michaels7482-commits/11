@@ -141,6 +141,12 @@ jobs:
               throw 'Python 3 unavailable while preparing the visual-review sidecar.'
             }
             if($LASTEXITCODE -ne 0){ throw 'Could not prepare the hash-bound visual-review sidecar.' }
+            $sourceP5=Join-Path $latest.FullName 'p5'
+            $generatedReview=Join-Path $p5Dir 'P5_VISUAL_REVIEW.json'
+            $sourceReview=Join-Path $sourceP5 'P5_VISUAL_REVIEW.json'
+            Copy-Item -LiteralPath $generatedReview -Destination $sourceReview -Force
+            if(-not (Test-Path -LiteralPath $sourceReview)){ throw 'Could not persist visual-review sidecar back to the authoritative local runtime evidence.' }
+            Write-Host "P5_VISUAL_REVIEW_LOCAL_PERSISTED=$sourceReview"
           }
 
       - name: Upload P5 evidence
