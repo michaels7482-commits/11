@@ -61,6 +61,9 @@ try {
   & $python.Exe @($python.Args) (Join-Path $RepoRoot 'tools\check_p5_execution_lane_policy.py')
   if($LASTEXITCODE -ne 0){ throw 'P5 execution-lane policy failed.' }
 
+  & $python.Exe @($python.Args) (Join-Path $RepoRoot 'tools\check_p5_frozen_ui_contract.py')
+  if($LASTEXITCODE -ne 0){ throw 'P5 frozen UI/runtime contract drifted from the exact promoted APK source.' }
+
   $bashCandidates=@(
     "$env:ProgramFiles\Git\bin\bash.exe",
     "$env:ProgramFiles\Git\usr\bin\bash.exe"
