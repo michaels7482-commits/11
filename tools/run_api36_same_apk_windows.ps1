@@ -152,6 +152,13 @@ function Install-CurrentCommandLineTools([string]$Sdk){
   }
 }
 
+$PreflightPython=Resolve-Python3
+if(-not $PreflightPython){ Fail 'Python 3 unavailable for API36 controller preflight.' 2 }
+& $PreflightPython.Exe @($PreflightPython.PrefixArgs) (Join-Path $RepoRoot 'tools\check_api36_execution_contract.py')
+if($LASTEXITCODE -ne 0){ Fail 'API36 execution contract preflight failed.' 2 }
+& $PreflightPython.Exe @($PreflightPython.PrefixArgs) (Join-Path $RepoRoot 'tools\test_api36_visual_finalizer.py')
+if($LASTEXITCODE -ne 0){ Fail 'API36 visual-finalizer regression preflight failed.' 2 }
+
 if(-not (Test-Path -LiteralPath $P5Dir)){ Fail "P5 evidence directory missing: $P5Dir" 3 }
 if(-not (Test-Path -LiteralPath $Apk)){ Fail "APK missing: $Apk" 4 }
 $actual=(Get-FileHash -LiteralPath $Apk -Algorithm SHA256).Hash.ToLowerInvariant()
