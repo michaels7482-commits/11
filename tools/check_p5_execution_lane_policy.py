@@ -5,7 +5,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SELF = ROOT / ".github/workflows/p5-self-hosted-same-apk.yml"
 KVM = ROOT / ".github/workflows/sos-p5-kvm.yml"
 HARNESS = ROOT / "ci/p5_emulator_from_p4.sh"
-RECEIPT = ROOT / "ci/p5_receipt_contract_check.sh"\nWINDOWS_RUNNER = ROOT / "tools/run_p5_from_p4_windows.ps1"\nRUNNER_BOOTSTRAP = ROOT / "tools/setup_self_hosted_runner.ps1"
+RECEIPT = ROOT / "ci/p5_receipt_contract_check.sh"
+WINDOWS_RUNNER = ROOT / "tools/run_p5_from_p4_windows.ps1"
+RUNNER_BOOTSTRAP = ROOT / "tools/setup_self_hosted_runner.ps1"
 
 CHECKOUT_PIN = "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
 UPLOAD_PIN = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
@@ -31,7 +33,9 @@ def main() -> None:
     self_hosted = SELF.read_text(encoding="utf-8")
     kvm = KVM.read_text(encoding="utf-8")
     harness = HARNESS.read_text(encoding="utf-8")
-    receipt = RECEIPT.read_text(encoding="utf-8")\n    windows_runner = WINDOWS_RUNNER.read_text(encoding="utf-8")\n    runner_bootstrap = RUNNER_BOOTSTRAP.read_text(encoding="utf-8")
+    receipt = RECEIPT.read_text(encoding="utf-8")
+    windows_runner = WINDOWS_RUNNER.read_text(encoding="utf-8")
+    runner_bootstrap = RUNNER_BOOTSTRAP.read_text(encoding="utf-8")
 
     # Both heavy P5 lanes remain manual-only and serialized. A fallback can be
     # dispatched only after ownership transfer; it can never auto-cancel an owner.
@@ -47,13 +51,20 @@ def main() -> None:
     # Self-hosted execution is immutable to its workflow event SHA and cannot
     # silently move to a newer candidate head after dispatch.
     require(self_hosted, "ref: ${{ github.sha }}", "self-hosted immutable controller ref")
-    require(self_hosted, "persist-credentials: false", "self-hosted credential isolation")\n    require(self_hosted, "fetch-depth: 0", "self-hosted preloaded immutable refs")
+    require(self_hosted, "persist-credentials: false", "self-hosted credential isolation")
+    require(self_hosted, "fetch-depth: 0", "self-hosted preloaded immutable refs")
     require(runner_bootstrap, "Get-CimInstance Win32_Process", "runner bootstrap scoped SOS ownership")
     require(runner_bootstrap, "StartsWith($resolvedDir", "runner bootstrap process path ownership")
     require(runner_bootstrap, "Get-CimInstance Win32_Service", "runner bootstrap service path ownership")
-    forbid(runner_bootstrap, "--labels 'sos-ci'", "runner bootstrap custom label dependency")\n    require(windows_runner, "git show-ref --verify --quiet", "Windows local-first P4 ref resolution")\n    require(windows_runner, "no additional repository authentication required", "Windows no-auth P4 ref path")
+    forbid(runner_bootstrap, "--labels 'sos-ci'", "runner bootstrap custom label dependency")
+    require(runner_bootstrap, "InstallAsService", "runner service persistence switch")
+    require(runner_bootstrap, "StartupType Automatic", "runner service automatic startup")
+    require(runner_bootstrap, "persistence READY", "runner persistence readiness proof")
+    require(windows_runner, "git show-ref --verify --quiet", "Windows local-first P4 ref resolution")
+    require(windows_runner, "no additional repository authentication required", "Windows no-auth P4 ref path")
     normalized_self_hosted = self_hosted.replace("\\", "/")
-    require(normalized_self_hosted, "tools/run_p5_controller_preflight.ps1", "self-hosted controller preflight")\n    require((ROOT / "tools/run_p5_controller_preflight.ps1").read_text(encoding="utf-8"), "check_p5_frozen_ui_contract.py", "controller frozen UI contract gate")
+    require(normalized_self_hosted, "tools/run_p5_controller_preflight.ps1", "self-hosted controller preflight")
+    require((ROOT / "tools/run_p5_controller_preflight.ps1").read_text(encoding="utf-8"), "check_p5_frozen_ui_contract.py", "controller frozen UI contract gate")
     require(self_hosted, "SOS_P5_RUN_STARTED_UTC", "self-hosted current-run timestamp")
     require(self_hosted, "Expected exactly one current-run P5 evidence directory", "self-hosted stale-evidence rejection")
 
