@@ -152,8 +152,23 @@ if($lastLog -match 'ONE_PRESS_EXPLICIT_RESEND_REQUESTED=1'){ Fail 'explicit rese
 Write-Host ''
 Write-Host 'Android reported that the SMS was sent from the device. This is not a delivery receipt.' -ForegroundColor Cyan
 Write-Host 'Ask the consenting test recipient to confirm that the message actually arrived.' -ForegroundColor Yellow
-$confirmation=(Read-Host "Type RECEIVED only after the recipient confirms receipt").Trim()
-if($confirmation -cne 'RECEIVED'){ Fail 'recipient receipt was not explicitly confirmed; P6 PASS not claimed' 27 }
+
+$recipientConfirmed=$false
+try {
+  Add-Type -AssemblyName PresentationFramework -ErrorAction Stop
+  $choice=[System.Windows.MessageBox]::Show(
+    'Click Yes ONLY after the consenting test recipient confirms the SOS message actually arrived. Click No if not confirmed.',
+    'SOS P6 — recipient confirmation',
+    [System.Windows.MessageBoxButton]::YesNo,
+    [System.Windows.MessageBoxImage]::Question,
+    [System.Windows.MessageBoxResult]::No
+  )
+  $recipientConfirmed=($choice -eq [System.Windows.MessageBoxResult]::Yes)
+} catch {
+  $confirmation=(Read-Host "Type RECEIVED only after the recipient confirms receipt").Trim()
+  $recipientConfirmed=($confirmation -ceq 'RECEIVED')
+}
+if(-not $recipientConfirmed){ Fail 'recipient receipt was not explicitly confirmed; P6 PASS not claimed' 27 }
 
 $evidenceNames=@(
   'P6_STATUS.txt',
