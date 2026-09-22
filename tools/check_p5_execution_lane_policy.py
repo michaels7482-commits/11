@@ -102,10 +102,16 @@ def main() -> None:
     require(windows_runner, "SOS_P5_RUN_STARTED_UTC", "Windows current-run start propagation")
     persist=(ROOT / "tools/persist_p5_runtime_evidence.ps1").read_text(encoding="utf-8")
     visual_template=(ROOT / "ci/p5_make_visual_review_template.py").read_text(encoding="utf-8")
+    control_plane=(ROOT / "tools/ensure_sos_windows_control_plane.ps1").read_text(encoding="utf-8")
     require(persist, "authoritative run-start identity", "durable evidence stale-run rejection")
     require(persist, "different run start", "durable evidence exact-run receipt rejection")
     require(persist, "p5ReceiptSha256", "durable evidence receipt-hash binding")
     require(visual_template, "p5ReceiptSha256", "visual review receipt-hash binding")
+    require(control_plane, ".desktop-commander-device", "Remote Desktop persisted-device ownership")
+    require(control_plane, "setup_self_hosted_runner.ps1", "SOS runner control-plane binding")
+    require(control_plane, "StartupType Automatic", "SOS runner automatic service persistence")
+    require(control_plane, "REMOTE_CONFIG_RECOVERED", "Remote Desktop invalid-config recovery")
+    require(control_plane, "WatchSeconds -1", "Windows control-plane persistent watchdog")
 
     print("P5 EXECUTION LANE POLICY PASS: one serialized heavy owner; exact APK/no rebuild; runtime and final visual acceptance separated")
 
