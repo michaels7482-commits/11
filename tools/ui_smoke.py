@@ -134,8 +134,17 @@ def tap_node(node):
 
 
 def matching_nodes(ns, value):
-    exact = [n for n in ns if n.attrib.get('text') == value or n.attrib.get('content-desc') == value]
-    partial = [n for n in ns if value in n.attrib.get('text', '') or value in n.attrib.get('content-desc', '')]
+    needle = value.casefold()
+    exact = [
+        n for n in ns
+        if n.attrib.get('text', '').casefold() == needle
+        or n.attrib.get('content-desc', '').casefold() == needle
+    ]
+    partial = [
+        n for n in ns
+        if needle in n.attrib.get('text', '').casefold()
+        or needle in n.attrib.get('content-desc', '').casefold()
+    ]
     return exact or partial
 
 
