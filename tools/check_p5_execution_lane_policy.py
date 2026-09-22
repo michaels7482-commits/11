@@ -103,6 +103,7 @@ def main() -> None:
     persist=(ROOT / "tools/persist_p5_runtime_evidence.ps1").read_text(encoding="utf-8")
     visual_template=(ROOT / "ci/p5_make_visual_review_template.py").read_text(encoding="utf-8")
     control_plane=(ROOT / "tools/ensure_sos_windows_control_plane.ps1").read_text(encoding="utf-8")
+    serial_successor=(ROOT / "ci/p5_serial_successor_workflow.yml.template").read_text(encoding="utf-8")
     require(persist, "authoritative run-start identity", "durable evidence stale-run rejection")
     require(persist, "different run start", "durable evidence exact-run receipt rejection")
     require(persist, "p5ReceiptSha256", "durable evidence receipt-hash binding")
@@ -114,6 +115,15 @@ def main() -> None:
     require(control_plane, "WatchSeconds -1", "Windows control-plane persistent watchdog")
     require(control_plane, "SOSWindowsControlPlane", "Windows control-plane singleton mutex")
     require(control_plane, "REMOTE_AGENT_DUPLICATE", "Remote Desktop duplicate-agent detection")
+    require(serial_successor, "DORMANT SERIAL SUCCESSOR TEMPLATE", "successor must remain dormant outside workflow directory")
+    require(serial_successor, "paths:", "successor self-file trigger scope")
+    require(serial_successor, ".github/workflows/p5-corrected-one-shot.yml", "successor exact one-shot trigger path")
+    require(serial_successor, "fetch-depth: 0", "successor complete immutable ref preload")
+    require(serial_successor, "persist-credentials: false", "successor credential isolation")
+    require(serial_successor, "runs-on: [self-hosted, Windows, X64]", "successor trusted Windows lane")
+    require(serial_successor, "startedUtc", "successor exact current-run evidence selection")
+    forbid(serial_successor, "gradlew", "successor product rebuild")
+    forbid(serial_successor, "assemble", "successor product assemble")
 
     print("P5 EXECUTION LANE POLICY PASS: one serialized heavy owner; exact APK/no rebuild; runtime and final visual acceptance separated")
 
