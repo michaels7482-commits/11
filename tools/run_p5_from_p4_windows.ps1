@@ -526,8 +526,14 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
     $Diag += "google_repo_error=$($_.Exception.Message)"
   }
 
-  $ListOutput=@(& $SdkManager "--sdk_root=$Sdk" --list 2>&1)
-  $ListCode=$LASTEXITCODE
+  $SavedErrorActionPreference=$ErrorActionPreference
+  try {
+    $ErrorActionPreference='Continue'
+    $ListOutput=@(& $SdkManager "--sdk_root=$Sdk" --list 2>&1)
+    $ListCode=$LASTEXITCODE
+  } finally {
+    $ErrorActionPreference=$SavedErrorActionPreference
+  }
   $PackageVisible=(@($ListOutput | Select-String -SimpleMatch $PackageId).Count -gt 0)
   $Diag += "list_exit_code=$ListCode"
   $Diag += "package_visible=$($PackageVisible.ToString().ToLowerInvariant())"
@@ -540,8 +546,14 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
       $FallbackSdkManager=Install-P5CurrentCommandLineTools $Sdk $P5
       $Diag += "fallback_sdkmanager=$FallbackSdkManager"
       $SdkManager=$FallbackSdkManager
-      $ListOutput=@(& $SdkManager "--sdk_root=$Sdk" --list 2>&1)
-      $ListCode=$LASTEXITCODE
+      $SavedErrorActionPreference=$ErrorActionPreference
+      try {
+        $ErrorActionPreference='Continue'
+        $ListOutput=@(& $SdkManager "--sdk_root=$Sdk" --list 2>&1)
+        $ListCode=$LASTEXITCODE
+      } finally {
+        $ErrorActionPreference=$SavedErrorActionPreference
+      }
       $PackageVisible=(@($ListOutput | Select-String -SimpleMatch $PackageId).Count -gt 0)
       $Diag += "fallback_list_exit_code=$ListCode"
       $Diag += "fallback_package_visible=$($PackageVisible.ToString().ToLowerInvariant())"
@@ -560,8 +572,14 @@ function Repair-P5EmulatorToolchain([string]$Sdk) {
   }
 
   Write-Host 'Repairing P5 emulator components using existing Android SDK license state only...' -ForegroundColor Cyan
-  $RepairOutput=@('N' | & $SdkManager "--sdk_root=$Sdk" --verbose 'platform-tools' 'emulator' $PackageId 2>&1)
-  $RepairCode=$LASTEXITCODE
+  $SavedErrorActionPreference=$ErrorActionPreference
+  try {
+    $ErrorActionPreference='Continue'
+    $RepairOutput=@('N' | & $SdkManager "--sdk_root=$Sdk" --verbose 'platform-tools' 'emulator' $PackageId 2>&1)
+    $RepairCode=$LASTEXITCODE
+  } finally {
+    $ErrorActionPreference=$SavedErrorActionPreference
+  }
   $Diag += '--- SDKMANAGER INSTALL ---'
   $Diag += "install_exit_code=$RepairCode"
   $Diag += @($RepairOutput | ForEach-Object { $_.ToString() })
