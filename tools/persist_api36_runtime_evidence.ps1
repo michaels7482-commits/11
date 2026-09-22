@@ -27,6 +27,20 @@ if($Stage -eq 'Final'){
     throw 'API36 final receipt source/APK identity mismatch.'
   }
   if($r.checks.realSmsSent -ne $false){ throw 'API36 final receipt illegally claims a real SMS send.' }
+
+  $P5Receipt=Join-Path $EvidenceDir 'p5-prerequisite\P5_RECEIPT.json'
+  if(-not (Test-Path -LiteralPath $P5Receipt)){ throw "API36 canonical P5 prerequisite receipt missing: $P5Receipt" }
+  $Contract=Join-Path $RepoRoot 'tools\api36_same_apk_contract_check.py'
+  $Python=Get-Command python -ErrorAction SilentlyContinue
+  $Py=Get-Command py -ErrorAction SilentlyContinue
+  if($Python){
+    & $Python.Source $Contract $FinalReceipt $P5Receipt
+  } elseif($Py) {
+    & $Py.Source -3 $Contract $FinalReceipt $P5Receipt
+  } else {
+    throw 'Python 3 unavailable for canonical API36 final contract validation.'
+  }
+  if($LASTEXITCODE -ne 0){ throw 'Canonical API36 final contract rejected evidence before persistence.' }
 }
 
 $Stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
