@@ -147,10 +147,14 @@ def main() -> None:
         'installer_identity_verified=1',
         'send_sms_grantability_verified=1',
         'send_sms_held_verified=1',
+        'adb -s "$SERIAL" install -r "$P4_APK"',
     )
     for needle in required_physical_guards:
         if needle not in script:
             raise SystemExit(f"P6 permission-route regression: missing {needle}")
+
+    if "--restrict-permissions" in script:
+        raise SystemExit("P6 permission-route regression: restricted-permission allowlisting disabled")
 
     check_windows_wrapper_contract()
 
