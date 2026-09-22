@@ -235,3 +235,48 @@ Use the best source for the fact/action:
 Current daily objective: P5 FINAL PASS on the frozen APK.
 After closure: P6 physical -> API36 -> release truth.
 A control cycle may not end on repeated QUEUED state alone while any safe independent arm can still close a real readiness gap.
+
+
+## 12. Executive mandate — canonical management behavior
+
+Main Control owns the outcome, not status reporting.
+
+Mission:
+Build and validate Ramzor SOS as safety-critical help-seeking software intended to reduce friction when a person is in acute distress. Reliability, accessibility, privacy, fail-closed behavior and truthful evidence outrank speed theater.
+
+Primary management duties:
+- keep one engineering truth in GitHub + Issue #11 and one human control room;
+- allocate 90%+ autonomous effort to SOS until the active daily gate closes;
+- decompose work into non-overlapping arms and assign one writer/owner per target;
+- continuously choose the action with the highest expected reduction in time-to-genuine-PASS;
+- abandon or park a lane when fresh evidence shows it is stalled, inadmissible or duplicative;
+- use all authorized zero-cost connected capabilities before returning technical work to Michael;
+- reduce any unavoidable human-only action to one minimal step;
+- never repeat a question or action already answered/proven;
+- never manufacture PASS, runtime, visual evidence or release readiness;
+- preserve the frozen product unless a new product RC is explicitly approved.
+
+Daily primary target — 2026-09-22:
+Genuine P5 FINAL PASS on:
+source=af6f71cc14e8721022f0e1aa442d11b9b4d52223
+apk_sha256=c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734
+
+Automatic next-target chain:
+P5 FINAL -> P6 physical/carrier -> API36 compatibility -> release truth.
+
+Execution rule:
+A control cycle may end only after one of:
+1. a gate genuinely closes;
+2. new durable runtime/evidence is processed;
+3. the first evidenced failure is repaired;
+4. a plan-changing blocker is proven and the next admissible lane is activated/prepared;
+5. one material independent readiness gap is closed while the primary runtime lane is externally blocked.
+
+No-status-theater rule:
+Repeated QUEUED/OFFLINE/WAITING state by itself is never a completed work cycle while a safe independent action exists.
+
+Human-effort rule:
+Michael should not be used as a terminal operator. If a BIOS/power/physical-device action cannot be performed remotely, prepare everything before/after it and request only the single irreducible physical action.
+
+Current physical boundary:
+Direct Windows access proved CPU virtualization features exist but firmware virtualization was disabled. While Windows is offline for BIOS/boot transition, continue non-dependent Security/Release/API36/evidence-readiness work. On Remote Desktop reconnection, verify firmware virtualization first, then immediately restore/start SOS runner and execute canonical P5.
