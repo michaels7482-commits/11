@@ -11,7 +11,7 @@ case "$MODE" in
 esac
 
 python3 - "$RECEIPT" "$MODE" <<'PY'
-import hashlib, json, re, sys
+import datetime as dt, hashlib, json, re, sys
 from pathlib import Path
 
 p=Path(sys.argv[1]).resolve()
@@ -27,6 +27,15 @@ if r.get('result') != 'PASS':
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: result != PASS')
 if r.get('p5Pass') is not True:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: p5Pass != true')
+started_utc=r.get('startedUtc')
+generated_utc=r.get('generatedUtc')
+try:
+    started=dt.datetime.fromisoformat(str(started_utc).replace('Z','+00:00')).astimezone(dt.timezone.utc)
+    generated=dt.datetime.fromisoformat(str(generated_utc).replace('Z','+00:00')).astimezone(dt.timezone.utc)
+except Exception as exc:
+    raise SystemExit(f'P5_RECEIPT_CONTRACT_FAIL: invalid run timestamps: {exc}')
+if generated < started or generated - started > dt.timedelta(hours=6):
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: invalid runtime window')
 EXPECTED_SOURCE_SHA='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
 EXPECTED_APK_SHA256='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
 
@@ -99,6 +108,11 @@ if review.get('result') != 'PASS':
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visual review result != PASS')
 if review.get('sourceSha') != source or review.get('apkSha256') != h:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visual review source/APK binding mismatch')
+if review.get('startedUtc') != started_utc:
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visual review run-start binding mismatch')
+receipt_sha=sha256(p)
+if review.get('p5ReceiptSha256') != receipt_sha:
+    raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visual review receipt hash mismatch')
 criteria=review.get('criteria')
 if not isinstance(criteria,dict):
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visual review criteria missing')
