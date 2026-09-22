@@ -134,9 +134,14 @@ CURRENT_ANDROID_USER="$(adb shell am get-current-user | tr -d '\r' | tail -n 1)"
 force_send_sms_denied() {
   local evidence_name="$1"
   adb shell pm revoke "$PACKAGE" android.permission.SEND_SMS >/dev/null 2>&1 || true
-  local state
-  state="$(adb shell cmd package check-permission android.permission.SEND_SMS "$PACKAGE" "$CURRENT_ANDROID_USER" | tr -d '\r' | tail -n 1)"
-  [ "$state" = "denied" ] || fail "SEND_SMS is not proven denied before P5 RED interaction: $state"
+  local state perm_line
+  perm_line="$(adb shell dumpsys package "$PACKAGE" | tr -d '\r' | grep -F 'android.permission.SEND_SMS:' | head -n 1 || true)"
+  case "$perm_line" in
+    *"granted=false"*) state="denied" ;;
+    *"granted=true"*) state="granted" ;;
+    *) state="unknown" ;;
+  esac
+  [ "$state" = "denied" ] || fail "SEND_SMS is not proven denied before P5 RED interaction: $state [$perm_line]"
   {
     echo "package=$PACKAGE"
     echo "android_user=$CURRENT_ANDROID_USER"
