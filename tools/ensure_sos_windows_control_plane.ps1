@@ -118,7 +118,7 @@ function Ensure-SosRunner {
 
 function Install-ControlTask {
   $taskName='SOS Windows Control Plane'
-  $cmd="powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -WatchSeconds 86400"
+  $cmd="powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -WatchSeconds -1"
   schtasks.exe /Create /TN $taskName /SC ONLOGON /TR $cmd /F | Out-Null
   if($LASTEXITCODE -ne 0){ throw 'Could not create SOS control-plane logon task.' }
   Log "CONTROL_TASK_INSTALLED name=$taskName"
@@ -126,13 +126,14 @@ function Install-ControlTask {
 
 if($InstallTask){ Install-ControlTask }
 
-$deadline=if($WatchSeconds -gt 0){ [DateTime]::UtcNow.AddSeconds($WatchSeconds) } else { [DateTime]::UtcNow }
+$forever=($WatchSeconds -lt 0)
+$deadline=if($forever){ [DateTime]::MaxValue }elseif($WatchSeconds -gt 0){ [DateTime]::UtcNow.AddSeconds($WatchSeconds) }else{ [DateTime]::UtcNow }
 do {
   $remote=Ensure-RemoteAgent
   $runner=Ensure-SosRunner
   if($remote -and $runner){ Log 'CONTROL_PLANE_READY remote=1 runner=1' }
   else { Log "CONTROL_PLANE_DEGRADED remote=$([int]$remote) runner=$([int]$runner)" }
 
-  if($WatchSeconds -le 0){ break }
+  if($WatchSeconds -eq 0){ break }
   Start-Sleep -Seconds 30
-} while([DateTime]::UtcNow -lt $deadline)
+} while($forever -or [DateTime]::UtcNow -lt $deadline)
