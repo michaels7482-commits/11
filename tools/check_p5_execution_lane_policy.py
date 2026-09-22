@@ -143,6 +143,10 @@ def main() -> None:
     require(control_plane, "WatchSeconds -1", "Windows control-plane persistent watchdog")
     require(control_plane, "SOSWindowsControlPlane", "Windows control-plane singleton mutex")
     require(control_plane, "REMOTE_AGENT_DUPLICATE", "Remote Desktop duplicate-agent detection")
+    require(control_plane, "SOSWindowsControlPlane", "control-plane user-logon fallback")
+    require(control_plane, "CONTROL_USER_AUTOSTART_READY", "control-plane HKCU persistence proof")
+    require(control_plane, "CONTROL_TASK_INSTALL_WARN", "control-plane scheduled-task graceful fallback")
+
     require(control_plane, "Ensure-AndroidAcceleration", "control-plane acceleration gate")
     require(control_plane, "SOS_RUNNER_HELD", "control-plane runner hold until acceleration")
     require(control_plane, "ANDROID_ACCEL_READY verified emulator -accel-check", "control-plane acceleration proof")
