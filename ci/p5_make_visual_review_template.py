@@ -37,6 +37,10 @@ except Exception as exc:
     fail(f"invalid P5 receipt: {exc}")
 source=receipt.get("sourceSha")
 apk=receipt.get("apkSha256")
+started_utc=receipt.get("startedUtc")
+receipt_hash=sha256(receipt_path)
+if not isinstance(started_utc,str) or not started_utc:
+    fail("receipt startedUtc missing/invalid")
 if not isinstance(source,str) or len(source)!=40:
     fail("receipt sourceSha missing/invalid")
 if not isinstance(apk,str) or len(apk)!=64:
@@ -55,6 +59,8 @@ review={
     "result":"REVIEW_REQUIRED",
     "sourceSha":source,
     "apkSha256":apk,
+    "startedUtc":started_utc,
+    "p5ReceiptSha256":receipt_hash,
     "visualEvidence":hashes,
     "criteria":{key:False for key in CRITERIA},
     "reviewNotes":"",
