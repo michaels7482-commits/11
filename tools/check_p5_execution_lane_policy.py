@@ -7,7 +7,8 @@ KVM = ROOT / ".github/workflows/sos-p5-kvm.yml"
 HARNESS = ROOT / "ci/p5_emulator_from_p4.sh"
 RECEIPT = ROOT / "ci/p5_receipt_contract_check.sh"
 WINDOWS_RUNNER = ROOT / "tools/run_p5_from_p4_windows.ps1"
-RUNNER_BOOTSTRAP = ROOT / "tools/setup_self_hosted_runner.ps1"\nSTARTER = ROOT / "tools/start_sos_ci.ps1"
+RUNNER_BOOTSTRAP = ROOT / "tools/setup_self_hosted_runner.ps1"
+STARTER = ROOT / "tools/start_sos_ci.ps1"
 
 CHECKOUT_PIN = "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
 UPLOAD_PIN = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
@@ -35,7 +36,8 @@ def main() -> None:
     harness = HARNESS.read_text(encoding="utf-8")
     receipt = RECEIPT.read_text(encoding="utf-8")
     windows_runner = WINDOWS_RUNNER.read_text(encoding="utf-8")
-    runner_bootstrap = RUNNER_BOOTSTRAP.read_text(encoding="utf-8")\n    starter = STARTER.read_text(encoding="utf-8")
+    runner_bootstrap = RUNNER_BOOTSTRAP.read_text(encoding="utf-8")
+    starter = STARTER.read_text(encoding="utf-8")
 
     # Both heavy P5 lanes remain manual-only and serialized. A fallback can be
     # dispatched only after ownership transfer; it can never auto-cancel an owner.
