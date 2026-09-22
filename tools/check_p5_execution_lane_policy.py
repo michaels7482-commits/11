@@ -10,6 +10,7 @@ WINDOWS_RUNNER = ROOT / "tools/run_p5_from_p4_windows.ps1"
 RUNNER_BOOTSTRAP = ROOT / "tools/setup_self_hosted_runner.ps1"
 STARTER = ROOT / "tools/start_sos_ci.ps1"
 VISUAL_FINALIZER = ROOT / "tools/finalize_p5_visual_review.py"
+FINAL_PIPELINE = ROOT / "tools/complete_p5_final.ps1"
 
 CHECKOUT_PIN = "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
 UPLOAD_PIN = "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
@@ -40,6 +41,7 @@ def main() -> None:
     runner_bootstrap = RUNNER_BOOTSTRAP.read_text(encoding="utf-8")
     starter = STARTER.read_text(encoding="utf-8")
     visual_finalizer = VISUAL_FINALIZER.read_text(encoding="utf-8")
+    final_pipeline = FINAL_PIPELINE.read_text(encoding="utf-8")
 
     # Both heavy P5 lanes remain manual-only and serialized. A fallback can be
     # dispatched only after ownership transfer; it can never auto-cancel an owner.
@@ -101,6 +103,10 @@ def main() -> None:
     require(visual_finalizer, "--approve-after-visual-inspection", "visual finalizer explicit attestation")
     require(visual_finalizer, "visual evidence changed since template creation", "visual finalizer hash drift rejection")
     require(visual_finalizer, "explicit_visual_inspection_completed", "visual finalizer completion attestation")
+    require(final_pipeline, "--approve-after-visual-inspection", "P5 final pipeline explicit visual boundary")
+    require(final_pipeline, "p5_receipt_contract_check.sh", "P5 final pipeline canonical receipt contract")
+    require(final_pipeline, "persist_p5_runtime_evidence.ps1", "P5 final pipeline durable persistence")
+    require(final_pipeline, "P5_FINAL_PIPELINE_PASS=1", "P5 final pipeline terminal marker")
     require(visual_finalizer, 'review["criteria"] = {k: True for k in CRITERIA}', "visual finalizer canonical criteria closure")
     require(receipt, "startedUtc", "receipt current-run start binding")
     require(receipt, "p5ReceiptSha256", "visual review exact receipt binding")
