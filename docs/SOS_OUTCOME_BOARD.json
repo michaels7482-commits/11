@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "kind": "SOS_OUTCOME_BOARD",
-  "updatedDate": "2026-09-20",
+  "updatedDate": "2026-09-22",
   "authority": "management_view_only_issue_11_is_execution_ledger",
-  "rootOutcome": "verified current release + approved visual RC + privacy-reviewed future capabilities",
+  "rootOutcome": "exact frozen APK -> P5 FINAL -> P6 physical -> API36 -> release truth; visual/future capabilities remain separate approval-gated work",
   "lanes": {
     "currentRelease": {
       "p4": {
@@ -13,15 +13,21 @@
         "status": "OPEN",
         "exactApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
         "lastKnownRun": {
-          "runId": 35527389598,
-          "jobId": 106121824264,
+          "runId": 35626407788,
+          "jobId": 106421740566,
           "status": "queued_no_runner",
-          "headSha": "71bc339943a9fb6d1aa1d7fceaab6fd26573a8bc",
+          "headSha": "5c852e4d111f23ee7d172e9ebc82576e56619ad6",
+          "labels": [
+            "self-hosted",
+            "Windows",
+            "X64"
+          ],
+          "runnerId": 0,
           "runtimeEvidence": false,
-          "steps": null,
+          "steps": [],
           "artifactPresent": false
         },
-        "nextAction": "RUN_CANONICAL_WINDOWS_ONE_CLICK_ONCE",
+        "nextAction": "KEEP_SINGLE_HEAVY_OWNER_AND_EXECUTE_FIRST_REAL_RUNTIME_FAILURE_OR_EVIDENCE",
         "actionAlreadyReduced": true,
         "acceptanceHardening": {
           "exactFrozenIdentityRequired": true,
@@ -88,7 +94,42 @@
     "governance": {
       "continuousMainControl": true,
       "issue11ExecutionLedger": true,
-      "noStandby": true
+      "noStandby": true,
+      "executionFabric": {
+        "criticalShareTarget": "90_percent_plus_until_daily_gate_closed",
+        "dailyObjective": "P5_FINAL_PASS",
+        "afterP5": [
+          "P6_PHYSICAL",
+          "API36_COMPATIBILITY",
+          "RELEASE_TRUTH"
+        ],
+        "arms": {
+          "A": "CONTROL_TRUTH",
+          "B": "EXECUTOR_RUNTIME",
+          "C": "EVIDENCE_VISUAL_FINAL",
+          "D": "P6_PHYSICAL_CARRIER",
+          "E": "API36_COMPATIBILITY",
+          "F": "SECURITY_PRIVACY_RED_TEAM",
+          "G": "RELEASE_DISTRIBUTION_READINESS",
+          "H": "EXTERNAL_CAPABILITY_RESEARCH"
+        },
+        "singleWriterPerTarget": true,
+        "noStatusOnlyCycles": true,
+        "toolRouting": {
+          "github": "engineering_truth_and_execution",
+          "drive": "continuity_mirror_and_recovery",
+          "gmail": "existing_account_and_auth_evidence_only",
+          "web": "current_official_capabilities_and_policy",
+          "plugins": "authorized_execution_and_remote_control",
+          "automations": "recurring_orchestration_only"
+        }
+      },
+      "externalCapability": {
+        "remoteDesktopCommander": "AVAILABLE_NOT_CONNECTED_HIGH_VALUE_WINDOWS_UNLOCK",
+        "firebaseTestLabSpark": "OFFICIAL_NO_COST_QUOTA_10_VIRTUAL_5_PHYSICAL_PER_DAY_SUPPLEMENTARY_UNTIL_EXACT_CONTRACT_PROVEN",
+        "driveContinuityMirror": "ACTIVE",
+        "gmailFirebaseEvidence": "NONE_FOUND"
+      }
     },
     "repositoryCleanup": {
       "status": "CLEANED_DOC_ONLY_DRAFT_REMAINS",
@@ -109,11 +150,12 @@
     }
   },
   "nextValueOrder": [
-    "genuine_P5_runtime_evidence",
-    "P6_same_APK_if_P5_pass",
-    "API36_same_APK_compatibility_before_public_release",
-    "visual_approval_and_repo_cleanup_while_runtime_blocked",
-    "new_visual_RC_full_gates_after_approval",
-    "push_location_only_after_visual_dataflow_privacy_approval"
+    "genuine_P5_runtime_or_first_evidenced_failure",
+    "P5_visual_hash_bound_FINAL",
+    "P6_same_APK_physical_carrier",
+    "API36_same_APK_compatibility",
+    "release_truth",
+    "security_release_readiness_deltas_while_runtime_blocked",
+    "external_zero_cost_capability_delta_without_duplicate_heavy_runtime"
   ]
 }
