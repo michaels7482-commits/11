@@ -45,39 +45,14 @@ def capture_debug(reason: str) -> None:
         stamp = time.strftime("%Y%m%d-%H%M%S")
         label = re.sub(r"[^A-Za-z0-9_.-]+", "_", reason)[:80] or "failure"
         prefix = root / f"{stamp}-{label}"
-
         remote = "/sdcard/ui-smoke-debug.xml"
-        subprocess.run(
-            [ADB, "shell", "uiautomator", "dump", remote],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=4,
-        )
-        with (Path(str(prefix) + ".xml")).open("wb") as fh:
-            subprocess.run(
-                [ADB, "exec-out", "cat", remote],
-                check=False,
-                stdout=fh,
-                stderr=subprocess.DEVNULL,
-                timeout=4,
-            )
-        with (Path(str(prefix) + ".png")).open("wb") as fh:
-            subprocess.run(
-                [ADB, "exec-out", "screencap", "-p"],
-                check=False,
-                stdout=fh,
-                stderr=subprocess.DEVNULL,
-                timeout=4,
-            )
-        with (Path(str(prefix) + "-window.txt")).open("wb") as fh:
-            subprocess.run(
-                [ADB, "shell", "dumpsys", "window", "windows"],
-                check=False,
-                stdout=fh,
-                stderr=subprocess.DEVNULL,
-                timeout=4,
-            )
+        subprocess.run([ADB, "shell", "uiautomator", "dump", remote], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
+        with Path(str(prefix) + ".xml").open("wb") as fh:
+            subprocess.run([ADB, "exec-out", "cat", remote], check=False, stdout=fh, stderr=subprocess.DEVNULL, timeout=4)
+        with Path(str(prefix) + ".png").open("wb") as fh:
+            subprocess.run([ADB, "exec-out", "screencap", "-p"], check=False, stdout=fh, stderr=subprocess.DEVNULL, timeout=4)
+        with Path(str(prefix) + "-window.txt").open("wb") as fh:
+            subprocess.run([ADB, "shell", "dumpsys", "window", "windows"], check=False, stdout=fh, stderr=subprocess.DEVNULL, timeout=4)
     except Exception:
         pass
 
@@ -90,12 +65,17 @@ def abort(message: str) -> None:
 def dump(path='/sdcard/ui.xml'):
     last_error = None
     for attempt in range(5):
+        temp = path + '.tmp'
         try:
-            completed = subprocess.run([ADB, 'shell', 'uiautomator', 'dump', '--compressed', path], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+            subprocess.run([ADB, 'shell', 'rm', '-f', temp], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
+            completed = subprocess.run([ADB, 'shell', 'uiautomator', 'dump', '--compressed', temp], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
             if completed.returncode != 0:
                 raise RuntimeError('uiautomator dump exit ' + str(completed.returncode))
-            data = subprocess.check_output([ADB, 'exec-out', 'cat', path], stderr=subprocess.DEVNULL, timeout=10)
-            return ET.fromstring(data.decode('utf-8'))
+            data = subprocess.check_output([ADB, 'exec-out', 'cat', temp], stderr=subprocess.DEVNULL, timeout=10)
+            root = ET.fromstring(data.decode('utf-8'))
+            if path != temp:
+                subprocess.run([ADB, 'shell', 'mv', temp, path], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
+            return root
         except Exception as exc:
             last_error = exc
             subprocess.run([ADB, 'shell', 'pkill', '-f', 'uiautomator'], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
@@ -138,16 +118,8 @@ def tap_node(node):
 
 def matching_nodes(ns, value):
     needle = value.casefold()
-    exact = [
-        n for n in ns
-        if n.attrib.get('text', '').casefold() == needle
-        or n.attrib.get('content-desc', '').casefold() == needle
-    ]
-    partial = [
-        n for n in ns
-        if needle in n.attrib.get('text', '').casefold()
-        or needle in n.attrib.get('content-desc', '').casefold()
-    ]
+    exact = [n for n in ns if n.attrib.get('text', '').casefold() == needle or n.attrib.get('content-desc', '').casefold() == needle]
+    partial = [n for n in ns if needle in n.attrib.get('text', '').casefold() or needle in n.attrib.get('content-desc', '').casefold()]
     return exact or partial
 
 
@@ -161,9 +133,6 @@ def node_is_safely_visible(node):
     if right <= 0 or bottom <= 0 or left >= width or top >= height:
         return False
     x, y = center(node.attrib['bounds'])
-    # Keep generous margins on large screens without making small test devices
-    # impossible to use. Fixed 170px bottom padding rejected valid controls on
-    # 320x640 emulators even when fully visible.
     top_margin = min(90, max(24, height // 20))
     bottom_margin = min(170, max(48, height // 10))
     return 24 <= x <= width - 24 and top_margin <= y <= height - bottom_margin
@@ -256,34 +225,27 @@ def main():
     if len(sys.argv) < 3:
         raise SystemExit('usage: ui_smoke.py <command> <value>')
     command, value = sys.argv[1], sys.argv[2]
-
     if command in ('has-text', 'wait-text'):
         wait_for_text(value)
         return
-
     if command == 'not-text':
         ns = nodes()
         if has_text(ns, value):
             abort('unexpected text found: ' + value)
         return
-
     if command == 'tap-text':
         tap_node(wait_for_tappable_text(value))
         return
-
     if command == 'tap-if-text':
         if not tap_if_text(value):
             raise SystemExit(1)
         return
-
     if command == 'dump-remote':
         dump(value)
         return
-
     if command == 'tap-edit':
         tap_node(wait_for_edit(int(value)))
         return
-
     abort('unknown command: ' + command)
 
 
