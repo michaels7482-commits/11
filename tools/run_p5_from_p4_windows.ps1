@@ -695,7 +695,23 @@ $Sdk=Resolve-AndroidHome
 if(-not $Sdk){ Fail 'Android SDK not found. P5_LOCAL_NEEDS_ANDROID_SETUP=1' 30 }
 Repair-P5EmulatorToolchain $Sdk
 $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
-$Emulator=if($env:SOS_P5_EMULATOR_EXE -and (Test-Path -LiteralPath $env:SOS_P5_EMULATOR_EXE)){$env:SOS_P5_EMULATOR_EXE}else{Join-Path $Sdk 'emulator\emulator.exe'}
+$CompatZip='C:\SOS\emulator-windows_x64-15004761.zip'
+$CompatExe='C:\SOS\emu36410\emulator\emulator.exe'
+$CompatZipSha='9f2855bfe98e80728e61d45b0ea72ba22f64952c9330559fa4e2cd3698a32231'
+$VerifiedCompat=$false
+if((Test-Path -LiteralPath $CompatZip) -and (Test-Path -LiteralPath $CompatExe)){
+  try {
+    $VerifiedCompat=((Get-FileHash -LiteralPath $CompatZip -Algorithm SHA256).Hash.ToLowerInvariant() -eq $CompatZipSha)
+  } catch {}
+}
+if($env:SOS_P5_EMULATOR_EXE -and (Test-Path -LiteralPath $env:SOS_P5_EMULATOR_EXE)){
+  $Emulator=$env:SOS_P5_EMULATOR_EXE
+} elseif($VerifiedCompat) {
+  $Emulator=$CompatExe
+  Write-Host 'Using checksum-verified Android Emulator 36.4.10 compatibility lane.' -ForegroundColor Cyan
+} else {
+  $Emulator=Join-Path $Sdk 'emulator\emulator.exe'
+}
 $AvdManager=Resolve-AvdManager $Sdk
 if(-not $AvdManager -or -not (Test-Path $AvdManager)){ Fail 'avdmanager.bat not found after toolchain resolution.' 33 }
 
