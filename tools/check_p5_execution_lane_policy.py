@@ -49,7 +49,7 @@ def main() -> None:
     require(self_hosted, "ref: ${{ github.sha }}", "self-hosted immutable controller ref")
     require(self_hosted, "persist-credentials: false", "self-hosted credential isolation")\n    require(self_hosted, "fetch-depth: 0", "self-hosted preloaded immutable refs")\n    require(windows_runner, "git show-ref --verify --quiet", "Windows local-first P4 ref resolution")\n    require(windows_runner, "no additional repository authentication required", "Windows no-auth P4 ref path")
     normalized_self_hosted = self_hosted.replace("\\", "/")
-    require(normalized_self_hosted, "tools/run_p5_controller_preflight.ps1", "self-hosted controller preflight")
+    require(normalized_self_hosted, "tools/run_p5_controller_preflight.ps1", "self-hosted controller preflight")\n    require((ROOT / "tools/run_p5_controller_preflight.ps1").read_text(encoding="utf-8"), "check_p5_frozen_ui_contract.py", "controller frozen UI contract gate")
     require(self_hosted, "SOS_P5_RUN_STARTED_UTC", "self-hosted current-run timestamp")
     require(self_hosted, "Expected exactly one current-run P5 evidence directory", "self-hosted stale-evidence rejection")
 
