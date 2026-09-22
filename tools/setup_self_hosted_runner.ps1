@@ -80,6 +80,40 @@ New-Item -ItemType Directory -Force -Path $RunnerDir | Out-Null
 Set-Location $RunnerDir
 if (Test-Path '.runner') {
   Write-Host "SOS runner already configured at $RunnerDir." -ForegroundColor Cyan
+
+  if ($InstallAsService) {
+    $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
+    $principal=New-Object Security.Principal.WindowsPrincipal($identity)
+    if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+      throw 'InstallAsService requires an elevated PowerShell window.'
+    }
+
+    $resolvedDir=(Resolve-Path -LiteralPath $RunnerDir).Path
+    $ownedService=@(Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object {
+      $_.Name -like 'actions.runner.*' -and $_.PathName -and
+      $_.PathName.IndexOf($resolvedDir,[System.StringComparison]::OrdinalIgnoreCase) -ge 0
+    } | Select-Object -First 1)
+
+    if($ownedService.Count -eq 0){
+      & .\svc.cmd install
+      if ($LASTEXITCODE -ne 0) { throw 'SOS runner service installation failed for existing registration.' }
+      $ownedService=@(Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object {
+        $_.Name -like 'actions.runner.*' -and $_.PathName -and
+        $_.PathName.IndexOf($resolvedDir,[System.StringComparison]::OrdinalIgnoreCase) -ge 0
+      } | Select-Object -First 1)
+    }
+
+    if($ownedService.Count -eq 0){ throw 'SOS runner service was not discoverable after installation.' }
+    $serviceName=[string]$ownedService[0].Name
+    Set-Service -Name $serviceName -StartupType Automatic
+    Start-Service -Name $serviceName -ErrorAction SilentlyContinue
+    $svc=Get-Service -Name $serviceName -ErrorAction Stop
+    $svc.Refresh()
+    if($svc.Status -ne 'Running'){ throw 'SOS runner service could not be started for existing registration.' }
+    Write-Host "SOS runner persistence READY: $serviceName is Automatic + Running." -ForegroundColor Green
+    exit 0
+  }
+
   if (-not (Start-ExistingRunner -Dir $RunnerDir)) { throw 'Registered SOS runner could not be started.' }
   exit 0
 }
