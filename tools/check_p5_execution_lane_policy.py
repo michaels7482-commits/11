@@ -80,6 +80,8 @@ def main() -> None:
     require(normalized_self_hosted, "tools/run_p5_controller_preflight.ps1", "self-hosted controller preflight")
     require((ROOT / "tools/run_p5_controller_preflight.ps1").read_text(encoding="utf-8"), "check_p5_frozen_ui_contract.py", "controller frozen UI contract gate")
     require(self_hosted, "SOS_P5_RUN_STARTED_UTC", "self-hosted current-run timestamp")
+    require(self_hosted, "P5_RECEIPT.json", "self-hosted receipt evidence lookup")
+    require(self_hosted, "startedUtc", "self-hosted receipt start binding")
     require(self_hosted, "Expected exactly one current-run P5 evidence directory", "self-hosted stale-evidence rejection")
 
     # Hosted fallback is pinned to the verified Ubuntu image and exact prebuilt
