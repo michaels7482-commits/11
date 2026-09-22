@@ -14,7 +14,10 @@ for needle,label in (
     ('QueueCeilingHours = 24','24h queue ceiling'),
     ("status -eq 'in_progress'",'running-owner rejection'),
     ('artifacts?per_page=100','artifact evidence read'),
-    ('owner has runtime artifacts; evidence must be processed before successor','evidence-first rule'),
+    ('owner has runtime artifacts; evidence must be processed before successor','artifact evidence-first rule'),
+    ('matching-refs/heads/evidence/sos-p5','durable evidence branch read'),
+    ('evidence/sos-p5-(runtime|pass)-','runtime/pass evidence scope'),
+    ('durable P5 $($Matches[1]) evidence exists in current owner window','durable evidence-first rejection'),
     ('owner still queued below ${QueueCeilingHours}h ceiling','early-transfer rejection'),
     ('P5_SERIAL_SUCCESSOR_ELIGIBLE=1','explicit eligibility marker'),
 ): need(SCRIPT,needle,label)
