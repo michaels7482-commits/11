@@ -152,3 +152,86 @@ Renaming the attempt, changing cosmetic parameters, or moving the same failure t
 Routine queue state is not user-facing news.
 Notify Michael only for PASS, a completed material delta, a plan-changing blocker, or one unavoidable human/physical action.
 
+
+
+## 11. Multi-arm execution fabric — 2026-09-22
+
+This section converts NO-STANDBY into bounded departments with one owner per write target. It extends this protocol; it does not create another Source of Truth.
+
+### Arm A — CONTROL / TRUTH
+Owner: Main Control.
+Inputs: Issue #11, active run/job, current evidence branches, current handoff/outcome board.
+Writes: Issue #11 + management files only.
+Goal: select the next admissible action, deduplicate, keep exact frozen identity, advance gates.
+Must NOT: mutate product code or claim PASS.
+
+### Arm B — EXECUTOR / RUNTIME
+Owner: one heavy P5 executor at a time.
+Current owner: run 35626407788 / job 106421740566 / [self-hosted, Windows, X64].
+Goal: obtain one genuine accelerated API35 runtime on the exact APK.
+Writes: runtime/evidence output only.
+Must NOT: spawn another heavy P5 while current owner is queued/running; no software emulation.
+
+### Arm C — EVIDENCE / VISUAL / FINAL
+Owner: evidence validator.
+Inputs: only current-run runtime artifacts/branches.
+Goal: verify source/APK/installed rehash/API35/acceleration/dark+200%/fallback target+message/realSmsSent=false; inspect real PNG/XML/state; complete hash-bound visual sidecar; run FINAL contract.
+Writes: evidence branch + Issue #11.
+Must NOT: manufacture visual PASS from logs/text alone.
+
+### Arm D — P6 PHYSICAL / CARRIER
+Owner: post-P5 physical lane.
+Status: prepared/locked until genuine P5 FINAL PASS.
+Goal: exact same APK, physical Android + SIM/carrier, permission state, one real carrier event, recipient confirmation, durable evidence.
+Must NOT: execute before P5 FINAL PASS or resend automatically.
+
+### Arm E — API36 COMPATIBILITY
+Owner: same-APK compatibility lane.
+Status: prepared/locked until genuine P5 FINAL PASS.
+Goal: target/API36 behavior, predictive back, gesture + 3-button navigation, edge-to-edge/safe-area, dark+200%, no crash/ANR, no real SMS, hash-bound visual evidence.
+Must NOT: substitute for canonical API35 P5.
+
+### Arm F — SECURITY / PRIVACY / RED TEAM
+Owner: independent static/evidence challenge.
+Goal: close false-PASS, stale-evidence, permission/exported-component, replay, duplicate-send, privacy and recovery gaps without changing the frozen product.
+Writes: checkers/regressions only when a concrete gap is evidenced.
+Must NOT: reopen P4 or mutate app/src absent a new explicitly approved product RC.
+
+### Arm G — RELEASE / DISTRIBUTION READINESS
+Owner: release-prep lane.
+Goal: signing/equivalence, Play declarations, privacy URL/contact, target audience, IARC/Health/Data Safety readiness; no release before runtime gates.
+Must NOT: sign/substitute/distribute a different APK as P5/P6 evidence.
+
+### Arm H — EXTERNAL CAPABILITY / RESEARCH
+Owner: capability scout.
+Sources: official web docs, Google Drive continuity mirror, Gmail account evidence, connected plugins/apps, zero-cost providers.
+Goal: find one material capability delta, then APPLY/PARK/REJECT it.
+Current admissible discoveries:
+- Remote Desktop Commander can expose an authorized Windows filesystem/terminal to ChatGPT and is the highest-value direct-runner unlock if connected.
+- Firebase Test Lab Spark currently documents 10 virtual + 5 physical no-cost tests/day; use only as supplementary/fallback evidence unless it can satisfy the exact canonical P5 contract.
+- Google Drive SOS continuity mirror is active and must be checked before asking Michael to re-supply files/context.
+Must NOT: repeat exhausted provider searches or introduce card/PAYG/paid trial/public-repo workarounds.
+
+### Cross-arm scheduler
+Each control cycle:
+1. SYNC A.
+2. If B has execution evidence -> C immediately.
+3. If C reaches FINAL PASS -> unlock D + E.
+4. While B is blocked without evidence, pull exactly one non-overlapping delta from F, G or H that reduces time-to-release.
+5. VERIFY and PERSIST before another write target is touched.
+6. No two arms may edit the same file/branch/run simultaneously.
+7. Every arm reports only durable deltas back to A; A alone updates the overall state.
+
+### Tool-routing rule
+Use the best source for the fact/action:
+- GitHub: code, runs, evidence, Issue #11, immutable engineering truth.
+- Drive: continuity mirror, historical source/artifact/research recovery; never release authority.
+- Gmail: existing account/auth/provider evidence only; no unsolicited outreach.
+- Web: current official docs/capabilities/policies.
+- Connected apps/plugins: execution or remote-control capability when already authorized.
+- Automations: recurring orchestration, not a substitute for execution evidence.
+
+### Daily objective loop
+Current daily objective: P5 FINAL PASS on the frozen APK.
+After closure: P6 physical -> API36 -> release truth.
+A control cycle may not end on repeated QUEUED state alone while any safe independent arm can still close a real readiness gap.
