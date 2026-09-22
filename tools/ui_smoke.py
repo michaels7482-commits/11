@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os
+import shutil
 from pathlib import Path
 import re
 import subprocess
@@ -9,6 +10,30 @@ import xml.etree.ElementTree as ET
 
 DEFAULT_TIMEOUT = float(os.environ.get("SOS_UI_SMOKE_TIMEOUT", "20"))
 DEBUG_DIR = os.environ.get("SOS_UI_SMOKE_DEBUG_DIR", "").strip()
+
+
+def resolve_adb() -> str:
+    candidates = []
+    for key in ("ANDROID_HOME", "ANDROID_SDK_ROOT"):
+        root = os.environ.get(key, "").strip()
+        if root:
+            candidates.append(Path(root) / "platform-tools" / "adb.exe")
+    local = os.environ.get("LOCALAPPDATA", "").strip()
+    if local:
+        candidates.append(Path(local) / "Android" / "Sdk" / "platform-tools" / "adb.exe")
+    found = shutil.which("adb") or shutil.which("adb.exe")
+    if found:
+        candidates.append(Path(found))
+    for candidate in candidates:
+        try:
+            if candidate.is_file():
+                return str(candidate)
+        except OSError:
+            pass
+    raise SystemExit("adb.exe not found via ANDROID_HOME/ANDROID_SDK_ROOT/LOCALAPPDATA/PATH")
+
+
+ADB = resolve_adb()
 
 
 def capture_debug(reason: str) -> None:
@@ -23,7 +48,7 @@ def capture_debug(reason: str) -> None:
 
         remote = "/sdcard/ui-smoke-debug.xml"
         subprocess.run(
-            ["adb", "shell", "uiautomator", "dump", remote],
+            [ADB, "shell", "uiautomator", "dump", remote],
             check=False,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -31,7 +56,7 @@ def capture_debug(reason: str) -> None:
         )
         with (Path(str(prefix) + ".xml")).open("wb") as fh:
             subprocess.run(
-                ["adb", "exec-out", "cat", remote],
+                [ADB, "exec-out", "cat", remote],
                 check=False,
                 stdout=fh,
                 stderr=subprocess.DEVNULL,
@@ -39,7 +64,7 @@ def capture_debug(reason: str) -> None:
             )
         with (Path(str(prefix) + ".png")).open("wb") as fh:
             subprocess.run(
-                ["adb", "exec-out", "screencap", "-p"],
+                [ADB, "exec-out", "screencap", "-p"],
                 check=False,
                 stdout=fh,
                 stderr=subprocess.DEVNULL,
@@ -47,7 +72,7 @@ def capture_debug(reason: str) -> None:
             )
         with (Path(str(prefix) + "-window.txt")).open("wb") as fh:
             subprocess.run(
-                ["adb", "shell", "dumpsys", "window", "windows"],
+                [ADB, "shell", "dumpsys", "window", "windows"],
                 check=False,
                 stdout=fh,
                 stderr=subprocess.DEVNULL,
@@ -66,8 +91,8 @@ def dump(path='/sdcard/ui.xml'):
     last_error = None
     for _ in range(2):
         try:
-            subprocess.run(['adb', 'shell', 'uiautomator', 'dump', path], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
-            data = subprocess.check_output(['adb', 'exec-out', 'cat', path], stderr=subprocess.DEVNULL, timeout=4)
+            subprocess.run([ADB, 'shell', 'uiautomator', 'dump', path], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
+            data = subprocess.check_output([ADB, 'exec-out', 'cat', path], stderr=subprocess.DEVNULL, timeout=4)
             return ET.fromstring(data.decode('utf-8'))
         except Exception as exc:
             last_error = exc
@@ -89,7 +114,7 @@ def center(bounds):
 
 def screen_size():
     try:
-        out = subprocess.check_output(['adb', 'shell', 'wm', 'size'], stderr=subprocess.DEVNULL).decode('utf-8', 'ignore')
+        out = subprocess.check_output([ADB, 'shell', 'wm', 'size'], stderr=subprocess.DEVNULL).decode('utf-8', 'ignore')
         matches = re.findall(r'(\d+)x(\d+)', out)
         if matches:
             w, h = matches[-1]
@@ -105,7 +130,7 @@ def nodes():
 
 def tap_node(node):
     x, y = center(node.attrib['bounds'])
-    subprocess.check_call(['adb', 'shell', 'input', 'tap', str(x), str(y)])
+    subprocess.check_call([ADB, 'shell', 'input', 'tap', str(x), str(y)])
 
 
 def matching_nodes(ns, value):
@@ -136,11 +161,11 @@ def scroll_toward(node):
     width, height = screen_size()
     _, y = center(node.attrib['bounds'])
     if y > height - 170:
-        subprocess.call(['adb', 'shell', 'input', 'swipe', str(width // 2), str(int(height * 0.82)), str(width // 2), str(int(height * 0.36)), '350'])
+        subprocess.call([ADB, 'shell', 'input', 'swipe', str(width // 2), str(int(height * 0.82)), str(width // 2), str(int(height * 0.36)), '350'])
         time.sleep(0.7)
         return True
     if y < 90:
-        subprocess.call(['adb', 'shell', 'input', 'swipe', str(width // 2), str(int(height * 0.30)), str(width // 2), str(int(height * 0.72)), '350'])
+        subprocess.call([ADB, 'shell', 'input', 'swipe', str(width // 2), str(int(height * 0.30)), str(width // 2), str(int(height * 0.72)), '350'])
         time.sleep(0.7)
         return True
     return False
