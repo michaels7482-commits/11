@@ -27,6 +27,7 @@ def capture_debug(reason: str) -> None:
             check=False,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            timeout=4,
         )
         with (Path(str(prefix) + ".xml")).open("wb") as fh:
             subprocess.run(
@@ -34,6 +35,7 @@ def capture_debug(reason: str) -> None:
                 check=False,
                 stdout=fh,
                 stderr=subprocess.DEVNULL,
+                timeout=4,
             )
         with (Path(str(prefix) + ".png")).open("wb") as fh:
             subprocess.run(
@@ -41,6 +43,7 @@ def capture_debug(reason: str) -> None:
                 check=False,
                 stdout=fh,
                 stderr=subprocess.DEVNULL,
+                timeout=4,
             )
         with (Path(str(prefix) + "-window.txt")).open("wb") as fh:
             subprocess.run(
@@ -48,6 +51,7 @@ def capture_debug(reason: str) -> None:
                 check=False,
                 stdout=fh,
                 stderr=subprocess.DEVNULL,
+                timeout=4,
             )
     except Exception:
         pass
