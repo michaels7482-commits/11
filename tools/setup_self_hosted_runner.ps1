@@ -15,26 +15,56 @@ if (-not [Environment]::Is64BitOperatingSystem) { throw '64-bit Windows required
 
 function Start-ExistingRunner {
   param([string]$Dir)
-  $listener=Get-Process -Name 'Runner.Listener' -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($listener) {
-    Write-Host 'SOS self-hosted runner is already running.' -ForegroundColor Green
-    return $true
+
+  $resolvedDir=$null
+  try { $resolvedDir=(Resolve-Path -LiteralPath $Dir -ErrorAction Stop).Path } catch { $resolvedDir=$Dir }
+
+  # Never treat another project's GitHub Actions listener as the SOS runner.
+  # This machine can host multiple self-hosted runners, so ownership is proven
+  # by executable/service path under the canonical SOS runner directory.
+  $listeners=@(Get-CimInstance Win32_Process -Filter "Name='Runner.Listener.exe'" -ErrorAction SilentlyContinue)
+  foreach($listener in $listeners){
+    $exe=[string]$listener.ExecutablePath
+    $cmd=[string]$listener.CommandLine
+    $owned=($exe -and $exe.StartsWith($resolvedDir,[System.StringComparison]::OrdinalIgnoreCase)) -or
+           ($cmd -and $cmd.IndexOf($resolvedDir,[System.StringComparison]::OrdinalIgnoreCase) -ge 0)
+    if($owned){
+      Write-Host "SOS self-hosted runner is already running from $resolvedDir." -ForegroundColor Green
+      return $true
+    }
   }
-  $svc=Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'actions.runner.*' } | Select-Object -First 1
-  if ($svc) {
-    if ($svc.Status -ne 'Running') { Start-Service $svc.Name }
+
+  $services=@(Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'actions.runner.*' })
+  foreach($service in $services){
+    $path=[string]$service.PathName
+    $owned=($path -and $path.IndexOf($resolvedDir,[System.StringComparison]::OrdinalIgnoreCase) -ge 0) -or
+           ($service.Name -like 'actions.runner.*sos-ci-*')
+    if(-not $owned){ continue }
+
+    $svc=Get-Service -Name $service.Name -ErrorAction SilentlyContinue
+    if(-not $svc){ continue }
+    if($svc.Status -ne 'Running'){ Start-Service $svc.Name }
     $svc.Refresh()
-    if ($svc.Status -eq 'Running') {
+    if($svc.Status -eq 'Running'){
       Write-Host "SOS self-hosted runner service is running: $($svc.Name)" -ForegroundColor Green
       return $true
     }
   }
-  $run=Join-Path $Dir 'run.cmd'
-  if (Test-Path $run) {
-    Start-Process -FilePath $run -WorkingDirectory $Dir
+
+  $run=Join-Path $resolvedDir 'run.cmd'
+  if(Test-Path -LiteralPath $run){
+    Start-Process -FilePath $run -WorkingDirectory $resolvedDir
     Start-Sleep -Seconds 2
-    Write-Host 'SOS self-hosted runner started in its own window.' -ForegroundColor Green
-    return $true
+
+    $ownedListener=@(Get-CimInstance Win32_Process -Filter "Name='Runner.Listener.exe'" -ErrorAction SilentlyContinue | Where-Object {
+      ($_.ExecutablePath -and $_.ExecutablePath.StartsWith($resolvedDir,[System.StringComparison]::OrdinalIgnoreCase)) -or
+      ($_.CommandLine -and $_.CommandLine.IndexOf($resolvedDir,[System.StringComparison]::OrdinalIgnoreCase) -ge 0)
+    })
+    if($ownedListener.Count -gt 0){
+      Write-Host "SOS self-hosted runner started from $resolvedDir." -ForegroundColor Green
+      return $true
+    }
+    Write-Host 'SOS run.cmd launched but the SOS-owned Runner.Listener was not observed yet.' -ForegroundColor Yellow
   }
   return $false
 }
@@ -79,7 +109,7 @@ if ($asset.digest -and $asset.digest -match '^sha256:(.+)$') {
 Expand-Archive -Path $zip -DestinationPath $RunnerDir -Force
 Remove-Item $zip -Force
 
-& .\config.cmd --unattended --url $RepoUrl --token $RunnerToken --name $RunnerName --labels 'sos-ci' --work '_work' --replace
+& .\config.cmd --unattended --url $RepoUrl --token $RunnerToken --name $RunnerName --work '_work' --replace
 if ($LASTEXITCODE -ne 0) { throw 'SOS runner registration failed.' }
 $RunnerToken=$null
 Remove-Variable RunnerToken -ErrorAction SilentlyContinue
