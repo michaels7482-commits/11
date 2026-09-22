@@ -824,7 +824,7 @@ try {
   $PythonPathPrefix=''
   if($PythonShimPosix){ $PythonPathPrefix="export PATH='$PythonShimPosix':`$PATH && " }
   $HarnessLog=Join-Path $P5 'P5_HARNESS.log'
-  $HarnessOutput=@(& $Bash -lc "cd '$RepoPosix' && $PythonPathPrefix export ANDROID_SERIAL='$Serial' && export SOS_UI_SMOKE_TIMEOUT='$UiSmokeTimeout' && export SOS_P5_RUN_STARTED_UTC='$RunStartedUtc' && bash ci/p5_emulator_from_p4.sh '$P4Posix' '$P5Posix'" 2>&1)
+  $HarnessOutput=@(& $Bash -lc "cd '$RepoPosix' && $PythonPathPrefix export ANDROID_SERIAL='$Serial' && export SOS_UI_SMOKE_TIMEOUT='$UiSmokeTimeout' && export SOS_P5_RUN_STARTED_UTC='$RunStartedUtc' && bash -x ci/p5_emulator_from_p4.sh '$P4Posix' '$P5Posix'" 2>&1)
   $HarnessExit=$LASTEXITCODE
   [IO.File]::WriteAllLines($HarnessLog,@($HarnessOutput | ForEach-Object { $_.ToString() }),[Text.UTF8Encoding]::new($false))
   $HarnessOutput | ForEach-Object { Write-Host $_ }
