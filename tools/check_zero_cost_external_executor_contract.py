@@ -21,8 +21,6 @@ def main() -> None:
     provider = PROVIDER.read_text(encoding="utf-8")
     firebase = FIREBASE.read_text(encoding="utf-8")
 
-    # Firebase Test Lab Spark is a supplementary zero-cost capability only.
-    # It may never replace canonical P5 unless the exact acceptance/evidence contract is met.
     marker = "### Firebase Test Lab Spark — CONDITIONAL / SUPPLEMENTARY"
     require(marker in provider, "missing Firebase Spark provider decision")
     require("10 virtual" in provider and "5 physical" in provider,
@@ -33,10 +31,16 @@ def main() -> None:
             "Firebase must not substitute canonical P5")
     require("PARK" in provider, "provider decision must remain PARK until exact-contract capability is proven")
 
-    # Existing adapter must remain a non-authoritative capability probe, not a PASS shortcut.
-    require("P5" in firebase or "p5" in firebase, "Firebase adapter missing P5 scope")
-    require("PASS" not in firebase or "CANONICAL" in firebase or "canonical" in firebase,
-            "Firebase adapter must not create an unqualified PASS shortcut")
+    # The existing Robo adapter is intentionally retired. It must fail closed and
+    # explicitly refuse to emit a canonical P5 PASS.
+    require("P5_FIREBASE_ROBO_RETIRED" in firebase, "Robo adapter must remain retired")
+    require("cannot satisfy the current atomic P5 receipt contract" in firebase,
+            "Robo adapter must document why it cannot satisfy P5")
+    require("still pass ci/p5_receipt_contract_check.sh" in firebase,
+            "future Firebase lane must retain canonical receipt contract")
+    require("No P5 PASS is emitted here" in firebase,
+            "Robo adapter must explicitly forbid P5 PASS")
+    require("exit 2" in firebase, "Robo adapter must fail closed")
 
     print("ZERO_COST_EXECUTOR_CONTRACT_PASS")
 
