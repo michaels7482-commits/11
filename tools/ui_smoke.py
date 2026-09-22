@@ -89,15 +89,18 @@ def abort(message: str) -> None:
 
 def dump(path='/sdcard/ui.xml'):
     last_error = None
-    for _ in range(3):
+    for attempt in range(5):
         try:
-            subprocess.run([ADB, 'shell', 'uiautomator', 'dump', '--compressed', path], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+            completed = subprocess.run([ADB, 'shell', 'uiautomator', 'dump', '--compressed', path], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+            if completed.returncode != 0:
+                raise RuntimeError('uiautomator dump exit ' + str(completed.returncode))
             data = subprocess.check_output([ADB, 'exec-out', 'cat', path], stderr=subprocess.DEVNULL, timeout=10)
             return ET.fromstring(data.decode('utf-8'))
         except Exception as exc:
             last_error = exc
-            time.sleep(0.5)
-    abort('unable to dump UI: ' + str(last_error))
+            subprocess.run([ADB, 'shell', 'pkill', '-f', 'uiautomator'], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
+            time.sleep(min(1.0 + attempt * 0.5, 2.5))
+    abort('unable to dump UI after bounded recovery: ' + str(last_error))
 
 
 def bounds_tuple(bounds):
@@ -271,6 +274,10 @@ def main():
     if command == 'tap-if-text':
         if not tap_if_text(value):
             raise SystemExit(1)
+        return
+
+    if command == 'dump-remote':
+        dump(value)
         return
 
     if command == 'tap-edit':

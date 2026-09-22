@@ -242,7 +242,7 @@ python3 "$ROOT/tools/ui_smoke.py" wait-text "$EXPECTED_SMS_MESSAGE"
   echo "message_prefill=PASS"
   echo "real_sms_sent=0"
 } > "$OUT/P5_FALLBACK_IDENTITY.txt"
-adb shell uiautomator dump /sdcard/p5-fallback.xml >/dev/null 2>&1 || true
+python3 "$ROOT/tools/ui_smoke.py" dump-remote /sdcard/p5-fallback.xml
 adb pull /sdcard/p5-fallback.xml "$OUT/p5-fallback.xml" >/dev/null 2>&1 || true
 adb exec-out screencap -p > "$OUT/p5-fallback.png" || true
 
@@ -266,7 +266,7 @@ python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'משהו מתחיל לעלות'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'קשה לי עכשיו'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
-adb shell uiautomator dump /sdcard/p5-final.xml >/dev/null 2>&1 || true
+python3 "$ROOT/tools/ui_smoke.py" dump-remote /sdcard/p5-final.xml
 adb pull /sdcard/p5-final.xml "$OUT/p5-final.xml" >/dev/null 2>&1 || true
 adb exec-out screencap -p > "$OUT/p5-final.png" || true
 adb shell dumpsys package "$PACKAGE" > "$OUT/package.txt"
