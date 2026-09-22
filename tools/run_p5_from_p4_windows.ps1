@@ -694,7 +694,7 @@ $Sdk=Resolve-AndroidHome
 if(-not $Sdk){ Fail 'Android SDK not found. P5_LOCAL_NEEDS_ANDROID_SETUP=1' 30 }
 Repair-P5EmulatorToolchain $Sdk
 $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
-$Emulator=Join-Path $Sdk 'emulator\emulator.exe'
+$Emulator=if($env:SOS_P5_EMULATOR_EXE -and (Test-Path -LiteralPath $env:SOS_P5_EMULATOR_EXE)){$env:SOS_P5_EMULATOR_EXE}else{Join-Path $Sdk 'emulator\emulator.exe'}
 $AvdManager=Resolve-AvdManager $Sdk
 if(-not $AvdManager -or -not (Test-Path $AvdManager)){ Fail 'avdmanager.bat not found after toolchain resolution.' 33 }
 
