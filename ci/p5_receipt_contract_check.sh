@@ -39,6 +39,13 @@ if generated < started or generated - started > dt.timedelta(hours=6):
 EXPECTED_SOURCE_SHA='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
 EXPECTED_APK_SHA256='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
 
+def sha256(path: Path) -> str:
+    digest=hashlib.sha256()
+    with path.open('rb') as f:
+        for chunk in iter(lambda: f.read(1024*1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
 source=r.get('sourceSha')
 if not isinstance(source,str) or re.fullmatch(r'[0-9a-f]{40}', source) is None:
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: sourceSha binding missing/invalid')
@@ -126,13 +133,6 @@ for key in (
 review_evidence=review.get('visualEvidence')
 if not isinstance(review_evidence,dict):
     raise SystemExit('P5_RECEIPT_CONTRACT_FAIL: visualEvidence map missing')
-
-def sha256(path: Path) -> str:
-    digest=hashlib.sha256()
-    with path.open('rb') as f:
-        for chunk in iter(lambda: f.read(1024*1024), b''):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 for name in ('p5-final.png','p5-final.xml','p5-fallback.png','p5-fallback.xml','P5_VISUAL_STATE.txt'):
     evidence=out/name
