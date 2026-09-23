@@ -126,7 +126,7 @@ def main() -> None:
     require(post_p5_continuation, "complete_p5_final.ps1", "post-P5 continuation FINAL prerequisite")
     require(post_p5_continuation, "prepare_p6_physical_handoff.ps1", "post-P5 continuation P6 handoff")
     require(post_p5_continuation, "$runDir=Split-Path $EvidenceDir -Parent", "post-P5 continuation current-run handoff")
-    require(post_p5_continuation, "Multiple physical Android devices detected; refusing ambiguous P6 ownership", "post-P5 continuation physical-device ambiguity rejection")
+    require(post_p5_continuation, "P6 BLOCKED: exactly one physical Android device is required; API36 remains locked.", "post-P5 continuation exact-one-physical-device gate")
     require(post_p5_continuation, "run_api36_same_apk_windows.ps1", "post-P5 continuation API36 lane")
     require(post_p5_continuation, "SOS_POST_P5_CONTINUATION_READY=1", "post-P5 continuation terminal marker")
     require(visual_finalizer, 'review["criteria"] = {k: True for k in CRITERIA}', "visual finalizer canonical criteria closure")
