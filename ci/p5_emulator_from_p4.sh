@@ -237,7 +237,10 @@ grep -E 'topResumedActivity|mResumedActivity' "$OUT/fallback-activity.txt" | gre
 # canonicalized from 0501234567 to +972501234567 by the frozen APK.
 python3 "$ROOT/tools/ui_smoke.py" wait-text "$EXPECTED_SMS_MESSAGE"
 python3 "$ROOT/tools/ui_smoke.py" dump-remote /sdcard/p5-fallback-target.xml
-adb pull /sdcard/p5-fallback-target.xml "$OUT/p5-fallback-target.xml" >/dev/null 2>&1 || fail "could not persist fallback target UI XML"
+if [ ! -s "$OUT/p5-fallback-target.xml" ]; then
+  adb pull /sdcard/p5-fallback-target.xml "$OUT/p5-fallback-target.xml" >/dev/null 2>&1 || fail "could not persist fallback target UI XML"
+fi
+[ -s "$OUT/p5-fallback-target.xml" ] || fail "fallback target UI XML missing after dump/recovery"
 if ! grep -Eiq 'smsto:(%2[Bb]|\+)972501234567' "$OUT/fallback-activity.txt"; then
   python3 - "$OUT/p5-fallback-target.xml" <<'PY' || fail "SMS composer UI is not bound to the exact RED endpoint"
 import re, sys, xml.etree.ElementTree as ET
@@ -256,7 +259,9 @@ fi
   echo "real_sms_sent=0"
 } > "$OUT/P5_FALLBACK_IDENTITY.txt"
 python3 "$ROOT/tools/ui_smoke.py" dump-remote /sdcard/p5-fallback.xml
-adb pull /sdcard/p5-fallback.xml "$OUT/p5-fallback.xml" >/dev/null 2>&1 || true
+if [ ! -s "$OUT/p5-fallback.xml" ]; then
+  adb pull /sdcard/p5-fallback.xml "$OUT/p5-fallback.xml" >/dev/null 2>&1 || true
+fi
 adb exec-out screencap -p > "$OUT/p5-fallback.png" || true
 
 # Accessibility sanity on the same hash-bound P4 APK through the public launcher.
@@ -280,7 +285,9 @@ python3 "$ROOT/tools/ui_smoke.py" wait-text 'משהו מתחיל לעלות'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'קשה לי עכשיו'
 python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
 python3 "$ROOT/tools/ui_smoke.py" dump-remote /sdcard/p5-final.xml
-adb pull /sdcard/p5-final.xml "$OUT/p5-final.xml" >/dev/null 2>&1 || true
+if [ ! -s "$OUT/p5-final.xml" ]; then
+  adb pull /sdcard/p5-final.xml "$OUT/p5-final.xml" >/dev/null 2>&1 || true
+fi
 adb exec-out screencap -p > "$OUT/p5-final.png" || true
 adb shell dumpsys package "$PACKAGE" > "$OUT/package.txt"
 adb logcat -b all -d > "$OUT/logcat.txt" || true
