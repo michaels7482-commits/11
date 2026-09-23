@@ -1,13 +1,15 @@
 {
   "schemaVersion": 1,
   "kind": "SOS_API36_SAME_APK_READINESS",
-  "generatedDate": "2026-09-20",
-  "status": "PREPARED_LOCKED_UNTIL_GENUINE_P5_PASS",
+  "generatedDate": "2026-09-23",
+  "status": "PREPARED_LOCKED_UNTIL_DURABLE_P6_PASS",
   "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "prerequisite": {
     "p5PassRequired": true,
-    "localCopiedP5BundleRequired": true
+    "localCopiedP5BundleRequired": true,
+    "p5FinalPassVerified": true,
+    "p6PhysicalCarrierPassRequired": true
   },
   "executor": {
     "windows": "tools/run_api36_same_apk_windows.ps1",
@@ -40,9 +42,11 @@
   "staticReadback": {
     "overall": true,
     "appSrcDrift": [],
-    "p5RunStillQueued": true
+    "p5RunStillQueued": false,
+    "p5FinalPass": true,
+    "p6PhysicalCarrierPass": false
   },
   "pass": false,
   "runtimeEvidencePresent": false,
-  "invariant": "API36 is additive after canonical P5 and never replaces P5 or P6. No API36 PASS without exact APK runtime on API36 plus hash-bound visual review plus copied canonical P5 prerequisite bundle."
+  "invariant": "API36 is additive after canonical P5 FINAL and remains locked until durable P6 physical/carrier PASS. No API36 PASS without the exact frozen APK runtime on API36 plus hash-bound visual review plus copied canonical P5/P6 prerequisite evidence."
 }
