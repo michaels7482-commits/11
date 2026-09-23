@@ -75,6 +75,8 @@ jobs:
         continue-on-error: true
         shell: powershell
         run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\tools\\install_desktop_commander_fixed_remote.ps1
+          if($LASTEXITCODE -ne 0){ Write-Host "REMOTE_FIX_INSTALL_WARN=$LASTEXITCODE" -ForegroundColor Yellow }
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\tools\\ensure_sos_windows_control_plane.ps1 -InstallTask
           if($LASTEXITCODE -ne 0){ Write-Host "CONTROL_PLANE_WARN=$LASTEXITCODE" -ForegroundColor Yellow }
 
