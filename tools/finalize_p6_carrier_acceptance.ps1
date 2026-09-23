@@ -99,7 +99,9 @@ if($qemu -eq '1'){ Fail 'emulator detected; final P6 carrier gate requires physi
 
 $currentUser=((& $adb -s $serial shell am get-current-user 2>$null) | Out-String).Trim()
 if($currentUser -notmatch '^\d+$'){ Fail 'could not resolve current Android user' 14 }
-$perm=((& $adb -s $serial shell cmd package check-permission android.permission.SEND_SMS $Package $currentUser 2>$null) | Out-String).Trim()
+$packageState=((& $adb -s $serial shell dumpsys package $Package 2>$null) | Out-String)
+$sendSmsLine=($packageState -split "\r?\n" | Where-Object { $_ -match 'android\.permission\.SEND_SMS:' } | Select-Object -Last 1)
+$perm=if($sendSmsLine -match 'granted=true'){ 'granted' } elseif($sendSmsLine -match 'granted=false'){ 'denied' } else { 'unknown' }
 if($perm -ne 'granted'){ Fail "SEND_SMS is not held before carrier acceptance: $perm" 15 }
 
 $remote=((& $adb -s $serial shell pm path $Package 2>$null) | Out-String)
