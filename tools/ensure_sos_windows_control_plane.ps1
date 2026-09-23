@@ -37,10 +37,28 @@ function Ensure-RemoteAgent {
   $owned=@(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
     $_.CommandLine -and
     $_.CommandLine -match '@wonderwhy-er[\\/]desktop-commander' -and
-    $_.CommandLine -match '\bremote\b'
+    $_.CommandLine -match '\\bremote\\b'
   })
-  if($owned.Count -gt 0){
-    if($owned.Count -gt 1){ Log "REMOTE_AGENT_DUPLICATE count=$($owned.Count); refusing to spawn another instance." }
+
+  # v0.2.51 can report a false-green remote presence when the local executor
+  # is not actually reachable. Multiple remote agents also race the shared
+  # config.json. Recover fail-closed to exactly one owned remote process.
+  $configValid=Test-JsonFile $DcConfig
+  if((-not $configValid) -or $owned.Count -gt 1){
+    Log "REMOTE_AGENT_RECOVERY configValid=$([int]$configValid) count=$($owned.Count)"
+    foreach($p in $owned){
+      try { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue } catch {}
+    }
+    Start-Sleep -Seconds 2
+    if(-not $configValid){
+      $backup="$DcConfig.bad.$([DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss'))"
+      Move-Item -LiteralPath $DcConfig -Destination $backup -Force
+      Log "REMOTE_CONFIG_RECOVERED invalid config moved to $backup"
+    }
+    $owned=@()
+  }
+
+  if($owned.Count -eq 1){
     Log "REMOTE_AGENT_READY pid=$($owned[0].ProcessId)"
     return $true
   }
@@ -48,12 +66,6 @@ function Ensure-RemoteAgent {
   if(-not (Test-Path -LiteralPath $DeviceState)){
     Log 'REMOTE_AGENT_NOT_PAIRED device.json missing; refusing unattended browser pairing.'
     return $false
-  }
-
-  if(-not (Test-JsonFile $DcConfig)){
-    $backup="$DcConfig.bad.$([DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss'))"
-    Move-Item -LiteralPath $DcConfig -Destination $backup -Force
-    Log "REMOTE_CONFIG_RECOVERED invalid config moved to $backup"
   }
 
   $npx=(Get-Command npx.cmd -ErrorAction SilentlyContinue)
@@ -65,20 +77,20 @@ function Ensure-RemoteAgent {
 
   $stdout=Join-Path $LogRoot 'desktop-commander.stdout.log'
   $stderr=Join-Path $LogRoot 'desktop-commander.stderr.log'
-  Start-Process -FilePath $npx.Source -ArgumentList @('@wonderwhy-er/desktop-commander@latest','remote') -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-  Start-Sleep -Seconds 5
+  Start-Process -FilePath $npx.Source -ArgumentList @('@wonderwhy-er/desktop-commander@0.2.51','remote') -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+  Start-Sleep -Seconds 8
 
   $owned=@(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
     $_.CommandLine -and
     $_.CommandLine -match '@wonderwhy-er[\\/]desktop-commander' -and
-    $_.CommandLine -match '\bremote\b'
+    $_.CommandLine -match '\\bremote\\b'
   })
-  if($owned.Count -gt 0){
+  if($owned.Count -eq 1 -and (Test-JsonFile $DcConfig)){
     Log "REMOTE_AGENT_STARTED pid=$($owned[0].ProcessId)"
     return $true
   }
 
-  Log 'REMOTE_AGENT_START_FAILED'
+  Log "REMOTE_AGENT_START_FAILED count=$($owned.Count) configValid=$([int](Test-JsonFile $DcConfig))"
   return $false
 }
 
