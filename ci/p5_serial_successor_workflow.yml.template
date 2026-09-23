@@ -71,6 +71,13 @@ jobs:
             "status=$($svc.Status)"
           ) | Set-Content -LiteralPath $marker -Encoding UTF8
 
+      - name: Persist SOS Remote + runner continuity
+        continue-on-error: true
+        shell: powershell
+        run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\tools\\ensure_sos_windows_control_plane.ps1 -InstallTask
+          if($LASTEXITCODE -ne 0){ Write-Host "CONTROL_PLANE_WARN=$LASTEXITCODE" -ForegroundColor Yellow }
+
       - name: Fail-closed P5 controller preflight
         shell: powershell
         run: |
