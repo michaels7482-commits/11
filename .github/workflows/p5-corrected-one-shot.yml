@@ -1,5 +1,5 @@
 # DORMANT SERIAL SUCCESSOR TEMPLATE — NOT A WORKFLOW UNTIL COPIED.
-# SERIAL SUCCESSOR — 2026-09-23 after run 35840243106 completed FAIL at stale post-P5 policy string; strict exact-one-physical gate aligned
+# SERIAL SUCCESSOR — 2026-09-23 after run 35841629997 completed FAIL at stale duplicate-agent policy string; current control-plane semantics aligned
 # Main Control may copy this file over .github/workflows/p5-corrected-one-shot.yml
 # ONLY after run 35626407788 is completed and no valid runtime evidence exists.
 # The copy commit itself is the single serialized successor trigger.
@@ -76,8 +76,8 @@ jobs:
         continue-on-error: true
         shell: powershell
         run: |
-          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\tools\\install_desktop_commander_fixed_remote.ps1
-          if($LASTEXITCODE -ne 0){ Write-Host "REMOTE_FIX_INSTALL_WARN=$LASTEXITCODE" -ForegroundColor Yellow }
+          # Remote is already managed by the persistent control plane. Do not block the
+          # heavy P5 lane on a network-dependent optional npm reinstall.
           & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\tools\\ensure_sos_windows_control_plane.ps1 -InstallTask
           if($LASTEXITCODE -ne 0){ Write-Host "CONTROL_PLANE_WARN=$LASTEXITCODE" -ForegroundColor Yellow }
 
