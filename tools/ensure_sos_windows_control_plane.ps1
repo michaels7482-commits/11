@@ -20,6 +20,8 @@ if(-not $Mutex.WaitOne(0)){
 }
 $DeviceState=Join-Path $env:USERPROFILE '.desktop-commander-device\device.json'
 $DcConfig=Join-Path $env:USERPROFILE '.claude-server-commander\config.json'
+$FixedRemoteRoot=Join-Path $env:LOCALAPPDATA 'RamzorSOS\DesktopCommanderFixed'
+$FixedRemoteEntry=Join-Path $FixedRemoteRoot 'node_modules\@wonderwhy-er\desktop-commander\dist\index.js'
 
 function Log([string]$Message){
   $line="{0} {1}" -f ([DateTime]::UtcNow.ToString('o')),$Message
@@ -68,16 +70,27 @@ function Ensure-RemoteAgent {
     return $false
   }
 
-  $npx=(Get-Command npx.cmd -ErrorAction SilentlyContinue)
-  if(-not $npx){ $npx=(Get-Command npx -ErrorAction SilentlyContinue) }
-  if(-not $npx){
-    Log 'REMOTE_AGENT_BLOCKED npx not found'
-    return $false
-  }
-
   $stdout=Join-Path $LogRoot 'desktop-commander.stdout.log'
   $stderr=Join-Path $LogRoot 'desktop-commander.stderr.log'
-  Start-Process -FilePath $npx.Source -ArgumentList @('@wonderwhy-er/desktop-commander@0.2.51','remote') -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+  if(Test-Path -LiteralPath $FixedRemoteEntry){
+    $node=Get-Command node.exe -ErrorAction SilentlyContinue
+    if(-not $node){ $node=Get-Command node -ErrorAction SilentlyContinue }
+    if(-not $node){
+      Log 'REMOTE_AGENT_BLOCKED node not found for fixed build'
+      return $false
+    }
+    Start-Process -FilePath $node.Source -ArgumentList @($FixedRemoteEntry,'remote') -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    Log 'REMOTE_AGENT_LAUNCH fixed-upstream-readiness-build'
+  } else {
+    $npx=(Get-Command npx.cmd -ErrorAction SilentlyContinue)
+    if(-not $npx){ $npx=(Get-Command npx -ErrorAction SilentlyContinue) }
+    if(-not $npx){
+      Log 'REMOTE_AGENT_BLOCKED npx not found'
+      return $false
+    }
+    Start-Process -FilePath $npx.Source -ArgumentList @('@wonderwhy-er/desktop-commander@0.2.51','remote') -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    Log 'REMOTE_AGENT_LAUNCH npm-0.2.51-fallback'
+  }
   Start-Sleep -Seconds 8
 
   $owned=@(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
