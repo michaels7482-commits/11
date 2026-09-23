@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+if ! "$PYTHON_BIN" --version >/dev/null 2>&1; then PYTHON_BIN=python; fi
+"$PYTHON_BIN" --version >/dev/null 2>&1 || { echo "P5_RECEIPT_CONTRACT_FAIL: usable Python runtime required" >&2; exit 5; }
+
 RECEIPT="${1:-}"
 MODE="${2:-final}"
 [ -n "$RECEIPT" ] || { echo "P5_RECEIPT_CONTRACT_FAIL: receipt path required" >&2; exit 2; }
@@ -10,7 +14,7 @@ case "$MODE" in
   *) echo "P5_RECEIPT_CONTRACT_FAIL: unsupported mode: $MODE" >&2; exit 4 ;;
 esac
 
-python3 - "$RECEIPT" "$MODE" <<'PY'
+"$PYTHON_BIN" - "$RECEIPT" "$MODE" <<'PY'
 import datetime as dt, hashlib, json, re, sys
 from pathlib import Path
 
