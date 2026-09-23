@@ -59,8 +59,18 @@ def main() -> None:
     sdk=str(r.get("androidSdk",""))
     if not re.fullmatch(r"[0-9]+",sdk):
         fail("androidSdk missing/invalid")
-    if not isinstance(r.get("simState"),str) or "READY" not in r["simState"].upper():
-        fail("simState not READY")
+    sim_state=r.get("simState")
+    if not isinstance(sim_state,str):
+        fail("simState missing/invalid")
+    sim_upper=sim_state.upper()
+    if "READY" not in sim_upper and "LOADED" not in sim_upper:
+        fail("simState is neither READY nor LOADED")
+    if "LOADED" in sim_upper and "READY" not in sim_upper:
+        facts=(root/"P6_DEVICE_FACTS.txt").read_text(encoding="utf-8",errors="replace")
+        if re.search(r"(?m)^voice_in_service=1\s*$",facts) is None:
+            fail("LOADED SIM lacks in-service voice proof")
+        if re.search(r"(?m)^sms_service_available=1\s*$",facts) is None:
+            fail("LOADED SIM lacks SMS-service proof")
     if not isinstance(r.get("model"),str) or not r["model"].strip():
         fail("model missing")
 
