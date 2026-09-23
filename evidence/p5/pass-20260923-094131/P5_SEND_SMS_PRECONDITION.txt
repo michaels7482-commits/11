@@ -1,0 +1,4 @@
+package=app.lomehakim.sos
+android_user=0
+permission=android.permission.SEND_SMS
+state=denied

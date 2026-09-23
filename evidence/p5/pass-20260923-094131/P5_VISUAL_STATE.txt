@@ -1,0 +1,2 @@
+font_scale=2.0
+night_mode=Night mode: yes

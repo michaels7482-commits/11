@@ -1,0 +1,12 @@
+utc=2026-09-23T09:19:50.1052841Z
+computer=מיכאל-חיים
+os=Microsoft Windows NT 10.0.26200.0
+cpu_name=Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz
+virtualization_firmware_enabled=False
+second_level_address_translation=False
+vm_monitor_mode_extensions=False
+whpx_probe_error=The requested operation requires elevation.
+
+systeminfo=Virtualization-based security: Status: Running
+systeminfo=                                     Base Virtualization Support
+systeminfo=Hyper-V Requirements:          A hypervisor has been detected. Features required for Hyper-V will not be displayed.

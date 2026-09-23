@@ -1,0 +1,10 @@
+source_sha=af6f71cc14e8721022f0e1aa442d11b9b4d52223
+apk_file=SOS_CURRENT_TEST.apk
+apk_sha256=c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734
+android_serial=emulator-5554
+ro.kernel.qemu=1
+sms_handler_component=com.google.android.apps.messaging/.ui.conversation.LaunchConversationActivity
+sms_handler_package=com.google.android.apps.messaging
+android_release=15
+android_sdk=35
+device_abi=x86_64

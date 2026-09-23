@@ -1,0 +1,5 @@
+canonical_target=+972501234567
+message=צריך עזרה עכשיו. בבקשה צור/י איתי קשר מיד. קשה לי לדבר.
+target_intent=PASS
+message_prefill=PASS
+real_sms_sent=0

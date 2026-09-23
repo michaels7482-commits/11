@@ -1,0 +1,2 @@
+    topResumedActivity=ActivityRecord{e873070 u0 com.google.android.apps.messaging/.ui.conversation.LaunchConversationActivity t37}
+      Intent { act=android.intent.action.SENDTO dat=smsto:%2B972501234567 flg=0x10800000 cmp=com.google.android.apps.messaging/.ui.conversation.LaunchConversationActivity (has extras) }

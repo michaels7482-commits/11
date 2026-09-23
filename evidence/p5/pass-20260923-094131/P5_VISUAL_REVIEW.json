@@ -1,0 +1,28 @@
+{
+  "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "criteria": {
+    "darkModeUsable": true,
+    "fallbackComposerReadable": true,
+    "noHiddenPrimaryActions": true,
+    "noTextClipping": true,
+    "noTextOverlap": true,
+    "rtlHebrewReadable": true,
+    "trafficLightButtonsVisible": true
+  },
+  "kind": "SOS_P5_VISUAL_REVIEW",
+  "p5ReceiptSha256": "09ce1cfb5f32745bcc572bf2d347d2fd08aad824c1db0b9468bd66364d5e09ef",
+  "result": "PASS",
+  "reviewAttestation": "explicit_visual_inspection_completed",
+  "reviewNotes": "Visual inspection completed on current hash-bound evidence: Hebrew RTL readable; dark mode and 200% font usable with scrolling; green/yellow/red primary traffic-light actions present without overlap/clipping; fallback composer readable with exact target/message visible.",
+  "reviewedUtc": "2026-09-23T09:38:03.772455Z",
+  "schemaVersion": 1,
+  "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "startedUtc": "2026-09-23T09:19:31.618821+00:00",
+  "visualEvidence": {
+    "P5_VISUAL_STATE.txt": "798365d601b1373ac7bf93544bc50df895c4828186fe328cf271074c23d32302",
+    "p5-fallback.png": "c4d583f39da98f8a4c6fbfc4587df21cc0c6f2499eb5600d94a2a8cb417d6ff5",
+    "p5-fallback.xml": "67a54dbdd89ae07c206fdddea099c6c7dc7ad28dde8040767b2ea958b53d08a8",
+    "p5-final.png": "2c8070ada88fc69b288273b5122bb9e16cfb178684d6418142a4b0bc9bea9a96",
+    "p5-final.xml": "238ed291a5398a8e98e3ac75f0c2270a3145d94e730e63d077dc6f9204907074"
+  }
+}

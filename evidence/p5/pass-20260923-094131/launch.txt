@@ -1,0 +1,7 @@
+Starting: Intent { cmp=app.lomehakim.sos/app.lomehakim.pilot.LauncherActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.lomehakim.sos/app.lomehakim.pilot.HomeActivity
+TotalTime: 1463
+WaitTime: 1491
+Complete
