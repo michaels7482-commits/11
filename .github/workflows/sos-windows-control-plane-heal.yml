@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 1
+          fetch-depth: 0
           clean: true
           persist-credentials: false
 
@@ -41,8 +41,13 @@ jobs:
           $apk='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
           Write-Host "FROZEN_SOURCE=$source"
           Write-Host "FROZEN_APK=$apk"
+          git cat-file -e "$source^{commit}"
+          if($LASTEXITCODE -ne 0){ throw 'Frozen source commit unavailable; cannot verify product boundary.' }
           git diff --quiet $source -- app/src
-          if($LASTEXITCODE -ne 0){ throw 'Maintenance commit touched frozen app/src.' }
+          $diffRc=$LASTEXITCODE
+          if($diffRc -eq 1){ throw 'Maintenance commit touched frozen app/src.' }
+          if($diffRc -ne 0){ throw "Frozen product boundary verification failed with git diff exit $diffRc." }
+          Write-Host 'FROZEN_APP_SRC_UNCHANGED=1'
 
       - name: Install pinned upstream Remote readiness fix
         shell: powershell
