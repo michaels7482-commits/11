@@ -1,0 +1,91 @@
+name: SOS Windows control-plane heal
+
+on:
+  push:
+    branches:
+      - candidate/sos-integrated-2026-09-12
+    paths:
+      - .github/workflows/sos-windows-control-plane-heal.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sos-windows-control-plane-heal
+  cancel-in-progress: true
+
+jobs:
+  heal:
+    name: Repair persistent Remote + runner control plane
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 12
+    steps:
+      - name: Checkout controller only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          clean: true
+          persist-credentials: false
+
+      - name: Verify machine identity and frozen product boundary
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          if($env:USERPROFILE -ne 'C:\Users\מיכאל חיים'){
+            throw "Unexpected runner user profile: $env:USERPROFILE"
+          }
+          $source='af6f71cc14e8721022f0e1aa442d11b9b4d52223'
+          $apk='c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734'
+          Write-Host "FROZEN_SOURCE=$source"
+          Write-Host "FROZEN_APK=$apk"
+          git diff --quiet $source -- app/src
+          if($LASTEXITCODE -ne 0){ throw 'Maintenance commit touched frozen app/src.' }
+
+      - name: Install and exercise persistent control plane
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\ensure_sos_windows_control_plane.ps1 -InstallTask
+          if($LASTEXITCODE -ne 0){ throw "Control-plane install failed: $LASTEXITCODE" }
+
+          # Keep the supervisor alive after this Actions job ends. The script
+          # itself owns a singleton mutex, so a later logon cannot duplicate it.
+          $env:RUNNER_TRACKING_ID=''
+          $script=(Resolve-Path '.\tools\ensure_sos_windows_control_plane.ps1').Path
+          Start-Process powershell.exe -ArgumentList @(
+            '-NoProfile','-WindowStyle','Hidden','-ExecutionPolicy','Bypass',
+            '-File',$script,'-WatchSeconds','-1'
+          ) -WindowStyle Hidden
+          Start-Sleep -Seconds 15
+
+          $supervisors=@(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+            $_.CommandLine -and $_.CommandLine -match 'ensure_sos_windows_control_plane\.ps1' -and
+            $_.CommandLine -match 'WatchSeconds'
+          })
+          if($supervisors.Count -lt 1){ throw 'Persistent SOS control-plane supervisor not observed.' }
+          Write-Host "CONTROL_PLANE_SUPERVISORS=$($supervisors.Count)"
+
+      - name: Snapshot continuity evidence
+        if: always()
+        shell: powershell
+        run: |
+          $dest="$env:RUNNER_TEMP\sos-control-plane-evidence"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          $root=Join-Path $env:USERPROFILE 'LO_MEHAKIM_SOS_OUTPUT\control-plane'
+          if(Test-Path $root){ Copy-Item -Recurse -Force "$root\*" "$dest\" -ErrorAction SilentlyContinue }
+          Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+            Where-Object { $_.CommandLine -match 'desktop-commander|ensure_sos_windows_control_plane|Runner.Listener' } |
+            Select-Object ProcessId,ParentProcessId,Name,CommandLine |
+            ConvertTo-Json -Depth 3 |
+            Set-Content -LiteralPath (Join-Path $dest 'processes.json') -Encoding UTF8
+
+      - name: Upload continuity evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sos-control-plane-${{ github.run_id }}
+          path: ${{ runner.temp }}\sos-control-plane-evidence
+          if-no-files-found: warn
+          retention-days: 14
