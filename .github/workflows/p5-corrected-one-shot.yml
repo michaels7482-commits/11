@@ -1,8 +1,5 @@
 # DORMANT SERIAL SUCCESSOR TEMPLATE — NOT A WORKFLOW UNTIL COPIED.
-# SERIAL SUCCESSOR TRIGGER — 2026-09-23T10:4x+03 single-heavy fresh-read owner=none
-# SERIAL SUCCESSOR 4 — post-WHPX repair/reboot; fail-closed acceleration proof
-# SERIAL SUCCESSOR 3 — sdkmanager stderr handling repaired; local preflight PASS
-# SERIAL SUCCESSOR 2 — frozen UI harness repaired; local preflight PASS
+# SERIAL SUCCESSOR — 2026-09-23 after run 35833200249 completed FAIL at stale controller preflight; fresh current controller
 # Main Control may copy this file over .github/workflows/p5-corrected-one-shot.yml
 # ONLY after run 35626407788 is completed and no valid runtime evidence exists.
 # The copy commit itself is the single serialized successor trigger.
@@ -74,6 +71,15 @@ jobs:
             "service=$($svc.Name)",
             "status=$($svc.Status)"
           ) | Set-Content -LiteralPath $marker -Encoding UTF8
+
+      - name: Persist SOS Remote + runner continuity
+        continue-on-error: true
+        shell: powershell
+        run: |
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\tools\\install_desktop_commander_fixed_remote.ps1
+          if($LASTEXITCODE -ne 0){ Write-Host "REMOTE_FIX_INSTALL_WARN=$LASTEXITCODE" -ForegroundColor Yellow }
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\tools\\ensure_sos_windows_control_plane.ps1 -InstallTask
+          if($LASTEXITCODE -ne 0){ Write-Host "CONTROL_PLANE_WARN=$LASTEXITCODE" -ForegroundColor Yellow }
 
       - name: Fail-closed P5 controller preflight
         shell: powershell
