@@ -20,8 +20,9 @@ catch { throw "Invalid P5 receipt JSON: $($_.Exception.Message)" }
 $StartedUtc=[string]$r.startedUtc
 if([string]::IsNullOrWhiteSpace($StartedUtc)){ throw 'P5 receipt startedUtc missing.' }
 
-# Validate the canonical receipt BEFORE mutating P5_VISUAL_REVIEW.json.
-# This prevents a malformed/stale receipt from ever receiving a visual PASS sidecar.
+# Before visual approval, validate the runtime receipt only. The final contract
+# intentionally requires a completed hash-bound visual sidecar and therefore
+# cannot pass until after the explicit visual inspection below.
 $bashCandidates=@(
   "$env:ProgramFiles\Git\bin\bash.exe",
   "$env:ProgramFiles\Git\usr\bin\bash.exe"
@@ -36,8 +37,8 @@ if(-not (Test-Path $cygpath)){ throw 'cygpath missing for FINAL P5 contract.' }
 
 $repoPosix=(& $cygpath -u $RepoRoot).Trim()
 $receiptPosix=(& $cygpath -u $Receipt).Trim()
-& $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$receiptPosix'"
-if($LASTEXITCODE -ne 0){ throw 'PRE-FINAL P5 receipt contract rejected evidence; visual PASS was not written.' }
+& $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$receiptPosix' --runtime-only"
+if($LASTEXITCODE -ne 0){ throw 'PRE-FINAL P5 runtime receipt contract rejected evidence; visual PASS was not written.' }
 
 $python=Get-Command python -ErrorAction SilentlyContinue
 if($python){
