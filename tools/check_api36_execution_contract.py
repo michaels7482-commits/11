@@ -86,7 +86,7 @@ def main():
         'if [ -n "${ANDROID_SERIAL:-}" ]; then',
         'requested Android serial is not online',
         'QEMU="$(adb shell getprop ro.kernel.qemu','[ "$SDK" = "36" ]',"targetSdk=36",
-        "android.permission.SEND_SMS",'[ "$SEND_SMS" = "denied" ]',
+        "android.permission.SEND_SMS",'[ "$SEND_SMS" = "denied" ]',"package-after-send-sms-revoke.txt",
         "check_android16_ui_readiness.py",
         "com.android.internal.systemui.navbar.gestural",
         "com.android.internal.systemui.navbar.threebutton",
@@ -98,6 +98,7 @@ def main():
     ):
         req(h,x,"runtime harness")
     forbid(h,"pm grant","API36 SEND_SMS grant")
+    forbid(h,"cmd package check-permission","removed Android 16 permission command")
     forbid(h,"sendTextMessage","API36 direct SMS")
     forbid(h,"API36_CONTRACT_PASS","runtime false final PASS")
 
