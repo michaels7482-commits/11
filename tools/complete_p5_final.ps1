@@ -20,16 +20,8 @@ catch { throw "Invalid P5 receipt JSON: $($_.Exception.Message)" }
 $StartedUtc=[string]$r.startedUtc
 if([string]::IsNullOrWhiteSpace($StartedUtc)){ throw 'P5 receipt startedUtc missing.' }
 
-$python=Get-Command python -ErrorAction SilentlyContinue
-if($python){
-  & $python.Source $Finalizer $EvidenceDir --approve-after-visual-inspection --review-notes $ReviewNotes
-} else {
-  $py=Get-Command py -ErrorAction SilentlyContinue
-  if(-not $py){ throw 'Python 3 unavailable for visual finalization.' }
-  & $py.Source -3 $Finalizer $EvidenceDir --approve-after-visual-inspection --review-notes $ReviewNotes
-}
-if($LASTEXITCODE -ne 0){ throw 'P5 visual review finalizer rejected evidence.' }
-
+# Validate the canonical receipt BEFORE mutating P5_VISUAL_REVIEW.json.
+# This prevents a malformed/stale receipt from ever receiving a visual PASS sidecar.
 $bashCandidates=@(
   "$env:ProgramFiles\Git\bin\bash.exe",
   "$env:ProgramFiles\Git\usr\bin\bash.exe"
@@ -45,7 +37,22 @@ if(-not (Test-Path $cygpath)){ throw 'cygpath missing for FINAL P5 contract.' }
 $repoPosix=(& $cygpath -u $RepoRoot).Trim()
 $receiptPosix=(& $cygpath -u $Receipt).Trim()
 & $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$receiptPosix'"
-if($LASTEXITCODE -ne 0){ throw 'FINAL P5 receipt contract rejected evidence after visual review.' }
+if($LASTEXITCODE -ne 0){ throw 'PRE-FINAL P5 receipt contract rejected evidence; visual PASS was not written.' }
+
+$python=Get-Command python -ErrorAction SilentlyContinue
+if($python){
+  & $python.Source $Finalizer $EvidenceDir --approve-after-visual-inspection --review-notes $ReviewNotes
+} else {
+  $py=Get-Command py -ErrorAction SilentlyContinue
+  if(-not $py){ throw 'Python 3 unavailable for visual finalization.' }
+  & $py.Source -3 $Finalizer $EvidenceDir --approve-after-visual-inspection --review-notes $ReviewNotes
+}
+if($LASTEXITCODE -ne 0){ throw 'P5 visual review finalizer rejected evidence.' }
+
+# Re-validate after visual finalization so the receipt + newly finalized
+# hash-bound visual sidecar must still satisfy the canonical contract.
+& $bash -lc "cd '$repoPosix' && bash ci/p5_receipt_contract_check.sh '$receiptPosix'"
+if($LASTEXITCODE -ne 0){ throw 'POST-FINAL P5 receipt contract rejected evidence after visual review.' }
 
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Persist -RunStartedUtc $StartedUtc -ExitCode 0
 if($LASTEXITCODE -ne 0){ throw 'FINAL P5 durable evidence persistence failed.' }
