@@ -6,6 +6,7 @@ on:
       - candidate/sos-integrated-2026-09-12
     paths:
       - ci/p5_emulator_from_p4.sh
+      - tools/ui_smoke.py
       - tools/check_p5_harness_structure.py
       - .github/workflows/p5-harness-static-integrity.yml
   workflow_dispatch:
@@ -24,5 +25,7 @@ jobs:
           persist-credentials: false
       - name: Bash syntax
         run: bash -n ci/p5_emulator_from_p4.sh
+      - name: Python syntax
+        run: python3 -m py_compile tools/ui_smoke.py tools/check_p5_harness_structure.py
       - name: Fail-closed structure oracle
         run: python3 tools/check_p5_harness_structure.py
