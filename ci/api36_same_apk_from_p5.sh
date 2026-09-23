@@ -77,11 +77,141 @@ adb shell dumpsys package "$PACKAGE" > "$OUT/package.txt"
 grep -Eq 'targetSdk=36([^0-9]|$)' "$OUT/package.txt" || fail "installed package targetSdk is not proven 36"
 
 CURRENT_USER="$(adb shell am get-current-user | tr -d '\r' | tail -n 1)"
-echo "$CURRENT_USER" | grep -Eq '^[0-9]+$' || fail "could not resolve current Android user"
-adb shell pm revoke "$PACKAGE" android.permission.SEND_SMS >/dev/null 2>&1 || true
-SEND_SMS="$(adb shell cmd package check-permission android.permission.SEND_SMS "$PACKAGE" "$CURRENT_USER" | tr -d '\r' | tail -n 1)"
+echo "$CURRENT_USER" | grep -Eq '^[0-9]+
+python3 "$ROOT/tools/check_android16_ui_readiness.py" > "$OUT/API36_STATIC_UI_READINESS.txt"
+
+set_nav_mode(){
+  overlay="$1"
+  mode="$2"
+  adb shell cmd overlay enable-exclusive --category "$overlay" >/dev/null 2>&1 || fail "could not enable navigation overlay: $overlay"
+  sleep 2
+  adb shell cmd overlay list | tr -d '\r' > "$OUT/API36_OVERLAYS_$mode.txt"
+  grep -E "^\[x\][[:space:]]+$overlay$" "$OUT/API36_OVERLAYS_$mode.txt" >/dev/null || fail "navigation overlay is not proven enabled after switch: $overlay"
+}
+
+launch_home(){
+  adb shell am force-stop "$PACKAGE"
+  adb shell am start -W -n "$PACKAGE/$LAUNCHER_ACTIVITY" >/dev/null
+  sleep 2
+  python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
+  python3 "$ROOT/tools/ui_smoke.py" wait-text 'משהו מתחיל לעלות'
+  python3 "$ROOT/tools/ui_smoke.py" wait-text 'קשה לי עכשיו'
+  python3 "$ROOT/tools/ui_smoke.py" wait-text 'צריך עזרה עכשיו'
+}
+
+capture_ui(){
+  stem="$1"
+  adb shell uiautomator dump "/sdcard/$stem.xml" >/dev/null 2>&1 || true
+  adb pull "/sdcard/$stem.xml" "$OUT/$stem.xml" >/dev/null 2>&1 || true
+  adb exec-out screencap -p > "$OUT/$stem.png"
+  [ -s "$OUT/$stem.png" ] || fail "screenshot missing: $stem"
+  [ -s "$OUT/$stem.xml" ] || fail "UI XML missing: $stem"
+}
+
+GESTURAL="com.android.internal.systemui.navbar.gestural"
+THREEBUTTON="com.android.internal.systemui.navbar.threebutton"
+set_nav_mode "$GESTURAL" "GESTURAL"
+launch_home
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'עוד עזרה והגדרות'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'האנשים שלי, הודעות, קווי סיוע ופרטיות'
+SIZE_LINE="$(adb shell wm size | tr -d '\r' | tail -n 1)"
+WIDTH="$(echo "$SIZE_LINE" | sed -n 's/.*: \([0-9][0-9]*\)x\([0-9][0-9]*\).*/\1/p')"
+HEIGHT="$(echo "$SIZE_LINE" | sed -n 's/.*: \([0-9][0-9]*\)x\([0-9][0-9]*\).*/\2/p')"
+echo "$WIDTH" | grep -Eq '^[0-9]+$' || fail "could not parse emulator width: $SIZE_LINE"
+echo "$HEIGHT" | grep -Eq '^[0-9]+$' || fail "could not parse emulator height: $SIZE_LINE"
+MIDY=$((HEIGHT/2))
+ENDX=$((WIDTH/2))
+adb shell rm -f /sdcard/api36-predictive-back.mp4 >/dev/null 2>&1 || true
+adb shell screenrecord --time-limit 8 /sdcard/api36-predictive-back.mp4 >/dev/null 2>&1 &
+REC_PID=$!
+sleep 1
+adb shell input swipe 2 "$MIDY" "$ENDX" "$MIDY" 350
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
+wait "$REC_PID" || true
+adb pull /sdcard/api36-predictive-back.mp4 "$OUT/api36-predictive-back.mp4" >/dev/null 2>&1 || fail "could not pull predictive-back recording"
+[ -s "$OUT/api36-predictive-back.mp4" ] || fail "predictive-back recording missing"
+capture_ui "api36-gesture-home"
+
+set_nav_mode "$THREEBUTTON" "THREEBUTTON"
+launch_home
+python3 "$ROOT/tools/ui_smoke.py" tap-text 'עוד עזרה והגדרות'
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'האנשים שלי, הודעות, קווי סיוע ופרטיות'
+adb shell input keyevent 4
+python3 "$ROOT/tools/ui_smoke.py" wait-text 'לא מחכים לקצה'
+capture_ui "api36-threebutton-home"
+
+adb shell cmd uimode night yes >/dev/null 2>&1 || fail "could not enable dark mode"
+adb shell settings put system font_scale 2.0
+FONT="$(adb shell settings get system font_scale | tr -d '\r' | tail -n 1)"
+echo "$FONT" | grep -Eq '^2([.]0+)?$' || fail "font_scale 2.0 not observed: $FONT"
+NIGHT="$(adb shell cmd uimode night | tr -d '\r' | tail -n 1)"
+echo "$NIGHT" | grep -Eiq '^Night mode:[[:space:]]*yes' || fail "dark mode not observed: $NIGHT"
+launch_home
+capture_ui "api36-large-dark"
+
+{
+  echo "gestural_overlay=$GESTURAL"
+  echo "gestural_back_transition=PASS"
+  echo "threebutton_overlay=$THREEBUTTON"
+  echo "threebutton_back_transition=PASS"
+  echo "font_scale=$FONT"
+  echo "night_mode=$NIGHT"
+  echo "send_sms=$SEND_SMS"
+} > "$OUT/API36_NAV_STATE.txt"
+
+adb logcat -b all -d > "$OUT/API36_LOGCAT.txt" || true
+if grep -E 'FATAL EXCEPTION|AndroidRuntime.*app\.lomehakim' "$OUT/API36_LOGCAT.txt" >/dev/null; then fail "fatal app crash detected"; fi
+if grep -Ei 'ANR in app\.lomehakim\.sos|am_anr.*app\.lomehakim\.sos|Input dispatching timed out.*app\.lomehakim\.sos' "$OUT/API36_LOGCAT.txt" >/dev/null; then fail "app ANR detected"; fi
+if grep -Eq 'ONE_PRESS_SMS_DISPATCH_REQUESTED|ONE_PRESS_SMS_RESULT=OK' "$OUT/API36_LOGCAT.txt"; then fail "API36 compatibility gate must not send a real SMS"; fi
+adb shell settings put system font_scale 1.0 >/dev/null 2>&1 || true
+adb shell cmd uimode night no >/dev/null 2>&1 || true
+
+python3 - "$OUT/API36_RUNTIME.json" "$P5_RECEIPT_SHA" "$INSTALLED_SHA" <<'PY'
+import json,sys
+out,p5sha,installed=sys.argv[1:]
+data={
+  "schemaVersion":1,
+  "kind":"SOS_API36_AUTOMATED_RUNTIME",
+  "result":"AUTOMATED_PASS",
+  "sourceSha":"af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "apkSha256":"c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "installedApkSha256":installed,
+  "p5ReceiptSha256":p5sha,
+  "deviceClass":"EMULATOR",
+  "roKernelQemu":"1",
+  "androidSdk":36,
+  "targetSdk":36,
+  "checks":{
+    "installLaunch":"PASS",
+    "installedExactApk":"PASS",
+    "launcherOnlyNavigation":"PASS",
+    "gestureNavigation":"PASS",
+    "threeButtonNavigation":"PASS",
+    "predictiveBackRuntimeTransition":"PASS",
+    "largeFont200Observed":"PASS",
+    "darkModeObserved":"PASS",
+    "fatalCrash":"ABSENT",
+    "anr":"ABSENT",
+    "realSmsSent":False
+  }
+}
+with open(out,"w",encoding="utf-8") as f:
+    json.dump(data,f,ensure_ascii=False,indent=2,sort_keys=True)
+    f.write("\n")
+PY
+python3 "$ROOT/tools/api36_make_visual_review_template.py" "$OUT"
+echo "API36_AUTOMATED_RUNTIME_PASS evidence=$OUT visual_review=$OUT/API36_VISUAL_REVIEW.json"
+ || fail "could not resolve current Android user"
+adb shell pm revoke --user "$CURRENT_USER" "$PACKAGE" android.permission.SEND_SMS >/dev/null 2>&1 || true
+adb shell dumpsys package "$PACKAGE" > "$OUT/package-after-send-sms-revoke.txt"
+SEND_SMS_LINE="$(grep -F "android.permission.SEND_SMS:" "$OUT/package-after-send-sms-revoke.txt" | tail -n 1 || true)"
+case "$SEND_SMS_LINE" in
+  *"granted=false"*) SEND_SMS=denied ;;
+  *"granted=true"*) SEND_SMS=granted ;;
+  *) SEND_SMS=unknown ;;
+esac
 [ "$SEND_SMS" = "denied" ] || fail "API36 gate requires SEND_SMS denied; found $SEND_SMS"
-printf 'android_user=%s\npermission=android.permission.SEND_SMS\nstate=%s\n' "$CURRENT_USER" "$SEND_SMS" > "$OUT/API36_SEND_SMS.txt"
+printf 'android_user=%s\npermission=android.permission.SEND_SMS\nstate=%s\npackage_line=%s\n' "$CURRENT_USER" "$SEND_SMS" "$SEND_SMS_LINE" > "$OUT/API36_SEND_SMS.txt"
 python3 "$ROOT/tools/check_android16_ui_readiness.py" > "$OUT/API36_STATIC_UI_READINESS.txt"
 
 set_nav_mode(){
