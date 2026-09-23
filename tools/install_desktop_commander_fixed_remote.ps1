@@ -16,6 +16,21 @@ function Test-Ready {
   return ((Get-Content -Raw -LiteralPath $Marker).Trim() -eq $UpstreamCommit)
 }
 
+$MutexName='Local\SOSDesktopCommanderFixedInstall'
+$CreatedNew=$false
+$InstallMutex=New-Object System.Threading.Mutex($false,$MutexName,[ref]$CreatedNew)
+if(-not $InstallMutex.WaitOne(0)){
+  Write-Host 'DESKTOP_COMMANDER_FIXED_INSTALL_ALREADY_RUNNING'
+  for($i=0;$i -lt 90;$i++){
+    Start-Sleep -Seconds 2
+    if(Test-Ready){
+      Write-Host "DESKTOP_COMMANDER_FIXED_READY_AFTER_WAIT commit=$UpstreamCommit"
+      exit 0
+    }
+  }
+  throw 'Timed out waiting for the existing fixed Desktop Commander installation.'
+}
+
 if(Test-Ready){
   Write-Host "DESKTOP_COMMANDER_FIXED_READY commit=$UpstreamCommit"
   exit 0
