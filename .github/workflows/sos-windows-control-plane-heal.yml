@@ -43,6 +43,13 @@ jobs:
           git diff --quiet $source -- app/src
           if($LASTEXITCODE -ne 0){ throw 'Maintenance commit touched frozen app/src.' }
 
+      - name: Install pinned upstream Remote readiness fix
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\install_desktop_commander_fixed_remote.ps1
+          if($LASTEXITCODE -ne 0){ throw "Fixed Remote install failed: $LASTEXITCODE" }
+
       - name: Install and exercise persistent control plane
         shell: powershell
         run: |
