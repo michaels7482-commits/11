@@ -62,6 +62,17 @@ def abort(message: str) -> None:
     raise SystemExit(message)
 
 
+def recovered_local_evidence_path(remote_path: str) -> Path | None:
+    if not DEBUG_DIR or not remote_path:
+        return None
+    name = Path(remote_path.replace('\\', '/')).name
+    if not name:
+        return None
+    root = Path(DEBUG_DIR).parent
+    root.mkdir(parents=True, exist_ok=True)
+    return root / name
+
+
 def dump(path='/sdcard/ui.xml'):
     last_error = None
     for attempt in range(5):
@@ -80,8 +91,9 @@ def dump(path='/sdcard/ui.xml'):
             last_error = exc
             subprocess.run([ADB, 'shell', 'pkill', '-f', 'uiautomator'], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
             time.sleep(min(1.0 + attempt * 0.5, 2.5))
-    # Last-resort evidence path: stream UIAutomator XML directly over adb,
-    # avoiding remote-file races seen on otherwise healthy emulator UI.
+    # Last-resort evidence path: stream validated XML directly to Windows.
+    # Do not adb-push a /sdcard path from Git Bash: MSYS rewrites it to a
+    # Windows-looking remote path (e.g. C:/Program Files/Git/sdcard/...).
     try:
         raw = subprocess.check_output(
             [ADB, 'exec-out', 'uiautomator', 'dump', '/dev/tty'],
@@ -92,12 +104,9 @@ def dump(path='/sdcard/ui.xml'):
         if start >= 0 and end >= start:
             data = text[start:end + len('</hierarchy>')].encode('utf-8')
             root = ET.fromstring(data.decode('utf-8'))
-            if path and path != '/dev/tty':
-                local_tmp = Path(os.environ.get('TEMP', '.')) / ('sos-ui-' + str(os.getpid()) + '.xml')
-                local_tmp.write_bytes(data)
-                subprocess.run([ADB, 'push', str(local_tmp), path], check=True,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
-                local_tmp.unlink(missing_ok=True)
+            local_evidence = recovered_local_evidence_path(path)
+            if local_evidence is not None:
+                local_evidence.write_bytes(data)
             return root
     except Exception as exc:
         last_error = exc
