@@ -80,6 +80,27 @@ def dump(path='/sdcard/ui.xml'):
             last_error = exc
             subprocess.run([ADB, 'shell', 'pkill', '-f', 'uiautomator'], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
             time.sleep(min(1.0 + attempt * 0.5, 2.5))
+    # Last-resort evidence path: stream UIAutomator XML directly over adb,
+    # avoiding remote-file races seen on otherwise healthy emulator UI.
+    try:
+        raw = subprocess.check_output(
+            [ADB, 'exec-out', 'uiautomator', 'dump', '/dev/tty'],
+            stderr=subprocess.DEVNULL, timeout=20)
+        text = raw.decode('utf-8', 'ignore')
+        start = text.find('<?xml')
+        end = text.rfind('</hierarchy>')
+        if start >= 0 and end >= start:
+            data = text[start:end + len('</hierarchy>')].encode('utf-8')
+            root = ET.fromstring(data.decode('utf-8'))
+            if path and path != '/dev/tty':
+                local_tmp = Path(os.environ.get('TEMP', '.')) / ('sos-ui-' + str(os.getpid()) + '.xml')
+                local_tmp.write_bytes(data)
+                subprocess.run([ADB, 'push', str(local_tmp), path], check=True,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+                local_tmp.unlink(missing_ok=True)
+            return root
+    except Exception as exc:
+        last_error = exc
     abort('unable to dump UI after bounded recovery: ' + str(last_error))
 
 
