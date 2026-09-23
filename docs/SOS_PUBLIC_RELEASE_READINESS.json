@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "kind": "SOS_PUBLIC_RELEASE_READINESS",
-  "generatedDate": "2026-09-21",
+  "generatedDate": "2026-09-23",
   "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "validatedApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
   "status": "BLOCKED_ON_ACCEPTANCE_AND_PLAY_CONSOLE_EVIDENCE",
   "gates": {
     "p4Pass": true,
-    "p5Pass": false,
+    "p5Pass": true,
     "p6PhysicalCarrierPass": false,
     "api36SameApkPass": false,
     "signedReleaseBuildPass": false,
@@ -124,10 +124,10 @@
   },
   "durableAcceptanceEvidence": {
     "p5": {
-      "branch": null,
-      "commit": null,
-      "receiptPath": null,
-      "receiptSha256": null
+      "branch": "evidence/sos-p5-pass-20260923-094131",
+      "commit": "ed874f1011c346b844c0e524d36fa99f309e1df4",
+      "receiptPath": "evidence/p5/pass-20260923-094131/P5_RECEIPT.json",
+      "receiptSha256": "09ce1cfb5f32745bcc572bf2d347d2fd08aad824c1db0b9468bd66364d5e09ef"
     },
     "p6": {
       "branch": null,
