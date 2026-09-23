@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+if ! "$PYTHON_BIN" --version >/dev/null 2>&1; then PYTHON_BIN=python; fi
+"$PYTHON_BIN" --version >/dev/null 2>&1 || { echo "P6_FAIL: usable Python runtime required" >&2; exit 1; }
+
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT"
 
@@ -12,7 +16,7 @@ EXPECTED_APP_ID="app.lomehakim.sos"
 
 fail() { echo "P6_FAIL: $*" >&2; exit 1; }
 sha256_digest() {
-  python3 - "$1" <<'PY'
+  "$PYTHON_BIN" - "$1" <<'PY'
 import hashlib, sys
 h=hashlib.sha256()
 with open(sys.argv[1], 'rb') as f:
@@ -26,7 +30,7 @@ PY
 [ -n "$P4_APK" ] || fail "P4 APK path is required"
 [ -s "$P4_APK" ] || fail "P4 APK missing/empty: $P4_APK"
 [ -s "$STATE" ] || fail "current RC state missing: $STATE"
-command -v python3 >/dev/null || fail "python3 is required"
+command -v "$PYTHON_BIN" >/dev/null || fail "usable Python runtime is required"
 mkdir -p "$DIST"
 rm -f "$DIST"/*
 [ -x "$ROOT/ci/p5_receipt_contract_check.sh" ] || fail "P5 receipt contract validator missing"
@@ -39,7 +43,7 @@ bash "$ROOT/ci/p5_receipt_contract_check.sh" "$P5_RECEIPT" > "$DIST/P5_RECEIPT_C
 # Identity/binding must fail before any physical-device dependency is required.
 # Bind P5 -> exact APK bytes -> current accepted RC source identity so stale P5
 # evidence can never be handed to a newer/different physical-device acceptance.
-python3 - "$P5_RECEIPT" "$P4_APK" "$STATE" > "$DIST/P5_BINDING.txt" <<'PY'
+"$PYTHON_BIN" - "$P5_RECEIPT" "$P4_APK" "$STATE" > "$DIST/P5_BINDING.txt" <<'PY'
 import hashlib, json, re, sys
 receipt_path, apk_path, state_path = sys.argv[1:]
 with open(receipt_path, encoding='utf-8') as f:
@@ -105,9 +109,22 @@ SDK="$(adb -s "$SERIAL" shell getprop ro.build.version.sdk 2>/dev/null | tr -d '
 PHONE_TYPE="$(adb -s "$SERIAL" shell getprop gsm.current.phone-type 2>/dev/null | tr -d '\r')"
 SIM_STATE="$(adb -s "$SERIAL" shell getprop gsm.sim.state 2>/dev/null | tr -d '\r')"
 [ -n "$PHONE_TYPE" ] || fail "telephony capability not evidenced"
+
+# Android telephony may remain at LOADED after ICC records are fully loaded rather than
+# returning to READY. Treat LOADED as ready-equivalent only when the live modem also
+# proves in-service voice/SMS capability; this keeps the physical carrier gate fail-closed.
+VOICE_IN_SERVICE=0
+SMS_SERVICE_AVAILABLE=0
+TELEPHONY_REGISTRY="$(adb -s "$SERIAL" shell dumpsys telephony.registry 2>/dev/null | tr -d '\r')"
+grep -q 'mVoiceRegState=0(IN_SERVICE)' <<< "$TELEPHONY_REGISTRY" && VOICE_IN_SERVICE=1 || true
+grep -Eq 'availableServices=\[[^]]*SMS' <<< "$TELEPHONY_REGISTRY" && SMS_SERVICE_AVAILABLE=1 || true
 case "${SIM_STATE^^}" in
   *READY*) ;;
-  *) fail "SIM is not READY (observed: ${SIM_STATE:-empty})" ;;
+  *LOADED*)
+    [ "$VOICE_IN_SERVICE" -eq 1 ] || fail "SIM LOADED but voice service is not IN_SERVICE"
+    [ "$SMS_SERVICE_AVAILABLE" -eq 1 ] || fail "SIM LOADED but SMS service is not available"
+    ;;
+  *) fail "SIM is not READY/LOADED (observed: ${SIM_STATE:-empty})" ;;
 esac
 
 APK_SHA="$(sha256_digest "$P4_APK")"
@@ -131,15 +148,23 @@ adb -s "$SERIAL" shell dumpsys package "$EXPECTED_APP_ID" > "$DIST/P6_PACKAGE_BE
 
 CURRENT_ANDROID_USER="$(adb -s "$SERIAL" shell am get-current-user 2>/dev/null | tr -d '\r' | tail -n 1)"
 [[ "$CURRENT_ANDROID_USER" =~ ^[0-9]+$ ]] || fail "could not resolve current Android user for SEND_SMS proof"
-SEND_SMS_BEFORE="$(adb -s "$SERIAL" shell cmd package check-permission android.permission.SEND_SMS "$EXPECTED_APP_ID" "$CURRENT_ANDROID_USER" 2>/dev/null | tr -d '\r' | tail -n 1)"
-printf 'permission=android.permission.SEND_SMS\nandroid_user=%s\nbefore=%s\n' "$CURRENT_ANDROID_USER" "$SEND_SMS_BEFORE" > "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
+
+# Android 16 no longer exposes `cmd package check-permission` on this device.
+# Read the authoritative package permission state from dumpsys instead.
+SEND_SMS_BEFORE_LINE="$(grep -F "android.permission.SEND_SMS:" "$DIST/P6_PACKAGE_BEFORE_SEND_SMS_GRANT.txt" | tail -n 1 || true)"
+case "$SEND_SMS_BEFORE_LINE" in
+  *"granted=true"*) SEND_SMS_BEFORE=granted ;;
+  *"granted=false"*) SEND_SMS_BEFORE=denied ;;
+  *) SEND_SMS_BEFORE=unknown ;;
+esac
+printf 'permission=android.permission.SEND_SMS\nandroid_user=%s\nbefore=%s\nbefore_line=%s\n' "$CURRENT_ANDROID_USER" "$SEND_SMS_BEFORE" "$SEND_SMS_BEFORE_LINE" > "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
 case "$SEND_SMS_BEFORE" in
   granted)
     printf 'grant_probe=ALREADY_GRANTED\n' >> "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
     ;;
   denied)
     set +e
-    GRANT_OUTPUT="$(adb -s "$SERIAL" shell pm grant "$EXPECTED_APP_ID" android.permission.SEND_SMS 2>&1)"
+    GRANT_OUTPUT="$(adb -s "$SERIAL" shell pm grant --user "$CURRENT_ANDROID_USER" "$EXPECTED_APP_ID" android.permission.SEND_SMS 2>&1)"
     GRANT_RC=$?
     set -e
     printf 'grant_probe_exit=%s\ngrant_probe_output=%s\n' "$GRANT_RC" "$GRANT_OUTPUT" >> "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
@@ -150,11 +175,15 @@ case "$SEND_SMS_BEFORE" in
     ;;
 esac
 
-SEND_SMS_AFTER="$(adb -s "$SERIAL" shell cmd package check-permission android.permission.SEND_SMS "$EXPECTED_APP_ID" "$CURRENT_ANDROID_USER" 2>/dev/null | tr -d '\r' | tail -n 1)"
-printf 'after=%s\n' "$SEND_SMS_AFTER" >> "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
-[ "$SEND_SMS_AFTER" = "granted" ] || fail "SEND_SMS is not actually held after grantability probe"
-
 adb -s "$SERIAL" shell dumpsys package "$EXPECTED_APP_ID" > "$DIST/P6_PACKAGE_AFTER_SEND_SMS_GRANT.txt" || fail "could not capture package permission state after SEND_SMS grantability probe"
+SEND_SMS_AFTER_LINE="$(grep -F "android.permission.SEND_SMS:" "$DIST/P6_PACKAGE_AFTER_SEND_SMS_GRANT.txt" | tail -n 1 || true)"
+case "$SEND_SMS_AFTER_LINE" in
+  *"granted=true"*) SEND_SMS_AFTER=granted ;;
+  *"granted=false"*) SEND_SMS_AFTER=denied ;;
+  *) SEND_SMS_AFTER=unknown ;;
+esac
+printf 'after=%s\nafter_line=%s\n' "$SEND_SMS_AFTER" "$SEND_SMS_AFTER_LINE" >> "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
+[ "$SEND_SMS_AFTER" = "granted" ] || fail "SEND_SMS is not actually held after grantability probe"
 grep -F "android.permission.SEND_SMS" "$DIST/P6_PACKAGE_AFTER_SEND_SMS_GRANT.txt" > "$DIST/P6_SEND_SMS_PACKAGE_LINES.txt" || true
 printf 'installer_identity=PASS\nsend_sms_grantability=PASS\nsend_sms_held=PASS\n' >> "$DIST/P6_SEND_SMS_GRANTABILITY.txt"
 
@@ -167,7 +196,7 @@ if grep -E "FATAL EXCEPTION|Process: ${EXPECTED_APP_ID}.*has died|ANR in ${EXPEC
   fail "crash/ANR evidence found after physical-device launch"
 fi
 
-SOURCE_SHA="$(python3 - "$P5_RECEIPT" <<'PY'
+SOURCE_SHA="$("$PYTHON_BIN" - "$P5_RECEIPT" <<'PY'
 import json,sys
 print(json.load(open(sys.argv[1],encoding='utf-8'))['sourceSha'])
 PY
@@ -180,6 +209,8 @@ hardware=$HARDWARE
 sdk=$SDK
 phone_type=$PHONE_TYPE
 sim_state=$SIM_STATE
+voice_in_service=$VOICE_IN_SERVICE
+sms_service_available=$SMS_SERVICE_AVAILABLE
 android_user=$CURRENT_ANDROID_USER
 source_sha=$SOURCE_SHA
 apk_sha256=$APK_SHA
