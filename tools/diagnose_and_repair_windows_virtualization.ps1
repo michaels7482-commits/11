@@ -73,9 +73,13 @@ if($ApplyWindowsFixes -and $firmwareVirtualization -eq $true){
   }
 }
 
-$decision=if($firmwareVirtualization -eq $false){ 'FIRMWARE_BLOCKED' }
+# emulator -accel-check is the runtime authority. On Windows with Hyper-V/WHPX
+# already active, Win32_Processor firmware/VM extension fields can report false
+# even while the hypervisor is present and Android acceleration is fully usable.
+# Never block a proven-usable WHPX path on those secondary telemetry fields.
+$decision=if($accelPositive){ 'ACCELERATION_READY' }
 elseif(-not $emulator){ 'FIRMWARE_OK_ANDROID_SDK_EMULATOR_MISSING' }
-elseif($accelPositive){ 'ACCELERATION_READY' }
+elseif(($firmwareVirtualization -eq $false) -and (-not $hypervisorPresent)){ 'FIRMWARE_BLOCKED' }
 else{ 'FIRMWARE_OK_WINDOWS_HYPERVISOR_OR_EMULATOR_REPAIR_NEEDED' }
 
 $result=[ordered]@{
@@ -89,9 +93,9 @@ $result=[ordered]@{
 [IO.File]::WriteAllText($Report,($result|ConvertTo-Json -Depth 6),[Text.UTF8Encoding]::new($false))
 $result|ConvertTo-Json -Depth 6
 Write-Host "SOS_VIRTUALIZATION_REPORT=$Report"
-if($firmwareVirtualization -eq $false){ exit 72 }
-if(-not $emulator){ exit 74 }
 if($accelPositive){ exit 0 }
+if(-not $emulator){ exit 74 }
+if(($firmwareVirtualization -eq $false) -and (-not $hypervisorPresent)){ exit 72 }
 if($ApplyWindowsFixes -and $rebootRequired){ exit 73 }
 if($firmwareVirtualization -eq $true){ exit 75 }
 exit 76
