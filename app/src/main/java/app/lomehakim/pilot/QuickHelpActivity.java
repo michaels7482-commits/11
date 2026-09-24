@@ -267,7 +267,7 @@ public class QuickHelpActivity extends Activity {
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=OK");
                     String name = target == null ? "האדם שבחרת" : target.name;
                     if (whatsappAlreadyOpen) {
-                        Toast.makeText(QuickHelpActivity.this, "ה־SMS יצא ל־" + name + ". WhatsApp פתוח לאותו אדם; אפשר ללחוץ שם על מצלמת הווידאו.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(QuickHelpActivity.this, "ה־SMS יצא ל־" + name + ". WhatsApp פתוח ומוכן לאותו אדם; אפשר ללחוץ שם על מצלמת הווידאו.", Toast.LENGTH_LONG).show();
                     } else {
                         Toast.makeText(QuickHelpActivity.this, "ה־SMS יצא ל־" + name + ".", Toast.LENGTH_LONG).show();
                     }
