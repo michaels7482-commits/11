@@ -561,7 +561,7 @@ public class QuickHelpActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(c.name)
                 .setItems(new String[]{
-                        "SOS — SMS אוטומטי + WhatsApp מוכן",
+                        "שלח עזרה — SMS + WhatsApp",
                         "וידאו WhatsApp — פתח לצ׳אט",
                         "חיוג"
                 }, (d, which) -> {
