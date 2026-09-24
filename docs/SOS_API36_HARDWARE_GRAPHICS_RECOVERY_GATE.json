@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_HARDWARE_GRAPHICS_RECOVERY_GATE",
+  "date": "2026-09-24",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
+  },
+  "p5": "FINAL_CLOSED",
+  "p6": "PARKED_PHYSICAL_CARRIER_DURING_S22_ONLY",
+  "verified": {
+    "whpxUsable": true,
+    "api36AvdExists": true,
+    "hostVulkanFailed": true,
+    "hostOpenGlFailedBeforeAdb": true
+  },
+  "decision": {
+    "classification": "APPLY",
+    "vmAcceleration": "REQUIRE_HARDWARE",
+    "graphicsCandidate": "ANGLE_D3D",
+    "softwareRendering": "FORBIDDEN"
+  },
+  "requiredBeforeEvidence": [
+    "zero-conflicting-ADB-devices",
+    "fresh-accel-check-success",
+    "single-API36-AVD",
+    "ADB-visible",
+    "API-level-36",
+    "real-runtime-screenshot-and-state-inspection"
+  ],
+  "rejected": [
+    "SwiftShader",
+    "VM acceleration off",
+    "software CPU emulation",
+    "emulator evidence as P6 substitute"
+  ],
+  "sources": [
+    "https://developer.android.com/studio/run/emulator-commandline",
+    "https://developer.android.com/studio/releases/emulator"
+  ]
+}
