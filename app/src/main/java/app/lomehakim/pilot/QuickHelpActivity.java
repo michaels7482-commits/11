@@ -29,6 +29,8 @@ public class QuickHelpActivity extends Activity {
     private static final String ACTION_SMS_SENT_BASE = "app.lomehakim.sos.SMS_SENT";
     private static final String STATE_DISPATCH_STARTED = "state_dispatch_started";
     private static final long SEND_CONFIRM_TIMEOUT_MS = 15000L;
+    private static final String WHATSAPP_VIDEO_PROMPT =
+            "אני צריך/ה שיחת וידאו עכשיו. אם אפשר, פתח/י וידאו איתי.";
 
     private AppConfig config;
     private BroadcastReceiver sentReceiver;
@@ -265,14 +267,14 @@ public class QuickHelpActivity extends Activity {
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=OK");
                     String name = target == null ? "האדם שבחרת" : target.name;
                     if (whatsappAlreadyOpen) {
-                        Toast.makeText(QuickHelpActivity.this, "ה־SMS יצא ל־" + name + ". WhatsApp פתוח ומוכן לאותו אדם.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(QuickHelpActivity.this, "ה־SMS יצא ל־" + name + ". WhatsApp פתוח לאותו אדם; אפשר ללחוץ שם על מצלמת הווידאו.", Toast.LENGTH_LONG).show();
                     } else {
                         Toast.makeText(QuickHelpActivity.this, "ה־SMS יצא ל־" + name + ".", Toast.LENGTH_LONG).show();
                     }
                     finish();
                 } else if (whatsappAlreadyOpen) {
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + result + ";WHATSAPP_PREFILLED=1");
-                    Toast.makeText(QuickHelpActivity.this, "ה־SMS לא יצא. WhatsApp כבר פתוח עם ההודעה המוכנה.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(QuickHelpActivity.this, "ה־SMS לא יצא. WhatsApp כבר פתוח עם ההודעה המוכנה; אפשר לעבור מיד לשיחת וידאו דרך סמל המצלמה.", Toast.LENGTH_LONG).show();
                     finish();
                 } else {
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + result);
@@ -297,7 +299,7 @@ public class QuickHelpActivity extends Activity {
             Log.i(TAG, "ONE_PRESS_SMS_RESULT=UNCERTAIN_TIMEOUT");
             stopWaitingForSms();
             if (whatsappAlreadyOpen) {
-                Toast.makeText(this, "אין עדיין אישור SMS. WhatsApp כבר פתוח עם ההודעה המוכנה.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "אין עדיין אישור SMS. WhatsApp כבר פתוח עם ההודעה המוכנה; אפשר לעבור לשיחת וידאו דרך סמל המצלמה.", Toast.LENGTH_LONG).show();
                 finish();
             } else {
                 showSendUncertain(target, message);
@@ -558,9 +560,16 @@ public class QuickHelpActivity extends Activity {
     private void showContactActions(AppConfig.SupportContact c) {
         new AlertDialog.Builder(this)
                 .setTitle(c.name)
-                .setItems(new String[]{"שלח עזרה — SMS + WhatsApp", "חיוג"}, (d, which) -> {
+                .setItems(new String[]{
+                        "SOS — SMS אוטומטי + WhatsApp מוכן",
+                        "וידאו WhatsApp — פתח לצ׳אט",
+                        "חיוג"
+                }, (d, which) -> {
                     if (which == 0) {
                         launchCombinedHelp(c, config.oneTapMessage);
+                    } else if (which == 1) {
+                        openWhatsAppVideoHandoff(c);
+                        finish();
                     } else {
                         openDialer(c.phone);
                         finish();
@@ -575,6 +584,23 @@ public class QuickHelpActivity extends Activity {
     private void openMainRed() {
         startActivity(new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_RED));
         finish();
+    }
+
+    private void openWhatsAppVideoHandoff(AppConfig.SupportContact contact) {
+        if (contact == null) {
+            Toast.makeText(this, "לא נבחר אדם לשיחת וידאו.", Toast.LENGTH_LONG).show();
+            Log.i(TAG, "ONE_PRESS_WHATSAPP_VIDEO_HANDOFF=NO_TARGET");
+            return;
+        }
+        if (openWhatsApp(contact.phone, WHATSAPP_VIDEO_PROMPT)) {
+            Log.i(TAG, "ONE_PRESS_WHATSAPP_VIDEO_HANDOFF=CHAT_READY");
+            Toast.makeText(
+                    this,
+                    "WhatsApp נפתח ל־" + contact.name + ". כדי להתחיל וידאו, לחץ/י שם על סמל המצלמה.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        Log.i(TAG, "ONE_PRESS_WHATSAPP_VIDEO_HANDOFF=UNAVAILABLE");
     }
 
     private Uri buildWhatsAppUri(String phone, String message) {
