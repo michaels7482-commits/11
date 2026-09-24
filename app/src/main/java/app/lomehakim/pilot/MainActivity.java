@@ -307,9 +307,15 @@ public class MainActivity extends Activity {
         addDialogSpace(box);
 
         Button wa = primaryButton("WhatsApp — הודעה מוכנה", level.color);
+        Button video = secondaryButton(
+                c.whatsappVideoCallLink.isEmpty()
+                        ? "וידאו WhatsApp — פתח לצ׳אט"
+                        : "וידאו WhatsApp — פתח קישור שיחה");
         Button sms = secondaryButton("SMS — הודעה מוכנה");
         Button call = secondaryButton("חייג ל־" + c.name);
         box.addView(wa);
+        addDialogSpace(box);
+        box.addView(video);
         addDialogSpace(box);
         box.addView(sms);
         addDialogSpace(box);
@@ -317,6 +323,7 @@ public class MainActivity extends Activity {
 
         AlertDialog d = new AlertDialog.Builder(this).setView(box).setNegativeButton("ביטול", null).create();
         wa.setOnClickListener(v -> { d.dismiss(); openWhatsApp(c.phone, message); });
+        video.setOnClickListener(v -> { d.dismiss(); openWhatsAppVideo(c); });
         sms.setOnClickListener(v -> { d.dismiss(); openSms(c.phone, message); });
         call.setOnClickListener(v -> { d.dismiss(); openDialer(c.phone); });
         d.show();
@@ -400,6 +407,13 @@ public class MainActivity extends Activity {
         box.addView(role);
         addDialogSpace(box);
 
+        EditText videoLink = input(
+                "קישור וידאו WhatsApp אופציונלי — https://call.whatsapp.com/video/...",
+                c.whatsappVideoCallLink,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        box.addView(videoLink);
+        addDialogSpace(box);
+
         CheckBox green = check("🟢 משהו מתחיל לעלות", c.green);
         CheckBox yellow = check("🟡 קשה לי עכשיו", c.yellow);
         CheckBox red = check("🔴 צריך עזרה עכשיו", c.red);
@@ -430,14 +444,26 @@ public class MainActivity extends Activity {
                     Toast.makeText(this, "בחר לפחות צבע אחד.", Toast.LENGTH_LONG).show();
                     return;
                 }
+                String rawVideoLink = videoLink.getText().toString().trim();
+                String canonicalVideoLink = WhatsAppVideoCallLink.canonicalize(rawVideoLink);
+                if (!rawVideoLink.isEmpty() && canonicalVideoLink.isEmpty()) {
+                    Toast.makeText(
+                            this,
+                            "קישור הווידאו חייב להיות קישור WhatsApp מסוג call.whatsapp.com/video/…",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+
                 String oldRole = c.role;
+                String oldVideoLink = c.whatsappVideoCallLink;
                 boolean oldG = c.green, oldY = c.yellow, oldR = c.red;
                 c.role = role.getText().toString().trim().isEmpty() ? "אדם קרוב" : role.getText().toString().trim();
+                c.whatsappVideoCallLink = canonicalVideoLink;
                 c.green = green.isChecked();
                 c.yellow = yellow.isChecked();
                 c.red = red.isChecked();
                 if (!config.save()) {
-                    c.role = oldRole; c.green = oldG; c.yellow = oldY; c.red = oldR;
+                    c.role = oldRole; c.whatsappVideoCallLink = oldVideoLink; c.green = oldG; c.yellow = oldY; c.red = oldR;
                     Toast.makeText(this, "לא הצלחתי לשמור את השינוי. נסה שוב.", Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -764,6 +790,45 @@ public class MainActivity extends Activity {
         privacyScroll.setFillViewport(true);
         privacyScroll.addView(box, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(this).setView(privacyScroll).setPositiveButton("סיום", null).show();
+    }
+
+    private void openWhatsAppVideo(AppConfig.SupportContact contact) {
+        if (contact == null) return;
+
+        String callLink = WhatsAppVideoCallLink.canonicalize(contact.whatsappVideoCallLink);
+        if (!callLink.isEmpty()) {
+            Uri uri = Uri.parse(callLink);
+
+            Intent direct = new Intent(Intent.ACTION_VIEW, uri);
+            direct.setPackage("com.whatsapp");
+            try {
+                startActivity(direct);
+                Toast.makeText(this, "קישור הווידאו נפתח ב־WhatsApp. לחץ/י Join כדי להתחבר.", Toast.LENGTH_LONG).show();
+                return;
+            } catch (ActivityNotFoundException ignored) { }
+
+            Intent business = new Intent(Intent.ACTION_VIEW, uri);
+            business.setPackage("com.whatsapp.w4b");
+            try {
+                startActivity(business);
+                Toast.makeText(this, "קישור הווידאו נפתח ב־WhatsApp Business. לחץ/י Join כדי להתחבר.", Toast.LENGTH_LONG).show();
+                return;
+            } catch (ActivityNotFoundException ignored) { }
+
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                Toast.makeText(this, "קישור הווידאו נפתח. אשר/י הצטרפות לשיחה ב־WhatsApp.", Toast.LENGTH_LONG).show();
+                return;
+            } catch (ActivityNotFoundException ignored) {
+                Toast.makeText(this, "לא ניתן לפתוח את קישור הווידאו. פותח צ׳אט WhatsApp במקום.", Toast.LENGTH_LONG).show();
+            }
+        }
+
+        openWhatsApp(contact.phone, "אני צריך/ה שיחת וידאו עכשיו. אם אפשר, פתח/י וידאו איתי.");
+        Toast.makeText(
+                this,
+                "WhatsApp נפתח לאדם שבחרת. כדי להתחיל וידאו, לחץ/י שם על סמל המצלמה.",
+                Toast.LENGTH_LONG).show();
     }
 
     private void openWhatsApp(String phone, String message) {
