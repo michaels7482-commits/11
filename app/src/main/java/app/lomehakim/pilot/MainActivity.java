@@ -12,6 +12,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.ContactsContract;
+import android.telecom.TelecomManager;
+import android.telecom.VideoProfile;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
@@ -306,29 +308,29 @@ public class MainActivity extends Activity {
         box.addView(preview);
         addDialogSpace(box);
 
-        Button wa = primaryButton("💬 WhatsApp — הודעה מוכנה", level.color);
-        Button sms = secondaryButton("✉ SMS — הודעה מוכנה");
+        Button chat = primaryButton("💬 צ׳אט עם " + c.name, level.color);
+        Button video = secondaryButton("🎥 וידאו עם " + c.name);
         Button call = secondaryButton("☎ שיחה עם " + c.name);
-        Button chat = c.chatUri.isEmpty() ? null : secondaryButton("💬 צ׳אט אישי — " + c.name);
-        Button video = c.videoUri.isEmpty() ? null : secondaryButton("🎥 וידאו — " + c.name);
+        Button sms = secondaryButton("✉ SMS — הודעה מוכנה");
 
-        box.addView(wa);
-        if (chat != null) { addDialogSpace(box); box.addView(chat); }
-        if (video != null) { addDialogSpace(box); box.addView(video); }
+        box.addView(chat);
+        addDialogSpace(box);
+        box.addView(video);
         addDialogSpace(box);
         box.addView(call);
         addDialogSpace(box);
         box.addView(sms);
 
-        if (chat == null && video == null) {
-            addDialogSpace(box);
-            box.addView(dialogText("אפשר להגדיר מראש לאדם הזה קישור צ׳אט ו/או וידאו, ואז הכפתורים יופיעו כאן בלחיצה אחת.", 12, Typeface.NORMAL));
-        }
-
         AlertDialog d = new AlertDialog.Builder(this).setView(box).setNegativeButton("ביטול", null).create();
-        wa.setOnClickListener(v -> { d.dismiss(); openWhatsApp(c.phone, message); });
-        if (chat != null) chat.setOnClickListener(v -> { d.dismiss(); openContactLink(c.chatUri, "צ׳אט"); });
-        if (video != null) video.setOnClickListener(v -> { d.dismiss(); openContactLink(c.videoUri, "וידאו"); });
+        chat.setOnClickListener(v -> {
+            d.dismiss();
+            if (!c.chatUri.isEmpty()) openContactLink(c.chatUri, "צ׳אט");
+            else openWhatsApp(c.phone, message);
+        });
+        video.setOnClickListener(v -> {
+            d.dismiss();
+            openVideoContact(c, message);
+        });
         call.setOnClickListener(v -> { d.dismiss(); openDialer(c.phone); });
         sms.setOnClickListener(v -> { d.dismiss(); openSms(c.phone, message); });
         d.show();
@@ -815,6 +817,31 @@ public class MainActivity extends Activity {
 
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, "WhatsApp אינו זמין. נסה SMS או שיחה.", Toast.LENGTH_LONG).show(); }
+    }
+
+    private void openVideoContact(AppConfig.SupportContact contact, String message) {
+        if (contact == null) return;
+        if (!contact.videoUri.isEmpty()) {
+            openContactLink(contact.videoUri, "וידאו");
+            return;
+        }
+
+        // Ask the system dialer for a bidirectional video call. ACTION_DIAL keeps the
+        // final call user-mediated and avoids adding CALL_PHONE to the product surface.
+        try {
+            Intent videoDial = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(contact.phone)));
+            videoDial.putExtra(TelecomManager.EXTRA_START_CALL_WITH_VIDEO_STATE, VideoProfile.STATE_BIDIRECTIONAL);
+            startActivity(videoDial);
+            Toast.makeText(this, "נפתח החייגן עם בקשת וידאו. אם המפעיל/המכשיר לא תומך, אפשר לעבור לצ׳אט.", Toast.LENGTH_LONG).show();
+            return;
+        } catch (ActivityNotFoundException | RuntimeException ignored) {
+        }
+
+        // Honest fallback: open the same trusted contact in chat with the prepared
+        // message; never claim that a video session was started when it was not.
+        Toast.makeText(this, "וידאו ישיר לא זמין במכשיר הזה. פותח צ׳אט לאותו אדם.", Toast.LENGTH_LONG).show();
+        if (!contact.chatUri.isEmpty()) openContactLink(contact.chatUri, "צ׳אט");
+        else openWhatsApp(contact.phone, message);
     }
 
     private void openContactLink(String rawUri, String channelLabel) {
