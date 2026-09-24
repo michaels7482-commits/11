@@ -29,7 +29,7 @@ import java.util.List;
 public class MainActivity extends Activity {
     private static final int REQUEST_PICK_CONTACT = 7001;
 
-    private static final String PRODUCT_NAME = "לא מחכים לקצה";
+    private static final String PRODUCT_NAME = "רמזור בולנס";
     private static final String PRODUCT_SUBTITLE = "הרמזור שלך לאנשים שאתה בוחר וסומך עליהם.";
     private static final String HOME_PROMPT = "מה הכי קרוב למה שאתה מרגיש עכשיו?";
     private static final String HOME_HINT = "לוחצים על צבע ובוחרים מתוך האנשים שהגדרת מראש לאותה רמה. אף גוף רשמי לא מקבל את הלחיצה.";
@@ -298,7 +298,7 @@ public class MainActivity extends Activity {
         LinearLayout box = dialogColumn();
         box.addView(dialogText(level.symbol + "  " + level.title, 22, Typeface.BOLD));
         box.addView(dialogText("עבור: " + c.name + " · " + c.role, 14, Typeface.BOLD));
-        box.addView(dialogText("ההודעה מוכנה. שום דבר לא נשלח עד שאתה בוחר WhatsApp, SMS או חיוג.", 13, Typeface.NORMAL));
+        box.addView(dialogText("בחר איך להיות בקשר עם " + c.name + ". שום דבר לא נשלח או מחויג בלי לחיצה מפורשת שלך.", 13, Typeface.NORMAL));
 
         TextView preview = dialogText(message, 15, Typeface.NORMAL);
         preview.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -306,19 +306,31 @@ public class MainActivity extends Activity {
         box.addView(preview);
         addDialogSpace(box);
 
-        Button wa = primaryButton("WhatsApp — הודעה מוכנה", level.color);
-        Button sms = secondaryButton("SMS — הודעה מוכנה");
-        Button call = secondaryButton("חייג ל־" + c.name);
+        Button wa = primaryButton("💬 WhatsApp — הודעה מוכנה", level.color);
+        Button sms = secondaryButton("✉ SMS — הודעה מוכנה");
+        Button call = secondaryButton("☎ שיחה עם " + c.name);
+        Button chat = c.chatUri.isEmpty() ? null : secondaryButton("💬 צ׳אט אישי — " + c.name);
+        Button video = c.videoUri.isEmpty() ? null : secondaryButton("🎥 וידאו — " + c.name);
+
         box.addView(wa);
-        addDialogSpace(box);
-        box.addView(sms);
+        if (chat != null) { addDialogSpace(box); box.addView(chat); }
+        if (video != null) { addDialogSpace(box); box.addView(video); }
         addDialogSpace(box);
         box.addView(call);
+        addDialogSpace(box);
+        box.addView(sms);
+
+        if (chat == null && video == null) {
+            addDialogSpace(box);
+            box.addView(dialogText("אפשר להגדיר מראש לאדם הזה קישור צ׳אט ו/או וידאו, ואז הכפתורים יופיעו כאן בלחיצה אחת.", 12, Typeface.NORMAL));
+        }
 
         AlertDialog d = new AlertDialog.Builder(this).setView(box).setNegativeButton("ביטול", null).create();
         wa.setOnClickListener(v -> { d.dismiss(); openWhatsApp(c.phone, message); });
-        sms.setOnClickListener(v -> { d.dismiss(); openSms(c.phone, message); });
+        if (chat != null) chat.setOnClickListener(v -> { d.dismiss(); openContactLink(c.chatUri, "צ׳אט"); });
+        if (video != null) video.setOnClickListener(v -> { d.dismiss(); openContactLink(c.videoUri, "וידאו"); });
         call.setOnClickListener(v -> { d.dismiss(); openDialer(c.phone); });
+        sms.setOnClickListener(v -> { d.dismiss(); openSms(c.phone, message); });
         d.show();
     }
 
@@ -400,6 +412,16 @@ public class MainActivity extends Activity {
         box.addView(role);
         addDialogSpace(box);
 
+        EditText chatUri = input("קישור צ׳אט אישי — אופציונלי (https://...)", c.chatUri,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        EditText videoUri = input("קישור וידאו אישי — אופציונלי (https://...)", c.videoUri,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        box.addView(chatUri);
+        addDialogSpace(box);
+        box.addView(videoUri);
+        box.addView(dialogText("הקישורים נשמרים מוצפנים במכשיר. הם לא נשלחים לשרת ולא משנים את מסלול ה־SOS האדום.", 12, Typeface.NORMAL));
+        addDialogSpace(box);
+
         CheckBox green = check("🟢 משהו מתחיל לעלות", c.green);
         CheckBox yellow = check("🟡 קשה לי עכשיו", c.yellow);
         CheckBox red = check("🔴 צריך עזרה עכשיו", c.red);
@@ -430,14 +452,24 @@ public class MainActivity extends Activity {
                     Toast.makeText(this, "בחר לפחות צבע אחד.", Toast.LENGTH_LONG).show();
                     return;
                 }
+                String newChatUri = chatUri.getText().toString().trim();
+                String newVideoUri = videoUri.getText().toString().trim();
+                if (!isSafeContactLink(newChatUri) || !isSafeContactLink(newVideoUri)) {
+                    Toast.makeText(this, "קישור צ׳אט/וידאו חייב להיות כתובת https תקינה.", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 String oldRole = c.role;
+                String oldChatUri = c.chatUri, oldVideoUri = c.videoUri;
                 boolean oldG = c.green, oldY = c.yellow, oldR = c.red;
                 c.role = role.getText().toString().trim().isEmpty() ? "אדם קרוב" : role.getText().toString().trim();
+                c.chatUri = newChatUri;
+                c.videoUri = newVideoUri;
                 c.green = green.isChecked();
                 c.yellow = yellow.isChecked();
                 c.red = red.isChecked();
                 if (!config.save()) {
-                    c.role = oldRole; c.green = oldG; c.yellow = oldY; c.red = oldR;
+                    c.role = oldRole; c.chatUri = oldChatUri; c.videoUri = oldVideoUri;
+                    c.green = oldG; c.yellow = oldY; c.red = oldR;
                     Toast.makeText(this, "לא הצלחתי לשמור את השינוי. נסה שוב.", Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -783,6 +815,29 @@ public class MainActivity extends Activity {
 
         try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
         catch (ActivityNotFoundException e) { Toast.makeText(this, "WhatsApp אינו זמין. נסה SMS או שיחה.", Toast.LENGTH_LONG).show(); }
+    }
+
+    private void openContactLink(String rawUri, String channelLabel) {
+        String value = rawUri == null ? "" : rawUri.trim();
+        if (!isSafeContactLink(value)) {
+            Toast.makeText(this, channelLabel + " לא הוגדר בצורה בטוחה.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(value)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "לא נמצאה אפליקציה מתאימה לפתיחת " + channelLabel + ".", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private boolean isSafeContactLink(String rawUri) {
+        if (rawUri == null || rawUri.trim().isEmpty()) return true;
+        try {
+            Uri uri = Uri.parse(rawUri.trim());
+            return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null && !uri.getHost().trim().isEmpty();
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     private void openSms(String phone, String message) {
