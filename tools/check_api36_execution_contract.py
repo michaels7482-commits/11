@@ -55,7 +55,7 @@ def main():
     ):
         req(w,x,"Windows executor")
     for x in (
-        "--licenses","-accel','off","swiftshader","software","lavapipe","swangle",
+        "--licenses","-accel','off","-gpu','swiftshader","-gpu','software","-gpu','lavapipe","-gpu','swangle",
         "API36_CONTRACT_PASS","API36_FINALIZED output="
     ):
         forbid(w,x,"Windows executor")
