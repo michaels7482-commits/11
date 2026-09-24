@@ -10,6 +10,10 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -232,6 +236,7 @@ public class HomeActivity extends Activity {
                 1f));
 
         row.setOnClickListener(v -> {
+            playStageHaptic(level);
             if (level == MainActivity.Level.RED) {
                 startActivity(new Intent(this, QuickHelpActivity.class));
             } else {
@@ -385,6 +390,46 @@ public class HomeActivity extends Activity {
         g.setColor(fill);
         g.setStroke(dp(3), Color.argb(80, 255, 255, 255));
         return g;
+    }
+
+    private void playStageHaptic(MainActivity.Level level) {
+        try {
+            int enabled = Settings.System.getInt(
+                    getContentResolver(),
+                    Settings.System.HAPTIC_FEEDBACK_ENABLED,
+                    1);
+            if (enabled != 1) return;
+
+            Vibrator vibrator;
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                VibratorManager manager = getSystemService(VibratorManager.class);
+                vibrator = manager == null ? null : manager.getDefaultVibrator();
+            } else {
+                vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+            }
+            if (vibrator == null || !vibrator.hasVibrator()) return;
+
+            long[] timings;
+            int[] amplitudes;
+            if (level == MainActivity.Level.GREEN) {
+                timings = new long[]{0, 70};
+                amplitudes = new int[]{0, 90};
+            } else if (level == MainActivity.Level.YELLOW) {
+                timings = new long[]{0, 90, 100, 90};
+                amplitudes = new int[]{0, 150, 0, 150};
+            } else {
+                timings = new long[]{0, 110, 90, 110, 90, 110};
+                amplitudes = new int[]{0, 220, 0, 220, 0, 220};
+            }
+
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                vibrator.vibrate(VibrationEffect.createWaveform(timings, amplitudes, -1));
+            } else {
+                vibrator.vibrate(timings, -1);
+            }
+        } catch (RuntimeException ignored) {
+            // Haptics are reinforcement only; never block an SOS action.
+        }
     }
 
     private boolean isLargeTextMode() {
