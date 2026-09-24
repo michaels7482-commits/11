@@ -47,13 +47,17 @@ def main():
         "microsoft-jdk-17-windows-x64.zip",".sha256sum.txt","android-sdk-license",
         "-accel-check","Hardware acceleration is unavailable; software-emulated API36 is rejected.",
         "SOS_API36_COMPAT_EXACT","-accel','on","-wipe-data",
+        "-gpu','host","VulkanNativeSwapchain",
         "api36_same_apk_from_p5.sh",
         "persist_api36_runtime_evidence.ps1",
         "runtime passed, but durable evidence persistence failed",
         "Visual review remains REVIEW_REQUIRED; no API36 PASS is claimed yet.",
     ):
         req(w,x,"Windows executor")
-    for x in ("--licenses","-accel','off","API36_CONTRACT_PASS","API36_FINALIZED output="):
+    for x in (
+        "--licenses","-accel','off","swiftshader","software","lavapipe","swangle",
+        "API36_CONTRACT_PASS","API36_FINALIZED output="
+    ):
         forbid(w,x,"Windows executor")
 
     # Structural anti-corruption lock for the Windows executor.
