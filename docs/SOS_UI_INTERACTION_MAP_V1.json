@@ -12,7 +12,9 @@
     "allStatesNeedLightDarkLargeFontReview": true,
     "whatsappVideoMustNotClaimUnsupportedAutoCall": true,
     "redSmsMayDispatchDirectlyWhenSendSmsGranted": true,
-    "whatsappMessageSendRemainsUserMediated": true
+    "whatsappMessageSendRemainsUserMediated": true,
+    "whatsappVideoCallLinkMustBeValidated": true,
+    "whatsappCallLinkCreationRemainsInsideWhatsApp": true
   },
   "nodes": [
     {
@@ -199,16 +201,20 @@
       "userMediated": true,
       "recipientSubstitutionForbidden": true,
       "directVideoStartSupported": false,
-      "finalUserAction": "tap WhatsApp video-camera icon"
+      "finalUserAction": "Join on configured Call Link, otherwise tap WhatsApp video-camera icon",
+      "callLinkPreferred": true,
+      "chatFallback": true
     },
     {
       "id": "whatsapp-call-link",
       "label": "WhatsApp Call Link — קישור וידאו שנוצר מראש",
-      "status": "RESEARCHED_OPTIONAL",
+      "status": "POST_FROZEN_IMPLEMENTED",
       "type": "external-action",
       "userMediated": true,
       "programmaticCreationSupported": false,
-      "note": "ניתן לפתוח קישור שיחה קיים; יצירת Call Link מתבצעת בתוך WhatsApp ולא דרך API ציבורי של האפליקציה."
+      "note": "ניתן לפתוח קישור שיחה קיים; יצירת Call Link מתבצעת בתוך WhatsApp ולא דרך API ציבורי של האפליקציה.",
+      "configuredLinkOpenSupported": true,
+      "validation": "https://call.whatsapp.com/video/<token> only"
     }
   ],
   "edges": [
