@@ -7,7 +7,7 @@ ui_map = json.loads((root / "docs/SOS_UI_INTERACTION_MAP_V1.json").read_text(enc
 
 required = [
     "manager.sendTextMessage(",
-    "SOS — SMS אוטומטי + WhatsApp מוכן",
+    "שלח עזרה — SMS + WhatsApp",
     "וידאו WhatsApp — פתח לצ׳אט",
     "ONE_PRESS_WHATSAPP_VIDEO_HANDOFF=CHAT_READY",
     "לחץ/י שם על סמל המצלמה",
