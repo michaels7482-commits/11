@@ -53,6 +53,16 @@ if($actual -ne $ApkSha){ Fail "canonical APK hash mismatch: $actual" 10 }
 $p5InstalledActual=(Get-FileHash -LiteralPath $p5Installed -Algorithm SHA256).Hash.ToLowerInvariant()
 if($p5InstalledActual -ne $ApkSha){ Fail "P5 installed APK handoff re-hash mismatch: $p5InstalledActual" 10 }
 
+# Git Bash/MSYS can corrupt non-ASCII Windows user-profile paths when they are
+# forwarded into adb install. Stage only the already-hash-verified frozen APK
+# under an ASCII-only path, then re-hash the staged bytes before use.
+$asciiStage=Join-Path $env:SystemDrive 'SOS\P6_STAGE'
+New-Item -ItemType Directory -Force -Path $asciiStage | Out-Null
+$asciiApk=Join-Path $asciiStage 'SOS_CURRENT_TEST.apk'
+Copy-Item -LiteralPath $apk -Destination $asciiApk -Force
+$asciiActual=(Get-FileHash -LiteralPath $asciiApk -Algorithm SHA256).Hash.ToLowerInvariant()
+if($asciiActual -ne $ApkSha){ Fail "ASCII staged APK hash mismatch: $asciiActual" 10 }
+
 $bashCandidates=@(
   "$env:ProgramFiles\Git\bin\bash.exe",
   "$env:ProgramFiles\Git\usr\bin\bash.exe"
@@ -76,7 +86,7 @@ $env:Path="$(Join-Path $sdk 'platform-tools');$env:Path"
 
 $repoPosix=(& $cygpath -u $RepoRoot).Trim()
 $receiptPosix=(& $cygpath -u (Resolve-Path -LiteralPath $receipt).Path).Trim()
-$apkPosix=(& $cygpath -u (Resolve-Path -LiteralPath $apk).Path).Trim()
+$apkPosix=(& $cygpath -u (Resolve-Path -LiteralPath $asciiApk).Path).Trim()
 if(-not $repoPosix -or -not $receiptPosix -or -not $apkPosix){ Fail 'Windows-to-POSIX path conversion failed.' 15 }
 
 Write-Host 'SOS P6 — canonical same-APK physical gate' -ForegroundColor Cyan
