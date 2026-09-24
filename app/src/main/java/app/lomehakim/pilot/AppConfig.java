@@ -12,13 +12,14 @@ import java.util.Set;
 import java.util.UUID;
 
 final class AppConfig {
-    static final int VERSION = 7;
+    static final int VERSION = 8;
 
     static final class SupportContact {
         String id;
         String name;
         String phone;
         String role;
+        String whatsappVideoCallLink = "";
         boolean green;
         boolean yellow;
         boolean red;
@@ -45,6 +46,7 @@ final class AppConfig {
             o.put("name", name);
             o.put("phone", phone);
             o.put("role", role);
+            o.put("whatsappVideoCallLink", whatsappVideoCallLink);
             o.put("green", green);
             o.put("yellow", yellow);
             o.put("red", red);
@@ -52,7 +54,7 @@ final class AppConfig {
         }
 
         static SupportContact fromJson(JSONObject o) {
-            return new SupportContact(
+            SupportContact contact = new SupportContact(
                     o.optString("id", ""),
                     o.optString("name", "איש קשר"),
                     o.optString("phone", ""),
@@ -60,6 +62,9 @@ final class AppConfig {
                     o.optBoolean("green", true),
                     o.optBoolean("yellow", true),
                     o.optBoolean("red", true));
+            contact.whatsappVideoCallLink = WhatsAppVideoCallLink.canonicalize(
+                    o.optString("whatsappVideoCallLink", ""));
+            return contact;
         }
     }
 
@@ -247,8 +252,11 @@ final class AppConfig {
     private SupportContact emergencySnapshot(SupportContact contact) {
         String canonicalPhone = emergencyCanonicalPhone(contact);
         if (canonicalPhone.isEmpty()) return null;
-        return new SupportContact(contact.id, contact.name, canonicalPhone, contact.role,
+        SupportContact snapshot = new SupportContact(
+                contact.id, contact.name, canonicalPhone, contact.role,
                 contact.green, contact.yellow, contact.red);
+        snapshot.whatsappVideoCallLink = contact.whatsappVideoCallLink;
+        return snapshot;
     }
 
     SupportContact oneTapContact() {
