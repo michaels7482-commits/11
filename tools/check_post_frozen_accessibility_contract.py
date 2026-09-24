@@ -31,16 +31,14 @@ for needle in (
     'levelButton(MainActivity.Level.GREEN',
     'levelButton(MainActivity.Level.YELLOW',
     'levelButton(MainActivity.Level.RED',
-    "row.setContentDescription(title + ". " + detail)",
+    'row.setContentDescription(title + ". " + detail)',
     "if (!largeText) copy.addView(d)",
     "playStageHaptic(level)",
     "Settings.System.HAPTIC_FEEDBACK_ENABLED",
     "new long[]{0, 70}",
     "new long[]{0, 90, 100, 90}",
     "new long[]{0, 110, 90, 110, 90, 110}",
-    "Haptics are reinforcement only" if False else "Haptics",
 ):
-    if needle=="Haptics": continue
     req(h,needle,"HomeActivity")
 
 req(m,'android.permission.VIBRATE',"manifest")
