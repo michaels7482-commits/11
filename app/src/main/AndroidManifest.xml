@@ -5,6 +5,8 @@
          one-press SOS to one exact private RED contact. The app never reads SMS,
          contacts, location or calls, and all manual flows remain permissionless. -->
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- Normal permission used only for distinct, user-respecting traffic-light haptics. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Keep installation possible on devices without cellular hardware; runtime code
          detects telephony messaging before direct SMS and fails safely to alternatives. -->
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
