@@ -265,8 +265,7 @@ final class AppConfig {
     private SupportContact emergencySnapshot(SupportContact contact) {
         String canonicalPhone = emergencyCanonicalPhone(contact);
         if (canonicalPhone.isEmpty()) return null;
-        return new SupportContact(
-                contact.id, contact.name, canonicalPhone, contact.role,
+        return new SupportContact(contact.id, contact.name, canonicalPhone, contact.role,
                 contact.green, contact.yellow, contact.red, contact.whatsappVideoCallLink);
     }
 
