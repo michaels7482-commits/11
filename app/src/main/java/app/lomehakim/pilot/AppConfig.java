@@ -34,6 +34,19 @@ final class AppConfig {
             this.red = red;
         }
 
+        SupportContact(
+                String id,
+                String name,
+                String phone,
+                String role,
+                boolean green,
+                boolean yellow,
+                boolean red,
+                String whatsappVideoCallLink) {
+            this(id, name, phone, role, green, yellow, red);
+            this.whatsappVideoCallLink = WhatsAppVideoCallLink.canonicalize(whatsappVideoCallLink);
+        }
+
         boolean allowed(MainActivity.Level level) {
             if (level == MainActivity.Level.GREEN) return green;
             if (level == MainActivity.Level.YELLOW) return yellow;
@@ -252,11 +265,9 @@ final class AppConfig {
     private SupportContact emergencySnapshot(SupportContact contact) {
         String canonicalPhone = emergencyCanonicalPhone(contact);
         if (canonicalPhone.isEmpty()) return null;
-        SupportContact snapshot = new SupportContact(
+        return new SupportContact(
                 contact.id, contact.name, canonicalPhone, contact.role,
-                contact.green, contact.yellow, contact.red);
-        snapshot.whatsappVideoCallLink = contact.whatsappVideoCallLink;
-        return snapshot;
+                contact.green, contact.yellow, contact.red, contact.whatsappVideoCallLink);
     }
 
     SupportContact oneTapContact() {
