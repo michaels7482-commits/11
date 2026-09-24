@@ -3,6 +3,9 @@ import json
 
 root = Path(__file__).resolve().parents[1]
 quick = (root / "app/src/main/java/app/lomehakim/pilot/QuickHelpActivity.java").read_text(encoding="utf-8")
+main = (root / "app/src/main/java/app/lomehakim/pilot/MainActivity.java").read_text(encoding="utf-8")
+config = (root / "app/src/main/java/app/lomehakim/pilot/AppConfig.java").read_text(encoding="utf-8")
+call_link = (root / "app/src/main/java/app/lomehakim/pilot/WhatsAppVideoCallLink.java").read_text(encoding="utf-8")
 ui_map = json.loads((root / "docs/SOS_UI_INTERACTION_MAP_V1.json").read_text(encoding="utf-8"))
 
 required = [
@@ -17,6 +20,29 @@ for token in required:
     if token not in quick:
         raise SystemExit(f"WHATSAPP_VIDEO_HANDOFF_GATE_FAIL missing={token}")
 
+for token in (
+    "ONE_PRESS_WHATSAPP_VIDEO_HANDOFF=CALL_LINK_READY",
+    "WhatsAppVideoCallLink.canonicalize",
+):
+    if token not in quick:
+        raise SystemExit(f"WHATSAPP_VIDEO_HANDOFF_GATE_FAIL missing quick={token}")
+
+for token in (
+    "whatsappVideoCallLink",
+    "WhatsAppVideoCallLink.canonicalize",
+    "וידאו WhatsApp — פתח קישור שיחה",
+):
+    if token not in main + config:
+        raise SystemExit(f"WHATSAPP_VIDEO_HANDOFF_GATE_FAIL missing configured-link={token}")
+
+for token in (
+    'HOST = "call.whatsapp.com"',
+    '"video".equalsIgnoreCase',
+    '[A-Za-z0-9_-]{8,128}',
+):
+    if token not in call_link:
+        raise SystemExit(f"WHATSAPP_VIDEO_HANDOFF_GATE_FAIL weak call-link validation={token}")
+
 for forbidden in ("whatsapp://call", "whatsapp://video", "video_call://", "CALL_VIDEO"):
     if forbidden in quick:
         raise SystemExit(f"WHATSAPP_VIDEO_HANDOFF_GATE_FAIL unsupported_direct_call={forbidden}")
@@ -26,6 +52,12 @@ if not node:
     raise SystemExit("WHATSAPP_VIDEO_HANDOFF_GATE_FAIL missing interaction-map node")
 if node.get("directVideoStartSupported") is not False:
     raise SystemExit("WHATSAPP_VIDEO_HANDOFF_GATE_FAIL direct video truth must remain false")
+
+call_node = next((n for n in ui_map.get("nodes", []) if n.get("id") == "whatsapp-call-link"), None)
+if not call_node or call_node.get("configuredLinkOpenSupported") is not True:
+    raise SystemExit("WHATSAPP_VIDEO_HANDOFF_GATE_FAIL configured call-link node missing")
+if call_node.get("programmaticCreationSupported") is not False:
+    raise SystemExit("WHATSAPP_VIDEO_HANDOFF_GATE_FAIL must not claim call-link creation API")
 
 rules = ui_map.get("rules", {})
 if rules.get("redSmsMayDispatchDirectlyWhenSendSmsGranted") is not True:
