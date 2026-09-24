@@ -105,7 +105,7 @@ def main() -> None:
     # Calm-time setup must prove the exact same target is usable before persisting
     # one-tap. Never tell the user SOS is active and discover ambiguity only in crisis.
     configure_start = setup.find('private void configureTarget(')
-    configure_end = setup.find('@Override\n    protected void onRequestPermissionsResult', configure_start)
+    configure_end = setup.find('@Override\n    public void onRequestPermissionsResult', configure_start)
     configure = setup[configure_start:configure_end]
     setup_canonical = configure.find('PhoneTargetCanonicalizer.canonicalize(contact.phone)')
     setup_save = configure.find('config.setOneTapContact(contact.id)')
