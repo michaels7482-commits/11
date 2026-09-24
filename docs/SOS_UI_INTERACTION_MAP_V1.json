@@ -14,7 +14,10 @@
     "redSmsMayDispatchDirectlyWhenSendSmsGranted": true,
     "whatsappMessageSendRemainsUserMediated": true,
     "whatsappVideoCallLinkMustBeValidated": true,
-    "whatsappCallLinkCreationRemainsInsideWhatsApp": true
+    "whatsappCallLinkCreationRemainsInsideWhatsApp": true,
+    "liveConnectMustRemainOffHomeScreen": true,
+    "videoMustRemainProminentInsideLiveConnect": true,
+    "liveConnectGroupsChatVideoCall": true
   },
   "nodes": [
     {
@@ -203,7 +206,9 @@
       "directVideoStartSupported": false,
       "finalUserAction": "Join on configured Call Link, otherwise tap WhatsApp video-camera icon",
       "callLinkPreferred": true,
-      "chatFallback": true
+      "chatFallback": true,
+      "parent": "live-connect-sheet",
+      "priority": "prominent-without-home-clutter"
     },
     {
       "id": "whatsapp-call-link",
@@ -215,6 +220,15 @@
       "note": "ניתן לפתוח קישור שיחה קיים; יצירת Call Link מתבצעת בתוך WhatsApp ולא דרך API ציבורי של האפליקציה.",
       "configuredLinkOpenSupported": true,
       "validation": "https://call.whatsapp.com/video/<token> only"
+    },
+    {
+      "id": "live-connect-sheet",
+      "label": "קשר עכשיו — צ׳אט / וידאו / שיחה",
+      "status": "POST_FROZEN_IMPLEMENTED",
+      "type": "compact-action-sheet",
+      "homeScreenVisible": false,
+      "opensAfterContactSelection": true,
+      "preservesTrafficLightMinimalism": true
     }
   ],
   "edges": [
@@ -341,6 +355,31 @@
       "to": "whatsapp-video-handoff",
       "dispatch": "user-mediated",
       "safety": "פותח את צ׳אט WhatsApp לאותו יעד קנוני; תחילת שיחת הווידאו דורשת לחיצה מפורשת על סמל המצלמה בתוך WhatsApp."
+    },
+    {
+      "from": "channel_select",
+      "control": "קשר עכשיו",
+      "to": "live-connect-sheet",
+      "dispatch": false,
+      "safety": "single compact secondary surface; no new home-screen clutter"
+    },
+    {
+      "from": "live-connect-sheet",
+      "control": "צ׳אט WhatsApp",
+      "to": "external-whatsapp",
+      "dispatch": "user-mediated"
+    },
+    {
+      "from": "live-connect-sheet",
+      "control": "וידאו WhatsApp",
+      "to": "whatsapp-video-handoff",
+      "dispatch": "user-mediated"
+    },
+    {
+      "from": "live-connect-sheet",
+      "control": "שיחה",
+      "to": "external-dialer",
+      "dispatch": "user-mediated"
     }
   ]
 }
