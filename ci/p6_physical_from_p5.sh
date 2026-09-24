@@ -128,7 +128,16 @@ case "${SIM_STATE^^}" in
 esac
 
 APK_SHA="$(sha256_digest "$P4_APK")"
-adb -s "$SERIAL" install -r "$P4_APK" | tee "$DIST/ADB_INSTALL.txt"
+# Some Android 16 / Play Protect builds can leave the host-side adb install
+# command waiting after the package transaction has already completed on-device.
+# Bound the installer wait, record its exit status, then fail closed on the
+# authoritative installed-byte rehash below. A nonzero/timeout install command
+# is never itself promoted to PASS; only exact installed bytes can continue.
+set +e
+timeout 45s adb -s "$SERIAL" install -r "$P4_APK" 2>&1 | tee "$DIST/ADB_INSTALL.txt"
+INSTALL_RC=${PIPESTATUS[0]}
+set -e
+printf 'adb_install_exit=%s\n' "$INSTALL_RC" > "$DIST/ADB_INSTALL_STATUS.txt"
 REMOTE_APK_PATH="$(adb -s "$SERIAL" shell pm path "$EXPECTED_APP_ID" | tr -d '\r' | sed -n 's/^package://p' | head -n 1)"
 [ -n "$REMOTE_APK_PATH" ] || fail "package not installed / installed APK path missing"
 printf 'package:%s\n' "$REMOTE_APK_PATH" > "$DIST/PACKAGE_PATH.txt"
