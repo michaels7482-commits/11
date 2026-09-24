@@ -307,25 +307,59 @@ public class MainActivity extends Activity {
         addDialogSpace(box);
 
         Button wa = primaryButton("WhatsApp — הודעה מוכנה", level.color);
-        Button video = secondaryButton(
-                c.whatsappVideoCallLink.isEmpty()
-                        ? "וידאו WhatsApp — פתח לצ׳אט"
-                        : "וידאו WhatsApp — פתח קישור שיחה");
+        Button connect = secondaryButton("💬  קשר עכשיו  ·  צ׳אט  ·  וידאו  ·  שיחה");
         Button sms = secondaryButton("SMS — הודעה מוכנה");
-        Button call = secondaryButton("חייג ל־" + c.name);
         box.addView(wa);
         addDialogSpace(box);
-        box.addView(video);
+        box.addView(connect);
         addDialogSpace(box);
         box.addView(sms);
-        addDialogSpace(box);
-        box.addView(call);
 
         AlertDialog d = new AlertDialog.Builder(this).setView(box).setNegativeButton("ביטול", null).create();
         wa.setOnClickListener(v -> { d.dismiss(); openWhatsApp(c.phone, message); });
-        video.setOnClickListener(v -> { d.dismiss(); openWhatsAppVideo(c); });
+        connect.setOnClickListener(v -> { d.dismiss(); showLiveConnectOptions(c, message); });
         sms.setOnClickListener(v -> { d.dismiss(); openSms(c.phone, message); });
-        call.setOnClickListener(v -> { d.dismiss(); openDialer(c.phone); });
+        d.show();
+    }
+
+    private void showLiveConnectOptions(AppConfig.SupportContact contact, String message) {
+        LinearLayout box = dialogColumn();
+        box.addView(dialogText("קשר עכשיו", 22, Typeface.BOLD));
+        box.addView(dialogText(
+                "עם " + contact.name + " · בלי להעמיס על הרמזור. בחר דרך אחת להתחבר עכשיו.",
+                13,
+                Typeface.NORMAL));
+
+        Button chat = primaryButton("💬  צ׳אט WhatsApp", Level.GREEN.color);
+        Button video = secondaryButton(
+                contact.whatsappVideoCallLink.isEmpty()
+                        ? "🎥  וידאו WhatsApp  ·  פתח לצ׳אט"
+                        : "🎥  וידאו WhatsApp  ·  קישור שיחה");
+        Button call = secondaryButton("☎  שיחה ל־" + contact.name);
+
+        box.addView(chat);
+        addDialogSpace(box);
+        box.addView(video);
+        addDialogSpace(box);
+        box.addView(call);
+
+        AlertDialog d = new AlertDialog.Builder(this)
+                .setView(box)
+                .setNegativeButton("חזרה", null)
+                .create();
+
+        chat.setOnClickListener(v -> {
+            d.dismiss();
+            openWhatsApp(contact.phone, message);
+        });
+        video.setOnClickListener(v -> {
+            d.dismiss();
+            openWhatsAppVideo(contact);
+        });
+        call.setOnClickListener(v -> {
+            d.dismiss();
+            openDialer(contact.phone);
+        });
         d.show();
     }
 
