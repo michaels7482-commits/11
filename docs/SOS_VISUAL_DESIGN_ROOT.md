@@ -7,9 +7,11 @@ Purpose: single visual authority for all Ramzor SOS marketing, mockups, UI discu
 ## CANONICAL VISUAL ROOT
 
 Primary approved visual source:
-- Library file: `image-gen-2(20260923-172944).png`
-- SHA256: `85069d5c217a12efe20f78fc3addda348e8bed4bc57c50b0f9825e366d15e749`
-- Approval context: "מעולה וזה הבסיס" + more breathing/flow, Israeli landscape, and the supportive back-view embrace.
+- Canonical marketing visual: `רמזור_sos_קשר_אנושי_בזמן_מצוקה.png`
+- SHA256: `1b7a2632b04126a4f40c759e5f3dd8870d586c1294fd1344129ba3b34e861943`
+- Approval state: explicitly approved by Michael on 2026-09-24 ("מהמם תמשיך עבודה על המטרה").
+- This supersedes the earlier image-gen-2 visual root for marketing output, while preserving the same physical traffic-light / Israeli landscape / human-first design language.
+- Brand Master package: `RAMZOR_SOS_BRAND_MASTER_V1_2026-09-24`
 
 ## LOCKED VISUAL INVARIANTS
 
