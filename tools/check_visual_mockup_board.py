@@ -39,12 +39,12 @@ def main():
         if inv.get(key) is not True:
             fail(f"invariant not locked: {key}")
     states=data.get("states")
-    if not isinstance(states,list) or len(states)!=25:
-        fail(f"expected exactly 25 states, found {0 if not isinstance(states,list) else len(states)}")
+    if not isinstance(states,list) or len(states)<26:
+        fail(f"expected at least 26 states, found {0 if not isinstance(states,list) else len(states)}")
     ids=[s.get("id") for s in states]
     if len(ids)!=len(set(ids)):
         fail("duplicate state ids")
-    expected={f"{i:02d}" for i in range(1,26)}
+    expected={f"{i:02d}" for i in range(1,len(states)+1)}
     prefixes={str(x).split("_",1)[0] for x in ids}
     if prefixes != expected:
         fail(f"state numbering incomplete: {sorted(prefixes)}")
@@ -103,6 +103,31 @@ def main():
             fail(f"external boundary node missing: {terminal}")
         if node.get("recipientSubstitutionForbidden") is not True:
             fail(f"recipient substitution guard missing: {terminal}")
+    # Every implemented in-app visual surface must appear in the canonical
+    # mockup/review package. External actions remain boundaries, not screens.
+    implemented_ui={
+        n.get("id") for n in nodes
+        if n.get("status")=="POST_FROZEN_IMPLEMENTED"
+        and n.get("type") not in ("external-action",)
+    }
+    covered_ui={
+        s.get("interactionNode") for s in states
+        if isinstance(s.get("interactionNode"),str)
+    }
+    missing_ui=implemented_ui-covered_ui
+    if missing_ui:
+        fail(f"implemented interaction surfaces missing visual states: {sorted(missing_ui)}")
+    live=next((s for s in states if s.get("interactionNode")=="live-connect-sheet"),None)
+    if not live:
+        fail("live-connect-sheet visual state missing")
+    expected_live_controls={
+        "whatsapp_chat":"external-whatsapp",
+        "whatsapp_video":"whatsapp-video-handoff",
+        "phone_call":"external-dialer",
+    }
+    if live.get("controls") != expected_live_controls:
+        fail("live-connect-sheet control mapping drifted")
+
     rules=interaction.get("rules") or {}
     if rules.get("currentProductUnchanged") is not True:
         fail("interaction map current-product invariant missing")
@@ -128,11 +153,11 @@ def main():
                     f"visual review HTML control mapping drift: "
                     f"{state['id']} {control}->{destination}"
                 )
-    if review_html.count('<article class="state') != 25:
+    if review_html.count('<article class="state') != len(states):
         fail("visual review HTML state/article count drifted")
 
     print(
-        f"VISUAL_MOCKUP_BOARD_PASS states=25 "
+        f"VISUAL_MOCKUP_BOARD_PASS states={len(states)} "
         f"interaction_nodes={len(node_ids)} edges={len(edges)} html_sync=PASS"
     )
 
