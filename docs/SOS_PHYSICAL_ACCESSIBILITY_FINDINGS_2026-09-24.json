@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_PHYSICAL_ACCESSIBILITY_FINDING",
+  "observedDate": "2026-09-24",
+  "device": {
+    "model": "SM-S901E",
+    "serial": "R5CTB26VQ3R",
+    "androidSdk": 36,
+    "physical": true
+  },
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
+  },
+  "checks": {
+    "normalFontHomeThreeStagesVisible": true,
+    "stageMeaningExposedByTextAndContentDescription": true,
+    "fontScale200Observed": true,
+    "darkModeObserved": true,
+    "fontScale200InitialViewportGreenVisible": true,
+    "fontScale200InitialViewportYellowVisible": true,
+    "fontScale200InitialViewportRedVisible": false,
+    "fontScale200RedReachableAfterSingleScroll": true,
+    "fontScaleRestoredAfterTest": true,
+    "darkModeRestoredAfterTest": true,
+    "realSmsSent": false
+  },
+  "verdict": "ACCESSIBILITY_GAP",
+  "finding": "At 200% font scale on the physical S22, the RED emergency stage is not present in the initial viewport. It becomes visible after one vertical scroll. This must not be marked PASS for the Final UI Gate requirement that the emergency action remain immediately reachable and not effectively hidden by large-font layout.",
+  "releaseRule": "Do not mutate or rebuild the frozen P5/P6 APK to fix this. Carry the remediation into the post-frozen UI/product branch and re-run the Final UI Gate there.",
+  "evidence": [
+    "dist/p6/P6_PHYSICAL_200_DARK.png",
+    "dist/p6/P6_PHYSICAL_200_DARK.xml",
+    "dist/p6/P6_PHYSICAL_200_SCROLLED.png",
+    "dist/p6/P6_PHYSICAL_200_SCROLLED.xml"
+  ]
+}
