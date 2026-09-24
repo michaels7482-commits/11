@@ -9,7 +9,10 @@
     "noVisualChangeBeforeMichaelApproval": true,
     "plannedWritingAreaDoesNotDispatch": true,
     "redOneTapSemanticsMustRemainOneTap": true,
-    "allStatesNeedLightDarkLargeFontReview": true
+    "allStatesNeedLightDarkLargeFontReview": true,
+    "whatsappVideoMustNotClaimUnsupportedAutoCall": true,
+    "redSmsMayDispatchDirectlyWhenSendSmsGranted": true,
+    "whatsappMessageSendRemainsUserMediated": true
   },
   "nodes": [
     {
@@ -187,6 +190,25 @@
       "type": "external-action-group",
       "userMediatedOrExistingConditional": true,
       "recipientSubstitutionForbidden": true
+    },
+    {
+      "id": "whatsapp-video-handoff",
+      "label": "וידאו WhatsApp — פתיחת הצ׳אט הנכון",
+      "status": "POST_FROZEN_IMPLEMENTED",
+      "type": "external-action",
+      "userMediated": true,
+      "recipientSubstitutionForbidden": true,
+      "directVideoStartSupported": false,
+      "finalUserAction": "tap WhatsApp video-camera icon"
+    },
+    {
+      "id": "whatsapp-call-link",
+      "label": "WhatsApp Call Link — קישור וידאו שנוצר מראש",
+      "status": "RESEARCHED_OPTIONAL",
+      "type": "external-action",
+      "userMediated": true,
+      "programmaticCreationSupported": false,
+      "note": "ניתן לפתוח קישור שיחה קיים; יצירת Call Link מתבצעת בתוך WhatsApp ולא דרך API ציבורי של האפליקציה."
     }
   ],
   "edges": [
@@ -306,6 +328,13 @@
       "to": "external-same-target-channels",
       "dispatch": "existing semantics",
       "safety": "planned note must never alter one-tap target/message automatically"
+    },
+    {
+      "from": "channel_select",
+      "control": "וידאו WhatsApp — פתח לצ׳אט",
+      "to": "whatsapp-video-handoff",
+      "dispatch": "user-mediated",
+      "safety": "פותח את צ׳אט WhatsApp לאותו יעד קנוני; תחילת שיחת הווידאו דורשת לחיצה מפורשת על סמל המצלמה בתוך WhatsApp."
     }
   ]
 }
