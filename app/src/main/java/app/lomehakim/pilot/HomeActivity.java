@@ -61,6 +61,7 @@ public class HomeActivity extends Activity {
     }
 
     private View buildHome() {
+        final boolean largeText = isLargeTextMode();
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(bg);
@@ -68,42 +69,52 @@ public class HomeActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setPadding(dp(20), dp(22), dp(20), dp(26));
+        root.setPadding(
+                dp(largeText ? 12 : 20),
+                dp(largeText ? 10 : 22),
+                dp(largeText ? 12 : 20),
+                dp(largeText ? 16 : 26));
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         scroll.addView(root, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView eyebrow = label("לחיצה אחת כשאין מילים", 13, sub, Typeface.BOLD);
+        TextView eyebrow = label("לחיצה אחת כשאין מילים", largeText ? 10 : 13, sub, Typeface.BOLD);
         eyebrow.setGravity(Gravity.CENTER);
         root.addView(eyebrow);
 
-        TextView title = label("לא מחכים לקצה", 34, accent, Typeface.BOLD);
+        TextView title = label("לא מחכים לקצה", largeText ? 22 : 34, accent, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, dp(4), 0, dp(4));
         if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         root.addView(title);
 
-        TextView subtitle = label("הרמזור שלך לאנשים שאתה בוחר וסומך עליהם.", 16, sub, Typeface.NORMAL);
+        TextView subtitle = label("הרמזור שלך לאנשים שאתה בוחר וסומך עליהם.", largeText ? 12 : 16, sub, Typeface.NORMAL);
         subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(dp(12), 0, dp(12), dp(16));
+        subtitle.setPadding(dp(12), 0, dp(12), dp(largeText ? 8 : 16));
         root.addView(subtitle);
 
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
         shell.setGravity(Gravity.CENTER);
-        shell.setPadding(dp(18), dp(16), dp(18), dp(22));
+        shell.setPadding(
+                dp(largeText ? 12 : 18),
+                dp(largeText ? 10 : 16),
+                dp(largeText ? 12 : 18),
+                dp(largeText ? 12 : 22));
         shell.setBackground(roundRect(housing, Color.argb(55, 255, 255, 255), 1, 38));
         shell.setElevation(dp(8));
         // Decorative container only. Keep TalkBack focused on the three actionable levels.
         shell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
-        shell.addView(buildStaticBeacon());
-        shell.addView(space(14));
+        if (!largeText) {
+            shell.addView(buildStaticBeacon());
+            shell.addView(space(14));
+        }
         shell.addView(levelButton(MainActivity.Level.GREEN, "משהו מתחיל לעלות", "אני רוצה קשר מוקדם"));
-        shell.addView(space(14));
+        shell.addView(space(largeText ? 8 : 14));
         shell.addView(levelButton(MainActivity.Level.YELLOW, "קשה לי עכשיו", "אני צריך קשר בהקדם"));
-        shell.addView(space(14));
+        shell.addView(space(largeText ? 8 : 14));
         shell.addView(levelButton(MainActivity.Level.RED, "צריך עזרה עכשיו", "שלח עזרה לאדם שהוגדר מראש"));
 
         LinearLayout.LayoutParams shellLp = new LinearLayout.LayoutParams(
@@ -171,8 +182,13 @@ public class HomeActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(14), dp(11), dp(14), dp(11));
-        row.setMinimumHeight(dp(104));
+        final boolean largeText = isLargeTextMode();
+        row.setPadding(
+                dp(largeText ? 10 : 14),
+                dp(largeText ? 7 : 11),
+                dp(largeText ? 10 : 14),
+                dp(largeText ? 7 : 11));
+        row.setMinimumHeight(dp(largeText ? 88 : 104));
         row.setClickable(true);
         row.setFocusable(true);
         row.setBackground(roundRect(Color.argb(22, 255, 255, 255), Color.argb(42, 255, 255, 255), 1, 30));
@@ -182,26 +198,34 @@ public class HomeActivity extends Activity {
         light.setGravity(Gravity.CENTER);
         light.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         light.setText(level == MainActivity.Level.GREEN ? "✓" : level == MainActivity.Level.YELLOW ? "!" : "SOS");
-        light.setTextSize(level == MainActivity.Level.RED ? 16 : 30);
+        light.setTextSize(largeText
+                ? (level == MainActivity.Level.RED ? 13 : 22)
+                : (level == MainActivity.Level.RED ? 16 : 30));
         light.setTextColor(level == MainActivity.Level.YELLOW ? Color.rgb(29, 37, 42) : Color.WHITE);
         light.setBackground(oval(level.color));
         light.setElevation(dp(7));
         light.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams lightLp = new LinearLayout.LayoutParams(dp(84), dp(84));
+        LinearLayout.LayoutParams lightLp = new LinearLayout.LayoutParams(
+                dp(largeText ? 64 : 84),
+                dp(largeText ? 64 : 84));
         lightLp.gravity = Gravity.CENTER_VERTICAL;
         row.addView(light, lightLp);
 
         LinearLayout copy = new LinearLayout(this);
         copy.setOrientation(LinearLayout.VERTICAL);
         copy.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        copy.setPadding(dp(16), 0, dp(4), 0);
-        TextView h = label(title, 20, Color.WHITE, Typeface.BOLD);
-        TextView d = label(detail, 13, Color.rgb(218, 225, 229), Typeface.NORMAL);
+        copy.setPadding(dp(largeText ? 10 : 16), 0, dp(4), 0);
+        TextView h = label(title, largeText ? 16 : 20, Color.WHITE, Typeface.BOLD);
+        h.setMaxLines(2);
+        TextView d = label(detail, largeText ? 11 : 13, Color.rgb(218, 225, 229), Typeface.NORMAL);
+        d.setMaxLines(2);
         // The clickable row already exposes title + detail as one concise accessibility node.
         h.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         d.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         copy.addView(h);
-        copy.addView(d);
+        // At very large system font sizes, keep all three emergency stages in the
+        // initial viewport. The full detail remains in the row contentDescription.
+        if (!largeText) copy.addView(d);
         row.addView(copy, new LinearLayout.LayoutParams(
                 0,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -361,6 +385,10 @@ public class HomeActivity extends Activity {
         g.setColor(fill);
         g.setStroke(dp(3), Color.argb(80, 255, 255, 255));
         return g;
+    }
+
+    private boolean isLargeTextMode() {
+        return getResources().getConfiguration().fontScale >= 1.7f;
     }
 
     private int dp(int value) {
