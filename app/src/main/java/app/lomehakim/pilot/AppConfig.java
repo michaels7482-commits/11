@@ -12,22 +12,31 @@ import java.util.Set;
 import java.util.UUID;
 
 final class AppConfig {
-    static final int VERSION = 7;
+    static final int VERSION = 8;
 
     static final class SupportContact {
         String id;
         String name;
         String phone;
         String role;
+        String chatUri;
+        String videoUri;
         boolean green;
         boolean yellow;
         boolean red;
 
         SupportContact(String id, String name, String phone, String role, boolean green, boolean yellow, boolean red) {
+            this(id, name, phone, role, "", "", green, yellow, red);
+        }
+
+        SupportContact(String id, String name, String phone, String role, String chatUri, String videoUri,
+                       boolean green, boolean yellow, boolean red) {
             this.id = (id == null || id.isEmpty()) ? UUID.randomUUID().toString() : id;
             this.name = clean(name, "איש קשר");
             this.phone = clean(phone, "");
             this.role = clean(role, "אדם קרוב");
+            this.chatUri = clean(chatUri, "");
+            this.videoUri = clean(videoUri, "");
             this.green = green;
             this.yellow = yellow;
             this.red = red;
@@ -45,6 +54,8 @@ final class AppConfig {
             o.put("name", name);
             o.put("phone", phone);
             o.put("role", role);
+            o.put("chatUri", chatUri);
+            o.put("videoUri", videoUri);
             o.put("green", green);
             o.put("yellow", yellow);
             o.put("red", red);
@@ -57,6 +68,8 @@ final class AppConfig {
                     o.optString("name", "איש קשר"),
                     o.optString("phone", ""),
                     o.optString("role", "אדם קרוב"),
+                    o.optString("chatUri", ""),
+                    o.optString("videoUri", ""),
                     o.optBoolean("green", true),
                     o.optBoolean("yellow", true),
                     o.optBoolean("red", true));
