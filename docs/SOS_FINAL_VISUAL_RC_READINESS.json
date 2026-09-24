@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "SOS_FINAL_VISUAL_RC_READINESS",
-  "generatedDate": "2026-09-21",
-  "status": "AWAITING_MICHAEL_VISUAL_APPROVAL",
+  "generatedDate": "2026-09-24",
+  "status": "POST_FROZEN_IMPLEMENTED_AWAITING_RUNTIME_VISUAL_AND_MICHAEL_APPROVAL",
   "productMutationAllowed": false,
   "frozenProductSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "frozenApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
@@ -24,7 +24,9 @@
   "approvalGate": {
     "michaelExplicitApprovalRequired": true,
     "appSrcChangesBeforeApprovalForbidden": true,
-    "afterApprovalRequiresNewP4P5P6": true
+    "afterApprovalRequiresNewP4P5P6": true,
+    "postFrozenImplementationAuthorizedByUser": true,
+    "runtimeVisualCaptureStillRequired": true
   },
   "mockupBoard": "docs/SOS_FINAL_VISUAL_MOCKUP_BOARD_V1.json",
   "mockupBoardValidator": "tools/check_visual_mockup_board.py",
@@ -73,5 +75,45 @@
     "sendSmsHardRestricted": true,
     "sendSmsPlayEmergencyUseSubjectToReview": true
   },
-  "reviewBoard": "docs/SOS_FINAL_VISUAL_REVIEW_BOARD.html"
+  "reviewBoard": "docs/SOS_FINAL_VISUAL_REVIEW_BOARD.html",
+  "postFrozenLiveConnect": {
+    "authorizedByUser": true,
+    "branch": "ui/post-frozen-accessibility-2026-09-24",
+    "head": "6ac625d464e3a09ad23db0208e7ffedc2759d930",
+    "homeTrafficLightUnchanged": true,
+    "compactLiveConnectSheet": true,
+    "actions": [
+      "WHATSAPP_CHAT",
+      "WHATSAPP_VIDEO",
+      "PHONE_CALL"
+    ],
+    "whatsappVideo": {
+      "configuredCallLinkPreferred": true,
+      "validatedCallLinkPrefix": "https://call.whatsapp.com/video/",
+      "chatFallback": true,
+      "unsupportedAutomaticVideoStartClaim": false
+    },
+    "smsDirectSemanticsPreserved": true,
+    "whatsappTextRemainsUserMediated": true,
+    "visualPreviewHtml": "docs/SOS_LIVE_CONNECT_VISUAL_PREVIEW_2026-09-24.html",
+    "renderedPreviewPngSha256": "81d8b98f7214b448b872f0961db4f3cd0c8ed620d427e41502f084647fb59b37",
+    "renderedPreviewSize": "1400x845",
+    "postFrozenDebugApkSha256": "6332fd396b6d5e8803fb16aeeb9b9400ccf0b1a69199d3cb1772606115f70e93",
+    "qc": {
+      "whatsappVideoHandoff": "PASS",
+      "onePress": "PASS",
+      "postFrozenAccessibility": "PASS",
+      "phoneTargetCanonicalization": "PASS",
+      "compileDebugJavaWithJavac": "PASS",
+      "assembleDebug": "PASS"
+    },
+    "runtimeVisual": {
+      "status": "PENDING_SAFE_API36_RUNTIME_CAPTURE",
+      "hardwareAccelerationVerified": true,
+      "softwareEmulationForbidden": true,
+      "firstHeadlessAttempt": "VULKAN_DRIVER_INCOMPATIBLE",
+      "secondHeadlessAttempt": "HOST_GPU_BOOT_DID_NOT_REACH_ADB",
+      "primaryP6AdbLaneRestored": true
+    }
+  }
 }
