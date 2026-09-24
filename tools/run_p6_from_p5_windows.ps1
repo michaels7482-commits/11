@@ -84,7 +84,7 @@ Write-Host "source=$RcSha"
 Write-Host "apk_sha256=$ApkSha"
 Write-Host 'Requirement: exactly one authorized physical Android device with SIM READY.' -ForegroundColor Yellow
 
-& $bash -lc "cd '$repoPosix' && export PATH='$( (& $cygpath -u (Join-Path $sdk 'platform-tools')).Trim() )':`$PATH && bash ci/p5_to_p6_handoff.sh '$receiptPosix' '$apkPosix'"
+& $bash -lc "cd '$repoPosix' && export PATH='/usr/bin:/bin:$( (& $cygpath -u (Join-Path $sdk 'platform-tools')).Trim() )':`$PATH && bash ci/p5_to_p6_handoff.sh '$receiptPosix' '$apkPosix'"
 $code=$LASTEXITCODE
 if($code -ne 0){ Fail "canonical P6 gate stopped with exit code $code" $code }
 
