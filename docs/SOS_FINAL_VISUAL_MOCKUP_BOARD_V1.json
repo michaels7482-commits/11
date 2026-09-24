@@ -457,6 +457,27 @@
         "tap": "existing_widget_semantics"
       },
       "dispatch": "existing_semantics"
+    },
+    {
+      "id": "26_live_connect_sheet",
+      "title": "קשר עכשיו — צ׳אט / וידאו / שיחה",
+      "status": "POST_FROZEN_IMPLEMENTED",
+      "surface": "live-connect-sheet",
+      "interactionNode": "live-connect-sheet",
+      "mustShow": [
+        "שם האדם שנבחר",
+        "צ׳אט WhatsApp",
+        "וידאו WhatsApp",
+        "שיחה",
+        "אין שינוי במסך הרמזור הראשי",
+        "וידאו נשאר user-mediated: Call Link תקין או פתיחת הצ׳אט והקשה על מצלמת הווידאו"
+      ],
+      "controls": {
+        "whatsapp_chat": "external-whatsapp",
+        "whatsapp_video": "whatsapp-video-handoff",
+        "phone_call": "external-dialer"
+      },
+      "dispatch": "user_mediated"
     }
   ]
 }
