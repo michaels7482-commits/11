@@ -563,21 +563,45 @@ public class QuickHelpActivity extends Activity {
                 .setTitle(c.name)
                 .setItems(new String[]{
                         "שלח עזרה — SMS + WhatsApp",
-                        "וידאו WhatsApp — פתח לצ׳אט",
-                        "חיוג"
+                        "💬 קשר עכשיו · צ׳אט · וידאו · שיחה"
                 }, (d, which) -> {
                     if (which == 0) {
                         launchCombinedHelp(c, config.oneTapMessage);
-                    } else if (which == 1) {
-                        openWhatsAppVideoHandoff(c);
-                        finish();
                     } else {
-                        openDialer(c.phone);
-                        finish();
+                        showQuickLiveConnectOptions(c);
                     }
                 })
                 .setNeutralButton("פתח רמזור", (d, w) -> openMainRed())
                 .setNegativeButton("חזרה", (d, w) -> showQuickHelp())
+                .setOnCancelListener(d -> finish())
+                .show();
+    }
+
+    private void showQuickLiveConnectOptions(AppConfig.SupportContact contact) {
+        String videoLabel = contact.whatsappVideoCallLink.isEmpty()
+                ? "🎥 וידאו WhatsApp · פתח לצ׳אט"
+                : "🎥 וידאו WhatsApp · קישור שיחה";
+
+        new AlertDialog.Builder(this)
+                .setTitle("קשר עכשיו · " + contact.name)
+                .setMessage("בחר דרך אחת להתחבר עכשיו. הרמזור נשאר נקי — הפעולות החיות נמצאות כאן.")
+                .setItems(new String[]{
+                        "💬 צ׳אט WhatsApp",
+                        videoLabel,
+                        "☎ שיחה"
+                }, (d, which) -> {
+                    if (which == 0) {
+                        openWhatsApp(contact.phone, config.oneTapMessage);
+                        finish();
+                    } else if (which == 1) {
+                        openWhatsAppVideoHandoff(contact);
+                        finish();
+                    } else {
+                        openDialer(contact.phone);
+                        finish();
+                    }
+                })
+                .setNegativeButton("חזרה", (d, w) -> showContactActions(contact))
                 .setOnCancelListener(d -> finish())
                 .show();
     }
