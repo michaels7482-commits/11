@@ -1,6 +1,19 @@
 # SOS רמזור — OUTCOME BOARD
 
-Updated: 2026-09-22
+## CURRENT OVERRIDE — 2026-09-24
+This section supersedes stale status lines retained below for history. Issue #11 remains authoritative.
+
+- Frozen release: source `af6f71cc14e8721022f0e1aa442d11b9b4d52223`; APK SHA256 `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
+- P4: PASS / CLOSED.
+- P5: FINAL PASS / CLOSED on run `35842211123`. Older queued/heavy-owner entries below are historical only.
+- P6: PARTIAL_PASS; only one consenting carrier acceptance event plus recipient confirmation remains.
+- Temporary S22-only mode is active through 2026-09-27 inclusive; the physical P6 carrier action is PARKED until 2026-09-28. Do not request desktop/USB/ADB actions from Michael during this window.
+- API36: same exact APK after P6; hardware acceleration and host GPU required. Software GPU/emulation paths are forbidden.
+- Final UI/post-frozen work stays isolated on `ui/post-frozen-accessibility-2026-09-24` and must not alter the frozen P6 artifact.
+- Remote Windows is the preferred execution lane when live command/read succeeds. Keep one runner, one canonical P6 watcher, and no duplicate P5.
+- Current work order: truth/continuity -> Final UI coverage -> hardware-only API36 readiness -> release truth preparation -> resume P6 physical carrier from fresh evidence on/after 2026-09-28.
+
+Updated: 2026-09-24
 Role: management view only. GitHub Issue #11 remains the engineering/execution ledger.
 
 ## ROOT OUTCOME
