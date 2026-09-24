@@ -19,6 +19,13 @@ function Resolve-AndroidHome {
   return $null
 }
 
+# One physical pre-carrier owner only. Watchers and direct/manual invocations can
+# converge on this wrapper; a named mutex prevents duplicate installs/evidence races.
+$P6ExecutionMutex=New-Object System.Threading.Mutex($false,'Local\SOSP6PreCarrierExecution')
+if(-not $P6ExecutionMutex.WaitOne(0)){
+  Fail 'another P6 pre-carrier execution is already active; duplicate execution rejected' 31
+}
+
 if(-not (Test-Path -LiteralPath $Handoff)){ Fail "handoff missing: $Handoff" 3 }
 try { $h=Get-Content -Raw -LiteralPath $Handoff | ConvertFrom-Json } catch { Fail "handoff JSON invalid: $($_.Exception.Message)" 4 }
 
