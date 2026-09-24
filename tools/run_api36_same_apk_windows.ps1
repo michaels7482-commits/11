@@ -238,7 +238,7 @@ $Serial="emulator-$port"
 $emu=$null
 $PythonShimDir=$null
 try {
-  $args=@('-avd',$AvdName,'-port',"$port",'-no-snapshot','-wipe-data','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-accel','on')
+  $args=@('-avd',$AvdName,'-port',"$port",'-no-snapshot','-wipe-data','-no-window','-no-audio','-no-boot-anim','-gpu','host','-accel','on','-feature','VulkanNativeSwapchain')
   $emu=Start-Process -FilePath $Emulator -ArgumentList $args -PassThru -WindowStyle Hidden
   $deadline=(Get-Date).AddMinutes(4)
   $booted=$false
