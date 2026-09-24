@@ -211,6 +211,7 @@ public class QuickHelpActivity extends Activity {
         directTarget = new AppConfig.SupportContact(
                 contact.id, contact.name, canonicalPhone, contact.role,
                 contact.green, contact.yellow, contact.red);
+        directTarget.whatsappVideoCallLink = contact.whatsappVideoCallLink;
         directMessage = message;
         waitingForSms = true;
 
@@ -592,6 +593,17 @@ public class QuickHelpActivity extends Activity {
             Log.i(TAG, "ONE_PRESS_WHATSAPP_VIDEO_HANDOFF=NO_TARGET");
             return;
         }
+
+        String callLink = WhatsAppVideoCallLink.canonicalize(contact.whatsappVideoCallLink);
+        if (!callLink.isEmpty() && openInstalledWhatsAppUri(Uri.parse(callLink))) {
+            Log.i(TAG, "ONE_PRESS_WHATSAPP_VIDEO_HANDOFF=CALL_LINK_READY");
+            Toast.makeText(
+                    this,
+                    "קישור הווידאו של " + contact.name + " נפתח ב־WhatsApp. לחץ/י Join כדי להתחבר.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
         if (openWhatsApp(contact.phone, WHATSAPP_VIDEO_PROMPT)) {
             Log.i(TAG, "ONE_PRESS_WHATSAPP_VIDEO_HANDOFF=CHAT_READY");
             Toast.makeText(
