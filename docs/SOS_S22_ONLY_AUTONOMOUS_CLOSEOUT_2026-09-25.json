@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "generatedDate": "2026-09-25",
+  "authority": "GitHub Issue #11",
+  "mode": "S22_ONLY_THROUGH_2026-09-27",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
+  },
+  "p5": {
+    "status": "FINAL_PASS_CLOSED",
+    "runId": 35842211123,
+    "action": "DO_NOT_REOPEN"
+  },
+  "liveControlPlane": {
+    "remote": "HEALTHY_THIS_CYCLE_REAL_COMMAND_AND_READ",
+    "remoteVersion": "0.2.51",
+    "runnerListenerCount": 1,
+    "adbProcessObserved": true,
+    "emulatorProcessObserved": false
+  },
+  "closeoutQueue": [
+    {
+      "priority": 1,
+      "lane": "P6",
+      "state": "PARKED_PHYSICAL_BOUNDARY",
+      "next": "On/after 2026-09-28 reverify machine-side prerequisites before one authorized physical carrier action"
+    },
+    {
+      "priority": 2,
+      "lane": "API36",
+      "state": "PREPARED_NOT_RUNTIME_PASS",
+      "next": "Hardware-only runtime; no software renderer; preserve P6 ADB lane isolation"
+    },
+    {
+      "priority": 3,
+      "lane": "RELEASE_TRUTH",
+      "state": "PREFLIGHT_READY",
+      "artifact": "docs/SOS_RELEASE_TRUTH_PREFLIGHT_2026-09-25.json"
+    },
+    {
+      "priority": 4,
+      "lane": "FINAL_UI",
+      "state": "STATIC_CONTRACT_NEAR_CLOSED",
+      "next": "Runtime visual evidence then explicit Michael visual gate; never mutate frozen P6 artifact"
+    }
+  ],
+  "invariants": [
+    "no rebuild",
+    "no re-sign",
+    "no substitution",
+    "no software emulation",
+    "no automatic carrier/SMS dispatch",
+    "no false PASS",
+    "no payment"
+  ],
+  "humanBurden": "ZERO until physical P6 boundary; then one minimized authorized action after machine-side QC"
+}
