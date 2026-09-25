@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_SHOW_KERNEL_DIAGNOSTIC",
+  "date": "2026-09-25",
+  "status": "BLOCKER_NARROWED",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "productMutated": false
+  },
+  "environment": {
+    "emulator": "37.1.11",
+    "api36Image": "google_apis_playstore/x86_64",
+    "whpxUsable": true,
+    "gpuMode": "host",
+    "softwareRenderingUsed": false,
+    "snapshotsDisabled": true,
+    "showKernel": true
+  },
+  "observation": {
+    "adbReachedDevice": false,
+    "kernelPanicObserved": false,
+    "stderrFailureObserved": false,
+    "qemuHangObserved": true,
+    "hangThreads": [
+      "QEMU2 CPU0 thread",
+      "QEMU2 CPU1 thread",
+      "QEMU2 CPU2 thread",
+      "QEMU2 CPU3 thread",
+      "QEMU2 main loop"
+    ],
+    "logSha256": "7CB26E71824B8BEEA9144EA608C3A4FC2C11B5BC2C6CC7FACAC3C504B7969FCA",
+    "logLines": 73,
+    "logBytes": 4424
+  },
+  "interpretation": "The current API36 blocker is not an Android guest kernel panic. The hardware-only path hangs inside QEMU/WHPX CPU/main-loop execution before stable ADB device state.",
+  "nextAction": "Research and diagnose the QEMU/WHPX scheduling/initialization boundary only; do not change to software graphics, do not reopen P5, do not promote emulator evidence to P6.",
+  "p6WatcherRestored": true,
+  "autopilotRestored": true
+}
