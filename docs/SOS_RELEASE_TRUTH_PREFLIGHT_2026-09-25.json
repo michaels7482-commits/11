@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_RELEASE_TRUTH_PREFLIGHT",
+  "generatedDate": "2026-09-25",
+  "authority": "GitHub Issue #11",
+  "status": "PREPARED_AWAITING_P6_AND_API36_RUNTIME_EVIDENCE",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "rebuildAllowed": false,
+    "resignAllowed": false,
+    "substitutionAllowed": false
+  },
+  "p5": {
+    "status": "FINAL_PASS_CLOSED",
+    "runId": "35842211123",
+    "evidenceCommit": "ed874f1011c346b844c0e524d36fa99f309e1df4"
+  },
+  "p6": {
+    "status": "PARTIAL_PASS",
+    "closed": [
+      "physical_device_seen_previously",
+      "sim_present_previously",
+      "installer_identity_verified",
+      "same_apk_installed_rehashed",
+      "SEND_SMS_held_previously"
+    ],
+    "open": [
+      "PHYSICAL_CARRIER_SMS_ACCEPTANCE",
+      "RECIPIENT_CONFIRMATION",
+      "DURABLE_P6_RECEIPT"
+    ],
+    "temporaryBoundary": "PARKED_THROUGH_2026-09-27_S22_ONLY"
+  },
+  "api36": {
+    "status": "PREPARED_NOT_RUNTIME_PASS",
+    "hardwareAccelerationRequired": true,
+    "softwareEmulationForbidden": true,
+    "required": [
+      "same_exact_apk",
+      "hardware_accelerated_runtime",
+      "gesture_nav",
+      "3_button_nav",
+      "predictive_back",
+      "edge_to_edge",
+      "dark_mode",
+      "font_200_percent",
+      "no_crash_anr",
+      "no_real_sms",
+      "hash_bound_visual_evidence"
+    ]
+  },
+  "finalUi": {
+    "branch": "ui/post-frozen-accessibility-2026-09-24",
+    "readiness": "docs/SOS_FINAL_VISUAL_RC_READINESS.json",
+    "staticContractStatus": "NEAR_CLOSED",
+    "runtimeVisualRequired": true,
+    "michaelExplicitApprovalRequired": true
+  },
+  "releaseCloseRule": "PASS only when P6 and API36 durable receipts both bind to the exact frozen APK/source and Final UI Gate truth is internally consistent."
+}
