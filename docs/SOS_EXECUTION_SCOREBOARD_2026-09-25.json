@@ -57,14 +57,16 @@
         "machine-readable gate",
         "Android Emulator 37.1.11 verified",
         "API36 Google Play x86_64 image verified",
-        "AVD GPU config contradiction repaired to hardware host mode with backup"
+        "AVD GPU config contradiction repaired to hardware host mode with backup",
+        "isolated hardware API36 attempt reached ADB transport as emulator-5554 offline"
       ],
       "open": [
         "ADB-visible hardware API36 runtime",
         "same APK install+rehash",
         "navigation/back/edge-to-edge/dark/200% evidence",
         "no crash/ANR",
-        "hash-bound runtime visuals"
+        "hash-bound runtime visuals",
+        "capture first concrete post-ADB-registration boot failure from verbose emulator log"
       ]
     },
     {
@@ -114,5 +116,5 @@
     "automatic SMS dispatch",
     "duplicate heavy owner"
   ],
-  "lastMaterialDelta": "2026-09-25 API36 AVD graphics configuration aligned; release truth validator added"
+  "lastMaterialDelta": "2026-09-25 isolated API36 hardware boot reached ADB offline, then exited; P6 watcher/autopilot restored"
 }
