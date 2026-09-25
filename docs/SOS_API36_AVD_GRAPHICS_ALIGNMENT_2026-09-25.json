@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_AVD_GRAPHICS_ALIGNMENT",
+  "generatedDate": "2026-09-25",
+  "status": "PASS_PRECONDITION_ONLY",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "productMutated": false
+  },
+  "host": {
+    "emulatorVersion": "37.1.11.0",
+    "emulatorBuildId": "15917651",
+    "graphicsBackendReported": "gfxstream",
+    "whpx": "WHPX(10.0.26200) is installed and usable",
+    "accelCheckExitCode": 0,
+    "api36SystemImage": "google_apis_playstore/x86_64",
+    "api36PlatformPresent": true
+  },
+  "avd": {
+    "name": "sos-api36-final-ui",
+    "before": {
+      "configIniGpuEnabled": "no",
+      "configIniGpuMode": "auto",
+      "hardwareQemuGpuEnabled": "true",
+      "hardwareQemuGpuMode": "host",
+      "configIniSha256": "A1C5F2F131AFE01352E41B69822EAD88B8C932FE80E21D1D3982544588A135C2"
+    },
+    "action": "Aligned config.ini to hardware-only host GPU: hw.gpu.enabled=yes; hw.gpu.mode=host. Reversible backup preserved.",
+    "after": {
+      "configIniGpuEnabled": "yes",
+      "configIniGpuMode": "host",
+      "hardwareQemuGpuEnabled": "true",
+      "hardwareQemuGpuMode": "host"
+    }
+  },
+  "runtimeStarted": false,
+  "p6LaneContaminated": false,
+  "evidenceClass": "CONFIGURATION_PRECONDITION_NOT_RUNTIME_PASS",
+  "officialBasis": [
+    "https://developer.android.com/studio/run/emulator-acceleration",
+    "https://developer.android.com/studio/run/emulator-troubleshooting",
+    "https://developer.android.com/studio/releases/emulator"
+  ],
+  "nextCriterion": "With P6 watcher/autopilot safely isolated and restored in the same cycle, attempt hardware-only API36 boot; require ADB visibility before any runtime PASS."
+}
