@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_AUTONOMOUS_PRE_P6_CLOSEOUT_RECEIPT",
+  "generatedAt": "2026-09-25T14:28:15+03:00",
+  "authority": "GitHub Issue #11",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
+  },
+  "p5": {
+    "status": "FINAL_PASS_CLOSED",
+    "runId": "35842211123",
+    "evidenceCommit": "ed874f1011c346b844c0e524d36fa99f309e1df4",
+    "reopenAuthorized": false
+  },
+  "remote": {
+    "liveCommandVerifiedThisCycle": true,
+    "runnerListenerCount": 1,
+    "emulatorProcessCount": 0,
+    "adbProcessCount": 1,
+    "classification": "REMOTE_HEALTHY_FOR_SAFE_NONINTERACTIVE_WORK"
+  },
+  "p6": {
+    "status": "PARKED_PHYSICAL_BOUNDARY",
+    "reason": "S22 is away from canonical home Windows host through 2026-09-27",
+    "mustNotNotifyAsDefect": true,
+    "nextHumanAction": "one consenting physical RED action only after machine-side preflight on/after 2026-09-28"
+  },
+  "api36": {
+    "status": "PREPARED_NOT_RUNTIME_PASS",
+    "hardwareOnly": true,
+    "softwareEmulationForbidden": true,
+    "runtimeLaunchThisCycle": false,
+    "reason": "direct emulator diagnostics/launch lane blocked by platform safety; no bypass attempted",
+    "existingKnownFailures": [
+      "VULKAN_DRIVER_INCOMPATIBLE",
+      "HOST_GPU_BOOT_DID_NOT_REACH_ADB"
+    ],
+    "nextSuccessCriterion": "hardware-accelerated API36 reaches ADB, exact frozen APK install+rehash, full compatibility matrix, hash-bound visuals"
+  },
+  "finalUi": {
+    "status": "STATIC_CONTRACT_NEAR_CLOSED",
+    "runtimeVisualPending": true,
+    "explicitVisualApprovalRequired": true,
+    "postFrozenArtifactMustNotBeSubstitutedForFrozenP6Apk": true
+  },
+  "releaseTruth": {
+    "status": "PREFLIGHT_READY",
+    "closeRequires": [
+      "durable P6 receipt",
+      "durable API36 receipt",
+      "cross-gate frozen-identity consistency"
+    ]
+  },
+  "noGoVerified": [
+    "no rebuild",
+    "no re-sign",
+    "no substitution",
+    "no heavy P5",
+    "no software emulation",
+    "no automatic SMS dispatch"
+  ],
+  "nextOrder": [
+    "continue safe API36 hardware-path preparation",
+    "maintain Final UI evidence consistency",
+    "resume physical P6 when S22 and home host reunite",
+    "execute API36 same APK",
+    "close release truth",
+    "Final UI Gate"
+  ]
+}
