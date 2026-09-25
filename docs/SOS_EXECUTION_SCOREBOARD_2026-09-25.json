@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_EXECUTION_SCOREBOARD",
+  "generatedDate": "2026-09-25",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
+  },
+  "milestones": [
+    {
+      "id": "K0",
+      "name": "CONTROL_TRUTH_LOCK",
+      "status": "PASS",
+      "proof": [
+        "P5 run 35842211123",
+        "evidence commit ed874f1011c346b844c0e524d36fa99f309e1df4"
+      ]
+    },
+    {
+      "id": "K1",
+      "name": "P6_PHYSICAL_CARRIER",
+      "status": "PARTIAL_PASS_PARKED",
+      "done": [
+        "physical S22 previously authorized",
+        "same frozen APK rehashed",
+        "SIM/installer/SEND_SMS held verified"
+      ],
+      "open": [
+        "exactly one authorized carrier event",
+        "recipient confirmation",
+        "durable P6 receipt"
+      ]
+    },
+    {
+      "id": "K2",
+      "name": "FINAL_UI_STATIC_CONTRACT",
+      "status": "NEAR_CLOSED",
+      "done": [
+        "compact קשר עכשיו",
+        "WhatsApp chat/video/call truthful handoff",
+        "RTL/accessibility",
+        "dark mode and 200% requirements",
+        "mockup/visual contract"
+      ],
+      "open": [
+        "hardware runtime visual capture",
+        "final explicit visual approval"
+      ]
+    },
+    {
+      "id": "K3",
+      "name": "API36_HARDWARE_RUNTIME",
+      "status": "ACTIVE",
+      "done": [
+        "WHPX usable",
+        "hardware-only recovery plan",
+        "machine-readable gate"
+      ],
+      "open": [
+        "ADB-visible hardware API36 runtime",
+        "same APK install+rehash",
+        "navigation/back/edge-to-edge/dark/200% evidence",
+        "no crash/ANR",
+        "hash-bound runtime visuals"
+      ]
+    },
+    {
+      "id": "K4",
+      "name": "RELEASE_TRUTH",
+      "status": "PREPARED",
+      "done": [
+        "machine-readable preflight"
+      ],
+      "open": [
+        "bind durable P6 receipt",
+        "bind durable API36 receipt",
+        "consistency close"
+      ]
+    },
+    {
+      "id": "K5",
+      "name": "FINAL_UI_GATE",
+      "status": "WAITING_ON_K1_K3",
+      "open": [
+        "runtime capture",
+        "final evidence bundle",
+        "Michael explicit visual approval before any new visual RC promotion"
+      ]
+    }
+  ],
+  "currentPriorityOrder": [
+    "K3 non-overlapping preparation",
+    "K4 preflight completion",
+    "K2 evidence consistency",
+    "K1 physical carrier when S22 + home PC reunite",
+    "K5 close"
+  ],
+  "remoteHealth": {
+    "lastVerified": "2026-09-25",
+    "state": "HEALTHY",
+    "runnerListenerCount": 1,
+    "emulatorProcessCount": 0,
+    "adbProcessCount": 1
+  },
+  "noGo": [
+    "reopen P5",
+    "rebuild frozen APK",
+    "re-sign",
+    "substitute APK",
+    "software emulation",
+    "automatic SMS dispatch",
+    "duplicate heavy owner"
+  ]
+}
