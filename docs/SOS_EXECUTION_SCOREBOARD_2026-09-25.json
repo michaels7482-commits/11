@@ -54,7 +54,10 @@
       "done": [
         "WHPX usable",
         "hardware-only recovery plan",
-        "machine-readable gate"
+        "machine-readable gate",
+        "Android Emulator 37.1.11 verified",
+        "API36 Google Play x86_64 image verified",
+        "AVD GPU config contradiction repaired to hardware host mode with backup"
       ],
       "open": [
         "ADB-visible hardware API36 runtime",
@@ -110,5 +113,6 @@
     "software emulation",
     "automatic SMS dispatch",
     "duplicate heavy owner"
-  ]
+  ],
+  "lastMaterialDelta": "2026-09-25 API36 AVD graphics configuration aligned; release truth validator added"
 }
