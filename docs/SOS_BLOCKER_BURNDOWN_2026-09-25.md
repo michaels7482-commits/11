@@ -19,17 +19,31 @@ Remaining close condition:
 Plan: machine-side verification first, then one human action only.
 
 ## B2 — API36 hardware runtime graphics boot
-State: ACTIVE TECHNICAL BLOCKER
-Known failures already retired:
-- host Vulkan incompatibility;
-- host OpenGL/QEMU path failed before ADB.
+State: ACTIVE TECHNICAL BLOCKER — NARROWED
+Closed preconditions:
+- Android Emulator 37.1.11 verified;
+- API36 Google Play x86_64 image verified;
+- WHPX usable;
+- conflicting AVD GPU settings repaired to hardware host mode;
+- isolated boot now reaches at least ADB transport registration in one attempt;
+- verbose probe confirms host GPU path and no stderr failure.
+
+Current first-real blocker:
+- runtime does not reach stable ADB `device` state after hardware graphics initialization / early hypervisor-QEMU startup.
+
 Forbidden escapes:
 - SwiftShader;
 - software GPU;
 - -accel off;
-- promoting emulator evidence to physical P6 evidence.
+- emulator evidence as substitute for physical P6 evidence.
+
+Next action:
+- diagnose only the post-compatibility/QEMU initialization boundary;
+- no broad retry loop;
+- after each isolated probe, restore P6 watcher/autopilot and verify zero emulator devices/processes.
+
 Close condition:
-- hardware-accelerated API36 runtime reaches ADB;
+- hardware-accelerated API36 runtime reaches ADB `device`;
 - same frozen APK installed/rehashed;
 - full compatibility + visual matrix executed.
 
