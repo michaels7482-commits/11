@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_CLOSEOUT_PRECONDITION_RECEIPT",
+  "generatedDate": "2026-09-25",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
+  },
+  "authoritativeState": {
+    "p5": "FINAL_PASS_CLOSED",
+    "p6": "PARTIAL_PASS_PHYSICAL_CARRIER_PARKED",
+    "api36": "HARDWARE_RUNTIME_PENDING",
+    "releaseTruth": "PREFLIGHT_READY",
+    "finalUi": "STATIC_NEAR_CLOSED_RUNTIME_VISUAL_PENDING"
+  },
+  "qc": {
+    "scoreboardFrozenIdentityMatch": true,
+    "blockerBurnDownConsistent": true,
+    "releaseTruthFrozenIdentityMatch": true,
+    "api36MatrixHardwareOnly": true,
+    "finalVisualReadinessFrozenIdentityMatch": true,
+    "remotePresenceObserved": true,
+    "remoteCommandExecutionThisCycle": "BLOCKED_BY_PLATFORM_SAFETY",
+    "noRemoteSafetyBypassAttempted": true
+  },
+  "contradictionsResolved": [
+    "Historical heavy-owner text is superseded by P5 FINAL PASS authority.",
+    "Missing S22 from home ADB during temporary mode is expected and not a blocker.",
+    "Final UI post-frozen work is not the frozen P6 APK and cannot be promoted without its own approval/requalification sequence."
+  ],
+  "closeoutOrder": [
+    "P6_PHYSICAL_CARRIER",
+    "API36_HARDWARE_RUNTIME",
+    "RELEASE_TRUTH",
+    "FINAL_UI_GATE"
+  ],
+  "stopConditions": [
+    "frozen identity mismatch",
+    "duplicate carrier event risk",
+    "software emulation fallback",
+    "unverified visual runtime claim"
+  ]
+}
