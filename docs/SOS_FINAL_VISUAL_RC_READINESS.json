@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "SOS_FINAL_VISUAL_RC_READINESS",
-  "generatedDate": "2026-09-24",
+  "generatedDate": "2026-09-25",
   "status": "POST_FROZEN_IMPLEMENTED_AWAITING_RUNTIME_VISUAL_AND_MICHAEL_APPROVAL",
   "productMutationAllowed": false,
   "frozenProductSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
@@ -79,7 +79,7 @@
   "postFrozenLiveConnect": {
     "authorizedByUser": true,
     "branch": "ui/post-frozen-accessibility-2026-09-24",
-    "head": "6ac625d464e3a09ad23db0208e7ffedc2759d930",
+    "head": "4e1984d2bc0c063ce7c34ef42b392043d136254a",
     "homeTrafficLightUnchanged": true,
     "compactLiveConnectSheet": true,
     "actions": [
@@ -113,7 +113,15 @@
       "softwareEmulationForbidden": true,
       "firstHeadlessAttempt": "VULKAN_DRIVER_INCOMPATIBLE",
       "secondHeadlessAttempt": "HOST_GPU_BOOT_DID_NOT_REACH_ADB",
-      "primaryP6AdbLaneRestored": true
+      "primaryP6AdbLaneRestored": true,
+      "hardwareRecovery": {
+        "status": "PREPARED_NOT_RUNTIME_PASS",
+        "policy": "HARDWARE_ONLY",
+        "softwareEmulationForbidden": true,
+        "recoveryCommit": "724575578cfdf035138057c48d5b7247ffcc9960",
+        "machineReadableGateCommit": "4e1984d2bc0c063ce7c34ef42b392043d136254a",
+        "nextSuccessCriterion": "API36 reaches ADB with hardware acceleration, then capture/inspect required states without contaminating P6 physical lane"
+      }
     }
   }
 }
