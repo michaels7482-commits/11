@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_VERBOSE_DIAGNOSTIC",
+  "generatedDate": "2026-09-25",
+  "status": "BLOCKER_NARROWED",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "productMutated": false
+  },
+  "isolation": {
+    "p6WatcherDisabledDuringProbe": true,
+    "autopilotDisabledDuringProbe": true,
+    "p6WatcherRestoredAfterProbe": true,
+    "autopilotRestoredAfterProbe": true,
+    "finalAdbDeviceCount": 0,
+    "finalEmulatorProcessCount": 0
+  },
+  "runtime": {
+    "emulatorVersion": "37.1.11.0",
+    "systemImage": "API36 google_apis_playstore x86_64",
+    "gpu": "host hardware",
+    "whpxUsable": true,
+    "vulkanGuestFeatureDisabled": true,
+    "stdoutLogSha256": "13B91D4DA9C6FC61F1E29B275D26FDD9EE35E3388FE76BB1351A08E3B158282D",
+    "stdoutLines": 212,
+    "stderrSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "stderrBytes": 0
+  },
+  "lastVerifiedSequence": [
+    "emulator 37.1.11 matches required version",
+    "API36 x86_64 image found",
+    "GPU mode requested host",
+    "GLES renderer Host selected",
+    "WHPX compatibility path entered",
+    "boot did not become ADB device",
+    "no explicit stderr failure emitted"
+  ],
+  "blocker": "Boot stalls/exits after hardware graphics initialization around hypervisor compatibility/early QEMU startup; no software fallback permitted.",
+  "nextAction": "Inspect first post-compatibility/QEMU initialization boundary with a narrower diagnostic; do not repeat product/runtime evidence work until ADB reaches device.",
+  "noFalsePass": true
+}
