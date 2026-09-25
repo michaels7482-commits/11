@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_HARDWARE_BOOT_ATTEMPT",
+  "generatedDate": "2026-09-25",
+  "status": "FAIL_AFTER_ADB_REGISTRATION_BEFORE_DEVICE_READY",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "apkInstalledThisAttempt": false,
+    "productMutated": false
+  },
+  "isolation": {
+    "p6WatcherDisabledBeforeAttempt": true,
+    "autopilotDisabledBeforeAttempt": true,
+    "watcherRestoredAfterAttempt": true,
+    "autopilotRestoredAfterAttempt": true,
+    "finalAdbDeviceCount": 0,
+    "finalEmulatorProcessCount": 0
+  },
+  "environment": {
+    "emulatorVersion": "37.1.11.0",
+    "api36SystemImage": "google_apis_playstore/x86_64",
+    "whpxUsable": true,
+    "gpuMode": "host",
+    "vulkanDisabled": true,
+    "snapshotLoad": false,
+    "snapshotSave": false
+  },
+  "observedSequence": [
+    "emulator and qemu processes started and were responding",
+    "ADB observed emulator-5554 as offline",
+    "runtime exited before transitioning to ADB device state",
+    "follow-up ADB list was empty"
+  ],
+  "interpretation": "AVD GPU configuration repair changed behavior enough to reach ADB transport registration. Remaining blocker is later in boot/runtime initialization, not VM acceleration or image absence.",
+  "nextAction": "Capture verbose emulator stdout/stderr on the next isolated hardware-only attempt and stop at first concrete runtime error; do not change to software rendering.",
+  "p6TruthUnchanged": true
+}
