@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "kind": "SOS_RELEASE_TRUTH_PREFLIGHT",
-  "generatedDate": "2026-09-25",
+  "generatedDate": "2026-09-26",
   "authority": "GitHub Issue #11",
   "status": "PREPARED_AWAITING_P6_AND_API36_RUNTIME_EVIDENCE",
   "frozenIdentity": {
@@ -36,6 +36,13 @@
     "status": "PREPARED_NOT_RUNTIME_PASS",
     "hardwareAccelerationRequired": true,
     "softwareEmulationForbidden": true,
+    "runtimeVcpuOverridePrecondition": {
+      "status": "PASS",
+      "avd": "sos-api36-final-ui",
+      "supportedFlag": "-cores <number>",
+      "evidence": "docs/SOS_API36_VCPU_OVERRIDE_PRECONDITION_2026-09-26.md",
+      "commit": "d0dc3d7b2a1c69564a634f9d114111cbcaee6c8b"
+    },
     "required": [
       "same_exact_apk",
       "hardware_accelerated_runtime",
@@ -50,8 +57,19 @@
       "hash_bound_visual_evidence"
     ]
   },
+  "releaseTruthValidator": {
+    "status": "AUTHORIZED_FOR_FAIL_CLOSED_VALIDATION",
+    "validatorCommit": "51b76528b6e24a7ae09493fa9811cca0ab45dafc",
+    "validatorBlob": "f01c3977a81abbaff84b363ca83e8e5aa04a53eb",
+    "regressionEvidence": "docs/SOS_RELEASE_TRUTH_VALIDATOR_REGRESSION_2026-09-26.json",
+    "regressionCommit": "7c6fa00aed7d119de721f8c9f806f573d0c21759",
+    "negativeMatrixPass": true,
+    "finalReleaseTruthPassAllowedNow": false,
+    "reason": "Final P6 and API36 durable receipts are still required."
+  },
   "finalUi": {
     "branch": "ui/post-frozen-accessibility-2026-09-24",
+    "branchHeadObserved": "d0dc3d7b2a1c69564a634f9d114111cbcaee6c8b",
     "readiness": "docs/SOS_FINAL_VISUAL_RC_READINESS.json",
     "staticContractStatus": "NEAR_CLOSED",
     "runtimeVisualRequired": true,
