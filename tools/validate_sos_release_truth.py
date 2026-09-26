@@ -3,6 +3,8 @@ import argparse, json, pathlib, sys
 
 EXPECTED_SOURCE = "af6f71cc14e8721022f0e1aa442d11b9b4d52223"
 EXPECTED_APK = "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
+STATUS_KEYS = {"status","verdict","finalStatus","finalVerdict","result"}
+FINAL_PASS_VALUES = {"PASS","FINAL_PASS","FINAL PASS"}
 
 def load(path):
     if not path:
@@ -38,9 +40,13 @@ def identity_ok(obj):
     if bad_apks: errs.append("conflicting APK SHA256 present")
     return not errs, errs
 
-def status_contains(obj, tokens):
-    blob=json.dumps(obj, ensure_ascii=False).upper()
-    return all(t.upper() in blob for t in tokens)
+def explicit_final_pass(obj):
+    values=[v.strip().upper() for v in find_value(obj, STATUS_KEYS)]
+    if not values:
+        return False, "explicit final status/verdict absent"
+    if any(v in FINAL_PASS_VALUES for v in values):
+        return True, None
+    return False, "explicit final PASS verdict absent"
 
 def main():
     ap=argparse.ArgumentParser()
@@ -58,17 +64,12 @@ def main():
     ok,e=identity_ok(pre)
     if not ok: errors += [f"preflight:{x}" for x in e]
 
-    if p6 is not None:
-        ok,e=identity_ok(p6)
-        if not ok: errors += [f"p6:{x}" for x in e]
-        if not status_contains(p6, ["PASS"]):
-            errors.append("p6:PASS token absent")
-
-    if api36 is not None:
-        ok,e=identity_ok(api36)
-        if not ok: errors += [f"api36:{x}" for x in e]
-        if not status_contains(api36, ["PASS"]):
-            errors.append("api36:PASS token absent")
+    for label, receipt in (("p6",p6),("api36",api36)):
+        if receipt is not None:
+            ok,e=identity_ok(receipt)
+            if not ok: errors += [f"{label}:{x}" for x in e]
+            ok,msg=explicit_final_pass(receipt)
+            if not ok: errors.append(f"{label}:{msg}")
 
     if args.require_final:
         if p6 is None: errors.append("p6:final receipt required")
