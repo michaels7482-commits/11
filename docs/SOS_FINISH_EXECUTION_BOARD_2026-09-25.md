@@ -35,7 +35,7 @@ Temporary S22-only rule: no desktop/USB request before 2026-09-28.
 
 ### K2 — FINAL UI STATIC/CONTRACT PACKAGE — NEAR-CLOSED
 Current isolated branch: `ui/post-frozen-accessibility-2026-09-24`
-Current head: `4e1984d2bc0c063ce7c34ef42b392043d136254a`
+Current head: `39f5c85e45999e370be951c9e276d503d726b55a`
 Closed:
 - compact `קשר עכשיו` flow;
 - WhatsApp chat/video/call truthful handoff;
@@ -51,6 +51,8 @@ Open:
 Prepared:
 - hardware-only graphics recovery commit `724575578cfdf035138057c48d5b7247ffcc9960`;
 - machine-readable recovery gate `4e1984d2bc0c063ce7c34ef42b392043d136254a`.
+- hardware-only Windows controller commit `43dcbc6ce17ef475c6567caa26af2a6be2087d16` with `-gpu host -accel on -cores 3` and software-renderer rejection.
+- hardware-only controller contract test commit `39f5c85e45999e370be951c9e276d503d726b55a`.
 Known failed approaches:
 - host Vulkan incompatibility;
 - host OpenGL/QEMU path did not reach ADB.
