@@ -55,7 +55,17 @@
       "no_crash_anr",
       "no_real_sms",
       "hash_bound_visual_evidence"
-    ]
+    ],
+    "hardwareOnlyController": {
+      "status": "PASS",
+      "controllerCommit": "43dcbc6ce17ef475c6567caa26af2a6be2087d16",
+      "controllerBlob": "af829ba4b71479e2c66e0925e85929543ae387c1",
+      "contractTestCommit": "39f5c85e45999e370be951c9e276d503d726b55a",
+      "gpu": "host",
+      "accel": "on",
+      "cores": 3,
+      "forbiddenSoftwareRenderersAbsent": true
+    }
   },
   "releaseTruthValidator": {
     "status": "AUTHORIZED_FOR_FAIL_CLOSED_VALIDATION",
@@ -69,7 +79,7 @@
   },
   "finalUi": {
     "branch": "ui/post-frozen-accessibility-2026-09-24",
-    "branchHeadObserved": "d0dc3d7b2a1c69564a634f9d114111cbcaee6c8b",
+    "branchHeadObserved": "a0127a48cc7fac12c97e4485b4ee7f528bcfaa2d",
     "readiness": "docs/SOS_FINAL_VISUAL_RC_READINESS.json",
     "staticContractStatus": "NEAR_CLOSED",
     "runtimeVisualRequired": true,
