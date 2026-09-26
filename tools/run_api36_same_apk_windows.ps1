@@ -238,7 +238,7 @@ $Serial="emulator-$port"
 $emu=$null
 $PythonShimDir=$null
 try {
-  $args=@('-avd',$AvdName,'-port',"$port",'-no-snapshot','-wipe-data','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-accel','on')
+  # Hardware-only runtime policy: software GPU renderers are forbidden by SOS release contract.`n  $args=@('-avd',$AvdName,'-port',"$port",'-no-snapshot','-wipe-data','-no-window','-no-audio','-no-boot-anim','-gpu','host','-accel','on','-cores','3')
   $emu=Start-Process -FilePath $Emulator -ArgumentList $args -PassThru -WindowStyle Hidden
   $deadline=(Get-Date).AddMinutes(4)
   $booted=$false
