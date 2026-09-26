@@ -1,0 +1,20 @@
+{
+  "kind": "SOS_RELEASE_TRUTH_VALIDATOR_QC",
+  "date": "2026-09-26",
+  "branch": "ui/post-frozen-accessibility-2026-09-24",
+  "validatorCommit": "51b76528b6e24a7ae09493fa9811cca0ab45dafc",
+  "validatorBlob": "f01c3977a81abbaff84b363ca83e8e5aa04a53eb",
+  "regressionMatrixCommit": "264a14897f56ed5dbc0106a7b964147701c3fa03",
+  "expectedSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "expectedApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "readBack": {
+    "explicitFinalPassFunctionPresent": true,
+    "legacyStatusContainsRemoved": true
+  },
+  "execution": {
+    "negativeRegressionExecuted": false,
+    "reason": "Remote repository execution path was not safely resolved in this cycle; a direct git/path probe was blocked by platform safety. No bypass attempted."
+  },
+  "authorization": "NOT_AUTHORIZED_FOR_FINAL_RELEASE_TRUTH",
+  "frozenAppMutated": false
+}
