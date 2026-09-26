@@ -1,0 +1,26 @@
+{
+  "kind": "SOS_RELEASE_TRUTH_VALIDATOR_REGRESSION",
+  "date": "2026-09-26",
+  "validatorCommit": "51b76528b6e24a7ae09493fa9811cca0ab45dafc",
+  "validatorBlob": "f01c3977a81abbaff84b363ca83e8e5aa04a53eb",
+  "testCommit": "264a14897f56ed5dbc0106a7b964147701c3fa03",
+  "testBlob": "2e25c04ed1ba20b054d7659569e0dbe4369b1068",
+  "frozenSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "frozenApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "execution": {
+    "method": "exact read-back validator logic executed in isolated Python",
+    "cases": [
+      {"name":"incidental PASS","expected":false,"actual":false,"pass":true},
+      {"name":"PARTIAL_PASS","expected":false,"actual":false,"pass":true},
+      {"name":"PRECONDITION_PASS","expected":false,"actual":false,"pass":true},
+      {"name":"PENDING with PASS note","expected":false,"actual":false,"pass":true},
+      {"name":"BLOCKED","expected":false,"actual":false,"pass":true},
+      {"name":"FAIL with PASS note","expected":false,"actual":false,"pass":true},
+      {"name":"explicit PASS","expected":true,"actual":true,"pass":true},
+      {"name":"explicit FINAL_PASS","expected":true,"actual":true,"pass":true}
+    ],
+    "allPassed": true
+  },
+  "scope": "post-frozen release-truth tooling only; frozen app untouched",
+  "verdict": "VALIDATOR_LOGIC_REGRESSION_PASS"
+}
