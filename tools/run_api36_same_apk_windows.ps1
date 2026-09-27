@@ -270,7 +270,7 @@ try {
   $shimPosix=(& $Cygpath -u $PythonShimDir).Trim()
   $sdkPlatformPosix=(& $Cygpath -u (Join-Path $Sdk 'platform-tools')).Trim()
   $dollar=[char]36
-  $cmd="cd '$repoPosix' && export ANDROID_SERIAL='$Serial' && export PATH='$shimPosix:$sdkPlatformPosix':"+$dollar+"PATH && bash ci/api36_same_apk_from_p5.sh '$p5Posix' '$apkPosix' '$outPosix'"
+  $cmd="cd '$repoPosix' && export ANDROID_SERIAL='$Serial' && export PATH='${shimPosix}:${sdkPlatformPosix}':"+$dollar+"PATH && bash ci/api36_same_apk_from_p5.sh '$p5Posix' '$apkPosix' '$outPosix'"
   & $Bash -lc $cmd
   if($LASTEXITCODE -ne 0){ Fail 'API36 same-APK runtime harness failed.' 23 }
 
