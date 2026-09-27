@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_PRE_NIGHT_READINESS",
+  "generatedDate": "2026-09-27",
+  "status": "READY_FOR_NIGHT_WINDOW_NOT_EXECUTED",
+  "authority": "GitHub Issue #11",
+  "window": "00:30-05:00 Asia/Jerusalem",
+  "frozen": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
+  },
+  "p6": "FINAL_PASS_RECOVERED",
+  "deviceLastDurableEvidence": {
+    "model": "SM-S901E",
+    "androidSdk": 36,
+    "exactFrozenApkMatch": true,
+    "evidence": "docs/SOS_API36_PHYSICAL_PRECHECK_EXECUTION_2026-09-27.json"
+  },
+  "authorizedCollector": "tools/api36_physical_night_collector_windows.ps1",
+  "collectorContract": "docs/SOS_API36_NIGHT_COLLECTOR_CONTRACT_2026-09-27.json",
+  "harnessAuthority": "docs/SOS_API36_PHYSICAL_HARNESS_AUTHORITY_2026-09-27.md",
+  "deprecatedHarness": "tools/run_api36_physical_s22_windows.ps1",
+  "gates": {
+    "exactDeviceIdentity": true,
+    "exactApkIdentity": true,
+    "sendSmsRevokedBeforeUi": true,
+    "redRouteForbidden": true,
+    "restoreFinally": true,
+    "noAutomaticPass": true,
+    "postRunVisualReviewRequired": true,
+    "failClosedValidatorRequired": true
+  },
+  "finalApi36PassAllowedNow": false
+}
