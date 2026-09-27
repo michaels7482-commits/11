@@ -82,6 +82,13 @@
       "currentBlocker": "PLAYSTORE_IMAGE_OR_EARLY_QEMU_WHPX_BOOT_PROGRESSION_ADB_OFFLINE",
       "oneCoreNoVulkan": "docs/SOS_API36_1CORE_NO_VULKAN_DIAGNOSTIC_2026-09-27.json",
       "vcpuCountDirectionClosed": true
+    },
+    "preferredRuntimeSelection": {
+      "firstChoice": "PHYSICAL_S22_IF_API_LEVEL_36",
+      "detection": "adb shell getprop ro.build.version.sdk",
+      "fallback": "HARDWARE_ONLY_EMULATOR",
+      "softwareRenderingForbidden": true,
+      "reason": "Physical Android 16 evidence is valid and avoids unnecessary emulator dependence when the S22 itself is API 36."
     }
   },
   "releaseTruthValidator": {
@@ -103,5 +110,7 @@
     "michaelExplicitApprovalRequired": true,
     "staticClosureCommit": "622194e61ce51bd147af7ba7e496fb09cc95fde4"
   },
-  "releaseCloseRule": "PASS only when P6 and API36 durable receipts both bind to the exact frozen APK/source and Final UI Gate truth is internally consistent."
+  "releaseCloseRule": "PASS only when P6 and API36 durable receipts both bind to the exact frozen APK/source and Final UI Gate truth is internally consistent.",
+  "finalPackageManifest": "docs/SOS_FINAL_PACKAGE_MANIFEST_2026-09-27.json",
+  "finalPackageManifestCommit": "628aa77e97d7967737e7ae5b484154f6021d0848"
 }
