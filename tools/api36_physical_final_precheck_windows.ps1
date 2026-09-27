@@ -36,8 +36,8 @@ $hashLine = (& $Adb shell sha256sum $remoteApk).Trim()
 $installedHash = ($hashLine -split "\s+")[0].ToLowerInvariant()
 if ($installedHash -ne $ExpectedApk) { Fail "installed APK hash mismatch" }
 
-# Safety barrier: final compatibility matrix must never send a real SMS.
-# Revoke SEND_SMS for the runtime-visual phase only; restore the original held state in finally.
+# Read-only precheck only. This script never launches app UI, changes settings, changes permissions, or sends SMS.
+# The later controlled runtime executor must install its own independent no-SMS safety barrier before UI testing.
 $permDump = (& $Adb shell dumpsys package $ExpectedPackage | Out-String)
 $hadSms = $permDump -match "android.permission.SEND_SMS:\s+granted=true"
 if (!$hadSms) { Fail "expected pre-matrix SEND_SMS held state is absent" }
@@ -71,7 +71,7 @@ $receipt = [ordered]@{
   hashBoundVisualEvidence = $false
   visualEvidenceSha256 = @()
   p6Status = "FINAL_PASS_RECOVERED"
-  safetyBarrier = "SEND_SMS_REVOKED_DURING_RUNTIME_VISUAL_MATRIX"
+  safetyBarrier = "READ_ONLY_PRECHECK_NO_UI_NO_PERMISSION_CHANGE_NO_SMS"
   originalState = [ordered]@{ navigationMode=$origNav; fontScale=$origFont; nightMode=$origNight; sendSmsGranted=$hadSms }
 }
 
