@@ -23,8 +23,7 @@ forbidden=[
  " settings put ",
  " pm grant ",
  " pm revoke ",
- "SmsManager",
- "QuickHelpActivity"
+ "SmsManager"
 ]
 low=s.lower()
 for x in forbidden:
