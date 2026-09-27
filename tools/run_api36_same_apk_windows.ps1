@@ -54,10 +54,20 @@ function Resolve-Python3 {
 function Test-Java17Plus([string]$JavaExe){
   if(-not $JavaExe -or -not (Test-Path $JavaExe)){ return $false }
   try {
-    $out=@(& $JavaExe -XshowSettings:properties -version 2>&1)
-    $line=@($out | Select-String -Pattern '^\s*java\.specification\.version\s*=\s*(.+)\s*$' | Select-Object -First 1)
-    if(-not $line){ return $false }
-    $m=[regex]::Match($line.Line,'=\s*([0-9]+)')
+    $psi=New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName=$JavaExe
+    $psi.Arguments='-version'
+    $psi.UseShellExecute=$false
+    $psi.RedirectStandardError=$true
+    $psi.RedirectStandardOutput=$true
+    $psi.CreateNoWindow=$true
+    $p=[System.Diagnostics.Process]::Start($psi)
+    if(-not $p.WaitForExit(5000)){
+      try { $p.Kill() } catch {}
+      return $false
+    }
+    $txt=($p.StandardError.ReadToEnd()+[Environment]::NewLine+$p.StandardOutput.ReadToEnd())
+    $m=[regex]::Match($txt,'version\s+"([0-9]+)')
     return $m.Success -and ([int]$m.Groups[1].Value -ge 17)
   } catch { return $false }
 }
