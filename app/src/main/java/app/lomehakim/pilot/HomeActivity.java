@@ -16,6 +16,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,6 +25,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import java.util.Locale;
 
 /** Focused entry point for distress use. */
 public class HomeActivity extends Activity {
@@ -38,6 +41,8 @@ public class HomeActivity extends Activity {
     private int housing;
     private int accent;
     private AppConfig config;
+    private TextToSpeech redVoice;
+    private boolean redVoiceReady;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +57,7 @@ public class HomeActivity extends Activity {
 
         config = AppConfig.load(this);
         configureColors();
+        initRedVoice();
         setContentView(buildHome());
     }
 
@@ -254,7 +260,10 @@ public class HomeActivity extends Activity {
 
         row.setOnClickListener(v -> {
             playStageHaptic(level);
-            if (level == MainActivity.Level.RED) playRedAcknowledgementTone();
+            if (level == MainActivity.Level.RED) {
+                playRedAcknowledgementTone();
+                speakRedSupport();
+            }
             if (level == MainActivity.Level.RED) {
                 startActivity(new Intent(this, QuickHelpActivity.class));
             } else {
@@ -489,6 +498,32 @@ public class HomeActivity extends Activity {
         } catch (RuntimeException ignored) {
             // Haptics are reinforcement only; never block an SOS action.
         }
+    }
+
+    private void initRedVoice() {
+        redVoice = new TextToSpeech(this, status -> {
+            if (status != TextToSpeech.SUCCESS || redVoice == null) return;
+            int result = redVoice.setLanguage(new Locale("he", "IL"));
+            redVoiceReady = result != TextToSpeech.LANG_MISSING_DATA
+                    && result != TextToSpeech.LANG_NOT_SUPPORTED;
+            redVoice.setSpeechRate(0.92f);
+        });
+    }
+
+    private void speakRedSupport() {
+        if (!redVoiceReady || redVoice == null) return;
+        String prompt = "אני איתך. בקשת העזרה הופעלה. אם קשה ללחוץ או לדבר, לא צריך לעשות עוד דבר עכשיו.";
+        redVoice.speak(prompt, TextToSpeech.QUEUE_FLUSH, null, "sos-red-support");
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (redVoice != null) {
+            redVoice.stop();
+            redVoice.shutdown();
+            redVoice = null;
+        }
+        super.onDestroy();
     }
 
     private void playRedAcknowledgementTone() {
