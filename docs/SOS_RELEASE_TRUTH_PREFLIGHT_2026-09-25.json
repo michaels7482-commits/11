@@ -79,7 +79,9 @@
       "threeCore": "docs/SOS_API36_3CORE_RUNTIME_DIAGNOSTIC_2026-09-27.json",
       "twoCoreNoVulkan": "docs/SOS_API36_2CORE_NO_VULKAN_DIAGNOSTIC_2026-09-27.json",
       "vulkanLoaderBlockerClosed": true,
-      "currentBlocker": "EARLY_QEMU_WHPX_BOOT_PROGRESSION_ADB_OFFLINE"
+      "currentBlocker": "PLAYSTORE_IMAGE_OR_EARLY_QEMU_WHPX_BOOT_PROGRESSION_ADB_OFFLINE",
+      "oneCoreNoVulkan": "docs/SOS_API36_1CORE_NO_VULKAN_DIAGNOSTIC_2026-09-27.json",
+      "vcpuCountDirectionClosed": true
     }
   },
   "releaseTruthValidator": {
@@ -96,9 +98,10 @@
     "branch": "ui/post-frozen-accessibility-2026-09-24",
     "branchHeadObserved": "0e41143b5ad41e33596c6b41d366d7621f9bf9f0",
     "readiness": "docs/SOS_FINAL_VISUAL_RC_READINESS.json",
-    "staticContractStatus": "NEAR_CLOSED",
+    "staticContractStatus": "CLOSED",
     "runtimeVisualRequired": true,
-    "michaelExplicitApprovalRequired": true
+    "michaelExplicitApprovalRequired": true,
+    "staticClosureCommit": "622194e61ce51bd147af7ba7e496fb09cc95fde4"
   },
   "releaseCloseRule": "PASS only when P6 and API36 durable receipts both bind to the exact frozen APK/source and Final UI Gate truth is internally consistent."
 }
