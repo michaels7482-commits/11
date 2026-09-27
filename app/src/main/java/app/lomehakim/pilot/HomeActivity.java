@@ -151,13 +151,14 @@ public class HomeActivity extends Activity {
         LinearLayout beacon = new LinearLayout(this);
         beacon.setOrientation(LinearLayout.HORIZONTAL);
         beacon.setGravity(Gravity.CENTER);
-        beacon.setPadding(dp(12), dp(7), dp(12), dp(7));
-        beacon.setBackground(roundRect(Color.rgb(57, 65, 71), Color.argb(70, 255, 255, 255), 1, 20));
+        beacon.setPadding(dp(14), dp(8), dp(14), dp(8));
+        beacon.setBackground(beaconHousing3d());
+        beacon.setElevation(dp(10));
         // Visual SOS beacon only: static, no flashing, and no extra TalkBack stop.
         beacon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
-        TextView red = beaconDot(Color.rgb(197, 63, 63));
-        TextView blue = beaconDot(Color.rgb(52, 119, 182));
+        TextView red = beaconDot(Color.rgb(220, 62, 62));
+        TextView blue = beaconDot(Color.rgb(47, 118, 214));
         TextView sos = label("SOS", 12, Color.rgb(239, 244, 246), Typeface.BOLD);
         sos.setGravity(Gravity.CENTER);
         sos.setPadding(dp(8), 0, dp(8), 0);
@@ -177,9 +178,23 @@ public class HomeActivity extends Activity {
 
     private TextView beaconDot(int color) {
         TextView dot = new TextView(this);
-        dot.setBackground(oval(color));
+        dot.setBackground(signalLens3d(color));
+        dot.setElevation(dp(6));
         dot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         return dot;
+    }
+
+    private GradientDrawable beaconHousing3d() {
+        GradientDrawable g = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{
+                        Color.rgb(89, 99, 109),
+                        Color.rgb(45, 51, 58),
+                        Color.rgb(20, 24, 29)
+                });
+        g.setCornerRadius(dp(22));
+        g.setStroke(dp(2), Color.argb(120, 255, 255, 255));
+        return g;
     }
 
     private View levelButton(MainActivity.Level level, String title, String detail) {
