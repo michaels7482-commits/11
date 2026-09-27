@@ -106,8 +106,8 @@ public class HomeActivity extends Activity {
                 dp(largeText ? 10 : 16),
                 dp(largeText ? 12 : 18),
                 dp(largeText ? 12 : 22));
-        shell.setBackground(roundRect(housing, Color.argb(55, 255, 255, 255), 1, 38));
-        shell.setElevation(dp(8));
+        shell.setBackground(trafficHousing3d());
+        shell.setElevation(dp(14));
         // Decorative container only. Keep TalkBack focused on the three actionable levels.
         shell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
@@ -206,8 +206,8 @@ public class HomeActivity extends Activity {
                 ? (level == MainActivity.Level.RED ? 13 : 22)
                 : (level == MainActivity.Level.RED ? 16 : 30));
         light.setTextColor(level == MainActivity.Level.YELLOW ? Color.rgb(29, 37, 42) : Color.WHITE);
-        light.setBackground(oval(level.color));
-        light.setElevation(dp(7));
+        light.setBackground(signalLens3d(level.color));
+        light.setElevation(dp(12));
         light.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams lightLp = new LinearLayout.LayoutParams(
                 dp(largeText ? 64 : 84),
@@ -390,6 +390,47 @@ public class HomeActivity extends Activity {
         g.setColor(fill);
         g.setStroke(dp(3), Color.argb(80, 255, 255, 255));
         return g;
+    }
+
+    /**
+     * Strong but calm 3D traffic-light housing. The depth is purely visual:
+     * no flashing, no motion, no extra accessibility stop.
+     */
+    private GradientDrawable trafficHousing3d() {
+        GradientDrawable g = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{
+                        Color.rgb(76, 84, 91),
+                        housing,
+                        Color.rgb(10, 14, 18)
+                });
+        g.setCornerRadius(dp(40));
+        g.setStroke(dp(2), Color.argb(115, 255, 255, 255));
+        return g;
+    }
+
+    /**
+     * A beveled signal lens with a bright upper-left highlight and darker lower edge.
+     * Keeps the semantic signal color while making the traffic light visibly three-dimensional.
+     */
+    private GradientDrawable signalLens3d(int base) {
+        GradientDrawable g = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{
+                        shade(base, 1.28f),
+                        base,
+                        shade(base, 0.56f)
+                });
+        g.setShape(GradientDrawable.OVAL);
+        g.setStroke(dp(4), Color.argb(135, 255, 255, 255));
+        return g;
+    }
+
+    private int shade(int color, float factor) {
+        int r = Math.min(255, Math.max(0, Math.round(Color.red(color) * factor)));
+        int g = Math.min(255, Math.max(0, Math.round(Color.green(color) * factor)));
+        int b = Math.min(255, Math.max(0, Math.round(Color.blue(color) * factor)));
+        return Color.rgb(r, g, b);
     }
 
     private void playStageHaptic(MainActivity.Level level) {
