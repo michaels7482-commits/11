@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_NIGHT_COLLECTOR_CONTRACT_EVIDENCE",
+  "generatedDate": "2026-09-27",
+  "status": "PASS",
+  "authority": "GitHub Issue #11",
+  "collector": {
+    "path": "tools/api36_physical_night_collector_windows.ps1",
+    "latestCommit": "e37941f5f28183d4b6f2bb358a7774ea5783ddcc",
+    "blob": "1049e216a9cabd8ffe541150773432c6eb7090b4"
+  },
+  "contractTest": {
+    "path": "tools/test_api36_physical_night_collector_contract.py",
+    "latestCommit": "5f81c653d6c4f763738d3dc41b270edd220d21fa",
+    "blob": "05cdf260d88ae54130026ea766a98ea955936447",
+    "executionMarker": "API36_NIGHT_COLLECTOR_CONTRACT_PASS"
+  },
+  "lockedSafety": [
+    "refuse outside 00:30-05:00",
+    "require explicit -Execute",
+    "require exactly one expected serial R5CTB26VQ3R",
+    "require exact model SM-S901E",
+    "require Android API 36",
+    "require exact frozen APK SHA256",
+    "revoke SEND_SMS before first app launch",
+    "never invoke QuickHelpActivity or RED route",
+    "capture only Launcher/Home compatibility surfaces",
+    "restore navigation/font/night/SEND_SMS in finally",
+    "rehash installed APK after matrix",
+    "never auto-declare API36 final PASS"
+  ],
+  "finalApi36PassClaimed": false
+}
