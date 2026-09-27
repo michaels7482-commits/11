@@ -298,7 +298,7 @@ public class MainActivity extends Activity {
         LinearLayout box = dialogColumn();
         box.addView(dialogText(level.symbol + "  " + level.title, 22, Typeface.BOLD));
         box.addView(dialogText("עבור: " + c.name + " · " + c.role, 14, Typeface.BOLD));
-        box.addView(dialogText("ההודעה מוכנה. שום דבר לא נשלח עד שאתה בוחר WhatsApp, SMS או חיוג.", 13, Typeface.NORMAL));
+        box.addView(dialogText("בחר את הדרך שהכי בטוחה ונוחה לך עכשיו. WhatsApp פותח הודעה מוכנה לשליחה; וידאו ושיחה זמינים מיד דרך ״קשר עכשיו״.", 13, Typeface.NORMAL));
 
         TextView preview = dialogText(message, 15, Typeface.NORMAL);
         preview.setPadding(dp(14), dp(12), dp(14), dp(12));
@@ -306,18 +306,29 @@ public class MainActivity extends Activity {
         box.addView(preview);
         addDialogSpace(box);
 
-        Button wa = primaryButton("WhatsApp — הודעה מוכנה", level.color);
-        Button connect = secondaryButton("💬  קשר עכשיו  ·  צ׳אט  ·  וידאו  ·  שיחה");
-        Button sms = secondaryButton("SMS — הודעה מוכנה");
+        Button connect = primaryButton("🤝  קשר אנושי עכשיו", level.color);
+        Button video = secondaryButton(
+                c.whatsappVideoCallLink.isEmpty()
+                        ? "🎥  וידאו WhatsApp"
+                        : "🎥  וידאו WhatsApp  ·  קישור שיחה");
+        Button wa = secondaryButton("💬  צ׳אט WhatsApp  ·  הודעה מוכנה");
+        Button call = secondaryButton("☎  שיחה קולית");
+        Button sms = secondaryButton("✉  SMS  ·  הודעה מוכנה");
+        box.addView(connect);
+        addDialogSpace(box);
+        box.addView(video);
+        addDialogSpace(box);
         box.addView(wa);
         addDialogSpace(box);
-        box.addView(connect);
+        box.addView(call);
         addDialogSpace(box);
         box.addView(sms);
 
         AlertDialog d = new AlertDialog.Builder(this).setView(box).setNegativeButton("ביטול", null).create();
-        wa.setOnClickListener(v -> { d.dismiss(); openWhatsApp(c.phone, message); });
         connect.setOnClickListener(v -> { d.dismiss(); showLiveConnectOptions(c, message); });
+        video.setOnClickListener(v -> { d.dismiss(); openWhatsAppVideo(c); });
+        wa.setOnClickListener(v -> { d.dismiss(); openWhatsApp(c.phone, message); });
+        call.setOnClickListener(v -> { d.dismiss(); openDialer(c.phone); });
         sms.setOnClickListener(v -> { d.dismiss(); openSms(c.phone, message); });
         d.show();
     }
@@ -326,7 +337,7 @@ public class MainActivity extends Activity {
         LinearLayout box = dialogColumn();
         box.addView(dialogText("קשר עכשיו", 22, Typeface.BOLD));
         box.addView(dialogText(
-                "עם " + contact.name + " · בלי להעמיס על הרמזור. בחר דרך אחת להתחבר עכשיו.",
+                "עם " + contact.name + " · המטרה היא להגיע לאדם אמיתי בדרך שהכי בטוחה לך עכשיו.",
                 13,
                 Typeface.NORMAL));
 
