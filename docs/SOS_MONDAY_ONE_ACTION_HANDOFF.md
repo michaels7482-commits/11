@@ -5,9 +5,9 @@ Purpose: reduce Michael's Monday involvement to the smallest unavoidable physica
 ## Before involving Michael — machine-side checklist
 The assistant must first re-read Global Root + Issue #11 and verify:
 - Remote live command/read healthy;
-- exactly one SOS-owned Runner.Listener;
-- canonical P6 watcher enabled/running;
-- no emulator on the P6 ADB lane;
+- one healthy authorized execution lane exists. Remote Desktop Commander is sufficient for the remaining direct-Windows path; a GitHub Actions Runner is required only if a chosen remaining workflow explicitly depends on it. Never register a duplicate runner merely to satisfy this checklist;
+- canonical P6 watcher/autopilot enabled/running;
+- no emulator/QEMU on the P6 ADB lane;
 - frozen source/APK identity unchanged;
 - staged frozen APK re-hashes exactly;
 - physical S22 is visible and authorized over ADB;
@@ -16,6 +16,14 @@ The assistant must first re-read Global Root + Issue #11 and verify:
 - no prior P6 receipt exists and no duplicate carrier event has occurred.
 
 If any machine-side item fails, fix it without involving Michael when safe.
+
+## Current pre-handoff evidence — 2026-09-27
+- Remote direct-command lane is healthy.
+- staged frozen APK re-hashed exactly to `c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734`.
+- ADB lane restored empty after isolated API36 diagnostics.
+- `SOS Ramzor Autopilot` restored to Ready.
+- no emulator/QEMU remains after cleanup.
+- missing historical Runner.Listener is not a P6 blocker while the authorized Remote path remains healthy and no remaining step requires a self-hosted Actions job.
 
 ## The single human action
 Only after all checks pass:
