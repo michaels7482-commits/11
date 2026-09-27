@@ -260,7 +260,7 @@ $emu=$null
 $PythonShimDir=$null
 try {
   # Hardware-only runtime policy: software GPU renderers are forbidden by SOS release contract.
-  $EmulatorArgs=@('-avd',$AvdName,'-port',"$port",'-no-snapshot','-wipe-data','-no-window','-no-audio','-no-boot-anim','-gpu','host','-accel','on','-cores','3')
+  $EmulatorArgs=@('-avd',$AvdName,'-port',"$port",'-no-snapshot','-wipe-data','-no-window','-no-audio','-no-boot-anim','-gpu','host','-accel','on','-cores','2','-feature','-Vulkan')
   Write-Host 'API36_CHECKPOINT:EMULATOR_LAUNCHING'
   $EmulatorArgumentString=($EmulatorArgs -join ' ')
   Write-Host ('API36_CHECKPOINT:EMULATOR_ARGS:'+$EmulatorArgumentString)
