@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_1CORE_NO_VULKAN_DIAGNOSTIC",
+  "date": "2026-09-27",
+  "status": "FAIL_ADB_OFFLINE",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "productMutated": false
+  },
+  "runtime": {
+    "avd": "SOS_API36_COMPAT_EXACT",
+    "port": 5688,
+    "gpu": "host",
+    "accel": "on",
+    "cores": 1,
+    "vulkanDisabled": true,
+    "noSnapshot": true,
+    "wipeData": true,
+    "adbObserved": "offline",
+    "bootCompleted": false,
+    "whpxOperational": true
+  },
+  "localEvidenceDirectory": "C:\\Users\\מיכאל חיים\\LO_MEHAKIM_SOS_OUTPUT\\API36-1CORE-NOVK-20260927-082354",
+  "cleanup": {
+    "autopilotRestored": true
+  },
+  "interpretation": "With 1, 2 and 3 effective runtime vCPUs all reaching the same ADB-offline boundary, vCPU count is no longer a productive root-cause direction. Continue with a different official API36 runtime/image path rather than repeating CPU-count experiments."
+}
