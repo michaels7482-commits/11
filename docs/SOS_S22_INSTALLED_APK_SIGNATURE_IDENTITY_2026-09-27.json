@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_S22_INSTALLED_APK_SIGNATURE_IDENTITY",
+  "generatedAt": "2026-09-27T17:00:00+03:00",
+  "authority": "GitHub Issue #11",
+  "status": "PASS_INSTALLED_IDENTITY_NOT_RELEASE_SIGNING",
+  "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "expectedApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "device": {
+    "serial": "R5CTB26VQ3R",
+    "model": "SM-S901E",
+    "androidSdk": 36
+  },
+  "package": {
+    "applicationId": "app.lomehakim.sos",
+    "versionCode": 10000,
+    "versionName": "1.0.0",
+    "targetSdk": 36,
+    "installedBaseApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "exactFrozenMatch": true,
+    "installerPackageName": null,
+    "initiatingPackageName": "com.android.shell",
+    "firstInstallTime": "2026-09-23 15:36:29",
+    "lastUpdateTime": "2026-09-27 13:19:30"
+  },
+  "apkSignature": {
+    "verifier": "Android SDK Build Tools 36.0.0 apksigner",
+    "verifies": true,
+    "v1": false,
+    "v2": true,
+    "v3": false,
+    "v31": false,
+    "v4": false,
+    "signerCount": 1,
+    "certificateDN": "C=US, O=Android, CN=Android Debug",
+    "certificateSha256": "77317b0227670eed87102197ade67b4a2d6f065479eb46d2ef299573101d7d34",
+    "publicKeySha256": "40fdd6e497be0db4e01a36c9df75a364a42b91f36cb7a059a35dae777af1f687"
+  },
+  "interpretation": {
+    "p6SameApkIdentityStrengthened": true,
+    "api36SameApkIdentityStrengthened": true,
+    "publicReleaseSigningPassClaimed": false,
+    "note": "Frozen acceptance APK is debug-signed; this receipt proves installed-byte/signature identity only and does not claim production release-signing readiness."
+  },
+  "safety": {
+    "uiLaunched": false,
+    "smsSent": false,
+    "carrierEventTriggered": false,
+    "deviceSettingsChanged": false,
+    "frozenArtifactMutated": false
+  }
+}
