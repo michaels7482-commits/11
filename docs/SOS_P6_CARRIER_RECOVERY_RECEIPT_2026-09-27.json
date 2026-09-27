@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_P6_PHYSICAL_CARRIER_RECOVERY_RECEIPT",
+  "result": "PASS",
+  "p6Pass": true,
+  "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "deviceClass": "PHYSICAL_ANDROID",
+  "model": "SM-S901E",
+  "androidSdk": 36,
+  "androidRelease": "16",
+  "smsSentCallback": "OK",
+  "processResilientJournalRecorded": true,
+  "guardRetained": true,
+  "recipientReceiptOperatorConfirmed": true,
+  "recipientObservedSmsCount": 1,
+  "recipientConfirmationSource": "Michael explicitly confirmed in the canonical chat that the SMS sent to himself arrived.",
+  "duplicateResendObserved": false,
+  "realSmsSent": true,
+  "evidenceMode": "PROCESS_RESILIENT_RECOVERY",
+  "whatsappTruth": "WhatsApp chat opened with prepared content; consumer WhatsApp requires the user to press Send inside WhatsApp.",
+  "generatedUtc": "2026-09-27T13:00:00Z"
+}
