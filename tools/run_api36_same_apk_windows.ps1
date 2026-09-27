@@ -125,6 +125,9 @@ function Resolve-CommandLineTool([string]$Sdk,[string]$Name){
   return $null
 }
 function Install-CurrentCommandLineTools([string]$Sdk){
+  # Reuse an already-installed valid SDK command-line toolset. Do not download
+  # a duplicate SOS-owned copy when latest/another installed toolset is usable.
+  if((Resolve-CommandLineTool $Sdk 'sdkmanager.bat') -and (Resolve-CommandLineTool $Sdk 'avdmanager.bat')){ return }
   $Owned=Join-Path $Sdk 'cmdline-tools\sos-current-15859902'
   $SdkManager=Join-Path $Owned 'bin\sdkmanager.bat'
   if(Test-Path $SdkManager){ return }
