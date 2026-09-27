@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "SOS_FINAL_VISUAL_RC_READINESS",
-  "generatedDate": "2026-09-25",
+  "generatedDate": "2026-09-27",
   "status": "POST_FROZEN_IMPLEMENTED_AWAITING_RUNTIME_VISUAL_AND_MICHAEL_APPROVAL",
   "productMutationAllowed": false,
   "frozenProductSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
@@ -79,7 +79,7 @@
   "postFrozenLiveConnect": {
     "authorizedByUser": true,
     "branch": "ui/post-frozen-accessibility-2026-09-24",
-    "head": "4e1984d2bc0c063ce7c34ef42b392043d136254a",
+    "head": "e133a53576507f24e7768d4dee35320ef5e7dbcf",
     "homeTrafficLightUnchanged": true,
     "compactLiveConnectSheet": true,
     "actions": [
@@ -108,19 +108,26 @@
       "assembleDebug": "PASS"
     },
     "runtimeVisual": {
-      "status": "PENDING_SAFE_API36_RUNTIME_CAPTURE",
+      "status": "PENDING_API36_RUNTIME_BOOT",
       "hardwareAccelerationVerified": true,
       "softwareEmulationForbidden": true,
       "firstHeadlessAttempt": "VULKAN_DRIVER_INCOMPATIBLE",
       "secondHeadlessAttempt": "HOST_GPU_BOOT_DID_NOT_REACH_ADB",
       "primaryP6AdbLaneRestored": true,
       "hardwareRecovery": {
-        "status": "PREPARED_NOT_RUNTIME_PASS",
+        "status": "PREPARED_RUNTIME_STILL_BLOCKED",
         "policy": "HARDWARE_ONLY",
         "softwareEmulationForbidden": true,
-        "recoveryCommit": "724575578cfdf035138057c48d5b7247ffcc9960",
-        "machineReadableGateCommit": "4e1984d2bc0c063ce7c34ef42b392043d136254a",
-        "nextSuccessCriterion": "API36 reaches ADB with hardware acceleration, then capture/inspect required states without contaminating P6 physical lane"
+        "controllerCommit": "3d0cd1409bd1e3611400fbe66eb705ed93ea623e",
+        "controllerBlob": "2cc5628b7b7b565bab08080ec873a7a78c9d9556",
+        "gpu": "host",
+        "accel": "on",
+        "cores": 2,
+        "vulkanDisabled": true,
+        "threeCoreEvidence": "docs/SOS_API36_3CORE_RUNTIME_DIAGNOSTIC_2026-09-27.json",
+        "noVulkanEvidence": "docs/SOS_API36_2CORE_NO_VULKAN_DIAGNOSTIC_2026-09-27.json",
+        "latestFinding": "Vulkan loader failure removed; guest still remains ADB offline. Remaining blocker is early QEMU/WHPX boot progression.",
+        "nextSuccessCriterion": "API36 reaches ADB device/boot_completed with hardware acceleration, then capture/inspect required states without contaminating P6 physical lane"
       }
     }
   }
