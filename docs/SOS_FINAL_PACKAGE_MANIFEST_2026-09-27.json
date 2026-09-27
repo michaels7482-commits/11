@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "kind": "SOS_FINAL_PACKAGE_MANIFEST",
   "generatedDate": "2026-09-27",
-  "status": "PREPARED_AWAITING_P6_AND_API36_FINAL_RECEIPTS",
+  "status": "PREPARED_AWAITING_API36_FINAL_RECEIPT_AND_FINAL_UI_RUNTIME_APPROVAL",
   "authority": "GitHub Issue #11",
   "frozenIdentity": {
     "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
     "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
   },
   "requiredFinalInputs": [
+    "P6 FINAL_PASS_RECOVERED receipt already present and validated",
     "P5 canonical FINAL receipt/evidence pointer",
-    "P6 physical carrier FINAL receipt with exactly-one authorized carrier event and recipient confirmation",
     "API36 hardware-only FINAL receipt bound to the same frozen APK",
     "Release Truth FINAL validation output",
     "Final UI runtime visual evidence and explicit Michael approval",
@@ -35,5 +35,19 @@
     "FINAL_UI_RUNTIME_APPROVAL",
     "PACKAGE_QC_AND_HASH"
   ],
-  "packageMayBeMarkedFinalNow": false
+  "packageMayBeMarkedFinalNow": false,
+  "p6": {
+    "status": "FINAL_PASS_RECOVERED",
+    "receipt": "docs/SOS_P6_CARRIER_RECOVERY_RECEIPT_2026-09-27.json",
+    "receiptCommit": "7b4add0f8dc328bb6eb1f341e749cf893e9f7602"
+  },
+  "api36": {
+    "status": "PHYSICAL_PRECONDITION_PASS_RUNTIME_FINAL_PENDING",
+    "device": "SM-S901E",
+    "androidSdk": 36,
+    "frozenApkRehash": "PASS",
+    "physicalPreconditionReceipt": "docs/SOS_API36_PHYSICAL_PRECONDITION_2026-09-27.json",
+    "staticCompatReceipt": "docs/SOS_API36_FROZEN_SOURCE_STATIC_COMPAT_2026-09-27.json",
+    "finalReceiptRequired": true
+  }
 }
