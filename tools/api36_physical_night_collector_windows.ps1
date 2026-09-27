@@ -4,7 +4,7 @@ param(
   [string]$OutDir = "$env:TEMP\sos-api36-night"
 )
 $ErrorActionPreference="Stop"
-$Serial="R5CTB26VQ3R"; $Pkg="app.lomehakim.sos"
+$Serial="R5CTB26VQ3R"; $ExpectedModel="SM-S901E"; $Pkg="app.lomehakim.sos"
 $ExpectedHash="c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
 $Launcher="app.lomehakim.sos/app.lomehakim.pilot.LauncherActivity"
 $Three="com.android.internal.systemui.navbar.threebutton"
@@ -46,6 +46,7 @@ if(!$Execute){ Fail "explicit -Execute required" }
 if(!(Test-Path $Adb)){ Fail "adb missing" }
 $dev=@(& $Adb devices | Select-String "^([^\s]+)\s+device$" | ForEach-Object{$_.Matches[0].Groups[1].Value})
 if($dev.Count -ne 1 -or $dev[0] -ne $Serial){ Fail "exactly one expected physical device required" }
+if(((& $Adb -s $Serial shell getprop ro.product.model).Trim()) -ne $ExpectedModel){ Fail "expected SM-S901E required" }
 if(((& $Adb -s $Serial shell getprop ro.build.version.sdk).Trim()) -ne "36"){ Fail "API36 required" }
 if((GetHash) -ne $ExpectedHash){ Fail "frozen APK hash mismatch" }
 
