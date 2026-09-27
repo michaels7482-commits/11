@@ -83,7 +83,7 @@ public class HomeActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView eyebrow = label("לחיצה אחת כשאין מילים", largeText ? 10 : 13, sub, Typeface.BOLD);
+        TextView eyebrow = label("רמזור בולנס", largeText ? 11 : 14, sub, Typeface.BOLD);
         eyebrow.setGravity(Gravity.CENTER);
         root.addView(eyebrow);
 
@@ -93,7 +93,7 @@ public class HomeActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         root.addView(title);
 
-        TextView subtitle = label("הרמזור שלך לאנשים שאתה בוחר וסומך עליהם.", largeText ? 12 : 16, sub, Typeface.NORMAL);
+        TextView subtitle = label("לחיצה אחת כשאין מילים. המטרה: להגיע לאדם אמיתי בדרך שהכי בטוחה לך.", largeText ? 12 : 16, sub, Typeface.NORMAL);
         subtitle.setGravity(Gravity.CENTER);
         subtitle.setPadding(dp(12), 0, dp(12), dp(largeText ? 8 : 16));
         root.addView(subtitle);
