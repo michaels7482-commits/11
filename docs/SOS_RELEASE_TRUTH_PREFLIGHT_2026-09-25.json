@@ -3,7 +3,7 @@
   "kind": "SOS_RELEASE_TRUTH_PREFLIGHT",
   "generatedDate": "2026-09-27",
   "authority": "GitHub Issue #11",
-  "status": "PREPARED_AWAITING_P6_AND_API36_RUNTIME_EVIDENCE",
+  "status": "PREPARED_AWAITING_API36_RUNTIME_EVIDENCE",
   "frozenIdentity": {
     "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
     "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
@@ -99,6 +99,16 @@
       "fallback": "HARDWARE_ONLY_EMULATOR",
       "softwareRenderingForbidden": true,
       "reason": "Physical Android 16 evidence is valid and avoids unnecessary emulator dependence when the S22 itself is API 36."
+    },
+    "physicalReceiptValidator": {
+      "status": "REGRESSION_PASS_READY_FOR_RUNTIME_RECEIPT",
+      "validator": "tools/check_api36_physical_receipt.py",
+      "validatorCommit": "a36dadc55aa01b2bbed6c3821cfddd4d86aaa903",
+      "validatorBlob": "dce512ff174b7289303c900da7c82eafa9ac1042",
+      "regression": "tools/test_api36_physical_receipt_validator.py",
+      "regressionCommit": "cd36272b596761aa8d56136082593f1a8a802e37",
+      "regressionEvidence": "docs/SOS_API36_PHYSICAL_VALIDATOR_REGRESSION_2026-09-27.json",
+      "regressionEvidenceCommit": "f1ac5649d209e91d7387dc6dbe5a4f5af2e0ad36"
     }
   },
   "releaseTruthValidator": {
@@ -109,7 +119,7 @@
     "regressionCommit": "7c6fa00aed7d119de721f8c9f806f573d0c21759",
     "negativeMatrixPass": true,
     "finalReleaseTruthPassAllowedNow": false,
-    "reason": "Final P6 and API36 durable receipts are still required."
+    "reason": "P6 is FINAL_PASS_RECOVERED. A genuine API36 durable final receipt bound to the exact frozen APK/source is still required."
   },
   "finalUi": {
     "branch": "ui/post-frozen-accessibility-2026-09-24",
