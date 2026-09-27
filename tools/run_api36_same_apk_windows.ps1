@@ -182,9 +182,11 @@ if($LASTEXITCODE -ne 0){ Fail 'Canonical P5 prerequisite rejected.' 9 }
 
 $Sdk=Resolve-AndroidHome
 if(-not $Sdk){ Fail 'Android SDK not found.' 10 }
+Write-Host 'API36_CHECKPOINT:SDK_READY'
 $env:ANDROID_HOME=$Sdk
 $env:ANDROID_SDK_ROOT=$Sdk
 Install-CurrentCommandLineTools $Sdk
+Write-Host 'API36_CHECKPOINT:CMDLINE_TOOLS_READY'
 $SdkManager=Resolve-CommandLineTool $Sdk 'sdkmanager.bat'
 $AvdManager=Resolve-CommandLineTool $Sdk 'avdmanager.bat'
 if(-not $SdkManager -or -not $AvdManager){ Fail 'sdkmanager/avdmanager unavailable.' 11 }
@@ -192,12 +194,14 @@ if(-not $SdkManager -or -not $AvdManager){ Fail 'sdkmanager/avdmanager unavailab
 $Java=Resolve-Java17
 if(-not $Java){ $Java=Install-PortableJava17 }
 if(-not $Java){ Fail 'Java 17+ unavailable for Android SDK/AVD tools.' 12 }
+Write-Host 'API36_CHECKPOINT:JAVA17_READY'
 $javaHome=Split-Path (Split-Path $Java -Parent) -Parent
 $env:JAVA_HOME=$javaHome
 $env:Path="$(Split-Path $Java -Parent);$env:Path"
 
 $License=Join-Path $Sdk 'licenses\android-sdk-license'
 if(-not (Test-Path $License)){ Fail 'Existing Android SDK license state missing; automatic license acceptance is forbidden.' 13 }
+Write-Host 'API36_CHECKPOINT:LICENSE_READY'
 
 $Adb=Join-Path $Sdk 'platform-tools\adb.exe'
 $Emulator=Join-Path $Sdk 'emulator\emulator.exe'
@@ -208,10 +212,12 @@ if(-not (Test-Path $ImageXml)){
   if($LASTEXITCODE -ne 0){ Fail 'API36 SDK package installation failed.' 14 }
 }
 foreach($path in @($Adb,$Emulator,$ImageXml)){ if(-not (Test-Path $path)){ Fail "API36 SDK component missing: $path" 15 } }
+Write-Host 'API36_CHECKPOINT:SDK_COMPONENTS_READY'
 
 $accel=@(& $Emulator -accel-check 2>&1)
 $accel | Set-Content -LiteralPath (Join-Path $Out 'API36_EMULATOR_ACCEL_CHECK.txt') -Encoding UTF8
 if($LASTEXITCODE -ne 0){ Fail 'Hardware acceleration is unavailable; software-emulated API36 is rejected.' 16 }
+Write-Host 'API36_CHECKPOINT:ACCEL_READY'
 
 $AvdHome=Join-Path $env:LOCALAPPDATA 'RamzorSOS\Api36Avd'
 New-Item -ItemType Directory -Force -Path $AvdHome | Out-Null
@@ -231,18 +237,22 @@ if(-not (Test-Path $Config)){
 if(-not (Test-Path $Config)){ Fail 'API36 AVD config missing.' 18 }
 $cfg=(Get-Content -Raw -LiteralPath $Config) -replace '/','\'
 if($cfg -notmatch [regex]::Escape($ImageToken)){ Fail 'API36 AVD is not bound to exact Android 16 Google Play x86_64 image.' 19 }
+Write-Host 'API36_CHECKPOINT:AVD_READY'
 
 $port=$null
 for($p=5682;$p -le 5780;$p+=2){
   if(-not ((& $Adb devices) -match "emulator-$p\s")){ $port=$p; break }
 }
 if(-not $port){ Fail 'No free emulator port found.' 20 }
+Write-Host ('API36_CHECKPOINT:PORT_READY:'+$port)
 $Serial="emulator-$port"
 $emu=$null
 $PythonShimDir=$null
 try {
   # Hardware-only runtime policy: software GPU renderers are forbidden by SOS release contract.`n  $args=@('-avd',$AvdName,'-port',"$port",'-no-snapshot','-wipe-data','-no-window','-no-audio','-no-boot-anim','-gpu','host','-accel','on','-cores','3')
+  Write-Host 'API36_CHECKPOINT:EMULATOR_LAUNCHING'
   $emu=Start-Process -FilePath $Emulator -ArgumentList $args -PassThru -WindowStyle Hidden
+  Write-Host ('API36_CHECKPOINT:EMULATOR_PID:'+$emu.Id)
   $deadline=(Get-Date).AddMinutes(4)
   $booted=$false
   while((Get-Date) -lt $deadline){
