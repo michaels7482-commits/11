@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "SOS_FINAL_VISUAL_RC_READINESS",
   "generatedDate": "2026-09-27",
-  "status": "STATIC_CLOSED_AWAITING_API36_RUNTIME_VISUAL_AND_MICHAEL_APPROVAL",
+  "status": "REOPENED_FOR_HUMAN_FIRST_VISUAL_RC_QC",
   "productMutationAllowed": false,
   "frozenProductSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "frozenApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
@@ -131,18 +131,28 @@
       }
     }
   },
-  "staticContractStatus": "CLOSED",
-  "staticClosureEvidence": {
-    "mockupStates": 25,
-    "uniqueStates": 25,
-    "interactionDestinationForEveryControl": true,
-    "rtlAccessibility": true,
-    "darkMode": true,
-    "font200Percent": true,
-    "whatsappVideoHandoff": "PASS",
-    "onePress": "PASS",
-    "phoneTargetCanonicalization": "PASS",
-    "compileDebugJavaWithJavac": "PASS",
-    "assembleDebug": "PASS"
+  "staticContractStatus": "PENDING_REVALIDATION_AFTER_PRODUCT_CHANGES",
+  "staticClosureEvidence": null,
+  "humanFirstChanges": {
+    "productIdentityCommit": "3ebd88e90fd221708e884e26cc30766a0c24881e",
+    "humanContactActionsCommit": "2c16234d93a2e2ac97fa1ebc5662e15a8cf087ca",
+    "trafficLight3dCommit": "96ecae3daa1c810dbdd19f4410b0e61a2fe7c268",
+    "emergencyMessageIdentityCommit": "d1577d8643461bfd068d8b3bc1c32dd7d153bcfa",
+    "redToneCommit": "0a1465645c6a76a26b4ac80484cf79d66c527183",
+    "redVoiceCommit": "1fe51b676663e1df1521590ab2ff2bd7861dec50",
+    "uxContract": "docs/SOS_HUMAN_FIRST_EMERGENCY_UX_CONTRACT_2026-09-27.md",
+    "uxContractCommit": "319a3625009d617dbe25967f1d17d0b45fb03e07",
+    "currentRequiredQc": [
+      "compileDebugJavaWithJavac",
+      "assembleDebug",
+      "light",
+      "dark",
+      "font200",
+      "motor_accessibility",
+      "red_voice_haptic_tone",
+      "human_contact_video_chat_call_sms",
+      "3d_traffic_light_beacon",
+      "truthful_whatsapp_handoff"
+    ]
   }
 }
