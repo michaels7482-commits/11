@@ -131,7 +131,7 @@
       }
     }
   },
-  "staticContractStatus": "PENDING_REVALIDATION_AFTER_PRODUCT_CHANGES",
+  "staticContractStatus": "BUILD_PASS_AWAITING_RUNTIME_VISUAL_AND_APPROVAL",
   "staticClosureEvidence": null,
   "humanFirstChanges": {
     "productIdentityCommit": "3ebd88e90fd221708e884e26cc30766a0c24881e",
@@ -153,6 +153,13 @@
       "human_contact_video_chat_call_sms",
       "3d_traffic_light_beacon",
       "truthful_whatsapp_handoff"
-    ]
+    ],
+    "buildQc": {
+      "compileDebugJavaWithJavac": "PASS",
+      "assembleDebug": "PASS",
+      "candidateApkSha256": "94b7be805e8638eaff419912e4936ef5b6e86b2854be77d7716ec58258f204af",
+      "candidateApkInstalledOnS22": false,
+      "reason": "Frozen P6/API36 baseline must not be contaminated before final baseline closure and explicit visual approval."
+    }
   }
 }
