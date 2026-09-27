@@ -17,7 +17,7 @@
     "evidenceCommit": "ed874f1011c346b844c0e524d36fa99f309e1df4"
   },
   "p6": {
-    "status": "PARTIAL_PASS",
+    "status": "FINAL_PASS_RECOVERED",
     "closed": [
       "physical_device_seen_previously",
       "sim_present_previously",
@@ -25,12 +25,8 @@
       "same_apk_installed_rehashed",
       "SEND_SMS_held_previously"
     ],
-    "open": [
-      "PHYSICAL_CARRIER_SMS_ACCEPTANCE",
-      "RECIPIENT_CONFIRMATION",
-      "DURABLE_P6_RECEIPT"
-    ],
-    "temporaryBoundary": "PARKED_THROUGH_2026-09-27_S22_ONLY",
+    "open": [],
+    "temporaryBoundary": null,
     "preHandoff": {
       "stagedApkRehashPass": true,
       "stagedApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
@@ -38,6 +34,16 @@
       "autopilotRestoredReady": true,
       "remoteDirectExecutionHealthy": true,
       "historicalRunnerListenerAbsentButNonBlockingOnRemotePath": true
+    },
+    "recovery": {
+      "validator": "tools/check_p6_carrier_recovery_receipt.py",
+      "validatorCommit": "20911f88934098f3c5dda7250638e8cb1181bf4c",
+      "receipt": "docs/SOS_P6_CARRIER_RECOVERY_RECEIPT_2026-09-27.json",
+      "receiptCommit": "7b4add0f8dc328bb6eb1f341e749cf893e9f7602",
+      "actualEvidenceValidation": "PASS",
+      "noResend": true,
+      "recipientConfirmed": true,
+      "recipientObservedSmsCount": 1
     }
   },
   "api36": {
