@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_P6_CARRIER_RECOVERY_STATE",
+  "date": "2026-09-27",
+  "status": "SMS_SENT_CALLBACK_PASS_RECIPIENT_CONFIRMATION_PENDING",
+  "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "physicalDevice": {
+    "model": "SM-S901E",
+    "androidSdk": 36,
+    "androidRelease": "16",
+    "roKernelQemu": "0"
+  },
+  "preCarrierGate": "PASS",
+  "installedApkRehash": "PASS",
+  "smsEvidence": {
+    "sentCallbackObserved": true,
+    "journalRecorded": true,
+    "processResilientResultObserved": true,
+    "duplicateResendForbidden": true,
+    "recipientReceiptConfirmed": false
+  },
+  "observedCanonicalLogLines": [
+    "ONE_PRESS_SMS_OUTCOME_JOURNAL=RECORDED",
+    "ONE_PRESS_SMS_RESULT=OK;PROCESS_RESILIENT=1;GUARD_RETAINED=1",
+    "ONE_PRESS_SMS_RESULT=OK"
+  ],
+  "finalPassAllowedNow": false,
+  "nextHumanNeed": "Recipient confirms the already-sent SMS arrived. Do not press RED again."
+}
