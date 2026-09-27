@@ -9,7 +9,7 @@ Locked core:
 - physical, believable **3D vertical traffic-light body**
 - three large volumetric lenses: RED / YELLOW / GREEN
 - dark/metal housing with depth, reflections and tactile physical presence
-- **static red/blue emergency light-bar / beacon language** integrated above/around the traffic-light; never flashing in idle
+- **mandatory static red/blue emergency light-bar (צ׳קלקה) physically mounted above the 3D traffic-light housing**; two clearly visible red/blue lenses, unmistakable at first glance, never flashing in idle
 - the traffic light is the main object and escalation model, not decoration
 - accessibility must preserve this identity; it may simplify interaction but may not flatten/replace the core visual
 
@@ -127,7 +127,7 @@ Do not use:
 ## FINAL VISUAL GATE
 A visual may be called FINAL only if all are visible/represented:
 - 3D traffic-light body
-- static red/blue beacon
+- **prominent red/blue צ׳קלקה mounted above the traffic light; visible in the first glance, not hidden in background lighting**
 - three large physical lenses
 - Israeli landscape / breathing-space identity
 - human-first presence
@@ -137,3 +137,13 @@ A visual may be called FINAL only if all are visible/represented:
 - no invented logo / no replacement identity
 
 Any generated image that fails these points is **REFERENCE_ONLY / REJECTED_FOR_CANONICAL_USE**.
+
+
+## HARD REJECTION RULE — CHECKLAKA
+Any mockup / render / marketing visual is automatically REJECTED_FOR_CANONICAL_USE if:
+- the red/blue emergency light-bar is missing;
+- it is reduced to vague colored glow;
+- it is placed in the distant background instead of on/above the traffic-light object;
+- the 3D traffic light is replaced by flat cards or a generic phone UI.
+
+The canonical composition is: **צ׳קלקה → 3D traffic-light housing → three physical lenses → human-contact actions**.
