@@ -271,7 +271,11 @@ try {
   while((Get-Date) -lt $deadline){
     Start-Sleep -Seconds 2
     $devices=(& $Adb devices | Out-String)
-    $devicePattern='(?m)^'+[regex]::Escape($Serial)+'\s+device\s*
+    $devicePattern='(?m)^'+[regex]::Escape($Serial)+'\s+device\s*$'
+    if([regex]::IsMatch($devices,$devicePattern)){
+      $boot=(& $Adb -s $Serial shell getprop sys.boot_completed 2>$null | Out-String).Trim()
+      if($boot -eq '1'){ $booted=$true; break }
+    }
   }
   if(-not $booted){ Fail 'API36 emulator did not complete boot within 4 minutes.' 21 }
 
