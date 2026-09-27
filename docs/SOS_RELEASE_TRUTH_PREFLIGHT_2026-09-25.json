@@ -109,7 +109,17 @@
       "regressionCommit": "cd36272b596761aa8d56136082593f1a8a802e37",
       "regressionEvidence": "docs/SOS_API36_PHYSICAL_VALIDATOR_REGRESSION_2026-09-27.json",
       "regressionEvidenceCommit": "f1ac5649d209e91d7387dc6dbe5a4f5af2e0ad36"
-    }
+    },
+    "physicalPrecheckExecution": {
+      "status": "PASS_NOT_FINAL",
+      "device": "SM-S901E",
+      "androidSdk": 36,
+      "exactFrozenApkMatch": true,
+      "executionEvidence": "docs/SOS_API36_PHYSICAL_PRECHECK_EXECUTION_2026-09-27.json",
+      "executionEvidenceCommit": "0a6ad5bbf646ebcd6e4fc88701fc3eb1b85b01d6",
+      "runtimeUiMatrixStillRequired": true
+    },
+    "currentPhysicalRuntime": "CONNECTED_VALIDATED_READ_ONLY_PRECHECK_PASS"
   },
   "releaseTruthValidator": {
     "status": "AUTHORIZED_FOR_FAIL_CLOSED_VALIDATION",
