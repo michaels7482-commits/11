@@ -31,6 +31,10 @@ forbidden=[
 ]
 for x in forbidden:
     assert x.lower() not in s.lower(), x
-assert s.index("pm revoke $Pkg android.permission.SEND_SMS") < s.index("StartHome")
-assert s.index("finally{") < s.index("pm grant $Pkg android.permission.SEND_SMS")
+revoke_i=s.index("pm revoke $Pkg android.permission.SEND_SMS")
+first_start_i=s.index("StartHome\n  Shot")
+assert revoke_i < first_start_i
+finally_i=s.index("finally{")
+grant_i=s.index("pm grant $Pkg android.permission.SEND_SMS")
+assert finally_i < grant_i
 print("API36_NIGHT_COLLECTOR_CONTRACT_PASS")
