@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_3CORE_RUNTIME_DIAGNOSTIC",
+  "date": "2026-09-27",
+  "status": "FAIL_BOOT_TIMEOUT_ADB_OFFLINE",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "productMutated": false
+  },
+  "runtime": {
+    "avd": "SOS_API36_COMPAT_EXACT",
+    "port": 5682,
+    "gpu": "host",
+    "accel": "on",
+    "cores": 3,
+    "noSnapshot": true,
+    "wipeData": true,
+    "bootTimeoutMinutes": 4,
+    "adbObserved": "offline",
+    "bootCompleted": false
+  },
+  "evidence": {
+    "localFailureFile": "C:\\Users\\מיכאל חיים\\LO_MEHAKIM_SOS_OUTPUT\\API36-20260927-060800\\API36_FAILURE.txt",
+    "localTranscript": "C:\\Users\\מיכאל חיים\\LO_MEHAKIM_SOS_OUTPUT\\API36-20260927-060800\\API36_WINDOWS_TRANSCRIPT.log",
+    "controllerHead": "9d9bc4a846440df0ab113644c941c6bb9f920dcd"
+  },
+  "cleanup": {
+    "emulatorProcessesAfterCleanup": 0,
+    "adbDevicesAfterCleanup": 0,
+    "autopilotRestored": true
+  },
+  "interpretation": "The runtime-level 3-vCPU override was applied to both emulator.exe and qemu-system-x86_64-headless.exe, eliminating the previous config.ini ambiguity. Three vCPUs did not resolve the early QEMU/WHPX boot blocker."
+}
