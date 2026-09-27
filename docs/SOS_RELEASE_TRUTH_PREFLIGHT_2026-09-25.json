@@ -41,7 +41,7 @@
     }
   },
   "api36": {
-    "status": "PREPARED_NOT_RUNTIME_PASS",
+    "status": "PREPARED_EMULATOR_HOST_BLOCKED_AWAITING_PHYSICAL_API36_OR_NEW_HOST_PATH",
     "hardwareAccelerationRequired": true,
     "softwareEmulationForbidden": true,
     "runtimeVcpuOverridePrecondition": {
@@ -81,7 +81,11 @@
       "vulkanLoaderBlockerClosed": true,
       "currentBlocker": "PLAYSTORE_IMAGE_OR_EARLY_QEMU_WHPX_BOOT_PROGRESSION_ADB_OFFLINE",
       "oneCoreNoVulkan": "docs/SOS_API36_1CORE_NO_VULKAN_DIAGNOSTIC_2026-09-27.json",
-      "vcpuCountDirectionClosed": true
+      "vcpuCountDirectionClosed": true,
+      "googleApisImage": "docs/SOS_API36_GOOGLE_APIS_IMAGE_DIAGNOSTIC_2026-09-27.json",
+      "playStoreImageSpecificDefectRuledOut": true,
+      "emulatorHostBlocker": "EARLY_QEMU_WHPX_BOOT_PATH_ADB_OFFLINE",
+      "preferredNextRuntime": "PHYSICAL_S22_IF_API_LEVEL_36"
     },
     "preferredRuntimeSelection": {
       "firstChoice": "PHYSICAL_S22_IF_API_LEVEL_36",
