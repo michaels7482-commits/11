@@ -8,10 +8,10 @@ $Version = '8.13'
 $ExpectedSha256 = '20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78'
 $File = "gradle-$Version-bin.zip"
 $Url = "https://services.gradle.org/distributions/$File"
-$Home = Join-Path $InstallRoot "gradle-$Version"
+$GradleHome = Join-Path $InstallRoot "gradle-$Version"
 
-if (Test-Path (Join-Path $Home 'bin\gradle.bat')) {
-  Write-Host "Gradle $Version already installed at $Home" -ForegroundColor Green
+if (Test-Path (Join-Path $GradleHome 'bin\gradle.bat')) {
+  Write-Host "Gradle $Version already installed at $GradleHome" -ForegroundColor Green
 } else {
   New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
   $zip = Join-Path $env:TEMP $File
@@ -27,7 +27,7 @@ if (Test-Path (Join-Path $Home 'bin\gradle.bat')) {
   Remove-Item $zip -Force
 }
 
-$bin = Join-Path $Home 'bin'
+$bin = Join-Path $GradleHome 'bin'
 $userPath = [Environment]::GetEnvironmentVariable('Path','User')
 if (($userPath -split ';') -notcontains $bin) {
   $newPath = if ([string]::IsNullOrWhiteSpace($userPath)) { $bin } else { "$userPath;$bin" }
