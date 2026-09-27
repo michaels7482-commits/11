@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_VISUAL_FINAL_LOCK_GATE_EVIDENCE",
+  "generatedDate": "2026-09-27",
+  "status": "PASS",
+  "authority": "GitHub Issue #11",
+  "visualLock": "docs/SOS_VISUAL_FINAL_LOCK_2026-09-27.md",
+  "visualLockCommit": "4f579e9e05ae3991eb8dc7f5c083445c520a3142",
+  "visualLockBlob": "d497bf4abc502a377afaa490a4052a1eefe31958",
+  "validator": "tools/check_sos_visual_final_lock.py",
+  "validatorCommit": "0c8ec35e9b274e2a7b772d4bedad9ab9b3087cd5",
+  "requiredCore": [
+    "physical 3D traffic-light body",
+    "prominent red/blue checklaka mounted above the traffic light",
+    "Israeli northern landscape",
+    "supportive human presence",
+    "human contact actions"
+  ],
+  "rejectedLatestGeneratedMocks": true,
+  "note": "Latest generated mockups that omitted or weakened the checklaka are non-canonical and must not be reused."
+}
