@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "SOS_FINAL_VISUAL_RC_READINESS",
   "generatedDate": "2026-09-27",
-  "status": "VISUAL_ROOT_RELOCKED_AWAITING_PHYSICAL_RUNTIME_CAPTURE_AND_EXPLICIT_APPROVAL",
+  "status": "COPY_AND_VISUAL_ROOT_READY_AWAITING_RUNTIME_CAPTURE_AND_FINAL_CANONICAL_RENDER",
   "productMutationAllowed": false,
   "frozenProductSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "frozenApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
@@ -169,7 +169,7 @@
   "visualRootLock": {
     "status": "LOCKED",
     "visualSpec": "docs/SOS_VISUAL_FINAL_LOCK_2026-09-27.md",
-    "visualSpecCommit": "61c69a87e7f8c4f88ba533424ebd7122b26c9392",
+    "visualSpecCommit": "4f579e9e05ae3991eb8dc7f5c083445c520a3142",
     "copyRoot": "docs/SOS_HUMAN_FIRST_COPY_ROOT_2026-09-27.md",
     "copyRootCommit": "7146d69f31faf0e672f475cfea219b6eb9a1851f",
     "requiredCore": [
@@ -185,5 +185,18 @@
       "AI_TECH_BRANDING",
       "NON_ISRAELI_FANTASY_LANDSCAPE"
     ]
+  },
+  "marketingPackage": {
+    "status": "COPY_PACKAGE_READY_VISUAL_RENDER_PENDING",
+    "landing": "docs/SOS_LANDING_PAGE_COPY_V1_2026-09-27.md",
+    "landingCommit": "28badf0cb576d031b0ff6ee56c693c6d7aafef62",
+    "onePager": "docs/SOS_ONE_PAGER_COPY_V1_2026-09-27.md",
+    "onePagerCommit": "466d9f5909de0371ac628eadc2ba41cebc22f4b0",
+    "partnerPitch": "docs/SOS_PARTNER_PITCH_COPY_V1_2026-09-27.md",
+    "partnerPitchCommit": "1d9eb24d6d244ebe67a93fda0d3ea8502471952b",
+    "microcopy": "docs/SOS_PRODUCT_MICROCOPY_V1_2026-09-27.md",
+    "microcopyCommit": "60baf8823e0f9f8d062d34abaaf5b5a8294ea970",
+    "compositionSpec": "docs/SOS_FINAL_VISUAL_COMPOSITION_SPEC_V1_2026-09-27.md",
+    "compositionSpecCommit": "e50b589f9a5f274fa31ee1ffbb244782ec31dc72"
   }
 }
