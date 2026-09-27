@@ -10,7 +10,7 @@
 main{max-width:1280px;margin:auto;padding:32px} h1{margin:0 0 8px;font-size:34px}.lead{color:#a9b4c2;margin-bottom:26px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.phone{height:690px;border-radius:34px;background:var(--card);color:var(--ink);padding:22px;box-shadow:0 24px 60px #0008;border:1px solid #3b4755;display:flex;flex-direction:column}
 .notch{width:78px;height:6px;border-radius:99px;background:#85909c55;margin:0 auto 22px}.hero{text-align:center}.hero h2{margin:0;font-size:24px}.hero p{margin:6px 0 18px;color:var(--muted)}
-.traffic{background:#252b33;border-radius:26px;padding:15px;display:grid;gap:11px;width:82%;margin:0 auto}.light{height:94px;border-radius:20px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff}.g{background:var(--green)}.y{background:var(--yellow);color:#272000}.r{background:var(--red)}
+.traffic-wrap{width:82%;margin:0 auto;filter:drop-shadow(0 18px 24px #0006)}.beacon{width:58%;height:38px;margin:0 auto 8px;border-radius:18px;background:linear-gradient(180deg,#737d87,#2f353b 55%,#15191d);border:2px solid #ffffff35;display:flex;align-items:center;justify-content:center;gap:10px}.beacon .red,.beacon .blue{width:24px;height:24px;border-radius:50%;box-shadow:inset 5px 5px 8px #fff4,inset -7px -7px 10px #0007,0 4px 10px #0006}.beacon .red{background:radial-gradient(circle at 32% 28%,#ff9a9a,#e63d46 48%,#7c0d13 100%)}.beacon .blue{background:radial-gradient(circle at 32% 28%,#9fc8ff,#2b78db 48%,#123b79 100%)}.traffic{background:linear-gradient(145deg,#5a6269 0%,#252b33 38%,#101418 100%);border-radius:34px;padding:20px 18px;display:grid;gap:16px;border:2px solid #ffffff33;box-shadow:inset 8px 8px 16px #ffffff10,inset -12px -12px 20px #0008}.light{height:116px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;border:5px solid #ffffff33;box-shadow:inset 10px 10px 16px #ffffff55,inset -14px -14px 24px #0008,0 9px 14px #0008}.g{background:radial-gradient(circle at 34% 28%,#86f0b0,var(--green) 48%,#0f572c 100%)}.y{background:radial-gradient(circle at 34% 28%,#ffe59a,var(--yellow) 48%,#795300 100%);color:#272000}.r{background:radial-gradient(circle at 34% 28%,#ff9b9f,var(--red) 48%,#78161d 100%)}
 .small{font-size:13px;color:var(--muted)}.panel{border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px;background:#fff}.person{font-weight:800;font-size:18px}.primary{background:var(--red);color:white;border-radius:16px;padding:15px;text-align:center;font-weight:900;margin-top:14px}.secondary{border:1px solid #aeb9c5;border-radius:15px;padding:13px;text-align:center;font-weight:800;margin-top:10px;background:#fff}
 .live{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:18px;box-shadow:0 12px 34px #0002}.live h3{margin:0 0 4px;font-size:22px}.live p{color:var(--muted);margin:0 0 14px;font-size:13px}.action{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;font-weight:800}.chat{background:#eaf8ef;border-color:#b9e4c7}.video{background:#eef4ff;border-color:#c4d6ff}.call{background:#f5f6f8}
 .badge{display:inline-block;padding:5px 9px;border:1px solid var(--line);border-radius:999px;font-size:11px;color:var(--muted);margin-top:8px}.foot{margin-top:auto;color:var(--muted);font-size:12px;text-align:center}
@@ -19,15 +19,18 @@ main{max-width:1280px;margin:auto;padding:32px} h1{margin:0 0 8px;font-size:34px
 </head>
 <body><main>
 <h1>“קשר עכשיו” — וידאו חשוב, הרמזור נשאר נקי</h1>
-<div class="lead">Post‑Frozen visual preview · אין שינוי במסך הבית · צ׳אט / וידאו / שיחה נפתחים רק אחרי בחירת אדם.</div>
+<div class="lead">Post‑Frozen visual preview · רמזור תלת־ממדי עם צ׳קלקה סטטית · המטרה: להגיע לאדם אמיתי בדרך שהכי בטוחה למשתמש — צ׳אט / וידאו / שיחה / SMS.</div>
 <div class="grid">
   <section class="phone">
     <div class="notch"></div>
     <div class="hero"><h2>לא מחכים לקצה</h2><p>לחיצה אחת כשאין מילים</p></div>
-    <div class="traffic">
-      <div class="light g">🟢 משהו מתחיל לעלות</div>
-      <div class="light y">🟡 קשה לי עכשיו</div>
-      <div class="light r">🔴 צריך עזרה עכשיו</div>
+    <div class="traffic-wrap">
+      <div class="beacon"><span class="red"></span><b>SOS</b><span class="blue"></span></div>
+      <div class="traffic">
+        <div class="light g">✓<br>משהו מתחיל לעלות</div>
+        <div class="light y">!<br>קשה לי עכשיו</div>
+        <div class="light r">SOS<br>צריך עזרה עכשיו</div>
+      </div>
     </div>
     <div class="panel"><b>המסך הראשי לא השתנה</b><div class="small">אין כפתור וידאו נוסף על הרמזור ואין עומס חדש.</div></div>
     <div class="foot">HOME · MINIMAL · UNCHANGED</div>
@@ -38,9 +41,11 @@ main{max-width:1280px;margin:auto;padding:32px} h1{margin:0 0 8px;font-size:34px
     <div class="panel">
       <div class="person">עבור: האדם שבחרתי</div>
       <div class="small">ההודעה מוכנה. שום דבר לא נשלח בלי בחירה מפורשת במסלול הזה.</div>
-      <div class="primary">WhatsApp — הודעה מוכנה</div>
-      <div class="secondary">💬 קשר עכשיו · צ׳אט · וידאו · שיחה</div>
-      <div class="secondary">SMS — הודעה מוכנה</div>
+      <div class="primary">🤝 קשר אנושי עכשיו</div>
+      <div class="secondary">🎥 וידאו WhatsApp</div>
+      <div class="secondary">💬 צ׳אט WhatsApp · הודעה מוכנה</div>
+      <div class="secondary">☎ שיחה קולית</div>
+      <div class="secondary">✉ SMS · הודעה מוכנה</div>
     </div>
     <div class="foot">אחד משני הכפתורים המשניים פותח את שכבת הקשר החי</div>
   </section>
