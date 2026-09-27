@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "kind": "SOS_RELEASE_TRUTH_PREFLIGHT",
-  "generatedDate": "2026-09-26",
+  "generatedDate": "2026-09-27",
   "authority": "GitHub Issue #11",
   "status": "PREPARED_AWAITING_P6_AND_API36_RUNTIME_EVIDENCE",
   "frozenIdentity": {
@@ -30,7 +30,15 @@
       "RECIPIENT_CONFIRMATION",
       "DURABLE_P6_RECEIPT"
     ],
-    "temporaryBoundary": "PARKED_THROUGH_2026-09-27_S22_ONLY"
+    "temporaryBoundary": "PARKED_THROUGH_2026-09-27_S22_ONLY",
+    "preHandoff": {
+      "stagedApkRehashPass": true,
+      "stagedApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+      "adbLaneRestoredEmpty": true,
+      "autopilotRestoredReady": true,
+      "remoteDirectExecutionHealthy": true,
+      "historicalRunnerListenerAbsentButNonBlockingOnRemotePath": true
+    }
   },
   "api36": {
     "status": "PREPARED_NOT_RUNTIME_PASS",
@@ -58,13 +66,20 @@
     ],
     "hardwareOnlyController": {
       "status": "PASS",
-      "controllerCommit": "43dcbc6ce17ef475c6567caa26af2a6be2087d16",
-      "controllerBlob": "af829ba4b71479e2c66e0925e85929543ae387c1",
-      "contractTestCommit": "39f5c85e45999e370be951c9e276d503d726b55a",
+      "controllerCommit": "3d0cd1409bd1e3611400fbe66eb705ed93ea623e",
+      "controllerBlob": "2cc5628b7b7b565bab08080ec873a7a78c9d9556",
+      "contractTestCommit": "f34ba4436fab78d2b88240567ab6f0c02a8586fc",
       "gpu": "host",
       "accel": "on",
-      "cores": 3,
+      "cores": 2,
+      "vulkanDisabled": true,
       "forbiddenSoftwareRenderersAbsent": true
+    },
+    "latestDiagnostics": {
+      "threeCore": "docs/SOS_API36_3CORE_RUNTIME_DIAGNOSTIC_2026-09-27.json",
+      "twoCoreNoVulkan": "docs/SOS_API36_2CORE_NO_VULKAN_DIAGNOSTIC_2026-09-27.json",
+      "vulkanLoaderBlockerClosed": true,
+      "currentBlocker": "EARLY_QEMU_WHPX_BOOT_PROGRESSION_ADB_OFFLINE"
     }
   },
   "releaseTruthValidator": {
@@ -79,7 +94,7 @@
   },
   "finalUi": {
     "branch": "ui/post-frozen-accessibility-2026-09-24",
-    "branchHeadObserved": "a0127a48cc7fac12c97e4485b4ee7f528bcfaa2d",
+    "branchHeadObserved": "0e41143b5ad41e33596c6b41d366d7621f9bf9f0",
     "readiness": "docs/SOS_FINAL_VISUAL_RC_READINESS.json",
     "staticContractStatus": "NEAR_CLOSED",
     "runtimeVisualRequired": true,
