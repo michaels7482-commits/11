@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "SOS_FINAL_VISUAL_RC_READINESS",
   "generatedDate": "2026-09-27",
-  "status": "POST_FROZEN_IMPLEMENTED_AWAITING_RUNTIME_VISUAL_AND_MICHAEL_APPROVAL",
+  "status": "STATIC_CLOSED_AWAITING_API36_RUNTIME_VISUAL_AND_MICHAEL_APPROVAL",
   "productMutationAllowed": false,
   "frozenProductSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "frozenApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
@@ -130,5 +130,19 @@
         "nextSuccessCriterion": "API36 reaches ADB device/boot_completed with hardware acceleration, then capture/inspect required states without contaminating P6 physical lane"
       }
     }
+  },
+  "staticContractStatus": "CLOSED",
+  "staticClosureEvidence": {
+    "mockupStates": 25,
+    "uniqueStates": 25,
+    "interactionDestinationForEveryControl": true,
+    "rtlAccessibility": true,
+    "darkMode": true,
+    "font200Percent": true,
+    "whatsappVideoHandoff": "PASS",
+    "onePress": "PASS",
+    "phoneTargetCanonicalization": "PASS",
+    "compileDebugJavaWithJavac": "PASS",
+    "assembleDebug": "PASS"
   }
 }
