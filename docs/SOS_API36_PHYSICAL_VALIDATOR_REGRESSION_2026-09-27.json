@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_PHYSICAL_VALIDATOR_REGRESSION",
+  "generatedDate": "2026-09-27",
+  "status": "PASS",
+  "authority": "GitHub Issue #11",
+  "validatorPath": "tools/check_api36_physical_receipt.py",
+  "validatorCommit": "a36dadc55aa01b2bbed6c3821cfddd4d86aaa903",
+  "validatorBlob": "dce512ff174b7289303c900da7c82eafa9ac1042",
+  "regressionPath": "tools/test_api36_physical_receipt_validator.py",
+  "regressionCommit": "cd36272b596761aa8d56136082593f1a8a802e37",
+  "regressionBlob": "1b117fed3cd211c9407885817aeae13349e547dc",
+  "execution": "API36_PHYSICAL_VALIDATOR_REGRESSION_PASS",
+  "executionEnvironment": "ChatGPT isolated Python sandbox executing the exact read-back regression logic",
+  "finalApi36PassClaimed": false,
+  "safety": {
+    "realSmsSent": false,
+    "carrierEventTriggered": false,
+    "frozenArtifactMutated": false,
+    "rebuild": false,
+    "resign": false
+  }
+}
