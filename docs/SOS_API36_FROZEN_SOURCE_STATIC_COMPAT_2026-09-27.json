@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_FROZEN_SOURCE_STATIC_COMPAT_RECEIPT",
+  "generatedDate": "2026-09-27",
+  "status": "STATIC_PRECONDITION_PASS_NOT_RUNTIME_PASS",
+  "authority": "GitHub Issue #11",
+  "frozenSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "frozenApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "installedRuntime": {
+    "device": "SM-S901E",
+    "androidSdk": 36,
+    "androidRelease": "16",
+    "installedApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "exactFrozenMatch": true
+  },
+  "targetSdk36": true,
+  "edgeToEdgeStatic": {
+    "windowOptOutEdgeToEdgeEnforcementObserved": false,
+    "manifestOptOutObserved": false,
+    "stylesOptOutObserved": false,
+    "stylesBlob": "627cc29f0358a7d20cf32d9d0953eeb7a024591e"
+  },
+  "predictiveBackStatic": {
+    "manifestDisableFlagObserved": false,
+    "legacyBackInterceptionObservedInDeclaredActivities": false,
+    "checkedDeclaredActivities": [
+      [
+        "WidgetSetupActivity.java",
+        "8902266d366cc1e459532a5cc5f491823bb802f7"
+      ],
+      [
+        "OneTapSetupActivity.java",
+        "9e8c4d7adacf6caed03a807cbccb2dfa953c1275"
+      ],
+      [
+        "QuickHelpActivity.java",
+        "b9e3b4a17907946e35e88db0ebe77ec7da3ae550"
+      ],
+      [
+        "LauncherActivity.java",
+        "4963f161c13b555073a75e96e0696a3a2c7e3b42"
+      ],
+      [
+        "HomeActivity.java",
+        "e1534dd5d48a331e4d44e9c8f2f61ce9b43e9f7e"
+      ],
+      [
+        "MainActivity.java",
+        "b23078a124716f796db4ff0a91a229c12b37812a"
+      ]
+    ],
+    "searchedTokens": [
+      "onBackPressed",
+      "OnBackInvoked",
+      "KEYCODE_BACK"
+    ]
+  },
+  "officialAndroidBasis": [
+    "https://developer.android.com/about/versions/16/behavior-changes-16",
+    "https://developer.android.com/about/versions/16/behavior-changes-all",
+    "https://developer.android.com/guide/app-compatibility/test-debug"
+  ],
+  "safety": {
+    "uiLaunched": false,
+    "settingsChanged": false,
+    "realSmsSent": false,
+    "carrierEventTriggered": false,
+    "frozenSourceMutated": false,
+    "frozenApkMutated": false
+  },
+  "runtimeStillRequired": true
+}
