@@ -47,7 +47,7 @@
     }
   },
   "api36": {
-    "status": "PREPARED_EMULATOR_HOST_BLOCKED_AWAITING_PHYSICAL_API36_OR_NEW_HOST_PATH",
+    "status": "PHYSICAL_S22_PRECHECK_PASS_NIGHT_COLLECTION_PENDING",
     "hardwareAccelerationRequired": true,
     "softwareEmulationForbidden": true,
     "runtimeVcpuOverridePrecondition": {
@@ -119,7 +119,15 @@
       "executionEvidenceCommit": "0a6ad5bbf646ebcd6e4fc88701fc3eb1b85b01d6",
       "runtimeUiMatrixStillRequired": true
     },
-    "currentPhysicalRuntime": "CONNECTED_VALIDATED_READ_ONLY_PRECHECK_PASS"
+    "currentPhysicalRuntime": "CONNECTED_VALIDATED_READ_ONLY_PRECHECK_PASS",
+    "authorizedNightCollector": {
+      "path": "tools/api36_physical_night_collector_windows.ps1",
+      "authority": "docs/SOS_API36_PHYSICAL_HARNESS_AUTHORITY_2026-09-27.md",
+      "authorityCommit": "fab16c34fff8cf0575c9bda19e4f24b085d3774c",
+      "deprecatedHarness": "tools/run_api36_physical_s22_windows.ps1",
+      "deprecatedHarnessMayExecute": false,
+      "autoPassForbidden": true
+    }
   },
   "releaseTruthValidator": {
     "status": "AUTHORIZED_FOR_FAIL_CLOSED_VALIDATION",
@@ -129,16 +137,17 @@
     "regressionCommit": "7c6fa00aed7d119de721f8c9f806f573d0c21759",
     "negativeMatrixPass": true,
     "finalReleaseTruthPassAllowedNow": false,
-    "reason": "P6 is FINAL_PASS_RECOVERED. A genuine API36 durable final receipt bound to the exact frozen APK/source is still required."
+    "reason": "P6 is FINAL_PASS_RECOVERED. Guarded API36 physical runtime collection and final visual/runtime review are still required."
   },
   "finalUi": {
     "branch": "ui/post-frozen-accessibility-2026-09-24",
-    "branchHeadObserved": "0e41143b5ad41e33596c6b41d366d7621f9bf9f0",
+    "branchHeadObserved": "13ff1844883192959b17087ffeefbc034830da25",
     "readiness": "docs/SOS_FINAL_VISUAL_RC_READINESS.json",
     "staticContractStatus": "CLOSED",
     "runtimeVisualRequired": true,
     "michaelExplicitApprovalRequired": true,
-    "staticClosureCommit": "622194e61ce51bd147af7ba7e496fb09cc95fde4"
+    "staticClosureCommit": "622194e61ce51bd147af7ba7e496fb09cc95fde4",
+    "readinessStatus": "COPY_AND_VISUAL_ROOT_READY_AWAITING_RUNTIME_CAPTURE_AND_FINAL_CANONICAL_RENDER"
   },
   "releaseCloseRule": "PASS only when P6 and API36 durable receipts both bind to the exact frozen APK/source and Final UI Gate truth is internally consistent.",
   "finalPackageManifest": "docs/SOS_FINAL_PACKAGE_MANIFEST_2026-09-27.json",
