@@ -307,7 +307,7 @@ try {
   exit 0
 }
 finally {
-  if($Serial){ & $Adb -s $Serial emu kill *> $null }
+  if($Serial){ try { & $Adb -s $Serial emu kill *> $null } catch {} }
   if($emu -and -not $emu.HasExited){ try { $emu.Kill() } catch {} }
   if($PythonShimDir -and (Test-Path $PythonShimDir)){ Remove-Item -LiteralPath $PythonShimDir -Recurse -Force -ErrorAction SilentlyContinue }
   try { Stop-Transcript | Out-Null } catch {}
