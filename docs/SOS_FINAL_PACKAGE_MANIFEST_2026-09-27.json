@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_FINAL_PACKAGE_MANIFEST",
+  "generatedDate": "2026-09-27",
+  "status": "PREPARED_AWAITING_P6_AND_API36_FINAL_RECEIPTS",
+  "authority": "GitHub Issue #11",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
+  },
+  "requiredFinalInputs": [
+    "P5 canonical FINAL receipt/evidence pointer",
+    "P6 physical carrier FINAL receipt with exactly-one authorized carrier event and recipient confirmation",
+    "API36 hardware-only FINAL receipt bound to the same frozen APK",
+    "Release Truth FINAL validation output",
+    "Final UI runtime visual evidence and explicit Michael approval",
+    "factual interaction map and 25-state board"
+  ],
+  "packageRules": {
+    "singleDeliverable": true,
+    "noRebuild": true,
+    "noResign": true,
+    "noArtifactSubstitution": true,
+    "noSoftwareEmulationEvidence": true,
+    "noDuplicateSmsEvidence": true,
+    "noFalseDeliveryOrVideoClaims": true,
+    "includeChecksums": true,
+    "includeEvidenceIndex": true,
+    "includeHumanReadableHebrewSummary": true
+  },
+  "finalizationOrder": [
+    "P6_FINAL",
+    "API36_FINAL",
+    "RELEASE_TRUTH_FINAL",
+    "FINAL_UI_RUNTIME_APPROVAL",
+    "PACKAGE_QC_AND_HASH"
+  ],
+  "packageMayBeMarkedFinalNow": false
+}
