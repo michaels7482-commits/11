@@ -39,7 +39,10 @@ No second RED press unless canonical evidence proves the first event did not occ
 - write durable P6 receipt;
 - re-check installed APK hash;
 - close P6 only if evidence is complete;
-- continue automatically to API36 same frozen APK;
+- immediately read physical S22 API level with ADB.
+- if the S22 reports API 36, prefer that same physical S22 as the API36 compatibility runtime for the same frozen APK; this avoids substituting emulator evidence and provides direct hardware evidence.
+- if the S22 is below API 36, use the prepared hardware-only API36 emulator fallback; software rendering remains forbidden.
+- execute gesture + 3-button navigation, Predictive Back, edge-to-edge, dark mode, 200% font, no crash/ANR, no real SMS, installed APK rehash and hash-bound runtime visuals on whichever valid API36 hardware runtime is selected.
 - then complete Release Truth;
 - then close Final UI Gate package.
 
