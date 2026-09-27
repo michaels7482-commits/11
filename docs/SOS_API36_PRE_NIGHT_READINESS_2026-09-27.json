@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "kind": "SOS_API36_PRE_NIGHT_READINESS",
   "generatedDate": "2026-09-27",
-  "status": "READY_FOR_NIGHT_WINDOW_NOT_EXECUTED",
+  "status": "DEVICE_UNAVAILABLE_FOR_NIGHT_WINDOW_QUEUED_FOR_NEXT_CONNECTED_WINDOW",
   "authority": "GitHub Issue #11",
-  "window": "00:30-05:00 Asia/Jerusalem",
+  "window": "NEXT_CONNECTED_S22_WINDOW",
   "frozen": {
     "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
     "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734"
@@ -30,5 +30,10 @@
     "postRunVisualReviewRequired": true,
     "failClosedValidatorRequired": true
   },
-  "finalApi36PassAllowedNow": false
+  "finalApi36PassAllowedNow": false,
+  "deviceAvailability": {
+    "nightWindowExpectedConnected": false,
+    "runtimeExecutionTonight": false,
+    "noUserActionRequiredNow": true
+  }
 }
