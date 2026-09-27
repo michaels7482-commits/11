@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "SOS_FINAL_VISUAL_RC_READINESS",
   "generatedDate": "2026-09-27",
-  "status": "REOPENED_FOR_HUMAN_FIRST_VISUAL_RC_QC",
+  "status": "VISUAL_ROOT_RELOCKED_AWAITING_PHYSICAL_RUNTIME_CAPTURE_AND_EXPLICIT_APPROVAL",
   "productMutationAllowed": false,
   "frozenProductSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "frozenApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
@@ -79,7 +79,7 @@
   "postFrozenLiveConnect": {
     "authorizedByUser": true,
     "branch": "ui/post-frozen-accessibility-2026-09-24",
-    "head": "e133a53576507f24e7768d4dee35320ef5e7dbcf",
+    "head": "7146d69f31faf0e672f475cfea219b6eb9a1851f",
     "homeTrafficLightUnchanged": true,
     "compactLiveConnectSheet": true,
     "actions": [
@@ -108,7 +108,7 @@
       "assembleDebug": "PASS"
     },
     "runtimeVisual": {
-      "status": "PENDING_API36_RUNTIME_BOOT",
+      "status": "PHYSICAL_S22_API36_AVAILABLE_PRECHECK_PASS_RUNTIME_MATRIX_PENDING",
       "hardwareAccelerationVerified": true,
       "softwareEmulationForbidden": true,
       "firstHeadlessAttempt": "VULKAN_DRIVER_INCOMPATIBLE",
@@ -128,7 +128,11 @@
         "noVulkanEvidence": "docs/SOS_API36_2CORE_NO_VULKAN_DIAGNOSTIC_2026-09-27.json",
         "latestFinding": "Vulkan loader failure removed; guest still remains ADB offline. Remaining blocker is early QEMU/WHPX boot progression.",
         "nextSuccessCriterion": "API36 reaches ADB device/boot_completed with hardware acceleration, then capture/inspect required states without contaminating P6 physical lane"
-      }
+      },
+      "preferredRuntime": "PHYSICAL_SM_S901E_ANDROID16_API36",
+      "physicalPrecheckEvidence": "docs/SOS_API36_PHYSICAL_PRECHECK_EXECUTION_2026-09-27.json",
+      "nightCollectorContract": "docs/SOS_API36_NIGHT_COLLECTOR_CONTRACT_2026-09-27.json",
+      "emulatorPathRole": "FALLBACK_ONLY_HOST_BLOCKED"
     }
   },
   "staticContractStatus": "BUILD_PASS_AWAITING_RUNTIME_VISUAL_AND_APPROVAL",
@@ -161,5 +165,25 @@
       "candidateApkInstalledOnS22": false,
       "reason": "Frozen P6/API36 baseline must not be contaminated before final baseline closure and explicit visual approval."
     }
+  },
+  "visualRootLock": {
+    "status": "LOCKED",
+    "visualSpec": "docs/SOS_VISUAL_FINAL_LOCK_2026-09-27.md",
+    "visualSpecCommit": "61c69a87e7f8c4f88ba533424ebd7122b26c9392",
+    "copyRoot": "docs/SOS_HUMAN_FIRST_COPY_ROOT_2026-09-27.md",
+    "copyRootCommit": "7146d69f31faf0e672f475cfea219b6eb9a1851f",
+    "requiredCore": [
+      "PHYSICAL_3D_TRAFFIC_LIGHT",
+      "STATIC_RED_BLUE_BEACON",
+      "ISRAELI_LANDSCAPE",
+      "HUMAN_BACK_SIDE_PRESENCE",
+      "ACCESSIBILITY_SAME_PRODUCT"
+    ],
+    "forbiddenDrift": [
+      "GENERIC_FLAT_COLOR_CARDS_AS_IDENTITY",
+      "GENERIC_PHONE_UI_AS_NEW_ROOT",
+      "AI_TECH_BRANDING",
+      "NON_ISRAELI_FANTASY_LANDSCAPE"
+    ]
   }
 }
