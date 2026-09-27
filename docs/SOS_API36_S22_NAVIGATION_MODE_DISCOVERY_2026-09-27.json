@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_S22_NAVIGATION_MODE_DISCOVERY",
+  "generatedDate": "2026-09-27",
+  "status": "PASS_READ_ONLY_DISCOVERY",
+  "authority": "GitHub Issue #11",
+  "device": {
+    "serial": "R5CTB26VQ3R",
+    "model": "SM-S901E",
+    "androidSdk": 36
+  },
+  "current": {
+    "navigationMode": 0,
+    "enabledOverlay": "com.android.internal.systemui.navbar.threebutton",
+    "category": "com.android.internal.navigation_bar_mode"
+  },
+  "availableSameCategory": [
+    "com.android.internal.systemui.navbar.threebutton",
+    "com.android.internal.systemui.navbar.gestural",
+    "com.samsung.internal.systemui.navbar.sec_gestural"
+  ],
+  "overlayCli": {
+    "enableExclusiveSupported": true,
+    "syntax": "cmd overlay enable-exclusive [--user USER_ID] [--category] PACKAGE"
+  },
+  "interpretation": {
+    "currentThreeButtonConfirmed": true,
+    "gestureCandidatesDiscovered": true,
+    "mutationPerformed": false,
+    "nightABReady": true
+  },
+  "safety": {
+    "overlayChanged": false,
+    "settingsChanged": false,
+    "uiLaunched": false,
+    "smsSent": false,
+    "carrierEventTriggered": false
+  },
+  "officialBasis": [
+    "Android 16 supports predictive back in 3-button navigation for properly migrated apps.",
+    "Android RROs can be enabled/disabled through cmd overlay; device-local help confirms enable-exclusive support."
+  ]
+}
