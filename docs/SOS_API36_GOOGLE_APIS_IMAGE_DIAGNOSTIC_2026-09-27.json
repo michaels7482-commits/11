@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_GOOGLE_APIS_IMAGE_DIAGNOSTIC",
+  "date": "2026-09-27",
+  "status": "FAIL_ADB_OFFLINE",
+  "frozenIdentity": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "productMutated": false
+  },
+  "runtime": {
+    "systemImage": "system-images/android-36/google_apis/x86_64",
+    "avd": "SOS_API36_GOOGLE_APIS",
+    "avdHome": "C:\\SOS_AVD\\api36-google-apis",
+    "port": 5690,
+    "gpu": "host",
+    "accel": "on",
+    "cores": 2,
+    "vulkanDisabled": true,
+    "noSnapshot": true,
+    "wipeData": true,
+    "adbObserved": "offline",
+    "bootCompleted": false,
+    "stderrEmpty": true
+  },
+  "cleanup": {
+    "emulatorProcessCount": 0,
+    "adbDeviceCount": 0,
+    "autopilotRestoredReady": true
+  },
+  "interpretation": "A clean official API36 Google APIs x86_64 image reproduced the same ADB-offline boundary as the Google Play image. The blocker is therefore not specific to the Play Store system image. On this host, the remaining emulator blocker is the early QEMU/WHPX boot path. Prefer a physical Android 16 S22 runtime if available; keep emulator fallback fail-closed."
+}
