@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_PHYSICAL_PRECONDITION_RECEIPT",
+  "generatedAt": "2026-09-27T16:29:00+03:00",
+  "authority": "GitHub Issue #11",
+  "status": "PRECONDITION_PASS_NOT_FINAL",
+  "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+  "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+  "device": {
+    "adbState": "device",
+    "serial": "R5CTB26VQ3R",
+    "model": "SM-S901E",
+    "androidSdk": 36,
+    "androidRelease": "16"
+  },
+  "installedPackage": {
+    "applicationId": "app.lomehakim.sos",
+    "versionCode": 10000,
+    "versionName": "1.0.0",
+    "targetSdk": 36,
+    "installedBaseApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "exactFrozenApkMatch": true,
+    "sendSmsPermissionGranted": true
+  },
+  "currentDeviceStateReadOnly": {
+    "navigationModeRaw": "0",
+    "fontScaleRaw": "1.0",
+    "nightModeRaw": "no",
+    "recentExitInfoCrashReason6Observed": false,
+    "recentExitInfoAnrReason5Observed": false
+  },
+  "safety": {
+    "uiLaunched": false,
+    "navigationModeChanged": false,
+    "fontScaleChanged": false,
+    "nightModeChanged": false,
+    "smsSent": false,
+    "carrierEventTriggered": false,
+    "locationShared": false,
+    "frozenArtifactMutated": false,
+    "rebuild": false,
+    "resign": false
+  },
+  "remainingFinalRequirements": [
+    "gesture navigation runtime evidence",
+    "3-button navigation runtime evidence",
+    "predictive back runtime evidence",
+    "edge-to-edge visual evidence",
+    "dark mode runtime evidence",
+    "200% font runtime evidence",
+    "no crash/ANR during final matrix",
+    "zero real SMS during API36 final matrix",
+    "hash-bound screenshots/XML/state",
+    "final API36 receipt validated by tools/check_api36_physical_receipt.py"
+  ]
+}
