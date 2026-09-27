@@ -8,6 +8,8 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.VibrationEffect;
@@ -252,6 +254,7 @@ public class HomeActivity extends Activity {
 
         row.setOnClickListener(v -> {
             playStageHaptic(level);
+            if (level == MainActivity.Level.RED) playRedAcknowledgementTone();
             if (level == MainActivity.Level.RED) {
                 startActivity(new Intent(this, QuickHelpActivity.class));
             } else {
@@ -485,6 +488,18 @@ public class HomeActivity extends Activity {
             }
         } catch (RuntimeException ignored) {
             // Haptics are reinforcement only; never block an SOS action.
+        }
+    }
+
+    private void playRedAcknowledgementTone() {
+        try {
+            AudioManager audio = getSystemService(AudioManager.class);
+            if (audio != null && audio.getRingerMode() == AudioManager.RINGER_MODE_SILENT) return;
+            ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 70);
+            tone.startTone(ToneGenerator.TONE_PROP_BEEP2, 180);
+            new android.os.Handler(getMainLooper()).postDelayed(tone::release, 260);
+        } catch (RuntimeException ignored) {
+            // Audio is reinforcement only. Never block RED.
         }
     }
 
