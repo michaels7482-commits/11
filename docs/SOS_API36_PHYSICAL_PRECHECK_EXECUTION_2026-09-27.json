@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_API36_PHYSICAL_PRECHECK_EXECUTION",
+  "generatedDate": "2026-09-27",
+  "status": "PASS_NOT_FINAL",
+  "authority": "GitHub Issue #11",
+  "branch": "ui/post-frozen-accessibility-2026-09-24",
+  "precheck": {
+    "script": "tools/api36_physical_final_precheck_windows.ps1",
+    "scriptCommit": "8c31f67ed4775bee22e9d266dce55d9f0540ae2b",
+    "scriptBlob": "5e5f65ba80f88116450ed7d6c2a9c2d9b1abeaba",
+    "executionMarker": "API36_PHYSICAL_FINAL_PRECHECK_PASS"
+  },
+  "contractTest": {
+    "path": "tools/test_api36_physical_precheck_contract.py",
+    "fixCommit": "dfdabf17a5be872713e9e1b2e7fe0022000f51fe",
+    "blob": "01b2e18991e75b0d3a162b023965de5740f4dcd9",
+    "executionMarker": "API36_PHYSICAL_PRECHECK_CONTRACT_PASS"
+  },
+  "device": {
+    "serial": "R5CTB26VQ3R",
+    "model": "SM-S901E",
+    "androidSdk": 36,
+    "androidRelease": "16",
+    "physicalSize": "1080x2340",
+    "physicalDensity": 480,
+    "displayCutoutTopPx": 81
+  },
+  "installedApp": {
+    "package": "app.lomehakim.sos",
+    "versionCode": 10000,
+    "versionName": "1.0.0",
+    "targetSdk": 36,
+    "sendSmsGranted": true,
+    "installedApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "exactFrozenApkMatch": true
+  },
+  "currentReadOnlyState": {
+    "navigationMode": "0",
+    "fontScale": "1.0",
+    "nightMode": "no",
+    "focusedPackage": "com.openai.chatgpt",
+    "appUiLaunched": false
+  },
+  "safety": {
+    "uiAutomation": false,
+    "inputInjection": false,
+    "settingsChanged": false,
+    "permissionsChanged": false,
+    "smsSent": false,
+    "carrierEventTriggered": false,
+    "locationShared": false,
+    "frozenArtifactMutated": false
+  },
+  "finalApi36PassClaimed": false,
+  "remainingRuntimeMatrix": [
+    "gesture navigation",
+    "3-button navigation",
+    "predictive back",
+    "edge-to-edge visual inspection",
+    "dark mode",
+    "200% font",
+    "no crash/ANR during matrix",
+    "zero real SMS",
+    "hash-bound screenshots/XML/state"
+  ]
+}
