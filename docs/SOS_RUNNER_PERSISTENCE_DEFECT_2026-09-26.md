@@ -20,3 +20,10 @@
 - P5 remains FINAL/CLOSED.
 - Frozen source/APK unchanged.
 - No P5 relaunch, rebuild, re-sign, SMS/carrier send, payment, or false PASS occurred.
+
+
+## Resolution — 2026-09-27
+- Status: RESOLVED_AS_NON_BLOCKING_FOR_ACTIVE_RELEASE_CHAIN.
+- The remaining active gates (physical P6 via direct Windows/ADB, API36 via direct Remote, Release Truth via GitHub, Final UI evidence) do not require a self-hosted Actions runner while Remote Desktop Commander remains healthy.
+- Monday handoff was updated so runner presence is conditional on a chosen workflow actually requiring it; duplicate registration remains forbidden.
+- Re-open this defect only if the direct Remote path fails and a remaining required workflow specifically needs the self-hosted runner.
