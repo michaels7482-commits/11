@@ -1,0 +1,107 @@
+name: Post-Frozen Self-Hosted Windows QA
+
+on:
+  push:
+    branches:
+      - ui/post-frozen-accessibility-2026-09-24
+    paths:
+      - .github/workflows/post-frozen-self-hosted-qa.yml
+      - app/**
+      - org-config/**
+      - tools/test_*human_first*
+      - tools/test_post_frozen_home_visual_copy_contract.py
+      - tools/check_sos_visual_final_lock.py
+      - tools/check_sos_brand_copy_visual_package.py
+      - tools/release_gate_77.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sos-post-frozen-self-hosted-build
+  cancel-in-progress: true
+
+jobs:
+  build-and-qa:
+    name: Build post-frozen candidate on trusted Windows
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact post-frozen HEAD
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          clean: true
+          persist-credentials: false
+
+      - name: Verify exact checkout and local toolchain
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $head=(git rev-parse HEAD).Trim()
+          if($head -ne $env:GITHUB_SHA){ throw "HEAD mismatch: $head != $env:GITHUB_SHA" }
+          java -version
+          if(-not $env:ANDROID_HOME){ throw 'ANDROID_HOME missing on trusted Windows runner' }
+          if(-not (Test-Path (Join-Path $env:ANDROID_HOME 'platforms\android-36\android.jar'))){ throw 'Android API 36 missing' }
+          if(-not (Get-Command bash -ErrorAction SilentlyContinue)){ throw 'bash/Git Bash missing' }
+          Write-Host "POST_FROZEN_HEAD=$head"
+
+      - name: Apply organization content and require idempotency
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          python tools/apply_org_config.py
+          if($LASTEXITCODE -ne 0){ exit $LASTEXITCODE }
+          git diff --exit-code -- app org-config web
+          if($LASTEXITCODE -ne 0){ throw 'apply_org_config changed tracked product content; commit canonical sync before build' }
+
+      - name: Human-first static contracts
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          python tools/test_org_human_first_copy_contract.py
+          python tools/check_sos_visual_final_lock.py
+          python tools/check_sos_brand_copy_visual_package.py
+          python tools/test_post_frozen_home_visual_copy_contract.py
+          python tools/test_red_human_first_truth_copy_contract.py
+          python tools/test_human_first_post_frozen_consistency.py
+          python tools/release_gate_77.py
+
+      - name: Canonical Android candidate build
+        shell: bash
+        env:
+          SOS_VERIFY_REPRODUCIBLE: '1'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash ci/android_candidate_build.sh
+          grep -Fxq 'result=PASS' dist/ci/status.txt
+          test "$(tr -d '\r\n' < dist/ci/SOURCE_COMMIT.txt)" = "$GITHUB_SHA"
+
+      - name: Android lint
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          gradle :app:lintDebug --stacktrace
+          if($LASTEXITCODE -ne 0){ exit $LASTEXITCODE }
+
+      - name: Evidence manifest
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $dest=Join-Path $env:RUNNER_TEMP 'post-frozen-self-hosted'
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Copy-Item -Recurse -Force .\dist\ci\* $dest
+          if(Test-Path '.\app\build\reports\lint-results-debug.html'){ Copy-Item '.\app\build\reports\lint-results-debug.html' $dest }
+          if(Test-Path '.\app\build\reports\lint-results-debug.xml'){ Copy-Item '.\app\build\reports\lint-results-debug.xml' $dest }
+          [IO.File]::WriteAllText((Join-Path $dest 'WORKFLOW_HEAD.txt'), $env:GITHUB_SHA + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+
+      - name: Upload post-frozen build evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sos-post-frozen-self-hosted-${{ github.run_id }}
+          path: ${{ runner.temp }}\post-frozen-self-hosted
+          if-no-files-found: error
+          retention-days: 14
