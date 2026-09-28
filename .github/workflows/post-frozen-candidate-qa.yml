@@ -49,6 +49,9 @@ jobs:
       - name: Human-first consolidated consistency gate
         run: python3 tools/test_human_first_post_frozen_consistency.py
 
+      - name: Android 16 static compatibility gate
+        run: python3 tools/test_android16_static_compat_contract.py
+
       - name: Build candidate debug APK
         run: gradle :app:assembleDebug --stacktrace
 
