@@ -1,0 +1,64 @@
+name: Post-Frozen Candidate QA
+
+on:
+  push:
+    branches:
+      - ui/post-frozen-accessibility-2026-09-24
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v6
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle 8.13
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+
+      - name: Visual root lock gate
+        run: python3 tools/check_sos_visual_final_lock.py
+
+      - name: Brand copy visual package gate
+        run: python3 tools/check_sos_brand_copy_visual_package.py
+
+      - name: Home visual and copy contract gate
+        run: python3 tools/test_post_frozen_home_visual_copy_contract.py
+
+      - name: Build candidate debug APK
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: Android lint
+        run: gradle :app:lintDebug --stacktrace
+
+      - name: Candidate evidence hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum app/build/outputs/apk/debug/app-debug.apk | tee POST_FROZEN_CANDIDATE_SHA256.txt
+          git rev-parse HEAD | tee POST_FROZEN_CANDIDATE_HEAD.txt
+
+      - name: Upload candidate QA evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: post-frozen-candidate-qa
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.xml
+            POST_FROZEN_CANDIDATE_SHA256.txt
+            POST_FROZEN_CANDIDATE_HEAD.txt
+          if-no-files-found: error
+          retention-days: 7
