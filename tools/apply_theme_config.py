@@ -41,6 +41,8 @@ beacon = data["sosBeacon"]
 
 if traffic.get("visualStyle") != "physical-housing-round-lamps":
     die("trafficLight.visualStyle must remain physical-housing-round-lamps")
+if beacon.get("style") != "static-red-blue" or beacon.get("redBlueVisible") is not True:
+    die("SOS beacon must remain the locked visible static red/blue checklaka")
 if beacon.get("flashing") is not False or beacon.get("animated") is not False:
     die("SOS beacon must remain static/non-flashing")
 
