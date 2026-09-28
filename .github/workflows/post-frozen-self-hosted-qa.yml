@@ -10,9 +10,18 @@ on:
       - org-config/**
       - tools/test_*human_first*
       - tools/test_post_frozen_home_visual_copy_contract.py
+      - tools/test_android16_static_compat_contract.py
       - tools/check_sos_visual_final_lock.py
       - tools/check_sos_brand_copy_visual_package.py
+      - tools/check_focused_home.py
+      - tools/check_theme_config.py
+      - tools/check_org_sync.py
+      - tools/apply_org_config.py
+      - tools/apply_home_config.py
+      - tools/apply_theme_config.py
+      - tools/preflight_all.py
       - tools/release_gate_77.py
+      - web/**
   workflow_dispatch:
 
 permissions:
