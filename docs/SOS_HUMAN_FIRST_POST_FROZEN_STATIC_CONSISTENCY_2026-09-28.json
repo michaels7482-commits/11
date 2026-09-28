@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_HUMAN_FIRST_POST_FROZEN_STATIC_CONSISTENCY",
+  "generatedDate": "2026-09-28",
+  "authority": "GitHub Issue #11",
+  "status": "STATIC_PASS_BUILD_RUNTIME_PENDING",
+  "branch": "ui/post-frozen-accessibility-2026-09-24",
+  "observedHead": "530f1efa909ade6864a12a90061cc23c11be338f",
+  "checks": {
+    "productIdentity": true,
+    "lockedLevelLabels": true,
+    "redBlueChecklakaTheme": true,
+    "checklakaVisibleAtLargeText": true,
+    "visualLockAligned": true,
+    "oneTapSmsLengthGuard": true,
+    "duplicateSmsGuardPresent": true,
+    "uncertainSmsGuardPresent": true,
+    "whatsappCopyTruthful": true,
+    "pendingServiceQuarantined": true,
+    "safeShortcutRouting": true,
+    "legacyCopyAbsent": true
+  },
+  "readBackBlobs": {
+    "main": "928b601b6b4df151901c84ec3657b7aec7b0304c",
+    "home": "b9777bc13d0c7462ede7b3dec70a6a3aa186f485",
+    "quick": "5204ff5b3c7f7f5e971c882bc2429fc610b3d59c",
+    "strings": "d72bf240a02caae373b5f83c5310b77ba2116cea",
+    "org": "fb8a0ec135d5a59f9cd26b8955ae4d56acde6940",
+    "theme": "28b1936486555dff3e02e9be78bca650454b69f6",
+    "releaseGate": "ca5fb3be403d0ccf35a6dc3e28a260da36dc3432",
+    "qaWorkflow": "3435ec697ebeb205ed53a42db730625b9192271f",
+    "visualLock": "d497bf4abc502a377afaa490a4052a1eefe31958"
+  },
+  "ci": {
+    "workflow": "Post-Frozen Candidate QA",
+    "latestRunObserved": 36370818062,
+    "runnerAllocationUnreliable": true,
+    "runnerIdZeroObservedOnRecentCompletedRuns": true,
+    "codeBuildPassClaimed": false
+  },
+  "frozenBaselineMutated": false,
+  "runtimePassClaimed": false,
+  "finalReleasePassClaimed": false
+}
