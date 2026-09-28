@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_CLOSURE_HEAD_SYNC",
+  "generatedDate": "2026-09-28",
+  "authority": "GitHub Issue #11 + docs/SOS_CLOSURE_CONTRACT_2026-09-28.md",
+  "branch": "ui/post-frozen-accessibility-2026-09-24",
+  "exactHead": "8a9fd2f00d1956704cbbe041083434646ae6ea1e",
+  "draftPr": 31,
+  "gates": {
+    "C1": "OPEN_RUNNER_EXECUTION_REQUIRED",
+    "C2": "OPEN_EXACT_HEAD_BUILD_LINT_ARTIFACT_REQUIRED",
+    "C3": "OPEN_PHYSICAL_API36_RUNTIME_REQUIRED",
+    "C4": "OPEN_FINAL_RUNTIME_VISUAL_AND_MICHAEL_APPROVAL_REQUIRED",
+    "C5": "OPEN_DEPENDS_ON_C1_C4"
+  },
+  "staticEvidence": {
+    "generatorIdempotency": "PASS",
+    "receipt": "docs/SOS_POST_FROZEN_GENERATOR_IDEMPOTENCY_2026-09-28.json",
+    "note": "Static evidence only; it is not C1/C2 runtime/build evidence."
+  },
+  "selfHostedWorkflow": {
+    "name": "Post-Frozen Self-Hosted Windows QA",
+    "latestObservedRunId": 36375258725,
+    "latestObservedStatus": "queued",
+    "latestObservedHead": "d0998b298e894c54d8f3b37793b2bf4ceb10624a",
+    "exactHeadRunObserved": false,
+    "blocker": "No trusted self-hosted run observed for exact HEAD 8a9fd2f00d1956704cbbe041083434646ae6ea1e."
+  },
+  "bridgeTransport": {
+    "desktopInstallState": "waiting_for_installer",
+    "laptopInstallState": "waiting_for_installer",
+    "desktopRunnerResult": "empty",
+    "laptopRunnerResult": "empty",
+    "desktopV11Result": "empty",
+    "laptopV11Result": "empty",
+    "studioWorkPerformed": false
+  },
+  "frozenBaseline": {
+    "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
+    "apkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
+    "mutationPerformed": false
+  },
+  "falsePass": false
+}
