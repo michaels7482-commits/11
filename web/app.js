@@ -159,7 +159,7 @@ function redFlow(){
   if(!list.length)return noContact('red');
   const selected=redFirstContact();
   if(!selected)return choosePerson('red');
-  openDialog(`<button class="close-x" data-close aria-label="סגירה">×</button><h2>🔴 צריך עזרה עכשיו</h2><p>מוצג יעד ה־SOS שבחרת בזמן רגוע. שום גוף רשמי לא מקבל את הלחיצה.</p><div class="actions"><button class="danger big-first" id="first">${esc(selected.name)} — בקשת קשר עכשיו</button>${list.length>1?'<button class="secondary" id="people">אדם אחר מהאדום</button>':''}<button class="text-btn" data-close>חזרה</button></div>`,()=>{
+  openDialog(`<button class="close-x" data-close aria-label="סגירה">×</button><h2>🔴 מצב חירום</h2><p>מוצג יעד ה־SOS שבחרת בזמן רגוע. שום גוף רשמי לא מקבל את הלחיצה.</p><div class="actions"><button class="danger big-first" id="first">${esc(selected.name)} — בקשת קשר עכשיו</button>${list.length>1?'<button class="secondary" id="people">אדם אחר מהאדום</button>':''}<button class="text-btn" data-close>חזרה</button></div>`,()=>{
     body.querySelector('#first').onclick=()=>sendOptions(selected,'red');
     const people=body.querySelector('#people'); if(people)people.onclick=()=>choosePerson('red');
   });
@@ -210,7 +210,7 @@ function addPerson(){
 function editPerson(cid){
   if(secureLoadFailed)return showStorageLocked();
   const c=state.contacts.find(x=>x.id===cid); if(!c)return;
-  openDialog(`<button class="close-x" data-close aria-label="סגירה">×</button><h2>${esc(c.name)}</h2><p>${mask(c.phone)}</p><div class="field"><label>קשר/תפקיד<input id="role" value="${esc(c.role)}"></label></div><div class="checks"><label class="check"><input id="g" type="checkbox" ${c.green?'checked':''}>🟢 יופיע כשמשהו מתחיל לעלות</label><label class="check"><input id="y" type="checkbox" ${c.yellow?'checked':''}>🟡 יופיע כשקשה לי עכשיו</label><label class="check"><input id="r" type="checkbox" ${c.red?'checked':''}>🔴 יופיע כשצריך עזרה עכשיו</label></div><div class="actions"><button class="primary" id="save">שמור</button><button class="secondary" id="primary" ${primary()?.id===c.id?'disabled':''}>★ קבע כאיש קשר ראשי</button><button class="secondary" id="coord">שלח הודעת תיאום מראש</button><button class="secondary" id="remove">הסר מהמעגל</button><button class="text-btn" data-close>סיום</button></div>`,()=>{
+  openDialog(`<button class="close-x" data-close aria-label="סגירה">×</button><h2>${esc(c.name)}</h2><p>${mask(c.phone)}</p><div class="field"><label>קשר/תפקיד<input id="role" value="${esc(c.role)}"></label></div><div class="checks"><label class="check"><input id="g" type="checkbox" ${c.green?'checked':''}>🟢 יופיע בקשר אנושי עכשיו</label><label class="check"><input id="y" type="checkbox" ${c.yellow?'checked':''}>🟡 יופיע במעגל תמיכה</label><label class="check"><input id="r" type="checkbox" ${c.red?'checked':''}>🔴 יופיע במצב חירום</label></div><div class="actions"><button class="primary" id="save">שמור</button><button class="secondary" id="primary" ${primary()?.id===c.id?'disabled':''}>★ קבע כאיש קשר ראשי</button><button class="secondary" id="coord">שלח הודעת תיאום מראש</button><button class="secondary" id="remove">הסר מהמעגל</button><button class="text-btn" data-close>סיום</button></div>`,()=>{
     body.querySelector('#save').onclick=async()=>{
       const g=body.querySelector('#g').checked,y=body.querySelector('#y').checked,r=body.querySelector('#r').checked;
       if(!g&&!y&&!r)return alert('בחר לפחות רמה אחת.');
@@ -261,7 +261,7 @@ function chooseRedFirst(){
 
 function messagesManager(){
   if(secureLoadFailed)return showStorageLocked();
-  openDialog(`<button class="close-x" data-close aria-label="סגירה">×</button><h2>הודעות מוכנות</h2><p>עורכים בזמן רגוע. ההודעה מוצגת שוב לפני פתיחת WhatsApp או SMS.</p><div class="actions"><button class="secondary msg" data-level="green">🟢 משהו מתחיל לעלות</button><button class="secondary msg" data-level="yellow">🟡 קשה לי עכשיו</button><button class="secondary msg" data-level="red">🔴 צריך עזרה עכשיו</button><button class="text-btn" data-close>חזרה</button></div>`,()=>body.querySelectorAll('.msg').forEach(b=>b.onclick=()=>editMessage(b.dataset.level)));
+  openDialog(`<button class="close-x" data-close aria-label="סגירה">×</button><h2>הודעות מוכנות</h2><p>עורכים בזמן רגוע. ההודעה מוצגת שוב לפני פתיחת WhatsApp או SMS.</p><div class="actions"><button class="secondary msg" data-level="green">🟢 קשר אנושי עכשיו</button><button class="secondary msg" data-level="yellow">🟡 מעגל תמיכה</button><button class="secondary msg" data-level="red">🔴 מצב חירום</button><button class="text-btn" data-close>חזרה</button></div>`,()=>body.querySelectorAll('.msg').forEach(b=>b.onclick=()=>editMessage(b.dataset.level)));
 }
 function editMessage(level){
   if(secureLoadFailed)return showStorageLocked();
