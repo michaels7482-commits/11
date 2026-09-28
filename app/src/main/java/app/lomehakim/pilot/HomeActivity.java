@@ -165,8 +165,8 @@ public class HomeActivity extends Activity {
         // Visual SOS beacon only: static, no flashing, and no extra TalkBack stop.
         beacon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
-        TextView red = beaconDot(Color.rgb(220, 62, 62));
-        TextView blue = beaconDot(Color.rgb(47, 118, 214));
+        TextView red = beaconDot(Color.rgb(197, 63, 63));
+        TextView blue = beaconDot(Color.rgb(52, 119, 182));
         TextView sos = label("SOS", 12, Color.rgb(239, 244, 246), Typeface.BOLD);
         sos.setGravity(Gravity.CENTER);
         sos.setPadding(dp(8), 0, dp(8), 0);
@@ -431,7 +431,7 @@ public class HomeActivity extends Activity {
                         housing,
                         Color.rgb(10, 14, 18)
                 });
-        g.setCornerRadius(dp(40));
+        g.setCornerRadius(dp(38));
         g.setStroke(dp(2), Color.argb(115, 255, 255, 255));
         return g;
     }
