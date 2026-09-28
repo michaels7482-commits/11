@@ -97,7 +97,8 @@
     "userColorEditable": true,
     "mustNotChangeRouting": true,
     "accessibilityLabel": "צ׳קלקת SOS אדום/כחול סטטית בסגנון הצלה. ללא הבהוב וללא אנימציה.",
-    "secondaryColor": "#3477B6"
+    "secondaryColor": "#3477B6",
+    "redBlueVisible": true
   },
   "traumaInformedIcons": {
     "style": "simple-respectful-human",
