@@ -60,7 +60,7 @@ public class QuickHelpActivity extends Activity {
 
         if (dispatchStarted) {
             Log.i(TAG, "ONE_PRESS_DUPLICATE_PREVENTED=ACTIVITY_RECREATED");
-            Toast.makeText(this, "פעולת SOS כבר הופעלה. לא שולחים SMS נוסף אוטומטית.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "בקשת העזרה כבר הופעלה. כדי למנוע SMS כפול, לא שולחים שוב אוטומטית.", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -100,7 +100,7 @@ public class QuickHelpActivity extends Activity {
     private void launchCombinedHelp(AppConfig.SupportContact contact, String message) {
         if (dispatchStarted) {
             Log.i(TAG, "ONE_PRESS_DUPLICATE_PREVENTED=REENTRY");
-            Toast.makeText(this, "פעולת SOS כבר הופעלה. לא שולחים SMS נוסף אוטומטית.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "בקשת העזרה כבר הופעלה. כדי למנוע SMS כפול, לא שולחים שוב אוטומטית.", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -228,7 +228,7 @@ public class QuickHelpActivity extends Activity {
             SmsManager manager = SmsManager.getSmsManagerForSubscriptionId(subscriptionId);
             manager.sendTextMessage(canonicalPhone, null, message, sentIntent, null);
             Log.i(TAG, "ONE_PRESS_SMS_DISPATCH_REQUESTED");
-            Toast.makeText(this, "שולח SOS ל־" + contact.name + "…", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "שולח SMS ל־" + contact.name + "…", Toast.LENGTH_SHORT).show();
             startSendTimeout();
             return true;
         } catch (SecurityException | IllegalArgumentException | UnsupportedOperationException e) {
@@ -495,7 +495,7 @@ public class QuickHelpActivity extends Activity {
         List<AppConfig.SupportContact> redContacts = config.contactsFor(MainActivity.Level.RED);
         if (redContacts.isEmpty()) {
             new AlertDialog.Builder(this)
-                    .setTitle("צריך עזרה עכשיו")
+                    .setTitle("מצב חירום")
                     .setMessage("עוד לא הוגדר אדם לכפתור האדום. הרמזור פונה רק לאנשים שבחרת בעצמך.")
                     .setPositiveButton("פתח את הרמזור", (d, w) -> openMainRed())
                     .setNegativeButton("ביטול", (d, w) -> finish())
@@ -516,9 +516,9 @@ public class QuickHelpActivity extends Activity {
                 : " יעד ה־SOS שלך הוא " + selectedOneTap.name + ".";
 
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("🔴 צריך עזרה עכשיו")
-                .setMessage("פעולה אחת תנסה לשלוח SMS ולפתוח WhatsApp לאותו אדם. WhatsApp עדיין דורש את לחיצת השליחה שלו." + targetNote)
-                .setPositiveButton("שלח עזרה ל־" + first.name, (d, w) -> launchCombinedHelp(first, config.oneTapMessage))
+                .setTitle("🔴 מצב חירום")
+                .setMessage("פעולה אחת תנסה לשלוח SMS, ובמקביל להכין WhatsApp לאותו אדם. שליחת WhatsApp מתבצעת בתוך WhatsApp." + targetNote)
+                .setPositiveButton("הפעל עזרה ל־" + first.name, (d, w) -> launchCombinedHelp(first, config.oneTapMessage))
                 .setNeutralButton("חיוג", (d, w) -> {
                     openDialer(first.phone);
                     finish();
@@ -562,7 +562,7 @@ public class QuickHelpActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(c.name)
                 .setItems(new String[]{
-                        "שלח עזרה — SMS + WhatsApp",
+                        "הפעל עזרה — SMS + WhatsApp מוכן",
                         "💬 קשר עכשיו · צ׳אט · וידאו · שיחה"
                 }, (d, which) -> {
                     if (which == 0) {
