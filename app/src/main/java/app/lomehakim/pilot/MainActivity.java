@@ -459,9 +459,9 @@ public class MainActivity extends Activity {
         box.addView(videoLink);
         addDialogSpace(box);
 
-        CheckBox green = check("🟢 משהו מתחיל לעלות", c.green);
-        CheckBox yellow = check("🟡 קשה לי עכשיו", c.yellow);
-        CheckBox red = check("🔴 צריך עזרה עכשיו", c.red);
+        CheckBox green = check("🟢 קשר אנושי עכשיו", c.green);
+        CheckBox yellow = check("🟡 מעגל תמיכה", c.yellow);
+        CheckBox red = check("🔴 מצב חירום", c.red);
         box.addView(green);
         box.addView(yellow);
         box.addView(red);
