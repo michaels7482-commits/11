@@ -26,6 +26,9 @@ def replace_once(text: str, pattern: str, replacement: str, label: str, flags: i
 cfg = json.loads(CFG.read_text(encoding="utf-8"))
 product = cfg["product"]
 levels = cfg["levels"]
+reassurance = str(product.get("reassurance", "")).strip()
+if not reassurance:
+    die("product.reassurance is required for focused Home")
 access = cfg["accessAndDistribution"]
 community = cfg["communitySupport"]
 pending_by_id = {s["id"]: s for s in cfg.get("pendingOfficialServices", [])}
@@ -74,9 +77,9 @@ home = replace_once(home, r'private static final String PEER_SERVICE_URL = ".*?"
 home = replace_once(home, r'private static final String DISTRIBUTION_CONTACT_TYPE = ".*?";', f'private static final String DISTRIBUTION_CONTACT_TYPE = {jstr(contact_type)};', "distribution contact type")
 home = replace_once(home, r'private static final String DISTRIBUTION_CONTACT_LABEL = ".*?";', f'private static final String DISTRIBUTION_CONTACT_LABEL = {jstr(contact_label)};', "distribution contact label")
 home = replace_once(home, r'private static final String DISTRIBUTION_CONTACT_VALUE = ".*?";', f'private static final String DISTRIBUTION_CONTACT_VALUE = {jstr(contact_value)};', "distribution contact value")
-home = replace_once(home, r'TextView eyebrow = label\(".*?", 13, sub, Typeface\.BOLD\);', f'TextView eyebrow = label({jstr(product["eyebrow"].split(" • ")[0])}, 13, sub, Typeface.BOLD);', "home eyebrow")
-home = replace_once(home, r'TextView title = label\(".*?", 34, accent, Typeface\.BOLD\);', f'TextView title = label({jstr(product["name"])}, 34, accent, Typeface.BOLD);', "home title")
-home = replace_once(home, r'TextView subtitle = label\(".*?", 16, sub, Typeface\.NORMAL\);', f'TextView subtitle = label({jstr(product["subtitle"])}, 16, sub, Typeface.NORMAL);', "home subtitle")
+home = replace_once(home, r'TextView eyebrow = label\(".*?", largeText \? 11 : 14, sub, Typeface\.BOLD\);', f'TextView eyebrow = label({jstr(product["name"])}, largeText ? 11 : 14, sub, Typeface.BOLD);', "home product name")
+home = replace_once(home, r'TextView title = label\(".*?", largeText \? 22 : 34, accent, Typeface\.BOLD\);', f'TextView title = label({jstr(reassurance)}, largeText ? 22 : 34, accent, Typeface.BOLD);', "home reassurance")
+home = replace_once(home, r'TextView subtitle = label\(".*?", largeText \? 12 : 16, sub, Typeface\.NORMAL\);', f'TextView subtitle = label({jstr(product["subtitle"])}, largeText ? 12 : 16, sub, Typeface.NORMAL);', "home subtitle")
 for key, enum_name in (("green", "GREEN"), ("yellow", "YELLOW"), ("red", "RED")):
     level = levels[key]
     home = replace_once(home, rf'shell\.addView\(levelButton\(MainActivity\.Level\.{enum_name}, ".*?", ".*?"\)\);', f'shell.addView(levelButton(MainActivity.Level.{enum_name}, {jstr(level["title"])}, {jstr(level["homeAction"])}));', f"home {key} level")
