@@ -31,6 +31,9 @@ jobs:
       - name: Apply organization content
         run: python3 tools/apply_org_config.py
 
+      - name: Organization human-first copy gate
+        run: python3 tools/test_org_human_first_copy_contract.py
+
       - name: Visual root lock gate
         run: python3 tools/check_sos_visual_final_lock.py
 
