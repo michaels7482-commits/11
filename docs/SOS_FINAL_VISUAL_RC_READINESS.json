@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "SOS_FINAL_VISUAL_RC_READINESS",
   "generatedDate": "2026-09-27",
-  "status": "COPY_AND_VISUAL_ROOT_READY_AWAITING_RUNTIME_CAPTURE_AND_FINAL_CANONICAL_RENDER",
+  "status": "POST_FROZEN_UI_COPY_ALIGNED_STATIC_QC_PASS_BUILD_RUNNER_BLOCKED_RUNTIME_PENDING",
   "productMutationAllowed": false,
   "frozenProductSourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
   "frozenApkSha256": "c8000586bc06c3593225d624af6a1a2e6e302005f02443c8b84771c4b6293734",
@@ -79,7 +79,7 @@
   "postFrozenLiveConnect": {
     "authorizedByUser": true,
     "branch": "ui/post-frozen-accessibility-2026-09-24",
-    "head": "7146d69f31faf0e672f475cfea219b6eb9a1851f",
+    "head": "162851d271a575577e7425c8e4dd7f337f13242d",
     "homeTrafficLightUnchanged": true,
     "compactLiveConnectSheet": true,
     "actions": [
@@ -135,7 +135,7 @@
       "emulatorPathRole": "FALLBACK_ONLY_HOST_BLOCKED"
     }
   },
-  "staticContractStatus": "BUILD_PASS_AWAITING_RUNTIME_VISUAL_AND_APPROVAL",
+  "staticContractStatus": "SOURCE_ALIGNMENT_PASS_BUILD_AND_LINT_NOT_EXECUTED_DUE_RUNNER_ALLOCATION",
   "staticClosureEvidence": null,
   "humanFirstChanges": {
     "productIdentityCommit": "3ebd88e90fd221708e884e26cc30766a0c24881e",
@@ -164,6 +164,15 @@
       "candidateApkSha256": "94b7be805e8638eaff419912e4936ef5b6e86b2854be77d7716ec58258f204af",
       "candidateApkInstalledOnS22": false,
       "reason": "Frozen P6/API36 baseline must not be contaminated before final baseline closure and explicit visual approval."
+    },
+    "homeVisualCopyAlignment": {
+      "homeActivityCommit": "29a858600e3efca86435afcf601229c96ceba8fa",
+      "appNameCommit": "96f618f40a7158987757395815f15f7754b180d3",
+      "redTruthCopyCommit": "a4e766e483445b0a2665431eff63445586ba92fc",
+      "orgContentCommit": "3c4807c0806060a4da6d34631323c73a424d25cb",
+      "checklakaVisibleAtLargeText": true,
+      "lockedLevelLabels": true,
+      "whatsappTruthfulCopy": true
     }
   },
   "visualRootLock": {
@@ -198,5 +207,15 @@
     "microcopyCommit": "60baf8823e0f9f8d062d34abaaf5b5a8294ea970",
     "compositionSpec": "docs/SOS_FINAL_VISUAL_COMPOSITION_SPEC_V1_2026-09-27.md",
     "compositionSpecCommit": "e50b589f9a5f274fa31ee1ffbb244782ec31dc72"
+  },
+  "candidateCi": {
+    "draftPr": 31,
+    "workflow": ".github/workflows/post-frozen-candidate-qa.yml",
+    "latestObservedRun": 36370554501,
+    "result": "INFRASTRUCTURE_FAILURE_NO_RUNNER",
+    "runnerId": 0,
+    "stepsExecuted": 0,
+    "codeFailureClaimed": false,
+    "retryPath": "automatic on next branch push / rerun when GitHub runner allocation is available"
   }
 }
