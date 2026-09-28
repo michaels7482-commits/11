@@ -25,7 +25,7 @@ concurrency:
 jobs:
   build-and-qa:
     name: Build post-frozen candidate on trusted Windows
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: self-hosted
     timeout-minutes: 35
     steps:
       - name: Checkout exact post-frozen HEAD
@@ -39,6 +39,7 @@ jobs:
       - name: Verify exact checkout and local toolchain
         shell: powershell
         run: |
+          if($env:RUNNER_OS -and $env:RUNNER_OS -ne 'Windows'){ throw "Refusing non-Windows runner: $env:RUNNER_OS" }
           $ErrorActionPreference='Stop'
           $head=(git rev-parse HEAD).Trim()
           if($head -ne $env:GITHUB_SHA){ throw "HEAD mismatch: $head != $env:GITHUB_SHA" }
