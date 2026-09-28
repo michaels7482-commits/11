@@ -70,6 +70,10 @@ jobs:
           python tools/test_human_first_post_frozen_consistency.py
           python tools/release_gate_77.py
 
+      - name: Android 16 static compatibility gate
+        shell: powershell
+        run: python tools/test_android16_static_compat_contract.py
+
       - name: Canonical Android candidate build
         shell: bash
         env:
