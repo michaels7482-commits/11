@@ -41,7 +41,8 @@ jobs:
           grep -q 'compileSdk 36' app/build.gradle
           grep -q 'targetSdk 36' app/build.gradle
           grep -q 'android:targetPackage="app.lomehakim.sos"' app/src/main/res/xml/shortcuts.xml
-          grep -q 'לחיצה אחת כשאין מילים' app/src/main/java/app/lomehakim/pilot/MainActivity.java
+          grep -q 'רמזור בולנס' app/src/main/java/app/lomehakim/pilot/MainActivity.java
+          grep -q 'לא מחכים לקצה' app/src/main/java/app/lomehakim/pilot/MainActivity.java
           ! grep -q 'פיילוט קהילתי' app/src/main/java/app/lomehakim/pilot/MainActivity.java
 
       - name: 77-point release gate
@@ -118,6 +119,15 @@ jobs:
       - name: Organization Android/Web sync gate
         run: python3 tools/check_org_sync.py
 
+      - name: Human-first organization copy gate
+        run: python3 tools/test_org_human_first_copy_contract.py
+
+      - name: Human-first Home visual/copy gate
+        run: python3 tools/test_post_frozen_home_visual_copy_contract.py
+
+      - name: RED truthful channel copy gate
+        run: python3 tools/test_red_human_first_truth_copy_contract.py
+
       - name: Safety-critical support directory gate
         shell: bash
         run: |
@@ -129,8 +139,8 @@ jobs:
           grep -q '"\*8944"' "$config"
           grep -q '"eran"' "$config"
           grep -q '"1201"' "$config"
-          grep -q '"halumbulance"' "$config"
-          grep -q '"02-6466466"' "$config"
+          ! grep -q '"halumbulance"' "$config"
+          ! grep -q '"02-6466466"' "$config"
 
       - name: Quick access gate
         shell: bash
@@ -143,8 +153,8 @@ jobs:
           grep -q 'android.app.shortcuts' app/src/main/AndroidManifest.xml
           grep -A4 'android:name="app.lomehakim.pilot.QuickHelpActivity"' app/src/main/AndroidManifest.xml | grep -q 'android:exported="false"'
           grep -A4 'android:name="app.lomehakim.pilot.QuickHelpActivity"' app/src/debug/AndroidManifest.xml | grep -q 'android:exported="true"'
-          grep -q 'app.lomehakim.pilot.RED' app/src/main/res/xml/shortcuts.xml
-          grep -q 'android:targetClass="app.lomehakim.pilot.MainActivity"' app/src/main/res/xml/shortcuts.xml
+          ! grep -q 'app.lomehakim.pilot.RED' app/src/main/res/xml/shortcuts.xml
+          grep -q 'android:targetClass="app.lomehakim.pilot.LauncherActivity"' app/src/main/res/xml/shortcuts.xml
           grep -q "applicationId 'app.lomehakim.sos'" app/build.gradle
 
       - name: PWA structure and privacy gate
