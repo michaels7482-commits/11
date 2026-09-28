@@ -11,6 +11,8 @@ on:
       - tools/**
       - ci/**
       - web/**
+      - docs/SOS_CLOSURE_STATE_*.json
+      - docs/SOS_CLOSURE_CONTRACT_*.md
   workflow_dispatch:
 
 permissions:
