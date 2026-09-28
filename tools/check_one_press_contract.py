@@ -143,7 +143,7 @@ def main() -> None:
 
     # Do not regress the red emergency surface back to channel-selection buttons.
     forbid(quick, 'new String[]{"SMS — הודעה מוכנה", "WhatsApp — הודעה מוכנה", "חיוג"}', "three-choice emergency menu")
-    require(quick, '"שלח עזרה — SMS + WhatsApp"', "single combined manual fallback action")
+    require(quick, '"הפעל עזרה — SMS + WhatsApp מוכן"', "single combined manual fallback action with truthful WhatsApp handoff")
 
     # RED from inside the non-exported Home and the widget may reach QuickHelp directly.
     # Static shortcuts are intentionally NOT one-press: an exported Activity cannot safely
