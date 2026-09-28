@@ -1,9 +1,6 @@
 name: Post-Frozen Candidate QA
 
 on:
-  push:
-    branches:
-      - ui/post-frozen-accessibility-2026-09-24
   workflow_dispatch:
 
 permissions:
