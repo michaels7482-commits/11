@@ -87,7 +87,7 @@
     }
   },
   "sosBeacon": {
-    "style": "soft-rescue-red",
+    "style": "static-red-blue",
     "defaultColor": "#C53F3F",
     "rescueVisual": true,
     "flashing": false,
@@ -96,7 +96,8 @@
     "decorativeOnly": true,
     "userColorEditable": true,
     "mustNotChangeRouting": true,
-    "accessibilityLabel": "צ'קלקת SOS עדינה בסגנון הצלה. ללא הבהוב וללא אנימציה."
+    "accessibilityLabel": "צ׳קלקת SOS אדום/כחול סטטית בסגנון הצלה. ללא הבהוב וללא אנימציה.",
+    "secondaryColor": "#3477B6"
   },
   "traumaInformedIcons": {
     "style": "simple-respectful-human",
