@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">לא מחכים לקצה</string>
+    <string name="app_name">רמזור בולנס</string>
     <string name="shortcut_red">SOS — פתח רמזור</string>
     <string name="shortcut_red_long">פתח את הרמזור ולחץ אדום כדי להתחיל פנייה</string>
     <string name="widget_sos_label">SOS\nלחיצה אחת</string>
