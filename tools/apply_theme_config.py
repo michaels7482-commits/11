@@ -63,12 +63,12 @@ home = replace_once(home, r'sub = dark \? Color\.rgb\([^;]+;', f'sub = dark ? {r
 home = replace_once(home, r'housing = dark \? Color\.rgb\([^;]+;', f'housing = dark ? {rgb(palette["darkSurfaceElevated"])} : {rgb(palette["trafficHousing"])};', "Home traffic housing")
 home = replace_once(home, r'accent = dark \? Color\.rgb\([^;]+;', f'accent = dark ? {rgb(palette["darkFocus"])} : {rgb(palette["focus"])};', "Home accent")
 home = replace_once(home, r'getWindow\(\)\.setStatusBarColor\(dark \? Color\.rgb\([^;]+;', f'getWindow().setStatusBarColor(dark ? {rgb(palette["darkSurface"])} : {rgb(palette["focus"])});', "Home status bar")
-home = replace_once(home, r'shell\.setBackground\(roundRect\(housing, Color\.argb\(55, 255, 255, 255\), 1, \d+\)\);', f'shell.setBackground(roundRect(housing, Color.argb(55, 255, 255, 255), 1, {corner_dp}));', "Home housing radius")
+home = replace_once(home, r'(private GradientDrawable trafficHousing3d\(\) \{.*?g\.setCornerRadius\(dp\()\d+(\)\);)', rf'\g<1>{corner_dp}\g<2>', "Home 3D housing radius", flags=re.S)
 home = replace_once(home, r'TextView red = beaconDot\(Color\.rgb\(\d+,\s*\d+,\s*\d+\)\);', f'TextView red = beaconDot({rgb(palette["beaconRed"])});', "beacon red")
 home = replace_once(home, r'TextView blue = beaconDot\(Color\.rgb\(\d+,\s*\d+,\s*\d+\)\);', f'TextView blue = beaconDot({rgb(palette["beaconBlue"])});', "beacon blue")
-home = replace_once(home, r'row\.setMinimumHeight\(dp\(\d+\)\);', f'row.setMinimumHeight(dp({button_dp}));', "Home row height")
-home = replace_once(home, r'new LinearLayout\.LayoutParams\(dp\(\d+\), dp\(\d+\)\);\n        lightLp\.gravity', f'new LinearLayout.LayoutParams(dp({lamp_dp}), dp({lamp_dp}));\n        lightLp.gravity', "Home lamp size")
-home = replace_exact(home, r'shell\.addView\(space\(\d+\)\);', f'shell.addView(space({gap_dp}));', 3, "traffic-light gap")
+home = replace_once(home, r'row\.setMinimumHeight\(dp\(largeText \? \d+ : \d+\)\);', f'row.setMinimumHeight(dp(largeText ? 88 : {button_dp}));', "Home adaptive row height")
+home = replace_once(home, r'new LinearLayout\.LayoutParams\(\s*dp\(largeText \? \d+ : \d+\),\s*dp\(largeText \? \d+ : \d+\)\);\n        lightLp\.gravity', f'new LinearLayout.LayoutParams(\n                dp(largeText ? 64 : {lamp_dp}),\n                dp(largeText ? 64 : {lamp_dp}));\n        lightLp.gravity', "Home adaptive lamp size", flags=re.S)
+home = replace_exact(home, r'shell\.addView\(space\(largeText \? \d+ : \d+\)\);', f'shell.addView(space(largeText ? 8 : {gap_dp}));', 3, "adaptive traffic-light gap")
 
 # Keep semantic signal colors config-first without letting theme config rewrite
 # the rest of the management/setup screen palette.
