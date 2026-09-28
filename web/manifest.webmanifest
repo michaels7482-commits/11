@@ -1,6 +1,6 @@
 {
-  "name": "לא מחכים לקצה — לחצן תמיכה",
-  "short_name": "לא מחכים לקצה",
+  "name": "רמזור בולנס — לחצן תמיכה",
+  "short_name": "רמזור בולנס",
   "id": "/",
   "start_url": "./",
   "scope": "./",
@@ -11,6 +11,11 @@
   "dir": "rtl",
   "description": "לחצן תמיכה אישי שמקצר את הדרך לאדם שבחרת מראש ולקווי תמיכה רשמיים.",
   "icons": [
-    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
