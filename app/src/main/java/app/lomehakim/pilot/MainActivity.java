@@ -29,22 +29,22 @@ import java.util.List;
 public class MainActivity extends Activity {
     private static final int REQUEST_PICK_CONTACT = 7001;
 
-    private static final String PRODUCT_NAME = "לא מחכים לקצה";
-    private static final String PRODUCT_SUBTITLE = "הרמזור שלך לאנשים שאתה בוחר וסומך עליהם.";
-    private static final String HOME_PROMPT = "מה הכי קרוב למה שאתה מרגיש עכשיו?";
-    private static final String HOME_HINT = "לוחצים על צבע ובוחרים מתוך האנשים שהגדרת מראש לאותה רמה. אף גוף רשמי לא מקבל את הלחיצה.";
-    private static final String GREEN_DETAIL = "אני עוד בסדר, אבל לא רוצה להישאר עם זה לבד.";
-    private static final String YELLOW_DETAIL = "אני צריך קשר בהקדם. לא חייבים לפתור — רק להיות איתי.";
-    private static final String RED_DETAIL = "אני צריך שמישהו יחזור אליי עכשיו.";
+    private static final String PRODUCT_NAME = "רמזור בולנס";
+    private static final String PRODUCT_SUBTITLE = "שלושה מצבים. דרך קצרה לאדם הנכון.";
+    private static final String HOME_PROMPT = "מה יעזור לך עכשיו?";
+    private static final String HOME_HINT = "בחר מצב. משם מגיעים לאדם שהגדרת מראש — בלי להסביר הכול קודם.";
+    private static final String GREEN_DETAIL = "לא צריך לחכות שיהיה יותר קשה.";
+    private static final String YELLOW_DETAIL = "קשה עכשיו? מרחיבים את המעגל.";
+    private static final String RED_DETAIL = "צריך עזרה עכשיו.";
 
     static final String ACTION_GREEN = "app.lomehakim.pilot.GREEN";
     static final String ACTION_YELLOW = "app.lomehakim.pilot.YELLOW";
     static final String ACTION_RED = "app.lomehakim.pilot.RED";
 
     enum Level {
-        GREEN("🟢", "משהו מתחיל לעלות", Color.rgb(40, 145, 88)),
-        YELLOW("🟡", "קשה לי עכשיו", Color.rgb(235, 179, 40)),
-        RED("🔴", "צריך עזרה עכשיו", Color.rgb(190, 47, 47));
+        GREEN("🟢", "קשר אנושי עכשיו", Color.rgb(40, 145, 88)),
+        YELLOW("🟡", "מעגל תמיכה", Color.rgb(235, 179, 40)),
+        RED("🔴", "מצב חירום", Color.rgb(190, 47, 47));
 
         final String symbol;
         final String title;
@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         scroll.addView(root, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView eyebrow = text("לחיצה אחת כשאין מילים • הרמזור פונה רק לאנשים שלך", 12, subTextColor, Typeface.BOLD);
+        TextView eyebrow = text("לא מחכים לקצה • מתחילים בקשר אנושי", 12, subTextColor, Typeface.BOLD);
         eyebrow.setGravity(Gravity.CENTER);
         root.addView(eyebrow);
 
@@ -543,7 +543,7 @@ public class MainActivity extends Activity {
     }
 
     private String coordinationMessage() {
-        return "אני מגדיר/ה אותך במעגל התמיכה שלי באפליקציה ‘לא מחכים לקצה’. אם תקבל/י ממני הודעה עם 🟢, 🟡 או 🔴, הדבר העיקרי שאני מבקש/ת הוא ליצור איתי קשר ולהיות איתי לפי מה שסיכמנו מראש. לא חייבים לפתור או לחקור — קודם להיות בקשר.";
+        return "אני מגדיר/ה אותך במעגל התמיכה שלי ברמזור בולנס. אם תקבל/י ממני 🟢, 🟡 או 🔴, הדבר הראשון שאני צריך/ה הוא קשר אנושי. לא חייבים לפתור או לחקור — קודם להיות איתי.";
     }
 
     private void showMessageManager() {
