@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_POST_FROZEN_HOME_VISUAL_COPY_ALIGNMENT",
+  "generatedDate": "2026-09-28",
+  "status": "STATIC_CONTRACT_READY_BUILD_RUNTIME_REQUIRED",
+  "authority": "GitHub Issue #11",
+  "changes": {
+    "homeActivityCommit": "29a858600e3efca86435afcf601229c96ceba8fa",
+    "appNameCommit": "96f618f40a7158987757395815f15f7754b180d3",
+    "contractTestCommit": "8c0317b3a0f12441e03712e6c24e5433a84471ce"
+  },
+  "aligned": [
+    "checklaka remains visible at large-text accessibility state",
+    "home title = לא נשארים לבד.",
+    "home subtitle = שלושה מצבים. דרך קצרה לאדם הנכון.",
+    "green = קשר אנושי עכשיו",
+    "yellow = מעגל תמיכה",
+    "red = מצב חירום",
+    "Android app_name = רמזור בולנס"
+  ],
+  "frozenBaselineMutated": false,
+  "postFrozenOnly": true,
+  "buildRequired": true,
+  "runtimeVisualRequired": true,
+  "p4p5p6RevalidationRequiredBeforeNewCandidatePass": true
+}
