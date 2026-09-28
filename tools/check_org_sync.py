@@ -32,7 +32,7 @@ community = cfg["communitySupport"]
 must("Android management product name", main, product["name"])
 must("Android focused Home product name", home, product["name"])
 must("Android management eyebrow", main, product["eyebrow"])
-must("Android focused Home eyebrow", home, product["eyebrow"].split(" • ")[0])
+must("Android focused Home reassurance", home, "לא נשארים לבד.")
 must("Android focused Home subtitle", home, product["subtitle"])
 must("Android home prompt", main, product["homePrompt"])
 must("Android public-benefit label", home, access["publicBenefitLabel"])
