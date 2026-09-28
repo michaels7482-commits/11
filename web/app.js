@@ -6,9 +6,9 @@ const DEFAULTS = {
   officialEnabled:{"natal":true,"one_soul":true,"eran":true},
   redFirstContactId:'',
   messages:{
-    green:"משהו מתחיל לעלות. אני רוצה קשר. לא צריך לפתור או לתחקר — רק להיות איתי. אם אפשר, צור/י איתי קשר.",
-    yellow:"קשה לי עכשיו. אני צריך/ה קשר בהקדם. ייתכן שיהיה לי קשה להסביר או לדבר. בבקשה צור/י איתי קשר כשאת/ה רואה את ההודעה.",
-    red:"צריך עזרה עכשיו. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר או להסביר. בבקשה צור/י איתי קשר עכשיו."
+    green:"🟢 רמזור בולנס — אני רוצה קשר אנושי עכשיו. לא צריך לפתור — רק להיות איתי.",
+    yellow:"🟡 רמזור בולנס — קשה לי עכשיו. בבקשה צור/י איתי קשר בהקדם.",
+    red:"🆘 רמזור בולנס — הודעת חירום. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר."
   }
 };
 
@@ -132,11 +132,11 @@ function updateButtonLabels(){
   document.getElementById('redFirstBtn').textContent=`🔴 יעד SOS באדום${c?` — ${c.name}`:''}`;
 }
 
-function coordinationMessage(){return "אני מגדיר/ה אותך במעגל התמיכה שלי באפליקציה ‘לא מחכים לקצה’. אם תקבל/י ממני הודעה עם 🟢, 🟡 או 🔴, הדבר העיקרי שאני מבקש/ת הוא ליצור איתי קשר ולהיות איתי לפי מה שסיכמנו מראש. לא חייבים לפתור או לחקור — קודם להיות בקשר.";}
+function coordinationMessage(){return "אני מגדיר/ה אותך במעגל התמיכה שלי ברמזור בולנס. אם תקבל/י ממני 🟢, 🟡 או 🔴, הדבר הראשון שאני צריך/ה הוא קשר אנושי. לא חייבים לפתור או לחקור — קודם להיות איתי.";}
 function wa(phone,msg){const p=normalizeWA(phone); if(!p)return; location.href=`https://wa.me/${p}?text=${encodeURIComponent(msg)}`;}
 function sms(phone,msg){location.href=`sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(msg)}`;}
 function call(phone){location.href=`tel:${encodeURIComponent(phone)}`;}
-function levelMeta(level){return {green:{symbol:'🟢',title:"משהו מתחיל לעלות"},yellow:{symbol:'🟡',title:"קשה לי עכשיו"},red:{symbol:'🔴',title:"צריך עזרה עכשיו"}}[level];}
+function levelMeta(level){return {green:{symbol:'🟢',title:"קשר אנושי עכשיו"},yellow:{symbol:'🟡',title:"מעגל תמיכה"},red:{symbol:'🔴',title:"מצב חירום"}[level];}
 
 function handleLevel(level){
   if(secureLoadFailed)return showStorageLocked();
