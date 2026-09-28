@@ -46,6 +46,9 @@ jobs:
       - name: RED human-first truth copy gate
         run: python3 tools/test_red_human_first_truth_copy_contract.py
 
+      - name: Human-first consolidated consistency gate
+        run: python3 tools/test_human_first_post_frozen_consistency.py
+
       - name: Build candidate debug APK
         run: gradle :app:assembleDebug --stacktrace
 
