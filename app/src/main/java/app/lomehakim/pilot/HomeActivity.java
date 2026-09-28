@@ -95,13 +95,13 @@ public class HomeActivity extends Activity {
         eyebrow.setGravity(Gravity.CENTER);
         root.addView(eyebrow);
 
-        TextView title = label("לא מחכים לקצה", largeText ? 22 : 34, accent, Typeface.BOLD);
+        TextView title = label("לא נשארים לבד.", largeText ? 22 : 34, accent, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, dp(4), 0, dp(4));
         if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         root.addView(title);
 
-        TextView subtitle = label("לחיצה אחת כשאין מילים. המטרה: להגיע לאדם אמיתי בדרך שהכי בטוחה לך.", largeText ? 12 : 16, sub, Typeface.NORMAL);
+        TextView subtitle = label("שלושה מצבים. דרך קצרה לאדם הנכון.", largeText ? 12 : 16, sub, Typeface.NORMAL);
         subtitle.setGravity(Gravity.CENTER);
         subtitle.setPadding(dp(12), 0, dp(12), dp(largeText ? 8 : 16));
         root.addView(subtitle);
@@ -119,15 +119,15 @@ public class HomeActivity extends Activity {
         // Decorative container only. Keep TalkBack focused on the three actionable levels.
         shell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
-        if (!largeText) {
-            shell.addView(buildStaticBeacon());
-            shell.addView(space(14));
-        }
-        shell.addView(levelButton(MainActivity.Level.GREEN, "משהו מתחיל לעלות", "אני רוצה קשר מוקדם"));
+        // The red/blue checklaka is a locked part of the product identity and must
+        // remain visible in normal, dark and large-text accessibility states.
+        shell.addView(buildStaticBeacon());
         shell.addView(space(largeText ? 8 : 14));
-        shell.addView(levelButton(MainActivity.Level.YELLOW, "קשה לי עכשיו", "אני צריך קשר בהקדם"));
+        shell.addView(levelButton(MainActivity.Level.GREEN, "קשר אנושי עכשיו", "לא צריך לחכות שיהיה יותר קשה"));
         shell.addView(space(largeText ? 8 : 14));
-        shell.addView(levelButton(MainActivity.Level.RED, "צריך עזרה עכשיו", "שלח עזרה לאדם שהוגדר מראש"));
+        shell.addView(levelButton(MainActivity.Level.YELLOW, "מעגל תמיכה", "קשה עכשיו? מרחיבים את המעגל"));
+        shell.addView(space(largeText ? 8 : 14));
+        shell.addView(levelButton(MainActivity.Level.RED, "מצב חירום", "צריך עזרה עכשיו"));
 
         LinearLayout.LayoutParams shellLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
