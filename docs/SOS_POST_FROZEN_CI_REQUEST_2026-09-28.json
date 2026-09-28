@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_POST_FROZEN_CI_REQUEST",
+  "generatedDate": "2026-09-28",
+  "authority": "GitHub Issue #11",
+  "draftPr": 31,
+  "purpose": "CI_QA_ONLY_DO_NOT_MERGE",
+  "frozenBaselineUntouched": true,
+  "requestedChecks": [
+    "Build Android APK",
+    "Product Release QA Gates",
+    "Android lint",
+    "release gates"
+  ],
+  "postFrozenCandidateHeadBeforeRequest": "87019761043cc0c71b006ac57f95140b58473bc3",
+  "mergeForbiddenUntilExplicitFinalGate": true
+}
