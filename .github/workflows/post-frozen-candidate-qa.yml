@@ -37,6 +37,9 @@ jobs:
       - name: Home visual and copy contract gate
         run: python3 tools/test_post_frozen_home_visual_copy_contract.py
 
+      - name: RED human-first truth copy gate
+        run: python3 tools/test_red_human_first_truth_copy_contract.py
+
       - name: Build candidate debug APK
         run: gradle :app:assembleDebug --stacktrace
 
