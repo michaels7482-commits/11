@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_POST_FROZEN_GENERATOR_IDEMPOTENCY",
+  "generatedDate": "2026-09-28",
+  "authority": "GitHub Issue #11",
+  "status": "PASS",
+  "branch": "ui/post-frozen-accessibility-2026-09-24",
+  "checked": {
+    "applyHomeConfig": "tools/apply_home_config.py",
+    "applyThemeConfig": "tools/apply_theme_config.py",
+    "home": "app/src/main/java/app/lomehakim/pilot/HomeActivity.java",
+    "main": "app/src/main/java/app/lomehakim/pilot/MainActivity.java",
+    "org": "org-config/content-he.json",
+    "theme": "org-config/theme-he.json"
+  },
+  "results": {
+    "applyHomeWouldChange": false,
+    "applyThemeWouldChangeHome": false,
+    "applyThemeWouldChangeMain": false,
+    "adaptiveGapMatches": 3,
+    "reassurance": "לא נשארים לבד.",
+    "beaconStyle": "static-red-blue",
+    "trafficCornerDp": 38,
+    "lampDp": 84,
+    "normalTouchTargetDp": 104,
+    "normalGapDp": 14
+  },
+  "note": "Simulation compared generator-derived managed anchors against exact GitHub read-back. This is static generator-idempotency evidence, not Android build/runtime evidence."
+}
