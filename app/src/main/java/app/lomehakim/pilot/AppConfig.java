@@ -102,10 +102,10 @@ final class AppConfig {
     final List<SupportContact> contacts = new ArrayList<>();
     final List<OfficialService> services = new ArrayList<>();
 
-    String greenMessage = "משהו מתחיל לעלות. אני רוצה קשר. לא צריך לפתור או לתחקר — רק להיות איתי. אם אפשר, צור/י איתי קשר.";
-    String yellowMessage = "קשה לי עכשיו. אני צריך/ה קשר בהקדם. ייתכן שיהיה לי קשה להסביר או לדבר. בבקשה צור/י איתי קשר כשאת/ה רואה את ההודעה.";
-    String redMessage = "🆘 רמזור בולנס — הודעת חירום\nצריך עזרה עכשיו. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר או להסביר. בבקשה צור/י איתי קשר עכשיו.";
-    String oneTapMessage = "🆘 רמזור בולנס — הודעת חירום\nצריך עזרה עכשיו. בבקשה צור/י איתי קשר מיד. קשה לי לדבר.";
+    String greenMessage = "🟢 רמזור בולנס — אני רוצה קשר אנושי עכשיו. לא צריך לפתור — רק להיות איתי.";
+    String yellowMessage = "🟡 רמזור בולנס — קשה לי עכשיו. בבקשה צור/י איתי קשר בהקדם.";
+    String redMessage = "🆘 רמזור בולנס — הודעת חירום. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר.";
+    String oneTapMessage = "🆘 רמזור בולנס — חירום. קשה לי לדבר. חזור/י אליי עכשיו.";
 
     // Kept only so installs upgrading from earlier development builds can be read safely.
     boolean oneTapSmsEnabled = false;
