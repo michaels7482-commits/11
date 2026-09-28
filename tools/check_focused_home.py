@@ -50,20 +50,24 @@ def main() -> None:
     # Distress surface: one central traffic light, one secondary action, no blocking setup popup.
     # Product/public-benefit/peer copy comes from content-he.json; the gate must not freeze
     # editable branding into a literal string.
-    require(home, f"TextView title = label({java_string(product['name'])}", "managed product identity")
+    require(home, f"TextView eyebrow = label({java_string(product['name'])}", "managed product identity")
+    require(home, f"TextView title = label({java_string(product['reassurance'])}", "managed focused-Home reassurance")
+    require(home, f"TextView subtitle = label({java_string(product['subtitle'])}", "managed focused-Home subtitle")
     require(home, 'Button more = secondaryButton("🤝 עוד עזרה והגדרות")', "single secondary action")
     forbid(home, "postDelayed(this::maybeOfferCalmSetup", "automatic setup dialog over distress Home")
     forbid(home, "private void maybeOfferCalmSetup", "blocking calm-setup method on distress Home")
 
     # Physical traffic-light contract, derived from the managed theme rather than hard-coded values.
-    require(home, "shell.setBackground(roundRect(housing", "single traffic-light housing")
-    require(home, f"shell.setBackground(roundRect(housing, Color.argb(55, 255, 255, 255), 1, {corner_dp}))", "managed housing radius")
-    require(home, f"row.setMinimumHeight(dp({button_dp}))", "managed traffic-light touch target")
-    require(home, f"new LinearLayout.LayoutParams(dp({lamp_dp}), dp({lamp_dp}))", "managed round lamp size")
-    require(home, f"shell.addView(space({gap_dp}))", "managed traffic-light gap")
-    if home.count(f"shell.addView(space({gap_dp}))") != 3:
-        raise SystemExit("FOCUSED HOME FAIL: traffic-light must have exactly three managed gaps")
-    require(home, "light.setBackground(oval(level.color))", "real colored traffic-light lamp")
+    require(home, "shell.setBackground(trafficHousing3d())", "single 3D traffic-light housing")
+    require(home, "private GradientDrawable trafficHousing3d()", "3D housing builder")
+    require(home, f"g.setCornerRadius(dp({corner_dp}))", "managed 3D housing radius")
+    require(home, f"row.setMinimumHeight(dp(largeText ? 88 : {button_dp}))", "managed adaptive traffic-light touch target")
+    require(home, f"dp(largeText ? 64 : {lamp_dp})", "managed adaptive round lamp size")
+    require(home, f"shell.addView(space(largeText ? 8 : {gap_dp}))", "managed adaptive traffic-light gap")
+    if home.count(f"shell.addView(space(largeText ? 8 : {gap_dp}))") != 3:
+        raise SystemExit("FOCUSED HOME FAIL: traffic-light must have exactly three managed adaptive gaps")
+    require(home, "light.setBackground(signalLens3d(level.color))", "real 3D colored traffic-light lamp")
+    require(home, "private GradientDrawable signalLens3d(int base)", "3D signal lens builder")
     require(home, 'level == MainActivity.Level.GREEN ? "✓"', "green non-color status mark")
     require(home, 'level == MainActivity.Level.YELLOW ? "!"', "yellow non-color status mark")
     require(home, ': "SOS"', "red non-color status mark")
@@ -82,6 +86,7 @@ def main() -> None:
 
     # Static red/blue SOS beacon, with colors controlled by theme and no flashing/animation.
     require(home, "private View buildStaticBeacon()", "static SOS beacon builder")
+    forbid(home, "if (!largeText) {\n            shell.addView(buildStaticBeacon());", "checklaka hidden at large text")
     require(home, f"TextView red = beaconDot({java_rgb(palette['beaconRed'])})", "managed beacon red lamp")
     require(home, f"TextView blue = beaconDot({java_rgb(palette['beaconBlue'])})", "managed beacon blue lamp")
     if beacon.get("style") != "static-red-blue" or beacon.get("flashing") is not False or beacon.get("animated") is not False:
