@@ -28,6 +28,9 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Apply organization content
+        run: python3 tools/apply_org_config.py
+
       - name: Visual root lock gate
         run: python3 tools/check_sos_visual_final_lock.py
 
