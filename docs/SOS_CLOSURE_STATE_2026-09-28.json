@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_CLOSURE_STATE",
+  "generatedAt": "2026-09-28T08:20:00+03:00",
+  "authority": "GitHub Issue #11",
+  "branch": "ui/post-frozen-accessibility-2026-09-24",
+  "head": "3fe15117c56c0398a6fca6f95e1895d7ea6bdc90",
+  "gates": {
+    "C1_SOURCE_PREFLIGHT": {
+      "status": "PASS",
+      "evidence": [
+        "docs/SOS_POST_FROZEN_GENERATOR_IDEMPOTENCY_2026-09-28.json",
+        "docs/SOS_HUMAN_FIRST_POST_FROZEN_STATIC_CONSISTENCY_2026-09-28.json",
+        "docs/SOS_VISUAL_FINAL_LOCK_GATE_2026-09-27.json"
+      ],
+      "falsePass": false
+    },
+    "C2_BUILD_LINT_ARTIFACT": {
+      "status": "BLOCKED_EXECUTOR_OFFLINE",
+      "trustedWindowsRun": 36375258725,
+      "bridgeDesktopRun": 36375100549,
+      "bridgeLaptopRun": 36375103209,
+      "hostedRunnerObserved": "runner_id=0 / steps=[]",
+      "codeFailureClaimed": false
+    },
+    "C3_API36_PHYSICAL": {
+      "status": "PRECONDITION_PASS_FINAL_RUNTIME_PENDING",
+      "device": "SM-S901E",
+      "api": 36,
+      "p6": "FINAL_PASS_RECOVERED"
+    },
+    "C4_FINAL_VISUAL": {
+      "status": "ROOT_LOCKED_CANONICAL_RENDER_PENDING",
+      "visualRoot": "docs/SOS_VISUAL_FINAL_LOCK_2026-09-27.md",
+      "composition": "docs/SOS_FINAL_VISUAL_COMPOSITION_SPEC_V1_2026-09-27.md"
+    },
+    "C5_RELEASE_TRUTH_FINAL_PACKAGE": {
+      "status": "PENDING_C2_C3_C4",
+      "falsePass": false
+    }
+  },
+  "frozenBaselineMutated": false,
+  "done": false
+}
