@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "kind": "SOS_FINAL_PACKAGE_MANIFEST",
-  "generatedDate": "2026-09-27",
-  "status": "PREPARED_AWAITING_API36_FINAL_RECEIPT_FINAL_UI_RUNTIME_APPROVAL_AND_POST_FROZEN_BUILD",
+  "generatedDate": "2026-09-29",
+  "status": "PREFINAL_ASSEMBLY_READY_C2_RUN_QUEUED_API36_FINAL_PENDING_VISUAL_REVIEW_READY",
   "authority": "GitHub Issue #11",
   "frozenIdentity": {
     "sourceSha": "af6f71cc14e8721022f0e1aa442d11b9b4d52223",
@@ -12,7 +12,7 @@
     "P6 FINAL_PASS_RECOVERED receipt already present and validated",
     "P5 canonical FINAL receipt/evidence pointer",
     "API36 hardware-only FINAL receipt bound to the same frozen APK",
-    "Post-frozen candidate build + lint evidence",
+    "Post-frozen candidate build + lint evidence from trusted Windows",
     "Release Truth FINAL validation output",
     "Final UI runtime visual evidence and explicit Michael approval",
     "factual interaction map and visual state board"
@@ -49,16 +49,30 @@
     "frozenApkRehash": "PASS",
     "physicalPreconditionReceipt": "docs/SOS_API36_PHYSICAL_PRECONDITION_2026-09-27.json",
     "staticCompatReceipt": "docs/SOS_API36_FROZEN_SOURCE_STATIC_COMPAT_2026-09-27.json",
-    "finalReceiptRequired": true
+    "finalReceiptRequired": true,
+    "latestReadOnlyPrecheck": "docs/SOS_API36_PHYSICAL_PRECHECK_EXECUTION_2026-09-27.json",
+    "installedFrozenApkMatch": true,
+    "sendSmsPrecheckGranted": true
   },
   "postFrozenCandidate": {
-    "status": "STATIC_CONSISTENCY_PASS_BUILD_RUNTIME_PENDING",
-    "head": "5f59b0cd36144fbdad148f5bf08c512d8b56fcbf",
-    "staticEvidence": "docs/SOS_HUMAN_FIRST_POST_FROZEN_STATIC_CONSISTENCY_2026-09-28.json",
+    "status": "SELF_HOSTED_BUILD_QUEUED_RUNNER_UNALLOCATED",
+    "branch": "ui/post-frozen-accessibility-2026-09-24",
+    "stateWriteHead": "66c69e498beb0167f1b0b27bfd3c787c64717ddf",
     "draftPr": 31,
-    "ciWorkflow": ".github/workflows/post-frozen-candidate-qa.yml",
-    "ciInfrastructureBlocker": "GITHUB_RUNNER_ID_0_NO_STEPS",
-    "buildPassClaimed": false,
-    "runtimePassClaimed": false
+    "selfHostedWorkflow": ".github/workflows/post-frozen-self-hosted-qa.yml",
+    "latestRun": 36518345905,
+    "latestRunStatus": "queued",
+    "runnerAllocated": false,
+    "stepsObserved": false,
+    "codeFailureClaimed": false,
+    "staticEvidence": "docs/SOS_HUMAN_FIRST_POST_FROZEN_STATIC_CONSISTENCY_2026-09-28.json"
+  },
+  "visual": {
+    "status": "REVIEW_READY_BACKGROUND_LATE_BINDING",
+    "evidence": "docs/SOS_VISUAL_REVIEW_V7_2026-09-29.json",
+    "threeDChanged": false,
+    "backgroundBlocking": false,
+    "backgroundPolicy": "BACKGROUND_IMAGE_ONLY may change late with contrast/geography QC",
+    "finalApprovalRequired": true
   }
 }
