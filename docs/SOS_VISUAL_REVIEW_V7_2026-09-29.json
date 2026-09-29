@@ -3,7 +3,7 @@
   "kind": "SOS_VISUAL_REVIEW_V7",
   "generatedAt": "2026-09-29T05:49:00+03:00",
   "authority": "GitHub Issue #11",
-  "status": "REVIEW_READY_NOT_FINAL",
+  "status": "REVIEW_READY_BACKGROUND_LATE_BINDING",
   "sourceOfTruth": {
     "visualLock": "docs/SOS_VISUAL_FINAL_LOCK_2026-09-27.md",
     "composition": "docs/SOS_FINAL_VISUAL_COMPOSITION_SPEC_V1_2026-09-27.md",
@@ -54,5 +54,14 @@
     "c4": "REVIEW_READY_AWAITING_VISUAL_APPROVAL",
     "finalClaimed": false,
     "frozenBaselineMutated": false
+  },
+  "backgroundPolicy": {
+    "mode": "LATE_BINDING",
+    "blocking": false,
+    "rule": "Background image may be replaced at final packaging without changing 3D traffic-light geometry, beacon, phone structure, canonical copy, routing, permissions, or emergency behavior.",
+    "allowedChange": "BACKGROUND_IMAGE_ONLY",
+    "requiresFullGateReopen": false,
+    "requiresVisualContrastRecheck": true,
+    "requiresIsraeliGeographyCheck": true
   }
 }
