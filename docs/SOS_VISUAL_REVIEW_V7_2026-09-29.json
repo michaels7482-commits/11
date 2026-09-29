@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "kind": "SOS_VISUAL_REVIEW_V7",
+  "generatedAt": "2026-09-29T05:49:00+03:00",
+  "authority": "GitHub Issue #11",
+  "status": "REVIEW_READY_NOT_FINAL",
+  "sourceOfTruth": {
+    "visualLock": "docs/SOS_VISUAL_FINAL_LOCK_2026-09-27.md",
+    "composition": "docs/SOS_FINAL_VISUAL_COMPOSITION_SPEC_V1_2026-09-27.md",
+    "copyRoot": "docs/SOS_HUMAN_FIRST_COPY_ROOT_2026-09-27.md",
+    "interactionMap": "docs/SOS_CURRENT_UI_INTERACTION_MAP.md"
+  },
+  "background": {
+    "driveFileId": "18Is_qxCB0HlPyl-e0VkIc60WBfjOPasi",
+    "filename": "כנרת חורף (156)_7)_8).jpg",
+    "sha256": "5741aa1b2066cae21e0ba1a06f7f5519c15f205db1807d3172bc11283048c695",
+    "role": "BACKGROUND_ONLY"
+  },
+  "threeDLock": {
+    "changed": false,
+    "trafficSource": "traffic_cutout_manual3.png",
+    "trafficSha256": "5ff63306ae709d04efc3a4cafc5b1f316a66b06ee96f64084f390286aab500bb",
+    "hugSource": "hug_cutout_manual.png",
+    "hugSha256": "409cb64d208674bed90dbee785b4f226b6fa5726c846f7d4c7d71dfa93d2ff7c",
+    "locked": [
+      "traffic-light body",
+      "static red/blue beacon",
+      "three physical lenses",
+      "depth",
+      "lighting",
+      "proportions",
+      "hug motif"
+    ]
+  },
+  "copyPass": {
+    "productName": "רמזור בולנס",
+    "reassurance": "לא נשארים לבד.",
+    "subtitle": "שלושה מצבים. דרך קצרה לאדם הנכון.",
+    "green": "קשר אנושי עכשיו",
+    "yellow": "מעגל תמיכה",
+    "red": "מצב חירום",
+    "whatsappTruth": "ההודעה מוכנה ב־WhatsApp. השליחה מתבצעת מתוך WhatsApp.",
+    "falseDeliveryClaim": false
+  },
+  "localArtifacts": {
+    "full": "RAMZOR_BULANCE_FINAL_REVIEW_V7_DRIVE_BG.png",
+    "fullSha256": "59764ac193f1c971621b50320ffe3583ce041953eeec0008ee596b182e0a8013",
+    "preview": "RAMZOR_BULANCE_FINAL_REVIEW_V7_PREVIEW.jpg",
+    "previewSha256": "d911a1ca1f25b2b773b33ee54049948939b92c9a759a49e100108f634f43b1cd",
+    "changeSheet": "RAMZOR_BULANCE_V7_CHANGE_SHEET.jpg",
+    "pack": "RAMZOR_BULANCE_V7_REVIEW_PACK.zip"
+  },
+  "gates": {
+    "c4": "REVIEW_READY_AWAITING_VISUAL_APPROVAL",
+    "finalClaimed": false,
+    "frozenBaselineMutated": false
+  }
+}
