@@ -43,11 +43,18 @@ jobs:
           Write-Host "FROZEN_APK=$apk"
           git cat-file -e "$source^{commit}"
           if($LASTEXITCODE -ne 0){ throw 'Frozen source commit unavailable; cannot verify product boundary.' }
-          git diff --quiet $source -- app/src
+
+          # This maintenance lane may run on a branch that already contains
+          # intentional post-RC product history. Guard only the heal commit
+          # itself: it must never change app/src.
+          $parent=(git rev-parse "$env:GITHUB_SHA^").Trim()
+          if(-not $parent){ throw 'Unable to resolve maintenance commit parent.' }
+          git diff --quiet $parent $env:GITHUB_SHA -- app/src
           $diffRc=$LASTEXITCODE
-          if($diffRc -eq 1){ throw 'Maintenance commit touched frozen app/src.' }
-          if($diffRc -ne 0){ throw "Frozen product boundary verification failed with git diff exit $diffRc." }
-          Write-Host 'FROZEN_APP_SRC_UNCHANGED=1'
+          if($diffRc -eq 1){ throw 'Current control-plane maintenance commit touched app/src.' }
+          if($diffRc -ne 0){ throw "Maintenance-boundary verification failed with git diff exit $diffRc." }
+          Write-Host "CONTROL_PLANE_PARENT=$parent"
+          Write-Host 'CURRENT_MAINTENANCE_COMMIT_APP_SRC_UNCHANGED=1'
 
       - name: Install pinned upstream Remote readiness fix
         shell: powershell
