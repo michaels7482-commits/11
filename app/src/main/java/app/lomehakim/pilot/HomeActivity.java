@@ -215,7 +215,8 @@ public class HomeActivity extends Activity {
                 dp(largeText ? 7 : 11),
                 dp(largeText ? 10 : 14),
                 dp(largeText ? 7 : 11));
-        row.setMinimumHeight(dp(largeText ? 88 : 104));
+        row.setMinimumHeight(dp(104));
+        if (largeText) row.setMinimumHeight(dp(88)); // reviewed 200% text adaptation: keep all three SOS stages visible
         row.setClickable(true);
         row.setFocusable(true);
         row.setBackground(roundRect(Color.argb(22, 255, 255, 255), Color.argb(42, 255, 255, 255), 1, 30));
