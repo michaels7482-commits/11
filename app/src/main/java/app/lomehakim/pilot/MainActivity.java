@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
         root.addView(trafficLightPanel());
 
         addSpace(16);
-        TextView trust = text("הצבעים = האנשים שלך בלבד. קווי סיוע וגורמי חירום נמצאים בנפרד למטה.", 13, subTextColor, Typeface.BOLD);
+        TextView trust = text("הצבעים = האנשים שלך בלבד. אף גוף רשמי לא מקבל את הלחיצה; קווי סיוע וגורמי חירום נמצאים בנפרד למטה.", 13, subTextColor, Typeface.BOLD);
         trust.setGravity(Gravity.CENTER);
         trust.setPadding(dp(12), 0, dp(12), 0);
         root.addView(trust);
@@ -298,6 +298,7 @@ public class MainActivity extends Activity {
         LinearLayout box = dialogColumn();
         box.addView(dialogText(level.symbol + "  " + level.title, 22, Typeface.BOLD));
         box.addView(dialogText("עבור: " + c.name + " · " + c.role, 14, Typeface.BOLD));
+        box.addView(dialogText("ההודעה מוכנה. שום דבר לא נשלח עד שבוחרים דרך קשר ומאשרים את הפעולה.", 13, Typeface.BOLD));
         box.addView(dialogText("בחר את הדרך שהכי בטוחה ונוחה לך עכשיו. WhatsApp פותח הודעה מוכנה לשליחה; וידאו ושיחה זמינים מיד דרך ״קשר עכשיו״.", 13, Typeface.NORMAL));
 
         TextView preview = dialogText(message, 15, Typeface.NORMAL);
