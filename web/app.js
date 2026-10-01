@@ -136,7 +136,7 @@ function coordinationMessage(){return "אני מגדיר/ה אותך במעגל 
 function wa(phone,msg){const p=normalizeWA(phone); if(!p)return; location.href=`https://wa.me/${p}?text=${encodeURIComponent(msg)}`;}
 function sms(phone,msg){location.href=`sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(msg)}`;}
 function call(phone){location.href=`tel:${encodeURIComponent(phone)}`;}
-function levelMeta(level){return {green:{symbol:'🟢',title:"קשר אנושי עכשיו"},yellow:{symbol:'🟡',title:"מעגל תמיכה"},red:{symbol:'🔴',title:"מצב חירום"}[level];}
+function levelMeta(level){return {green:{symbol:'🟢',title:"קשר אנושי עכשיו"},yellow:{symbol:'🟡',title:"מעגל תמיכה"},red:{symbol:'🔴',title:"מצב חירום"}}[level];}
 
 function handleLevel(level){
   if(secureLoadFailed)return showStorageLocked();
