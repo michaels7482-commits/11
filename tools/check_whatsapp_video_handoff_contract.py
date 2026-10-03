@@ -10,7 +10,7 @@ ui_map = json.loads((root / "docs/SOS_UI_INTERACTION_MAP_V1.json").read_text(enc
 
 required = [
     "manager.sendTextMessage(",
-    "שלח עזרה — SMS + WhatsApp",
+    "הפעל עזרה — SMS + WhatsApp מוכן",
     "🎥 וידאו WhatsApp · פתח לצ׳אט",
     "ONE_PRESS_WHATSAPP_VIDEO_HANDOFF=CHAT_READY",
     "לחץ/י שם על סמל המצלמה",
@@ -31,7 +31,9 @@ for token in (
 for token in (
     "whatsappVideoCallLink",
     "WhatsAppVideoCallLink.canonicalize",
-    "💬  קשר עכשיו  ·  צ׳אט  ·  וידאו  ·  שיחה",
+    'box.addView(dialogText("קשר עכשיו", 22, Typeface.BOLD));',
+    "🎥  וידאו WhatsApp  ·  פתח לצ׳אט",
+    "☎  שיחה ל־",
     "private void showLiveConnectOptions",
 ):
     if token not in main + config:

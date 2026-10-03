@@ -121,9 +121,9 @@ def main() -> None:
     require(rs, 'git status --porcelain=v1 --untracked-files=all', "clean release source")
 
     rw = t["release_workflow"]
-    require(rw, 'SOS_EXPECTED_RELEASE_SHA: ${{ github.sha }}', "workflow release SHA handoff")
-    require(rw, 'SOS_EXPECTED_RELEASE_REF: ${{ github.ref_name }}', "workflow release ref handoff")
-    if rw.count('bash ci/assert_release_source.sh') < 2:
+    require(rw, 'SOS_EXPECTED_RELEASE_SHA: ${{ env.SOS_FROZEN_SOURCE_SHA }}', "workflow release SHA handoff")
+    require(rw, 'SOS_EXPECTED_RELEASE_REF: ${{ env.SOS_FROZEN_SOURCE_REF }}', "workflow release ref handoff")
+    if rw.count('bash ../controller/ci/assert_release_source.sh') < 2:
         fail("release source assertion must run before key material and before signed build")
     require(rw, 'fetch-depth: 0', "release branch identity")
     require(rw, "environment: production-release", "protected release environment")
@@ -142,10 +142,10 @@ def main() -> None:
     # agree on one full-SHA FROZEN_ACCEPTED RC, then delegates to exact bootstrap.
     resume = t["codespaces_resume"]
     require(resume, 'docs/SOS_RC_STATE.json', "Codespaces machine RC state")
-    require(resume, "s.get('status') != 'FROZEN_ACCEPTED'", "FROZEN_ACCEPTED state gate")
-    require(resume, "s.get('promotionAllowed') is not True", "promotionAllowed state gate")
-    require(resume, "acceptedRc", "accepted RC identity")
-    require(resume, "len(sha) != 40", "full-SHA accepted RC validation")
+    require(resume, "s.get('status') != 'FROZEN_ACCEPTED_P4_OPEN'", "FROZEN_ACCEPTED state gate")
+    require(resume, "s.get('promotionAllowed') is not False", "promotionAllowed state gate")
+    require(resume, "currentRc", "accepted RC identity")
+    require(resume, "not re.fullmatch(r'[0-9a-f]{40}', sha)", "full-SHA accepted RC validation")
     require(resume, "not ref.endswith(sha)", "RC ref/SHA binding")
     require(resume, 'docs/EXECUTION_PRIORITY.md', "primary truth doc")
     require(resume, 'docs/SOS_RELEASE_TRUTH_HE.md', "secondary truth doc")
