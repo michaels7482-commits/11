@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": [
+    "saved install script runs and repeats without duplicates",
+    "saved start command serves canonical authenticated application",
+    "12 departments and 5 persisted loops",
+    "missing targets cannot enable global DONE",
+    "running worker collects real local inbox event"
+  ],
+  "unseen_external_chats_connected": false,
+  "remote_windows_connected": false
+}

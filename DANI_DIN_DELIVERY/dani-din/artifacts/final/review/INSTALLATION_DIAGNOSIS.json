@@ -1,0 +1,21 @@
+{
+  "uploaded_oneclick_sha256": "3ed753910bbdbfee72c53cadf467277e4aa161143f08f8e196e5ef1abef1dedf",
+  "embedded_zip_sha256": "31f105837500b8815149bc630c8e1b7d2efd8893c353250cc4a723ad84e6f45e",
+  "payload_integrity": "PASS",
+  "windows_execution": "NOT_RUN",
+  "findings": [
+    "hard-coded i7-8700K and battery rejection prevents laptop installation",
+    "delegates to old installer without acquiring missing Python",
+    "old wrapper can mask child exit status and scheduled-task failures",
+    "hardware checks precede installation; no remote connection is established by upload",
+    "contains outbound GitHub publishing code, not executed in this work"
+  ],
+  "replacement": [
+    "no CPU or battery gate",
+    "validated Python discovery and winget installation if missing",
+    "locked dependencies; matching offline wheels available",
+    "explicit subprocess exit checks and post-install integrity receipt",
+    "persistent version directory preserves original databases",
+    "no outbound publishing; remote access remains unconfigured"
+  ]
+}

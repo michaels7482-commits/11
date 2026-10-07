@@ -1,0 +1,1 @@
+{"components": 21, "output": "/workspace/v101-final-evidence/sbom.cdx.json"}

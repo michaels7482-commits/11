@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "data_dir": "/tmp/dani-din-release-rld2psum",
+  "workspace": "/tmp/dani-din-release-rld2psum/workspace",
+  "dashboard": "http://127.0.0.1:7475",
+  "token_file": "/tmp/dani-din-release-rld2psum/access.token",
+  "next": "python -m danidin serve"
+}

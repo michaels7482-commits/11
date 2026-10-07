@@ -1,0 +1,13 @@
+{
+  "status": "LOCAL_HTTP_MCP_CONNECTION_VERIFIED",
+  "authenticated": true,
+  "read_only": true,
+  "remote_https": "NOT_CONFIGURED",
+  "chatgpt_cloud": "NOT_CONFIGURED",
+  "real_http_subprocess": true,
+  "stdio_verified": true,
+  "platform": "linux",
+  "windows_wrapper": "NOT_RUN",
+  "engine_regression": "426 passed; 0 skipped; unchanged engine",
+  "connection_tests": "5 passed"
+}

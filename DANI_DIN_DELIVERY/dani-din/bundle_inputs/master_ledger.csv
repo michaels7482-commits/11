@@ -1,0 +1,497 @@
+﻿סוג,כותרת,סטטוס,עדיפות,תאריך יעד,פרויקט,מקור,ציטוט
+ADOPT,Accessibility Gate: 48dp/TalkBack/Switch/200%/Reduced Motion,פתוח,P0,,Accessibility,Studio Research Master | ARC-0319,Accessibility Gate: 48dp/TalkBack/Switch/200%/Reduced Motion
+תור עבודה,Check each output against exact user instructions before approval,פתוח,P0,,All projects,Ramzor source-image mismatch | INSTRUCTION-QC-028,Check each output against exact user instructions before approval
+Legal Draft,כתב תביעה קטנה — draft + annexes + damages matrix,פתוח,P0,,Amigo Cafe,Judicial Authority + evidence | ARC-0373,כתב תביעה קטנה — draft + annexes + damages matrix
+Consumer Case,תיק צרכני מלא — הזמנה שלא סופקה / שירות / ראיות,פתוח,P0,,Amigo Cafe,Michael directive + Gmail + official Amigo sources | ARC-0371 | Case Master 1P7sMOxR2brVXEvVZp1D4Yyji5mpqhUxUiM771CnY8ig; Gmail invoice 15.09 + Michael written notice 30.09; official gov: late-delivery cancellation=no cancellation fee; current Amigo terms/contact verified | AMIGO-001,תיק צרכני מלא — הזמנה שלא סופקה / שירות / ראיות
+Complaint,תלונה לרשות להגנת הצרכן — draft + evidence bundle,פתוח,P0,,Amigo Cafe,Gov.il + case evidence | ARC-0372,תלונה לרשות להגנת הצרכן — draft + evidence bundle
+Gate,Gate E: APK→S22→Physical Truth,פתוח,P0,,Android/S22,ארכיון | ARC-0287,Gate E: APK→S22→Physical Truth
+בקשה,סריקת Gmail מלאה מדורגת + מיון/מעקב,פתוח,P0,,Backoffice,שיחה נוכחית | ARC-0256,סריקת Gmail מלאה מדורגת + מיון/מעקב
+REJECT,Reject mandatory cloud/credits,פתוח,P0,,Business,Studio Research Master | ARC-0328,Reject mandatory cloud/credits
+Security Rule,רק trusted workflows על מחשבים אישיים,פתוח,P0,,CI,Studio Research Master | ARC-0312,רק trusted workflows על מחשבים אישיים
+UX/Privacy/Safety Law,Scaffold First: Hint → Options → Co-create → Full Generation,פתוח,P0,,Child AI,Studio Research Master V4 / user directive 06.10.2026 | ARC-0355,Scaffold First: Hint → Options → Co-create → Full Generation
+Continuity / Handoff,לפני עצירה/מגבלת זמן/קרדיט/מעבר סביבה ליצור קובץ העברה מלא להמשך במקום אחר,פתוח,P0,,Continuity Baton,צ׳אט דני-דין 22 — 06.10.2026 | ARC-0379,לפני עצירה/מגבלת זמן/קרדיט/מעבר סביבה ליצור קובץ העברה מלא להמשך במקום אחר
+Failure Test,בדיקת אותה שאלה בהקשרים עצמאיים והשוואת Answer Packet,פתוח,P0,,Cross-Chat QC,User directive | ARC-0361,בדיקת אותה שאלה בהקשרים עצמאיים והשוואת Answer Packet
+כלל שורש,כל מילת קוד ניתנת להחלפה בקוד בלי לשנות את מנוע הליבה,פתוח,P0,,Dani-Din 22,שיחת דני-דין 22 — 06.10.2026,לשנות כול מילת קוד למילה אחרת ע״י קוד
+כלל שורש,Hey Danny Din הוא שער הפעלה אחיד בכל צ׳אט/מחשב/Android,פתוח,P0,,Dani-Din 22 / Front Door,שיחת דני-דין 22 — 06.10.2026,"רושם Hey Danny Din, ואני מקבל את כל הפרטים"
+Dani-Din 22 / UX,כל מילת קוד בדני-דין 22 ניתנת להחלפה בשם אחר דרך פקודת קוד; השם הקנוני נשמר כגשר חירום,פתוח,P0,,Dani-Din 22 Command Words,צ׳אט דני-דין 22 — 06.10.2026 | ARC-0380 | Michael live directive + attached DaniDin22 source | DANIDIN22-CODEWORDS-037,כל מילת קוד בדני-דין 22 ניתנת להחלפה בשם אחר דרך פקודת קוד; השם הקנוני נשמר
+ADOPT,HumanSource immutable,פתוח,P0,,Data,Studio Research Master | ARC-0317,HumanSource immutable
+משימה,גשש Drive קבוע לכל המקורות,פתוח,P0,,Drive Scout,ארכיון 04-05.10 | ARC-0268,גשש Drive קבוע לכל המקורות
+Continuity Rule,חסם מסלול לעולם לא עוצר פורטפוליו,פתוח,P0,,Fallback Router,User directive + fallback sheet | ARC-0364,חסם מסלול לעולם לא עוצר פורטפוליו
+UX Rule,הצג מה הובן לפני פעולה,פתוח,P0,,Gate D,Studio visual overview | ARC-0302,הצג מה הובן לפני פעולה
+Recovery,Project State שורד סגירה/כשל,פתוח,P0,,Gate E,Studio visual overview | ARC-0304,Project State שורד סגירה/כשל
+QA,Temporary→Verify→Final export,פתוח,P0,,Gate E,Studio visual overview | ARC-0305,Temporary→Verify→Final export
+דרישה,CI אמיתי: Tests→Security→Build→Evidence,פתוח,P0,,GitHub,ארכיון | ARC-0278,CI אמיתי: Tests→Security→Build→Evidence
+כלל,PR #119 קפוא — DO NOT MERGE,פתוח,P0,,GitHub,ארכיון | ARC-0276,PR #119 קפוא — DO NOT MERGE
+אבטחה,בדיקת OAuth coderabbitai,פתוח,P0,,GitHub,Gmail 1a105accd5d748ec | ARC-0337,בדיקת OAuth coderabbitai
+Security Gate,Checkpoint storage trust boundary,פתוח,P0,,HILA V101,Microsoft Agent Framework + V101.0.4 TDD | ARC-0348,Checkpoint storage trust boundary
+Architecture Law + Acceptance Test,Engine Resume Contract — no restart-from-zero,פתוח,P0,,HILA V101,V101.0.3 TDD + Studio Research V4 | ARC-0357,Engine Resume Contract — no restart-from-zero
+Reliability Fix,Post-crash orphan mission stall recovery,פתוח,P0,,HILA V101,V101.0.5 source + tests | ARC-0370,Post-crash orphan mission stall recovery
+Reliability Gate,Pre-run workflow graph validation,פתוח,P0,,HILA V101,Microsoft Agent Framework + V101.0.3 TDD | ARC-0350,Pre-run workflow graph validation
+Defect Fix,Release identity single-source — runtime/API/MCP,פתוח,P0,,HILA V101,V101.0.5 source + tests | ARC-0369,Release identity single-source — runtime/API/MCP
+Privacy Gate,Sensitive telemetry OFF by default,פתוח,P0,,HILA V101,Microsoft Agent Framework + V101 ROOT | ARC-0349,Sensitive telemetry OFF by default
+Security + Recovery Acceptance,Signed recovery identity / snapshot authenticity,פתוח,P0,,HILA V101,V101.0.4 RED→GREEN + full regression | ARC-0358,Signed recovery identity / snapshot authenticity
+כלל,Dedup בלי לאבד וריאציות,פתוח,P0,,HILA × Dani-Din,שיחה | ARC-0002,Dedup בלי לאבד וריאציות
+בטיחות,Fail Closed בסתירת זהות,פתוח,P0,,HILA × Dani-Din,Core Engine v5 | ARC-0014,Fail Closed בסתירת זהות
+דרישה,Master State יחיד לכל הצ׳אטים,פתוח,P0,,HILA × Dani-Din,שיחות עבר | ARC-0003,Master State יחיד לכל הצ׳אטים
+כלל,Progress → Receipt → Directive loop,פתוח,P0,,HILA × Dani-Din,שיחה נוכחית | ARC-0255,Progress → Receipt → Directive loop
+משימה,V101 Perfection Gate — zero known critical gaps in defined scope,פתוח,P0,,HILA × Dani-Din,V101.0.6 source candidate | ENGINE-101-HARDEN,V101 Perfection Gate — zero known critical gaps in defined scope
+החלטה,V101 מחליף V75 כמנוע הקנוני,פתוח,P0,,HILA × Dani-Din,שיחה נוכחית + DANI-DIN-HILA-V101.zip | ARC-0347,V101 מחליף V75 כמנוע הקנוני
+משימה,V101 מנוע קנוני — החלפה מלאה של V75 + Runtime/Recovery/Truth/Council/MCP/UI,פתוח,P0,,HILA × Dani-Din,"V101.0.6 current source candidate + Drive evidence | ENGINE-101 | 101.0.6 Drive artifact 1u4ksQz14R1B83xOw09OpcHELQRZca3H3; SHA256 020df3029f80dd6887aa46e33c2784de36fd16ff956e77472c3896e4f3a915f5; 260 tests passed, 3 skipped; acceptance 30/30 | ENGINE-101",V101 מנוע קנוני — החלפה מלאה של V75 + Runtime/Recovery/Truth/Council/MCP/UI
+בקשה,גשש Drive ומקורות קנוניים,פתוח,P0,,HILA × Dani-Din,שיחה נוכחית | ARC-0257,גשש Drive ומקורות קנוניים
+כלל,המשך אוטונומי עד השלמת יעד,פתוח,P0,,HILA × Dani-Din,ארכיון שיחות | ARC-0204,המשך אוטונומי עד השלמת יעד
+בטיחות,זיהוי מכשיר לפי חומרה,פתוח,P0,,HILA × Dani-Din,Core Engine v5 | ARC-0013,זיהוי מכשיר לפי חומרה
+דרישה,כל הזרועות הפעילות בקצב שעתי שקט,פתוח,P0,,HILA × Dani-Din,שיחה נוכחית | ARC-0260,כל הזרועות הפעילות בקצב שעתי שקט
+כלל,כל העדכונים למאסטר בלבד,פתוח,P0,,HILA × Dani-Din,ארכיון שיחות | ARC-0205,כל העדכונים למאסטר בלבד
+בקשה,כריית כל בקשות העבר,פתוח,P0,,HILA × Dani-Din,שיחה/ארכיון | ARC-0001,כריית כל בקשות העבר
+Deployment,V100 deployment בפועל,פתוח,P0,,HILA/Dani-Din,ארכיון | ARC-0286,V100 deployment בפועל
+Core Rule,כל צ׳אט/זרוע מדברים למיכאל בעברית פשוטה וקצרה,פתוח,P0,,Human UX,Michael directive | ARC-0374,כל צ׳אט/זרוע מדברים למיכאל בעברית פשוטה וקצרה
+פרטיות,מיקום רק בהסכמה,פתוח,P0,,Location,ארכיון | ARC-0290,מיקום רק בהסכמה
+Core Rule,כל תשובה/פעולה כוללת משימות סמוכות ותלויות,פתוח,P0,,Managerial Sweep,User directive | ARC-0360,כל תשובה/פעולה כוללת משימות סמוכות ותלויות
+כלל,Local-first / Free-first,פתוח,P0,,Multi-AI,שיחות עבר | ARC-0031,Local-first / Free-first
+אבטחה,"בדיקת כניסת ChatGPT חדשה — Edge/Windows, מודיעין, 05.10 13:00",פתוח,P0,,OpenAI,Gmail message 1a10b82526f64e10 | ARC-0262,"בדיקת כניסת ChatGPT חדשה — Edge/Windows, מודיעין, 05.10 13:00"
+מנגנון,Deadline Radar,פתוח,P0,,Operations,ארכיון | ARC-0292,Deadline Radar
+מנגנון,Failure Inbox,פתוח,P0,,Operations,ארכיון | ARC-0293,Failure Inbox
+כלל,No Silent Failure,פתוח,P0,,Operations,ארכיון | ARC-0295,No Silent Failure
+כלל,BLOCK_SEND ליעדים ישראליים ללא אישור מפורש,פתוח,P0,,Outbound,ארכיון | ARC-0283,BLOCK_SEND ליעדים ישראליים ללא אישור מפורש
+בטיחות,Sensor-confidence gating,פתוח,P0,,PlayRoom,ארכיון שיחות | ARC-0221,Sensor-confidence gating
+בטיחות,לא להעניש sensing לא ודאי,פתוח,P0,,PlayRoom,Master | ARC-0097,לא להעניש sensing לא ודאי
+REJECT,Reject hidden emotion profiling,פתוח,P0,,Privacy,Studio Research Master | ARC-0327,Reject hidden emotion profiling
+משימה,Research 2 — חבילה קנונית 427 עמודים + סגירת פערי ראיות/מועדים/מקורות,פתוח,P0,,Research,Research 2 current package + primary sources | RESEARCH-001,Research 2 — חבילה קנונית 427 עמודים + סגירת פערי ראיות/מועדים/מקורות
+Architecture/Process Law,Research → Decision → Acceptance Test → Implementation → Evidence → Research מחדש,פתוח,P0,,Research Governance,Studio Research Master V4 / user directive 06.10.2026 | ARC-0356,Research → Decision → Acceptance Test → Implementation → Evidence → Research מחדש
+REJECT,Reject clinical claims,פתוח,P0,,Safety,Studio Research Master | ARC-0326,Reject clinical claims
+Autonomy / Continuity,חוסר הודעה/תנועה מצד מיכאל אינו עצירה; המערכת ממשיכה אוטומטית גם ללא מילת קוד,פתוח,P0,,Silence = Continue,צ׳אט דני-דין 22 — 06.10.2026 | ARC-0377,חוסר הודעה/תנועה מצד מיכאל אינו עצירה; המערכת ממשיכה אוטומטית גם ללא מילת קוד
+Core Rule,מועצת AI אוטומטית לבעיות מורכבות/סתירות/P0,פתוח,P0,,Solution Router,User directive + AI Council Drive sheet | ARC-0362,מועצת AI אוטומטית לבעיות מורכבות/סתירות/P0
+Core Rule,Drive+Gmail+GitHub+Wix+Files כמקורות פתרון משולבים,פתוח,P0,,Source Fusion,User directive | ARC-0363,Drive+Gmail+GitHub+Wix+Files כמקורות פתרון משולבים
+Reliability / Sovereignty,לבנות גשרי חיבור וגיבוי כך שהמערכת לא תהיה תלויה בגורם יחיד מעבר לחשמל/אינטרנט וה-Human Gates,פתוח,P0,,Sovereign Bridges,צ׳אט דני-דין 22 — 06.10.2026 | ARC-0378,לבנות גשרי חיבור וגיבוי כך שהמערכת לא תהיה תלויה בגורם יחיד מעבר לחשמל/אינטרנט וה-Human Gates
+משימה,Implement V4 P0 core contracts: Resume + Magic Agency/Lineage + Trauma-Informed + Child Scaffold First,פתוח,P0,,Studio Shmidt,Research Master V4 + MASTER reconciliation | STUDIO-V4-CORE-001 | Research V4 directive + MASTER reconciliation | STUDIO-V4-CORE-001,Implement V4 P0 core contracts: Resume + Magic Agency/Lineage + Trauma-Informed + Child Scaffold First
+Architecture Law,Magic Agency / Lineage Contract,פתוח,P0,,Studio Shmidt,Studio Research Master V4 / user directive 06.10.2026 | ARC-0352,Magic Agency / Lineage Contract
+Architecture Law + Acceptance Gate,Resume Contract — checkpoint + איפה הייתי / מה נשמר / הפעולה הבאה,פתוח,P0,,Studio Shmidt,Studio Research Master V4 / user directive 06.10.2026 | ARC-0351,Resume Contract — checkpoint + איפה הייתי / מה נשמר / הפעולה הבאה
+בדיקה,S22 install+launch E2E,פתוח,P0,,Studio Shmidt,שיחות עבר | ARC-0051 | S22 connected by USB to laptop; USB debugging + approvals confirmed by Michael | STUDIO-S22-001,S22 install+launch E2E
+כלל,לא לשדרג Syncthing ל-RC,פתוח,P0,,Sync,ארכיון שיחות | ARC-0246,לא לשדרג Syncthing ל-RC
+בטיחות,NO RESPONSE escalation,פתוח,P0,,Trust & Safety,ארכיון | ARC-0289,NO RESPONSE escalation
+כלל,SENT ≠ SUCCESS,פתוח,P0,,Trust & Safety,ארכיון | ARC-0288,SENT ≠ SUCCESS
+Definition,DONE = Implemented→Run→Tested→Readback→Evidence→Regression→Hash→Recovery,פתוח,P0,,Truth,Dani-Din master doc | ARC-0335,DONE = Implemented→Run→Tested→Readback→Evidence→Regression→Hash→Recovery
+כלל,Queued/Heartbeat אינם Progress,פתוח,P0,,Truth,Pasted markdown(8) | ARC-0334,Queued/Heartbeat אינם Progress
+UX/Privacy Gate,Trauma-informed creative UX,פתוח,P0,,UX,Studio Research Master V4 / user directive 06.10.2026 | ARC-0316,Trauma-informed creative UX
+Core Rule,Instruction Compiler לכל הודעה,פתוח,P0,,Unified Intake,User directive | ARC-0359,Instruction Compiler לכל הודעה
+תור עבודה,"Silence or no recent user activity means continue, never stop",פתוח,P0,,V101 / Autonomy,Michael live directive | SILENCE-AUTOPUSH-034,"Silence or no recent user activity means continue, never stop"
+כלל שורש,שקט מצד מיכאל אינו עצירה; המערכת מפעילה את עצמה גם ללא מילת קוד,פתוח,P0,,V101 / Autonomy,שיחת דני-דין 22 — 06.10.2026,שתדע להפעיל את עצמה גם ללא מילת קוד ממני
+תור עבודה,Always produce a transfer baton before context/time/credit exhaustion or environment migration,פתוח,P0,,V101 / Continuity,Michael live directive | CONTINUITY-BATON-036,Always produce a transfer baton before context/time/credit exhaustion or environment migration
+תור עבודה,Vacation mode: keep portfolio running for a week without Michael; reprioritize at least every 12h,פתוח,P0,,V101 / Continuity,Michael live directive | VACATION-CONTINUITY-033,Vacation mode: keep portfolio running for a week without Michael; reprioritize at least every 12h
+כלל שורש,לפני מגבלת זמן/קרדיט/מעבר סביבה נשמר קובץ העברה מלא להמשך,פתוח,P0,,V101 / Continuity,שיחת דני-דין 22 — 06.10.2026,לתת לי הכול בקובץ אחר להעברה
+כלל שורש,"שבוע חופש: כלל המערכת עובדת, עם גיבוי וגשרים ותעדוף לפחות כל חצי יום",פתוח,P0,,V101 / Continuity,שיחת דני-דין 22 — 06.10.2026,"אם אצא לשבוע חופש, כלל המערכת עובדת"
+תור עבודה,Audit all task roots and versions,פתוח,P0,,V101 / Governance,Drive/chat/task audit | ROOT-AUDIT-026,Audit all task roots and versions
+תור עבודה,Prove full local execution independent of hosted RDC relay limits,פתוח,P0,,V101 / Local Bridge,Drive V101 Releases: V101_RDC_BRIDGE_0.2.2_CANDIDATE.zip ID 10nT7bHsr9wFzzSQkM_VswwMl6at5k89S; SHA256 5c1211075f669fcc64325f9575e3e85800dca3a03f8e541d6723b545d5205d8e; STATIC_POLICY_PASS; ZIP integrity PASS; self_test + output-only local MCP snippet generator added. | RDC-INDEP-001,Prove full local execution independent of hosted RDC relay limits
+תור עבודה,Verify all relevant user requests are registered,פתוח,P0,,V101 / Portfolio,Cross-chat audit | TASK-COMPLETENESS-027,Verify all relevant user requests are registered
+תור עבודה,Audit every request/task from 06.10 and reconcile intake ↔ execution ↔ evidence,פתוח,P0,,V101 / Portfolio Governance,Michael directive + workbook reconciliation | EOD-INTAKE-AUDIT-032,Audit every request/task from 06.10 and reconcile intake ↔ execution ↔ evidence
+תור עבודה,Build/verify redundant bridges so one provider/tool/chat/device failure cannot stop the system,פתוח,P0,,V101 / Reliability,Michael live directive | SOVEREIGN-BRIDGES-035,Build/verify redundant bridges so one provider/tool/chat/device failure cannot stop the system
+כלל שורש,עצמאות תפעולית: גשרי חיבור וגיבוי כך שתלות חיצונית תצטמצם לחשמל ואינטרנט,פתוח,P0,,V101 / Reliability,שיחת דני-דין 22 — 06.10.2026,הכי חשוב זה היכולת של המנוע חיבור גשרים
+תור עבודה,"Permanent Michael Interaction Simulation Room: replay failure/success patterns, encode lessons into structural fixes/tests",פתוח,P0,,V101 / Simulation & Learning,V101_AUTOMATION_FABRIC + V101_DEFECT_LEDGER | SIMLAB-001,"Permanent Michael Interaction Simulation Room: replay failure/success patterns, encode lessons into structural fixes/tests"
+תור עבודה,Replace arm model with 5 leased-task automations + one durable queue + recovery/learning,פתוח,P0,,V101 Automation Fabric,Fabric commit 3827ba56a2aa5f3f79f8ff495c27f6e67593ce82; all 5 automation prompts renamed/updated | AUTOMATION-FABRIC-020,Replace arm model with 5 leased-task automations + one durable queue + recovery/learning
+Core Governance / Audit,כל בקשה מכל צ׳אט נרשמת תמיד; ביקורת סוף יום מלאה,פתוח,P0,06.10.2026,V101 Intake / End-of-Day,Michael directive + SHMIDT V101 LIVE | ARC-0375 | מאגר בקשות מלא ARC-0375 + LAW-EOD-INTAKE-20261006 + Chat Sync | ARC-0375,כל בקשה מכל צ׳אט נרשמת תמיד; ביקורת סוף יום מלאה
+Core Architecture Rule,כל צ׳אט = צ׳אט ראשי למיכאל; המערכת מנווטת לבד,פתוח,P0,,V101 Routing,Michael explicit directive + V101 Master State | ARC-0351,כל צ׳אט = צ׳אט ראשי למיכאל; המערכת מנווטת לבד
+Core Architecture Rule,כל פרויקט וכל צ׳אט מקבלים מענה מאותה V101,פתוח,P0,,V101 UX/Router,Michael explicit directive | ARC-0352,כל פרויקט וכל צ׳אט מקבלים מענה מאותה V101
+תור עבודה,Cross-chat/model consistency + shared state + routing,פתוח,P0,,V101 Unified System,V101 מצב אחוד + V101 מבחני כשל + RCPT-044/045 | MASTER-002,Cross-chat/model consistency + shared state + routing
+Core Governance / Continuity,"שבוע חופש: המערכת ממשיכה עצמאית, לא מחכה למיכאל, ומתעדפת מחדש לפחות כל 12 שעות",פתוח,P0,,Vacation Mode,צ׳אט דני-דין 22 — 06.10.2026 | ARC-0376,"שבוע חופש: המערכת ממשיכה עצמאית, לא מחכה למיכאל, ומתעדפת מחדש לפחות כל 12 שעות"
+כלל,Preflight/Postflight/Readback לכל ריצה,פתוח,P0,,אוטומציות,ארכיון | ARC-0270,Preflight/Postflight/Readback לכל ריצה
+כלל,Quarantine מרכזי אחד לכל המחשבים/Drive/פלטפורמות,פתוח,P0,,אחסון,ארכיון 04-05.10 | ARC-0266,Quarantine מרכזי אחד לכל המחשבים/Drive/פלטפורמות
+כלל,FIT ללא crop,פתוח,P0,,אתר צילום,Portfolio Arms Map | ARC-0226,FIT ללא crop
+ביצוע,HOME ראשון,פתוח,P0,,אתר צילום,Portfolio Arms Map | ARC-0225,HOME ראשון
+QA,Mobile QA עצמאי,פתוח,P0,,אתר צילום,סטטוס 03.10 | ARC-0190,Mobile QA עצמאי
+QA,Provenance לכל צילום,פתוח,P0,,אתר צילום,סטטוס 03.10 | ARC-0189,Provenance לכל צילום
+Gate,QA Desktop+Mobile לפני Publish,פתוח,P0,,אתר צילום,Website Master | ARC-0102,QA Desktop+Mobile לפני Publish
+משימה,איתור ~500 תמונות מאושרות,פתוח,P0,,אתר צילום,שיחות עבר | ARC-0099,איתור ~500 תמונות מאושרות
+Deadline,יעד אתר מקצועי וראוי לשיפוט עד 14.10,פתוח,P0,,אתר צילום,סטטוס 03.10 CSV | ARC-0329,יעד אתר מקצועי וראוי לשיפוט עד 14.10
+Gate,לא לפרסם בטעות,פתוח,P0,,אתר צילום,ארכיון שיחות | ARC-0230,לא לפרסם בטעות
+כלל,מקור תמונות מאושר יחיד,פתוח,P0,,אתר צילום,Website Master | ARC-0100,מקור תמונות מאושר יחיד
+משימה,עבודה בפועל באתר: קטלוג/תמונות/מוצרים/QA,פתוח,P0,,אתר צילום,Wix + Drive + MASTER | WIX-001,עבודה בפועל באתר: קטלוג/תמונות/מוצרים/QA
+כלל,שימור michaelshmidt.co.il פעיל,פתוח,P0,,אתר צילום,ארכיון/Gmail | ARC-0234,שימור michaelshmidt.co.il פעיל
+כלל,שימוש באתר Wix יחיד,פתוח,P0,,אתר צילום,שיחות עבר | ARC-0098,שימוש באתר Wix יחיד
+כלל,Wix ותמלוגים עובדים במקביל,פתוח,P0,,אתר/תמלוגים,ארכיון | ARC-0271,Wix ותמלוגים עובדים במקביל
+תור עבודה,"Action Pack אחד לעורכי הדין: כל ההליכים, דדליינים, חסרים, בעל אחריות ואישור ביצוע",פתוח,P0,,ביורוקרטיה+רפואי,Research master 427 + V101 legal rows + receipts | MED-LAWYER-001,"Action Pack אחד לעורכי הדין: כל ההליכים, דדליינים, חסרים, בעל אחריות ואישור ביצוע"
+תור עבודה,Participation/Accessibility Pack רוחבי לכל הוועדות והבדיקות,פתוח,P0,,ביורוקרטיה+רפואי,Naomi corpus + lawyer WhatsApp + Sheran/Ginat remote-care anchors | MED-ACCESS-001,Participation/Accessibility Pack רוחבי לכל הוועדות והבדיקות
+תור עבודה,אורתופדיה: סגירת סתירת דחייה מול משיכה ושחזור ההליך,פתוח,P0,,ביורוקרטיה+רפואי,Official 02.09 decision + contemporaneous lawyer WhatsApp | MED-ORTHO-001,אורתופדיה: סגירת סתירת דחייה מול משיכה ושחזור ההליך
+תור עבודה,מיצוי מלא של 62 מסמכי אגף השיקום שנצפו באזור האישי: inventory → download read-only → hash/dedup → classification → route לתיקי ההליך,פתוח,P0,,ביורוקרטיה+רפואי,RCPT-002 + RCPT-003: login PASS; 62 docs viewed; filter failed; no submission | MED-SHIKUM-001,מיצוי מלא של 62 מסמכי אגף השיקום שנצפו באזור האישי: inventory → download read-only →
+תור עבודה,"ערעור נפש ע״נ 66569-08-26: השלמות ראייתיות וגילוי, לא הגשה מחדש",פתוח,P0,,ביורוקרטיה+רפואי,Appeal filed 26.08.2026; case 66569-08-26; Ginat opinion | MED-PSY-001,"ערעור נפש ע״נ 66569-08-26: השלמות ראייתיות וגילוי, לא הגשה מחדש"
+תור עבודה,פיברומיאלגיה: ועדת אחוזים + מועד תחולה 2023 מול 25.05.2025 + זכויות נגזרות,פתוח,P0,,ביורוקרטיה+רפואי,25.08 recognition PRIMARY + Berman 30.06 counterevidence + correction request | MED-FIBRO-001,פיברומיאלגיה: ועדת אחוזים + מועד תחולה 2023 מול 25.05.2025 + זכויות נגזרות
+תור עבודה,צריפין/תיק צבאי: Missing Evidence Register + שחזור 18 מפגשים ורשומות,פתוח,P0,,ביורוקרטיה+רפואי,"MASTER – הכרה, רשומות ופניות + Research 427 Missing Evidence Register | MED-TZRIFIN-001",צריפין/תיק צבאי: Missing Evidence Register + שחזור 18 מפגשים ורשומות
+תור עבודה,קליטת קורפוס נעמי המלא + הדוח המקצועי כמקור פעיל לניהול התיק,פתוח,P0,,ביורוקרטיה+רפואי,Drive 1DsdHSy0_dXBu2VwfeTaXDiFJQGUPaj_J + report 1eA8f6E-I6fY7IqiKMpp9YGHO_x4w8G_J | MED-NAOMI-001,קליטת קורפוס נעמי המלא + הדוח המקצועי כמקור פעיל לניהול התיק
+תור עבודה,תיק גסטרו מלא: החלטת 07.08 + חוות דעת/חומר שהיה בפני המומחה + פגם הליך + שמירת מועד,פתוח,P0,,ביורוקרטיה+רפואי,APPEAL-GASTRO-2026; Gmail baseline 19.08; lawyer task list 31.08 | MED-GASTRO-001,תיק גסטרו מלא: החלטת 07.08 + חוות דעת/חומר שהיה בפני המומחה + פגם הליך +
+תור עבודה,תיק נוירולוגיה מלא: החלטה + חוות דעת שלזינגר + Expert Exposure + השתתפות בזום + ראיות רפואיות + שמירת מועד,פתוח,P0,,ביורוקרטיה+רפואי,APPEAL-NEURO-2026; opinion SHA 97bf487c...; lawyer group 26–31.08 | MED-NEURO-001,תיק נוירולוגיה מלא: החלטה + חוות דעת שלזינגר + Expert Exposure + השתתפות בזום +
+תור עבודה,"Unified Autonomous Operations — ניהול, סדר, יצירתיות והפתעות",פתוח,P0,,כל המערכת,User directive + DEC-V101-DUAL-LANE-SOVEREIGNTY-20261006 + V101 governance | NIGHT-OPS-101,"Unified Autonomous Operations — ניהול, סדר, יצירתיות והפתעות"
+כלל,Chrome אישי לא לגעת,פתוח,P0,,מחשבים/אחסון,שיחות עבר | ARC-0130,Chrome אישי לא לגעת
+משימה,איסוף רפואי מכל המקורות,פתוח,P0,,מחשבים/אחסון,שיחות עבר | ARC-0128,איסוף רפואי מכל המקורות
+כלל,עבודת דפדפן בחלון מבודד,פתוח,P0,,מחשבים/אחסון,שיחות עבר | ARC-0131,עבודת דפדפן בחלון מבודד
+כלל,חתימה פיזית בכל הדפס,פתוח,P0,,מכירות צילום,שיחות עבר | ARC-0116,חתימה פיזית בכל הדפס
+תור עבודה,MASTER BACKFILL — כל ההיסטוריה הזמינה,פתוח,P0,,מערכת,Master sources | MASTER-004,MASTER BACKFILL — כל ההיסטוריה הזמינה
+משימה,"איסוף כל המשימות/הבטחות/עקבות מכל הצ׳אטים, Drive, Gmail, GitHub, WhatsApp והמסמכים",פתוח,P0,,מערכת,כל המקורות הזמינים | MASTER-001,"איסוף כל המשימות/הבטחות/עקבות מכל הצ׳אטים, Drive, Gmail, GitHub, WhatsApp והמסמכים"
+משימה,בניית חבילת נוירולוגיה נפרדת לעו״ד: חדש בלבד + אינדקס מקור/תאריך/רלוונטיות,פתוח,P0,,משפטי,Drive/Gmail/אגף השיקום/Research | LEGAL-003,בניית חבילת נוירולוגיה נפרדת לעו״ד: חדש בלבד + אינדקס מקור/תאריך/רלוונטיות
+משימה,חבילת נוירולוגיה חדש בלבד,פתוח,P0,,משפטי,Master | ARC-0135,חבילת נוירולוגיה חדש בלבד
+תור עבודה,Finish the birthday film from existing sources; no restart,פתוח,P0,,סבא 70 / Creative Video,Existing Saba70 worker/history + deadline receipts | SABA70-031,Finish the birthday film from existing sources; no restart
+משימה,אימות תיקיית צילום Drive עם baseline היסטורי 558,פתוח,P0,,צילום,ארכיון | ARC-0274,אימות תיקיית צילום Drive עם baseline היסטורי 558
+תור עבודה,WhatsApp read-only evidence ingest + chronology,פתוח,P0,,צרכנות / אמיגו קפה,User directive + canonical Case Master; Gmail thread verified; no direct WhatsApp export found yet in Drive/Files | AMIGO-002,WhatsApp read-only evidence ingest + chronology
+תור עבודה,טיוטת תלונה לרשות להגנת הצרכן ולסחר הוגן,פתוח,P0,,צרכנות / אמיגו קפה,Gov.il complaint process + Amigo official terms + case file | AMIGO-003,טיוטת תלונה לרשות להגנת הצרכן ולסחר הוגן
+תור עבודה,כתב תביעה קטנה + נספחים + damages matrix,פתוח,P0,,צרכנות / אמיגו קפה,Judicial Authority small-claims guidance + case file | AMIGO-004,כתב תביעה קטנה + נספחים + damages matrix
+דדליין,שימור Codespaces לפני מחיקה 12–13.10,פתוח,P0,12.10.2026,רמזור SOS,Gmail message 1a10cd7803ec37ef | ARC-0263 | Gmail 1a10cd7803ec37ef + GitHub fresh branch readback: repo michaels7482-commits/11; all 5 branches present | GITHUB-001,שימור Codespaces לפני מחיקה 12–13.10
+Gate,Action map לכל כפתור,פתוח,P0,,רמזור בולנס,שיחות/מסמך | ARC-0075,Action map לכל כפתור
+פיצ׳ר,Red חירום + מיקום,פתוח,P0,,רמזור בולנס,שיחות/מסמך | ARC-0060,Red חירום + מיקום
+פיצ׳ר,שיתוף מיקום,פתוח,P0,,רמזור בולנס,שיחות/מסמך | ARC-0063,שיתוף מיקום
+משימה,COLLECT ALL רפואי מכל המקורות,פתוח,P0,,רפואי,ארכיון | ARC-0279,COLLECT ALL רפואי מכל המקורות
+כלל,Dedupe רפואי לפי hash/content,פתוח,P0,,רפואי,Portfolio canonical | ARC-0200,Dedupe רפואי לפי hash/content
+כלל,Inventory + SHA-256 לפני copy,פתוח,P0,,רפואי,Portfolio canonical | ARC-0199,Inventory + SHA-256 לפני copy
+Missing Evidence,איתור תיק מהצא.pdf,פתוח,P0,,רפואי,ארכיון | ARC-0281,איתור תיק מהצא.pdf
+Acceptance Test,Interruption/tremor resilience acceptance test,פתוח,P1,,Accessibility,Studio Research Master V4 / user directive 06.10.2026 | ARC-0353,Interruption/tremor resilience acceptance test
+תיקון,Photography/Digital Photography בלבד,פתוח,P1,,ArtMajeur,Gmail | ARC-0117,Photography/Digital Photography בלבד
+QA,אימות 5 עבודות כ-Photography/Digital Photography,פתוח,P1,,ArtMajeur,Gmail 1a10a22300ee9a10 | ARC-0338,אימות 5 עבודות כ-Photography/Digital Photography
+Fix,החלפת main image ל-Rainbow Over the Fields,פתוח,P1,,ArtMajeur,Gmail 1a10a22300ee9a10 | ARC-0339,החלפת main image ל-Rainbow Over the Fields
+תיקון,החלפת sRGB בלי כפילות,פתוח,P1,,ArtMajeur,Gmail | ARC-0120,החלפת sRGB בלי כפילות
+תיקון,זהות Michael Shmidt אחת,פתוח,P1,,ArtMajeur,Gmail | ARC-0118,זהות Michael Shmidt אחת
+תיקון,לשמור 6 יצירות מאושרות,פתוח,P1,,ArtMajeur,Gmail | ARC-0119,לשמור 6 יצירות מאושרות
+Fix,תיקון עבודות שאינן Photography/לא למכירה,פתוח,P1,,ArtMajeur,סטטוס 03.10 CSV | ARC-0331,תיקון עבודות שאינן Photography/לא למכירה
+Acceptance Test,Professional Audio latency benchmark,פתוח,P1,,Audio,Studio Research Master V4 / user directive 06.10.2026 | ARC-0322,Professional Audio latency benchmark
+כלל,מייל מטפל רק בשרשורים מוגדרים,פתוח,P1,,Backoffice,ארכיון | ARC-0296,מייל מטפל רק בשרשורים מוגדרים
+כלל,מעקב replies חשובים לפני ארכוב,פתוח,P1,,Backoffice,Gmail live scout | ARC-0346,מעקב replies חשובים לפני ארכוב
+סדר,תיוג אוטומטי של מיילי אבטחה/דדליין רלוונטיים,פתוח,P1,,Backoffice,Gmail labels | ARC-0265,תיוג אוטומטי של מיילי אבטחה/דדליין רלוונטיים
+כלל,תיוג וארכוב ללא מחיקה,פתוח,P1,,Backoffice,ארכיון | ARC-0297,תיוג וארכוב ללא מחיקה
+Follow-up,אימות auto-renew OFF ל-michaelshmidt.com,פתוח,P1,,Billing,Gmail sent 1a0fabbf47226fd3 | ARC-0343,אימות auto-renew OFF ל-michaelshmidt.com
+QA,Audit CMS 159+12 records,פתוח,P1,,CMS,סטטוס 03.10 CSV | ARC-0330,Audit CMS 159+12 records
+כלל,עד 3 עובדים מקומיים כבדים במקביל,פתוח,P1,,Capacity,ארכיון | ARC-0298,עד 3 עובדים מקומיים כבדים במקביל
+בדיקות,20 Academy scenarios,פתוח,P1,,Dani-Din,DANI DIN BELASH Master | ARC-0158,20 Academy scenarios
+כלי,CLI doctor,פתוח,P1,,Dani-Din,DANI DIN BELASH Master | ARC-0157,CLI doctor
+Security,Capability lease signing,פתוח,P1,,Dani-Din,DANI DIN BELASH Master | ARC-0172,Capability lease signing
+הנדסה,Chain-hash Receipt,פתוח,P1,,Dani-Din,DANI DIN BELASH Master | ARC-0155,Chain-hash Receipt
+Security,Device attestation,פתוח,P1,,Dani-Din,DANI DIN BELASH Master | ARC-0173,Device attestation
+דפדפן,Playwright profile מבודד,פתוח,P1,,Dani-Din,DANI DIN BELASH Master | ARC-0161,Playwright profile מבודד
+מחקר,Research source registry,פתוח,P1,,Dani-Din,DANI DIN BELASH Master | ARC-0163,Research source registry
+בדיקה,Snapshot→Action→Readback loop,פתוח,P1,,Dani-Din,DANI DIN BELASH Master | ARC-0162,Snapshot→Action→Readback loop
+בטיחות,Stale guard,פתוח,P1,,Dani-Din,DANI DIN BELASH Master | ARC-0160,Stale guard
+Recovery,State export/import,פתוח,P1,,Dani-Din,DANI DIN BELASH Master | ARC-0156,State export/import
+הנדסה,Versioned schemas,פתוח,P1,,Dani-Din,DANI DIN BELASH Master | ARC-0154,Versioned schemas
+Decision,שמור Collector בלבד / אין account כפול,פתוח,P1,,Displate,Gmail + החלטת עבר | ARC-0345,שמור Collector בלבד / אין account כפול
+QA,Evidence classes CORE/BROWSER/ANDROID/PHYSICAL,פתוח,P1,,Evidence,Studio Research Master | ARC-0313,Evidence classes CORE/BROWSER/ANDROID/PHYSICAL
+ADOPT,Descriptive feedback בלבד,פתוח,P1,,Feedback,Studio Research Master | ARC-0320,Descriptive feedback בלבד
+Architecture,הבנה מקומית דטרמיניסטית,פתוח,P1,,Gate D,Studio visual overview | ARC-0303,הבנה מקומית דטרמיניסטית
+כלל,GitHub כ-Engineering Control Plane בלבד,פתוח,P1,,GitHub,ארכיון | ARC-0277,GitHub כ-Engineering Control Plane בלבד
+Gate,PR #120 Production Engine — review בלי blind merge,פתוח,P1,,GitHub,Pasted markdown(8) | ARC-0299,PR #120 Production Engine — review בלי blind merge
+Gate,PR #121 Sovereign Kernel v24 — isolated/no blind merge,פתוח,P1,,GitHub,Pasted markdown(8) | ARC-0300,PR #121 Sovereign Kernel v24 — isolated/no blind merge
+משימה,מיפוי חומר חדש לעו״ד + Follow-ups + ממתין לתשובה,פתוח,P1,,Gmail,Gmail | MAIL-001,מיפוי חומר חדש לעו״ד + Follow-ups + ממתין לתשובה
+Gate,PR #122 Hila/Omega — no merge/refreeze/promotion,פתוח,P1,,HILA,Pasted markdown(8) | ARC-0301,PR #122 Hila/Omega — no merge/refreeze/promotion
+בקשה,Bootstrap מלא למערכת,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0019,Bootstrap מלא למערכת
+דרישה,Checkpoint לכל תהליך ארוך,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0007,Checkpoint לכל תהליך ארוך
+חזון,Control Center אחד,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0015,Control Center אחד
+חזון,Detective kernel נפרד,פתוח,P1,,HILA × Dani-Din,מסמך דני-דין | ARC-0021,Detective kernel נפרד
+דרישה,Duplicate/Lease protection,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0010,Duplicate/Lease protection
+Deliverable,PDF עברי מלא ל-V75,פתוח,P1,,HILA × Dani-Din,ארכיון שיחות | ARC-0209,PDF עברי מלא ל-V75
+כלל,RESUME אחרי שאלת משתמש,פתוח,P1,,HILA × Dani-Din,Core Engine v5 | ARC-0012,RESUME אחרי שאלת משתמש
+בקשה,Reconnect אוטומטי,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0018,Reconnect אוטומטי
+דרישה,Recovery אוטומטי אחרי כשל,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0008,Recovery אוטומטי אחרי כשל
+בדיקה,Restart test אמיתי,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0009,Restart test אמיתי
+דרישה,Runtime שקט יחיד,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0005,Runtime שקט יחיד
+דרישה,SHA-256 IP Seal,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0020,SHA-256 IP Seal
+דרישה,SYNC-IN/SYNC-OUT בכל עבודה,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0004,SYNC-IN/SYNC-OUT בכל עבודה
+דרישה,Scheduler מתמשך,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0006,Scheduler מתמשך
+בקשה,Setup בכפתור אחד,פתוח,P1,,HILA × Dani-Din,שיחות עבר | ARC-0016,Setup בכפתור אחד
+הנדסה,החלפת Desktop Commander כתלות,פתוח,P1,,HILA × Dani-Din,ארכיון שיחות | ARC-0206,החלפת Desktop Commander כתלות
+כלל,כל הפעלה נוגעת בכל הזרועות,פתוח,P1,,HILA × Dani-Din,ארכיון שיחות | ARC-0203,כל הפעלה נוגעת בכל הזרועות
+הנדסה,מיזוג קוד/לקחים לגרסת-על,פתוח,P1,,HILA × Dani-Din,ארכיון שיחות | ARC-0207,מיזוג קוד/לקחים לגרסת-על
+בקשה,ניקיון וסדר מייל/Drive/מקורות ללא מחיקה לא-מאומתת,פתוח,P1,,HILA × Dani-Din,שיחה נוכחית | ARC-0261,ניקיון וסדר מייל/Drive/מקורות ללא מחיקה לא-מאומתת
+דרישה,עברית-first בהודעות/תוויות/דוחות,פתוח,P1,,HILA × Dani-Din,שיחה נוכחית | ARC-0259,עברית-first בהודעות/תוויות/דוחות
+כלל,עצות AI → החלטה/ניסוי/יישום,פתוח,P1,,HILA × Dani-Din,Web + שיחה | ARC-0258,עצות AI → החלטה/ניסוי/יישום
+Deliverable,קובץ Python מלא להפעלה,פתוח,P1,,HILA × Dani-Din,ארכיון שיחות | ARC-0208,קובץ Python מלא להפעלה
+Test,Background/foreground state test,פתוח,P1,,Lifecycle,Studio Research Master | ARC-0308,Background/foreground state test
+Pipeline,מייל כמקור AI Radar קבוע,פתוח,P1,,Mail Intelligence,ארכיון שיחות | ARC-0216,מייל כמקור AI Radar קבוע
+בקשה,Adapter ל-Ollama,פתוח,P1,,Multi-AI,CODEX directive | ARC-0026,Adapter ל-Ollama
+דרישה,ModelProvider אחיד,פתוח,P1,,Multi-AI,CODEX directive | ARC-0025,ModelProvider אחיד
+חזון,Router לבחירת מודל,פתוח,P1,,Multi-AI,שיחה | ARC-0030,Router לבחירת מודל
+מחקר,בדיקת כלכלת טוקנים וספקים,פתוח,P1,,Multi-AI,ארכיון שיחות | ARC-0211,בדיקת כלכלת טוקנים וספקים
+ארכיטקטורה,דפדפן ניתן להחלפה,פתוח,P1,,Multi-AI,ארכיון שיחות | ARC-0213,דפדפן ניתן להחלפה
+ארכיטקטורה,זיכרון ניתן להחלפה,פתוח,P1,,Multi-AI,ארכיון שיחות | ARC-0214,זיכרון ניתן להחלפה
+חזון,חיבור GPT/Claude/Gemini/Grok,פתוח,P1,,Multi-AI,שיחה | ARC-0028,חיבור GPT/Claude/Gemini/Grok
+ארכיטקטורה,מודלים ניתנים להחלפה,פתוח,P1,,Multi-AI,ארכיון שיחות | ARC-0212,מודלים ניתנים להחלפה
+חלום,ממשק חדרים מקומי,פתוח,P1,,Multi-AI,שיחה | ARC-0024,ממשק חדרים מקומי
+ארכיטקטורה,מסד נתונים ניתן להחלפה,פתוח,P1,,Multi-AI,ארכיון שיחות | ARC-0215,מסד נתונים ניתן להחלפה
+מנגנון,Night Production Queue,פתוח,P1,,Operations,ארכיון | ARC-0294,Night Production Queue
+Test,Permission deny/revoke test,פתוח,P1,,Permissions,Studio Research Master | ARC-0307,Permission deny/revoke test
+REJECT/WATCH,פסילת מסלול אם חתימה פיזית חובה,פתוח,P1,,Photo4Me,Gmail 1a0e738fdb4ab0d2 | ARC-0344,פסילת מסלול אם חתימה פיזית חובה
+משימה,Recover/confirm ~500 approved Drive images canonical source,פתוח,P1,,Photography,Historical backfill | WIX-002,Recover/confirm ~500 approved Drive images canonical source
+משימה,Continue FAA/ArtMajeur/Saatchi/Displate verified listings,פתוח,P1,,Photography Sales,Historical backfill | SALES-001,Continue FAA/ArtMajeur/Saatchi/Displate verified listings
+דרישה,Hisense VIDAA כיעד ראשון,פתוח,P1,,PlayRoom,שיחות עבר | ARC-0083,Hisense VIDAA כיעד ראשון
+בדיקה,Latency measurement,פתוח,P1,,PlayRoom,Master | ARC-0096,Latency measurement
+מחקר,MediaPipe Pose benchmark,פתוח,P1,,PlayRoom,מסמך מחקר | ARC-0223,MediaPipe Pose benchmark
+חזון,S22 כחיישן תנועה,פתוח,P1,,PlayRoom,שיחות עבר | ARC-0082,S22 כחיישן תנועה
+נגישות,WCAG acceptance mapping,פתוח,P1,,PlayRoom,מסמך מחקר | ARC-0224,WCAG acceptance mapping
+ארכיטקטורה,מצלמה אחת כברירת מחדל,פתוח,P1,,PlayRoom,ארכיון שיחות | ARC-0219,מצלמה אחת כברירת מחדל
+משחק מרכזי,סיפור בחר-את-ההמשך,פתוח,P1,,PlayRoom,שיחה | ARC-0095,סיפור בחר-את-ההמשך
+פרטיות,עיבוד קול מקומי,פתוח,P1,,PlayRoom,ארכיון שיחות | ARC-0222,עיבוד קול מקומי
+משימה,קוד/חיישנים/S22/TV/latency + Human Gate בזמן,פתוח,P1,,PlayRoom,GitHub/Local | PLAY-001,קוד/חיישנים/S22/TV/latency + Human Gate בזמן
+פיצ׳ר,שטיח משחק פסיבי,פתוח,P1,,PlayRoom,שיחות עבר | ARC-0084,שטיח משחק פסיבי
+Test,Renderer/process death test,פתוח,P1,,Recovery,Studio Research Master | ARC-0306,Renderer/process death test
+QC,17/17 תוצרים,פתוח,P1,,Research,Research | ARC-0148,17/17 תוצרים
+QC,30/30 חלקי ארכיטקטורה,פתוח,P1,,Research,Research | ARC-0147,30/30 חלקי ארכיטקטורה
+משימה,Master Timeline,פתוח,P1,,Research,Research | ARC-0149,Master Timeline
+משימה,Missing Evidence map,פתוח,P1,,Research,Research | ARC-0150,Missing Evidence map
+Deliverable,דוח חקר מלא עם מקורות,פתוח,P1,,Research,ארכיון שיחות | ARC-0248,דוח חקר מלא עם מקורות
+מתודולוגיה,שיטת Finding→Decision קנונית,פתוח,P1,,Research,Research Master | ARC-0247,שיטת Finding→Decision קנונית
+תור עבודה,Prepare full 427-page Research 2 report draft to Naomi — Michael sends only,פתוח,P1-HIGH,,Research 2 / Gmail,Gmail draft r7811090851224479492; SHA256 232404cda1a2042e0f32c125bd58d1d7399baca9767e0336efd62bb497ace54a | NAOMI-REPORT-021,Prepare full 427-page Research 2 report draft to Naomi — Michael sends only
+Deliverable,דוח מאוחד 600+ + Codex upgrade package,פתוח,P1,,Research-to-Code,User directive | ARC-0368,דוח מאוחד 600+ + Codex upgrade package
+Research Program,כרך A 200+ — Core Ops & Reliability,פתוח,P1,,Research-to-Code,User directive | ARC-0365,כרך A 200+ — Core Ops & Reliability
+Research Program,כרך B 200+ — Portfolio & User Intent,פתוח,P1,,Research-to-Code,User directive | ARC-0366,כרך B 200+ — Portfolio & User Intent
+Research Program,כרך C 200+ — Integrations & Local Runtime,פתוח,P1,,Research-to-Code,User directive | ARC-0367,כרך C 200+ — Integrations & Local Runtime
+סדר,סימון canonical/archive לעצי קוד,פתוח,P1,,Runtime,סטטוס 03.10 | ARC-0198,סימון canonical/archive לעצי קוד
+ארכיטקטורה,Gateway/Dispatcher קבוע,פתוח,P1,,SHMIDT COMPANY,ארכיון | ARC-0284,Gateway/Dispatcher קבוע
+תשתית,PROJECT_ROUTER קנוני,פתוח,P1,,SHMIDT COMPANY,ארכיון | ARC-0285,PROJECT_ROUTER קנוני
+Acceptance Test,Hebrew ASR Benchmark Harness — S22 + Desktop,פתוח,P1,,STT,Studio Research Master V4 / user directive 06.10.2026 | ARC-0321,Hebrew ASR Benchmark Harness — S22 + Desktop
+Human Gate,ID + selfie verification,פתוח,P1,,Saatchi Art,Gmail 1a0f47e51b78ec6d | ARC-0341,ID + selfie verification
+Test,Low-storage safety test,פתוח,P1,,Storage,Studio Research Master | ARC-0309,Low-storage safety test
+משימה,Single Quarantine + Drive Scout + Downloads/Drive dedup/storage hygiene,פתוח,P1,,Storage,Drive + Files + historical inventory | STORAGE-001,Single Quarantine + Drive Scout + Downloads/Drive dedup/storage hygiene
+QA,Browser-smoke verification,פתוח,P1,,Studio Shmidt,ארכיון/GitHub | ARC-0250,Browser-smoke verification
+משימה,Build benchmark harness: Hebrew ASR + interruption/tremor accessibility + professional audio latency,פתוח,P1,,Studio Shmidt,Research Master V4 + MASTER reconciliation | STUDIO-V4-BENCH-001,Build benchmark harness: Hebrew ASR + interruption/tremor accessibility + professional audio latency
+בטיחות,Child-safe mode,פתוח,P1,,Studio Shmidt,שיחות עבר | ARC-0050,Child-safe mode
+מנוע,FFmpeg backend,פתוח,P1,,Studio Shmidt,מסמך-על Dani-Din | ARC-0186,FFmpeg backend
+כלל,Free Core,פתוח,P1,,Studio Shmidt,שיחות עבר | ARC-0048,Free Core
+בדיקה,Heartbeat/status אמיתי בנייד,פתוח,P1,,Studio Shmidt,שיחות עבר | ARC-0053,Heartbeat/status אמיתי בנייד
+דרישה,Hebrew-first UI/RTL,פתוח,P1,,Studio Shmidt,שיחות/Gmail | ARC-0032,Hebrew-first UI/RTL
+נגישות,Keyboard/Switch control,פתוח,P1,,Studio Shmidt,Gmail | ARC-0045,Keyboard/Switch control
+פיצ׳ר,MIDI support,פתוח,P1,,Studio Shmidt,Gmail | ARC-0037,MIDI support
+פיצ׳ר,MP3 export,פתוח,P1,,Studio Shmidt,שיחות עבר | ARC-0035,MP3 export
+פיצ׳ר,MP4 export,פתוח,P1,,Studio Shmidt,שיחות עבר | ARC-0036,MP4 export
+אוטומציה,One-button Android build/install,פתוח,P1,,Studio Shmidt,שיחות עבר | ARC-0052,One-button Android build/install
+מנוע,RTL text rendering,פתוח,P1,,Studio Shmidt,מסמך-על Dani-Din | ARC-0184,RTL text rendering
+מנוע,Render queue + recovery,פתוח,P1,,Studio Shmidt,מסמך-על Dani-Din | ARC-0187,Render queue + recovery
+תור עבודה,Research Automations → Acceptance Tests → implementation-ready specs,פתוח,P1,,Studio Shmidt,Research Master V4 + RCPT-STUDIO-RESEARCH-V4-20261006 | STUDIO-RESEARCH-001,Research Automations → Acceptance Tests → implementation-ready specs
+נגישות,Screen-reader architecture,פתוח,P1,,Studio Shmidt,Gmail | ARC-0044,Screen-reader architecture
+מנוע,Timeline + Scene Graph,פתוח,P1,,Studio Shmidt,מסמך-על Dani-Din | ARC-0183,Timeline + Scene Graph
+מנוע,Video/Frame Engine,פתוח,P1,,Studio Shmidt,מסמך-על Dani-Din | ARC-0182,Video/Frame Engine
+חזון,טקסט→שיר/סיפור/וידאו,פתוח,P1,,Studio Shmidt,שיחות עבר | ARC-0034,טקסט→שיר/סיפור/וידאו
+נגישות,יצירה ללא דיבור,פתוח,P1,,Studio Shmidt,Gmail | ARC-0043,יצירה ללא דיבור
+פיצ׳ר,קול→טקסט מקומי בעברית,פתוח,P1,,Studio Shmidt,שיחות/Gmail | ARC-0033,קול→טקסט מקומי בעברית
+דרישה,שמירת ביצוע גולמי,פתוח,P1,,Studio Shmidt,Gmail | ARC-0042,שמירת ביצוע גולמי
+Security,Dependency pinning + lockfiles,פתוח,P1,,Supply Chain,Studio Research Master | ARC-0314,Dependency pinning + lockfiles
+Security,License inventory + SBOM,פתוח,P1,,Supply Chain,Studio Research Master | ARC-0315,License inventory + SBOM
+Human Gate,זיווג Syncthing נייד↔נייח,פתוח,P1,,Sync,ארכיון | ARC-0282,זיווג Syncthing נייד↔נייח
+תשתית,סנכרון מלא Desktop↔Laptop,פתוח,P1,,Sync,ארכיון שיחות | ARC-0245,סנכרון מלא Desktop↔Laptop
+Definition,סטטוסים קנוניים Planned/Researched/Designed/Implemented/Tested/Verified/Blocked/Rolled Back/Rejected,פתוח,P1,,Truth,Dani-Din master doc | ARC-0336,סטטוסים קנוניים Planned/Researched/Designed/Implemented/Tested/Verified/Blocked/Rolled Back/Rejected
+תור עבודה,Prepare Codex packet only when other routes are exhausted or Codex is materially better,פתוח,P1,,V101 / Engineering,User directive | CODEX-ESCALATION-029,Prepare Codex packet only when other routes are exhausted or Codex is materially better
+תור עבודה,Resolve confusing names and version aliases,פתוח,P1,,V101 / Governance,Known naming conflicts | LEGACY-NAME-COLLISION-030,Resolve confusing names and version aliases
+תור עבודה,"Synchronize workbook with Automation Fabric, priorities, packets and receipts",פתוח,P1,,V101 / מרכז שליטה,Packet commit 334508605c1181b0fa4af26f739f860770c4cf18 | SPREADSHEET-019,"Synchronize workbook with Automation Fabric, priorities, packets and receipts"
+תור עבודה,Full-site accessibility scan + findings remediation plan,פתוח,P1,,Wix / Photography,"Wix scan 45c7c831-9b9b-42e3-ad66-8440f3aa0d38: 13 discovered, 13 failed, 1 serious dom-order finding (WCAG 1.3.2 A) | WIX-A11Y-001",Full-site accessibility scan + findings remediation plan
+תור עבודה,Approved-image source + catalog + accessibility/visual QA,פתוח,P1-HIGH,,Wix / צילום,Work packet WIX_PHOTO_20261006; commit fef225dcd04db2fd1661a8c534b31eb6b2483dd0 | WIX-PHOTO-017,Approved-image source + catalog + accessibility/visual QA
+משימה,4 שפות + RTL — reconciliation,פתוח,P1,,i18n,ארכיון | ARC-0291,4 שפות + RTL — reconciliation
+כלל,שימור לוגים וראיות,פתוח,P1,,אבטחה,Gmail | ARC-0146,שימור לוגים וראיות
+סדר,Quarantine יחיד לכל המחשבים/Drive,פתוח,P1,,אחסון,ארכיון שיחות | ARC-0241,Quarantine יחיד לכל המחשבים/Drive
+משימה,איחוד Downloads והפחתת מקורות מתחרים,פתוח,P1,,אחסון,ארכיון 04-05.10 | ARC-0267,איחוד Downloads והפחתת מקורות מתחרים
+סדר,הפעלת Drive Detective,פתוח,P1,,אחסון,ארכיון שיחות | ARC-0243,הפעלת Drive Detective
+סדר,ניקוי Downloads בטוח,פתוח,P1,,אחסון,ארכיון שיחות | ARC-0242,ניקוי Downloads בטוח
+יעד,12–20 עבודות פרימיום,פתוח,P1,,אתר צילום,Chat handoff | ARC-0106,12–20 עבודות פרימיום
+יעד,3 Collections,פתוח,P1,,אתר צילום,Chat handoff | ARC-0107,3 Collections
+פיצ׳ר,About אישי,פתוח,P1,,אתר צילום,Chat handoff | ARC-0110,About אישי
+QA,Accessibility scan מלא,פתוח,P1,,אתר צילום,Wix live scan | ARC-0233,Accessibility scan מלא
+כלל,CMS אחד,פתוח,P1,,אתר צילום,Website Master | ARC-0103,CMS אחד
+פיצ׳ר,Licensing section,פתוח,P1,,אתר צילום,Chat handoff | ARC-0109,Licensing section
+QA,Performance audit,פתוח,P1,,אתר צילום,סטטוס 03.10 | ARC-0192,Performance audit
+QA,RTL מלא באתר,פתוח,P1,,אתר צילום,ארכיון שיחות | ARC-0228,RTL מלא באתר
+QA,SEO audit,פתוח,P1,,אתר צילום,סטטוס 03.10 | ARC-0191,SEO audit
+חזון,SEO setup מלא,פתוח,P1,,אתר צילום,ארכיון/Gmail | ARC-0238,SEO setup מלא
+כלל,Store אחד,פתוח,P1,,אתר צילום,Website Master | ARC-0104,Store אחד
+סדר,בדיקת אתר Draft נוסף Michael,פתוח,P1,,אתר צילום,Wix live context | ARC-0231,בדיקת אתר Draft נוסף Michael
+North Star,בית דיגיטלי ליצירת חיים,פתוח,P1,,אתר צילום,Website canonical | ARC-0193,בית דיגיטלי ליצירת חיים
+פיצ׳ר,הרחבת גלריות,פתוח,P1,,אתר צילום,ארכיון שיחות | ARC-0227,הרחבת גלריות
+עיצוב,חבילת לוגו HE/EN/MS/חתימות,פתוח,P1,,אתר צילום,שיחות עבר | ARC-0113,חבילת לוגו HE/EN/MS/חתימות
+Conflict Audit,יישוב דומיין .com מול .co.il,פתוח,P1,,אתר צילום,ארכיון | ARC-0275,יישוב דומיין .com מול .co.il
+QA,יישור Locale region US מול IL,פתוח,P1,,אתר צילום,Wix live context | ARC-0232,יישור Locale region US מול IL
+Billing,כיבוי auto-renew ל-michaelshmidt.com בלבד,פתוח,P1,,אתר צילום,ארכיון/Gmail | ARC-0235,כיבוי auto-renew ל-michaelshmidt.com בלבד
+עיצוב,מיתוג/לוגו עברי מדויק,פתוח,P1,,אתר צילום,שיחות עבר | ARC-0112,מיתוג/לוגו עברי מדויק
+QA,סנכרון Mobile+Desktop,פתוח,P1,,אתר צילום,ארכיון שיחות | ARC-0229,סנכרון Mobile+Desktop
+חזון,קטלוג 500+,פתוח,P1,,אתר צילום,שיחות עבר | ARC-0101,קטלוג 500+
+הנדסה,CI אמיתי ל-repos,פתוח,P1,,מחשבים/אחסון,שיחות עבר | ARC-0133,CI אמיתי ל-repos
+משימה,Drive Scout,פתוח,P1,,מחשבים/אחסון,שיחות עבר | ARC-0127,Drive Scout
+משימה,Inventory D:\מיכאל חדש,פתוח,P1,,מחשבים/אחסון,שיחות עבר | ARC-0125,Inventory D:\מיכאל חדש
+אבטחה,Security/Secret audit ל-GitHub,פתוח,P1,,מחשבים/אחסון,שיחות עבר | ARC-0134,Security/Secret audit ל-GitHub
+משימה,Single Quarantine,פתוח,P1,,מחשבים/אחסון,שיחות עבר | ARC-0126,Single Quarantine
+Follow-up,מעקב דוח מכירות/תמלוגים שנשלח 01.10,פתוח,P1,,מסגרת,סטטוס 03.10 CSV | ARC-0332,מעקב דוח מכירות/תמלוגים שנשלח 01.10
+תור עבודה,Drive Storage Hygiene + quota/duplication/TTL,פתוח,P1,,מערכת,V101 Releases cleanup: 24 superseded files moved to Archive; active folder reduced to current 101.0.6 + Bridge 0.2.2 + Archive | MASTER-005,Drive Storage Hygiene + quota/duplication/TTL
+החלטה,Master State + Router / שם השיחה,פתוח,P1,05.10.2026,מערכת,Legacy 'current chat/main chat' wording superseded; every active chat is V101. | DEC-MASTER-002,מאושר ע״י מיכאל
+החלטה,מנוע v75,פתוח,P1,05.10.2026,מערכת,Canary HTTP 200 | DEC-ENGINE-075,מאושר
+החלטה,מרכז דיווח,פתוח,P1,05.10.2026,מערכת,Legacy single-center wording superseded 06.10.2026; internal state remains centralized but no user-facing special chat. | DEC-MASTER-001,מאושר
+משימה,איתור הערכת אח/ADL,פתוח,P1,,משפטי,WhatsApp archive | ARC-0140,איתור הערכת אח/ADL
+משימה,בירור דחיית נוירולוגיה,פתוח,P1,,משפטי,WhatsApp archive | ARC-0141,בירור דחיית נוירולוגיה
+משימה,בניית חבילת גסטרו/מעיים נפרדת,פתוח,P1,,משפטי,Drive/Gmail/אגף השיקום/Research | LEGAL-004,בניית חבילת גסטרו/מעיים נפרדת
+משימה,חבילת גסטרו חדש בלבד,פתוח,P1,,משפטי,Master | ARC-0136,חבילת גסטרו חדש בלבד
+Follow-up,מעקב אישור טיפול פיברומיאלגיה,פתוח,P1,,משפטי,WhatsApp archive | ARC-0142,מעקב אישור טיפול פיברומיאלגיה
+משימה,"ניסוח סופי קצר, לבבי ומדויק לחיים אחרי השלמת התמלולים",פתוח,P1,,משפטי,WhatsApp + Research | LEGAL-005,"ניסוח סופי קצר, לבבי ומדויק לחיים אחרי השלמת התמלולים"
+משימה,"קריאה מלאה באזור האישי אגף השיקום: הודעות, מסמכים, החלטות, סטטוסים; הורדת רלוונטיים",פתוח,P1,,משפטי,mysikum.mod.gov.il | LEGAL-006,"קריאה מלאה באזור האישי אגף השיקום: הודעות, מסמכים, החלטות, סטטוסים; הורדת רלוונטיים"
+משימה,קריאת 62 מסמכי אגף השיקום,פתוח,P1,,משפטי,Master | ARC-0139,קריאת 62 מסמכי אגף השיקום
+משימה,"תמלול 6 ההקלטות האחרונות בקבוצה הארגונית - 16:15,16:19,16:21,16:24,16:25,16:26",פתוח,P1,,משפטי,WhatsApp קבוצה ארגונית - שמידט | LEGAL-001,"תמלול 6 ההקלטות האחרונות בקבוצה הארגונית - 16:15,16:19,16:21,16:24,16:25,16:26"
+משימה,תמלול 6 הקלטות WhatsApp,פתוח,P1,,משפטי,Master | ARC-0137,תמלול 6 הקלטות WhatsApp
+בדיקה,Ctrl+Alt+H עברית — E2E פיזי,פתוח,P1,,עברית,ארכיון | ARC-0269 | Historical backfill | UX-HE-001,Ctrl+Alt+H עברית — E2E פיזי
+תור עבודה,"One royalty/sales truth table across platforms, payouts, blockers and revenue next actions",פתוח,P1,,צילום / תמלוגים / מכירות,Photo4Me deleted; Displate conversion withdrawn; FAA SMS blocked; ArtMajeur cleanup active; packet commit 25708e8b... | ROYALTIES-018,"One royalty/sales truth table across platforms, payouts, blockers and revenue next actions"
+Pipeline,Approved Original→Master→Derivative,פתוח,P1,,צילום/תמלוגים,Website canonical | ARC-0196,Approved Original→Master→Derivative
+כלל,Royalties פועל במקביל ל-Wix,פתוח,P1,,צילום/תמלוגים,Website canonical | ARC-0195,Royalties פועל במקביל ל-Wix
+Evidence,שימור היסטוריית לקוחות/תערוכות/פרסים,פתוח,P1,,צילום/תמלוגים,Portfolio archive | ARC-0240,שימור היסטוריית לקוחות/תערוכות/פרסים
+בדיקה,אימות 5 branches של Codespaces,פתוח,P1,,רמזור SOS,GitHub branch search | ARC-0264,אימות 5 branches של Codespaces
+בדיקה,API36 runtime test,פתוח,P1,,רמזור בולנס,שיחות עבר | ARC-0077,API36 runtime test
+פיצ׳ר,Admin אנשי קשר והודעות,פתוח,P1,,רמזור בולנס,שיחות/מסמך | ARC-0069,Admin אנשי קשר והודעות
+תור עבודה,Build/Test/UI action-map + preserve Codespaces + location/share/3D/accessibility,פתוח,P1-HIGH,,רמזור בולנס,Work packet RAMZOR_CORE_20261006; commit 81310585e28233c90eef8cbdc868ca9565dbc9bd | RAMZOR-CORE-016,Build/Test/UI action-map + preserve Codespaces + location/share/3D/accessibility
+משימה,Build/Test/UI/actions map + מיקום/שיתוף/3D,פתוח,P1,,רמזור בולנס,GitHub/Local | RAMZOR-001,Build/Test/UI/actions map + מיקום/שיתוף/3D
+נגישות,Color-safe UI,פתוח,P1,,רמזור בולנס,שיחות/מסמך | ARC-0067,Color-safe UI
+Gate,Final UI mock,פתוח,P1,,רמזור בולנס,שיחות/מסמך | ARC-0074,Final UI mock
+פיצ׳ר,Green קשר אנושי מיידי,פתוח,P1,,רמזור בולנס,שיחות/מסמך | ARC-0058,Green קשר אנושי מיידי
+בטיחות,No-response rule,פתוח,P1,,רמזור בולנס,שיחות עבר | ARC-0071,No-response rule
+בדיקה,Physical carrier SMS test,פתוח,P1,,רמזור בולנס,שיחות עבר | ARC-0076,Physical carrier SMS test
+QA,Release Truth,פתוח,P1,,רמזור בולנס,שיחות עבר | ARC-0078,Release Truth
+פיצ׳ר,SMS חירום עם צליל מיוחד,פתוח,P1,,רמזור בולנס,שיחות/מסמך | ARC-0062,SMS חירום עם צליל מיוחד
+שיווק,Screenshots אמיתיים לטריילר,פתוח,P1,,רמזור בולנס,שיחה | ARC-0080,Screenshots אמיתיים לטריילר
+נגישות,Tremor accessibility,פתוח,P1,,רמזור בולנס,שיחות/מסמך | ARC-0066,Tremor accessibility
+נגישות,Voice prompt במצב Red,פתוח,P1,,רמזור בולנס,שיחות/מסמך | ARC-0064,Voice prompt במצב Red
+פיצ׳ר,WhatsApp video בלחיצה,פתוח,P1,,רמזור בולנס,שיחות/מסמך | ARC-0061,WhatsApp video בלחיצה
+פיצ׳ר,Yellow מעגל תמיכה,פתוח,P1,,רמזור בולנס,שיחות/מסמך | ARC-0059,Yellow מעגל תמיכה
+נגישות,כפתורי מגע גדולים,פתוח,P1,,רמזור בולנס,שיחות/מסמך | ARC-0068,כפתורי מגע גדולים
+פיצ׳ר,עברית/ערבית/רוסית,פתוח,P1,,רמזור בולנס,שיחות עבר | ARC-0070,עברית/ערבית/רוסית
+נגישות,רטט שונה לכל צבע,פתוח,P1,,רמזור בולנס,שיחות/מסמך | ARC-0065,רטט שונה לכל צבע
+משימה,Final Missing Evidence inventory,פתוח,P1,,רפואי,Portfolio canonical | ARC-0202,Final Missing Evidence inventory
+משימה,Index screenshots רפואיים,פתוח,P1,,רפואי,Portfolio canonical | ARC-0201,Index screenshots רפואיים
+מקור,מיפוי Drive folder 11111,פתוח,P1,,רפואי,ארכיון | ARC-0273,מיפוי Drive folder 11111
+Recovery,שלושה Mirrors זהים: Drive/נייד/נייח,פתוח,P1,,רפואי,ארכיון | ARC-0280,שלושה Mirrors זהים: Drive/נייד/נייח
+WATCH,Local generative music — license/hardware/quality,פתוח,P2,,AI Music,Studio Research Master | ARC-0325,Local generative music — license/hardware/quality
+QA,אימות redirect משם המשתמש הישן,פתוח,P2,,ArtMajeur,Gmail 1a10a22300ee9a10 | ARC-0340,אימות redirect משם המשתמש הישן
+חזון,5+ embodiments לבלש אחד,פתוח,P2,,Dani-Din,DANI DIN BELASH Master | ARC-0159,5+ embodiments לבלש אחד
+Temporal,Branch DAG,פתוח,P2,,Dani-Din,DANI DIN BELASH Master | ARC-0168,Branch DAG
+Temporal,Branch budgets,פתוח,P2,,Dani-Din,DANI DIN BELASH Master | ARC-0169,Branch budgets
+Temporal,Event-sourced replay,פתוח,P2,,Dani-Din,DANI DIN BELASH Master | ARC-0166,Event-sourced replay
+Temporal,Evidence promotion UI,פתוח,P2,,Dani-Din,DANI DIN BELASH Master | ARC-0170,Evidence promotion UI
+Multi-device,Local sockets/JetStream,פתוח,P2,,Dani-Din,DANI DIN BELASH Master | ARC-0171,Local sockets/JetStream
+מחקר,Local transcript ingestion,פתוח,P2,,Dani-Din,DANI DIN BELASH Master | ARC-0165,Local transcript ingestion
+IP,Patent prior-art collector,פתוח,P2,,Dani-Din,DANI DIN BELASH Master | ARC-0164,Patent prior-art collector
+Temporal,Periodic state snapshots,פתוח,P2,,Dani-Din,DANI DIN BELASH Master | ARC-0167,Periodic state snapshots
+Multi-device,Receipt replication,פתוח,P2,,Dani-Din,DANI DIN BELASH Master | ARC-0175,Receipt replication
+Security,Workload identity abstraction,פתוח,P2,,Dani-Din,DANI DIN BELASH Master | ARC-0174,Workload identity abstraction
+החלטה,Collector בלבד,פתוח,P2,,Displate,Gmail | ARC-0123,Collector בלבד
+Follow-up,אימות ישראלי חלופי,פתוח,P2,,Fine Art America,Gmail | ARC-0121,אימות ישראלי חלופי
+DELIVERABLE DEBT,Grandpa 70 had autonomous completion mandate; final polished master delivery still lacks verified completion,פתוח,P2,,Grandpa 70,Past conversations | TR-BF-010,Grandpa 70 had autonomous completion mandate; final polished master delivery still lacks verified completion
+מחקר,ללמוד exposure/performance,פתוח,P2,,GuruShots,Gmail | ARC-0124,ללמוד exposure/performance
+חזון,Detective Academy,פתוח,P2,,HILA × Dani-Din,מסמך דני-דין | ARC-0022,Detective Academy
+בקשה,Failure taxonomy,פתוח,P2,,HILA × Dani-Din,מסמך דני-דין | ARC-0023,Failure taxonomy
+דרישה,Hourly pulse שקט,פתוח,P2,,HILA × Dani-Din,שיחות עבר | ARC-0011,Hourly pulse שקט
+בקשה,Transport רב-נתיבי,פתוח,P2,,HILA × Dani-Din,שיחות עבר | ARC-0017,Transport רב-נתיבי
+חזון,Browser Capsule,פתוח,P2,,HILA/Dani-Din,מסמך-על Dani-Din | ARC-0179,Browser Capsule
+חזון,Context Fingerprint/Passport,פתוח,P2,,HILA/Dani-Din,מסמך-על Dani-Din | ARC-0177,Context Fingerprint/Passport
+חזון,Knowledge Nutrition,פתוח,P2,,HILA/Dani-Din,מסמך-על Dani-Din | ARC-0180,Knowledge Nutrition
+חזון,Morphing Scout,פתוח,P2,,HILA/Dani-Din,מסמך-על Dani-Din | ARC-0178,Morphing Scout
+חזון,Residual Value Engine,פתוח,P2,,HILA/Dani-Din,מסמך-על Dani-Din | ARC-0181,Residual Value Engine
+חזון,Source Genome,פתוח,P2,,HILA/Dani-Din,מסמך-על Dani-Din | ARC-0176,Source Genome
+משימה,Local AI Red Team calibration on adversarial ambiguous multi-project cases,פתוח,P2,,HILA/Research,Historical backfill | AI-RED-001,Local AI Red Team calibration on adversarial ambiguous multi-project cases
+AI GOVERNANCE,Local AI Tev1 advisory routing test passed; Red Team calibration/adversarial multi-project cases remained delegated,פתוח,P2,,HILA/Research,Past conversations | TR-BF-008,Local AI Tev1 advisory routing test passed; Red Team calibration/adversarial multi-project cases remained delegated
+כלל,Ollama canary כ-Advisory בלבד,פתוח,P2,,Local Router,ארכיון שיחות | ARC-0218,Ollama canary כ-Advisory בלבד
+Pipeline,Dedup בין Mail/Telegram/GitHub/docs,פתוח,P2,,Mail Intelligence,ארכיון שיחות | ARC-0217,Dedup בין Mail/Telegram/GitHub/docs
+חזון,AI Council בין מודלים,פתוח,P2,,Multi-AI,שיחה | ARC-0029,AI Council בין מודלים
+בקשה,Adapter ל-LM Studio,פתוח,P2,,Multi-AI,CODEX directive | ARC-0027,Adapter ל-LM Studio
+פיצ׳ר,DeepSeek provider,פתוח,P2,,Multi-AI,ארכיון שיחות | ARC-0210,DeepSeek provider
+Benchmark,Macrobenchmark cold/warm start,פתוח,P2,,Performance,Studio Research Master | ARC-0310,Macrobenchmark cold/warm start
+Benchmark,Perfetto/thermal/battery benchmark,פתוח,P2,,Performance,Studio Research Master | ARC-0311,Perfetto/thermal/battery benchmark
+ASSET RECOVERY,Photography site + ~500 approved Drive images recovery/confirmation remained open,פתוח,P2,,Photography,Past conversations | TR-BF-005,Photography site + ~500 approved Drive images recovery/confirmation remained open
+SALES PIPELINE,Photography sales/royalties across FAA/ArtMajeur/Saatchi/Displate remained active; ZERO_SPEND and exact approval for Israeli outbound remain constraints,פתוח,P2,,Photography Sales,Past conversations | TR-BF-009,Photography sales/royalties across FAA/ArtMajeur/Saatchi/Displate remained active; ZERO_SPEND and exact approval for Israeli outbound remain constraints
+משחק,Co-op הורה+ילד/אחים,פתוח,P2,,PlayRoom,מסמך PlayRoom | ARC-0092,Co-op הורה+ילד/אחים
+משחק,Freeze,פתוח,P2,,PlayRoom,מסמך PlayRoom | ARC-0087,Freeze
+HUMAN GATE,PlayRoom sensor adapter/confidence/fallback existed; live S22/TV/latency physical tests still open,פתוח,P2,,PlayRoom,Past conversations | TR-BF-004,PlayRoom sensor adapter/confidence/fallback existed; live S22/TV/latency physical tests still open
+משחק,חידות מרחביות,פתוח,P2,,PlayRoom,מסמך PlayRoom | ARC-0093,חידות מרחביות
+משחק,חיקויים,פתוח,P2,,PlayRoom,מסמך PlayRoom | ARC-0091,חיקויים
+משחק,מחיאות כפיים,פתוח,P2,,PlayRoom,מסמך PlayRoom | ARC-0090,מחיאות כפיים
+הרחבה,מצלמה שנייה אופציונלית,פתוח,P2,,PlayRoom,ארכיון שיחות | ARC-0220,מצלמה שנייה אופציונלית
+משחק,משחק צעד,פתוח,P2,,PlayRoom,מסמך PlayRoom | ARC-0085,משחק צעד
+משחק,משחק קפיצה,פתוח,P2,,PlayRoom,מסמך PlayRoom | ARC-0086,משחק קפיצה
+משחק,משימות בית בתוך משחק,פתוח,P2,,PlayRoom,מסמך PlayRoom | ARC-0094,משימות בית בתוך משחק
+משחק,ריקוד,פתוח,P2,,PlayRoom,מסמך PlayRoom | ARC-0088,ריקוד
+משחק,שיווי משקל,פתוח,P2,,PlayRoom,מסמך PlayRoom | ARC-0089,שיווי משקל
+Spike / Gate,C2PA interoperability/export spike,פתוח,P2,,Provenance,Studio Research Master V4 / user directive 06.10.2026 | ARC-0324,C2PA interoperability/export spike
+מחקר,AI/Telegram Radar,פתוח,P2,,Research,שיחות עבר | ARC-0151,AI/Telegram Radar
+מחקר,LobrAI deep research,פתוח,P2,,Research,שיחות עבר | ARC-0152,LobrAI deep research
+RESEARCH DEBT,Research 2 Deep Pass #6 and master consolidation remained open; imported research requires revalidation,פתוח,P2,,Research,Past conversations | TR-BF-007,Research 2 Deep Pass #6 and master consolidation remained open; imported research requires revalidation
+מחקר,Ruby/WASM learning research,פתוח,P2,,Research,שיחות עבר | ARC-0153,Ruby/WASM learning research
+Deliverable,המלל לדני-דין בנוסף לקובץ,פתוח,P2,,Research,ארכיון שיחות | ARC-0249,המלל לדני-דין בנוסף לקובץ
+תשתית,Node-RED config alignment,פתוח,P2,,Runtime,סטטוס 03.10 | ARC-0197,Node-RED config alignment
+Human Gate,ID + live selfie Gate,פתוח,P2,,Saatchi Art,Gmail | ARC-0122,ID + live selfie Gate
+FOLLOW-UP,OpenAI/Runway/TinyFish security and billing investigation remained without substantive root-cause/remedy resolution,פתוח,P2,,Security/Support,Past conversations/Gmail | TR-BF-006,OpenAI/Runway/TinyFish security and billing investigation remained without substantive root-cause/remedy resolution
+משימה,OpenAI/Runway/TinyFish unresolved security/billing follow-up,פתוח,P2,,Security/Support,Gmail/Past conversations | SEC-001,OpenAI/Runway/TinyFish unresolved security/billing follow-up
+OPEN OPERATIONS,"Single Quarantine + Drive Scout + Downloads cleanup remained open; 11,113 files/8.87GB mapped, Downloads ~12.17GB; only limited safe deletion evidenced",פתוח,P2,,Storage/Files,Past conversations | TR-BF-002,"Single Quarantine + Drive Scout + Downloads cleanup remained open; 11,113 files/8.87GB mapped, Downloads ~12.17GB;"
+מנוע,2.5D + image-to-video adapters,פתוח,P2,,Studio Shmidt,מסמך-על Dani-Din | ARC-0185,2.5D + image-to-video adapters
+חזון,AI Packs לפי כוח מכשיר,פתוח,P2,,Studio Shmidt,שיחות עבר | ARC-0049,AI Packs לפי כוח מכשיר
+נגישות,Audio guidance,פתוח,P2,,Studio Shmidt,Gmail | ARC-0047,Audio guidance
+נגישות,Braille music,פתוח,P2,,Studio Shmidt,Gmail | ARC-0040,Braille music
+Follow-up,Follow-up MusicTech Lab,פתוח,P2,,Studio Shmidt,Gmail | ARC-0056,Follow-up MusicTech Lab
+Follow-up,Follow-up PELE/ALYN,פתוח,P2,,Studio Shmidt,Gmail | ARC-0057,Follow-up PELE/ALYN
+מנוע,GPU routing + presets,פתוח,P2,,Studio Shmidt,מסמך-על Dani-Din | ARC-0188,GPU routing + presets
+נגישות,Large-print notation,פתוח,P2,,Studio Shmidt,Gmail | ARC-0041,Large-print notation
+חזון,MusicXML כמקור אמת,פתוח,P2,,Studio Shmidt,Gmail | ARC-0038,MusicXML כמקור אמת
+Feature Gate,Photo Story after core provenance,פתוח,P2,,Studio Shmidt,Studio Research Master V4 / user directive 06.10.2026 | ARC-0354,Photo Story after core provenance
+נגישות,Reduced-choice mode,פתוח,P2,,Studio Shmidt,Gmail | ARC-0046,Reduced-choice mode
+UNRESOLVED GATE,S22/Android installation gate remained unresolved because ADB authorization/APK verification was incomplete,פתוח,P2,,Studio Shmidt,Past conversations | TR-BF-001,S22/Android installation gate remained unresolved because ADB authorization/APK verification was incomplete
+מחקר,Sounds of Intent resources,פתוח,P2,,Studio Shmidt,ארכיון/Gmail | ARC-0252,Sounds of Intent resources
+נגישות,Switch interoperability guidance,פתוח,P2,,Studio Shmidt,ארכיון/Gmail | ARC-0251,Switch interoperability guidance
+נגישות,Talking Scores,פתוח,P2,,Studio Shmidt,Gmail | ARC-0039,Talking Scores
+מחקר,הבחנה Inclusive Music מול Music Therapy,פתוח,P2,,Studio Shmidt,ארכיון/Gmail | ARC-0254,הבחנה Inclusive Music מול Music Therapy
+ARCHITECTURE,"לשלב חקר, התנהגות, יציבות, גיבויים וגשרים לכל מצב",פתוח,P2,,Studio Shmidt,מיכאל | TR-20261005-006,"לשלב חקר, התנהגות, יציבות, גיבויים וגשרים לכל מצב"
+Follow-up,משוב בית איזי שפירא,פתוח,P2,,Studio Shmidt,Gmail | ARC-0055,משוב בית איזי שפירא
+מחקר,פיילוט משתמשים אמיתיים,פתוח,P2,,Studio Shmidt,Gmail | ARC-0054,פיילוט משתמשים אמיתיים
+זכויות,תרגום Sounds of Intent באישור,פתוח,P2,,Studio Shmidt,ארכיון/Gmail | ARC-0253,תרגום Sounds of Intent באישור
+UNVERIFIED DONE,Ctrl+Alt+H Hebrew hotkey handler tests passed but physical keystroke E2E remained unverified,פתוח,P2,,System UX,Past conversations | TR-BF-003,Ctrl+Alt+H Hebrew hotkey handler tests passed but physical keystroke E2E remained unverified
+ADOPT,Progressive disclosure,פתוח,P2,,UX,Studio Research Master | ARC-0318,Progressive disclosure
+TEST,Living 2.5D core/performance,פתוח,P2,,Visual,Studio Research Master | ARC-0323,Living 2.5D core/performance
+אבטחה,בדיקת sessions/MFA/apps,פתוח,P2,,אבטחה,Gmail | ARC-0145,בדיקת sessions/MFA/apps
+חקירה,חקירת Runway $35/₪109.29,פתוח,P2,,אבטחה,Gmail | ARC-0143,חקירת Runway $35/₪109.29
+חקירה,חקירת TinyFish OAuth,פתוח,P2,,אבטחה,Gmail | ARC-0144,חקירת TinyFish OAuth
+סדר,צמצום תיקיות בלי אובדן מקור,פתוח,P2,,אחסון,ארכיון שיחות | ARC-0244,צמצום תיקיות בלי אובדן מקור
+חזון,Collector 001,פתוח,P2,,אתר צילום,Chat handoff | ARC-0111,Collector 001
+כלל,Form אחד,פתוח,P2,,אתר צילום,Website Master | ARC-0105,Form אחד
+פיצ׳ר,Music section,פתוח,P2,,אתר צילום,Chat handoff | ARC-0108,Music section
+קונספט,ארבע נשימות: מים/אדמה/שמיים/אש,פתוח,P2,,אתר צילום,Website canonical | ARC-0194,ארבע נשימות: מים/אדמה/שמיים/אש
+פיצ׳ר,גלריה פנימית עם סינון,פתוח,P2,,אתר צילום,שיחות עבר | ARC-0114,גלריה פנימית עם סינון
+חזון,הגנת גניבת תמונות,פתוח,P2,,אתר צילום,ארכיון/Gmail | ARC-0236,הגנת גניבת תמונות
+פיצ׳ר,הדמיית קיר,פתוח,P2,,אתר צילום,שיחות עבר | ARC-0115,הדמיית קיר
+חזון,יכולת עצמאית להעלות/לשנות תמונות,פתוח,P2,,אתר צילום,ארכיון/Gmail | ARC-0237,יכולת עצמאית להעלות/לשנות תמונות
+CORE RULE,כל Save/Download צריך להיות מטופל ע״י המערכת ולא להחזיר את הפעולה למיכאל,פתוח,P2,,כללי,מיכאל | TR-20261005-003,כל Save/Download צריך להיות מטופל ע״י המערכת ולא להחזיר את הפעולה למיכאל
+CORE RULE,רק מיכאל שולח הודעות/מיילים/פניות; המערכת מנסחת ומכינה בלבד,פתוח,P2,,כללי,מיכאל | TR-20261005-001 | מיכאל | TR-20261005-004 | מיכאל | TR-20261005-005,רק מיכאל שולח הודעות/מיילים/פניות; המערכת מנסחת ומכינה בלבד
+משימה,Syncthing pairing בין מחשבים,פתוח,P2,,מחשבים/אחסון,שיחות עבר | ARC-0132,Syncthing pairing בין מחשבים
+סדר,שמות קבצים/תיקיות בעברית,פתוח,P2,,מחשבים/אחסון,שיחות עבר | ARC-0129,שמות קבצים/תיקיות בעברית
+Decision,12 מועמדי Canvas-safe — בחירה לפי ביצועים,פתוח,P2,,מסגרת,סטטוס 03.10 CSV | ARC-0333,12 מועמדי Canvas-safe — בחירה לפי ביצועים
+BOOTSTRAP/GOVERNANCE,"לטעון HILA BOOTSTRAP מה-Drive, להמשיך אוטומטית לפי OPEN QUEUE, לא לבקש מידע שכבר ב-Master State, ולזהות את השיחה הזו בשם מאסטר",פתוח,P2,,מערכת,מיכאל | TR-20261005-010,"לטעון HILA BOOTSTRAP מה-Drive, להמשיך אוטומטית לפי OPEN QUEUE, לא לבקש מידע שכבר ב-Master State,"
+משימה,Backfill קבוצות עורכי דין,פתוח,P2,,משפטי,Master | ARC-0138 | WhatsApp | LEGAL-002,Backfill קבוצות עורכי דין
+CORE RULE,WhatsApp READ-ONLY מוחלט; לא להקליד/להדביק/לשלוח/למחוק/להגיב,פתוח,P2,,משפטי,מיכאל | TR-20261005-002,WhatsApp READ-ONLY מוחלט; לא להקליד/להדביק/לשלוח/למחוק/להגיב
+DEADLINE CONTROL,נוירולוגיה: 26.8 נכתב להגיש הארכת מועד; גסטרו: דחייה 7.8 ונכתב שתוגש הארכת מועד,פתוח,P2,,משפטי,מסמך לעו״ד 31.8 | TR-20261005-008 | Research 2 | TR-20261005-009,נוירולוגיה: 26.8 נכתב להגיש הארכת מועד; גסטרו: דחייה 7.8 ונכתב שתוגש הארכת מועד
+EVIDENCE CORRECTION,SFN: אין לכתוב שהביופסיה הוכיחה; preserved small nerve fiber innervation; QST/EMG/evoked נפרדים,פתוח,P2,,משפטי/נוירולוגיה,Research 2 | TR-20261005-007,SFN: אין לכתוב שהביופסיה הוכיחה; preserved small nerve fiber innervation; QST/EMG/evoked נפרדים
+העדפה,קול עברי ישראלי טבעי,פתוח,P2,,עברית,ארכיון | ARC-0272,קול עברי ישראלי טבעי
+מחקר,Etsy לבדיקה,פתוח,P2,,צילום/תמלוגים,Portfolio Arms Map | ARC-0239,Etsy לבדיקה
+פיצ׳ר,Waze/Maps integration,פתוח,P2,,רמזור בולנס,שיחות עבר | ARC-0072,Waze/Maps integration
+שיווק,טריילר שיווקי קנוני,פתוח,P2,,רמזור בולנס,שיחה | ARC-0079,טריילר שיווקי קנוני
+עיצוב,מעטפת UI תלת-ממד,פתוח,P2,,רמזור בולנס,שיחות עבר | ARC-0073,מעטפת UI תלת-ממד
+שיווק,תוכנית הפצה לגופים מצילי חיים,פתוח,P2,,רמזור בולנס,שיחה | ARC-0081,תוכנית הפצה לגופים מצילי חיים
+משימה,הטמעת מנוע v75/Runtime מתמשך: scheduler + checkpoints + recovery + dedup/leases + hourly pulse + failure tests,פתוח,P3,,Studio Shmidt,V75 historical branch | ENGINE-075,הטמעת מנוע v75/Runtime מתמשך: scheduler + checkpoints + recovery + dedup/leases + hourly pulse +
+משימה,לסיים ולהגיש מאסטר מלא,פתוח,P3,,סבא 70,החלטת מיכאל 05.10.2026 | GRANDPA-070,לסיים ולהגיש מאסטר מלא
+Decision,קיבוע michaelshmidt.co.il כדומיין ראשי,סגור,P0,,אתר צילום,ארכיון + Gmail sent | ARC-0342,קיבוע michaelshmidt.co.il כדומיין ראשי
+החלטה,3×200+ Research → 600+ Final → Codex,סגור,P1,06.10.2026,מערכת,Source harvesting/outline may proceed before stability if it does not slow P0 stabilization. Never require Michael to re-request. | DEC-V101-RESEARCH600-20261006,User directive
+החלטה,5 זרועות 24/7 + Simulation Rooms + Continuous Learning,סגור,P1,06.10.2026,מערכת,User directive 06.10.2026. Five-arm cadence is permanent 24/7; connection+sovereignty remain top P0; all other portfolio work continues by dynamic prioritization. | DEC-V101-5ARM-SIMULATION-20261006,מאושר ע״י מיכאל
+החלטה,Control Agent continuity lane ≠ final sovereignty,סגור,P1,06.10.2026,מערכת,"Verified 06.10.2026: laptop and desktop exact request/result canaries passed on control/runtime. Contract says baseline persistence is HKCU Run at user logon; not boot-before-login service. Therefore durable continuity now, stronger sovereign runtime still mandatory. | DEC-V101-DUAL-LANE-SOVEREIGNTY-20261006",מאושר ע״י מיכאל
+החלטה,Desktop Commander לעולם אינו חסם מערכתי,סגור,P1,06.10.2026,מערכת,Continuity/professionalism/stability rule; Michael never needs to repeat it. | DEC-V101-NO-DC-GLOBAL-BLOCK-20261006,User directive
+החלטה,Final Answer Compiler — אין להחזיר למיכאל חסמים פנימיים/תשובות ביניים,סגור,P1,06.10.2026,מערכת,User directive 06.10.2026. Applies to every domain/project/chat/automation/model. Evidence-first; no false YES/DONE. | DEC-V101-FINAL-ANSWER-COMPILER-20261006,מאושר מפורשות ע״י מיכאל
+החלטה,Outbound Triple-Gate,סגור,P1,06.10.2026,מערכת,Applies across all chats/models/automations/tools. Never infer approval from prior messages or general permission. | DEC-V101-OUTBOUND-TRIPLE-GATE-20261006,User directive
+החלטה,Save/Download,סגור,P1,05.10.2026,מערכת,נדרש במיוחד באגף השיקום | DEC-DOWNLOAD-001,מאושר
+החלטה,Solution Doctrine — Exhaust Routes Before User,סגור,P1,06.10.2026,מערכת,Human Gate only after reasonable safe routes are exhausted; ZERO_SPEND remains absolute. | DEC-V101-SOLUTION-DOCTRINE-20261006,User directive
+החלטה,Studio Shmidt Research Master V4,סגור,P1,06.10.2026,מערכת,User directive 06.10.2026; reconciled into existing MASTER/Studio gates. Evidence overrides concept when they conflict. | DEC-STUDIO-V4-20261006,מאושר ע״י מיכאל
+החלטה,V101 Unified Front Door — כל פרויקט וכל צ׳אט,סגור,P1,06.10.2026,מערכת,Defining V101 change from V75: user-facing continuity across chats/projects with one shared Master State + Router/Event Bus behavior. | DEC-V101-UNIFIED-FRONTDOOR-20261006,מאושר ע״י מיכאל
+החלטה,V101 Unified Manager governance,סגור,P1,06.10.2026,מערכת,"Purpose: prevent both extremes — robotic 'do only last sentence' and autonomous vision-changing decisions. One brain, evidence-based routing, human sovereignty on gates/vision. | DEC-V101-MANAGER-GOV-20261006",מאושר מתוך הוראות מיכאל + V101 governance
+החלטה,V101 מחליף V75,סגור,P1,06.10.2026,מערכת,DANI-DIN-HILA-V101.zip + ROOT MIGRATION doc 16QZ7rdb2T04ksUs58VbdcImnZNnT187ahmL957O-rNo + fresh 251-test run | DEC-ENGINE-101,מאושר ע״י מיכאל
+החלטה,V101 — מערכת אחת בכל צ׳אט/פרויקט/מודל,סגור,P1,06.10.2026,מערכת,Michael explicit directive 06.10.2026 + V101 מצב אחוד + V101 מבחני כשל | DEC-V101-ONE-SYSTEM-20261006,מאושר ע״י מיכאל
+החלטה,Work/Desktop route + RDC master goal,סגור,P1,06.10.2026,מערכת,"ACTIVE — bridge advanced to 0.2.0 candidate. Source evidence: Drive artifact+SHA verified; official Desktop Commander docs confirm local MCP can be attached directly to Codex/VS Code, while ChatGPT web uses hosted Remote MCP. Local client probe is now part of first target pass; no paid/spend path authorized. | DEC-V101-WORK-RDC-AUTH-20261006",מאושר מפורשות ע״י מיכאל
+החלטה,אין צ׳אט ראשי מיוחד,סגור,P1,06.10.2026,מערכת,"This chat and the other active chat are equal V101 interfaces; state differences are failures to fix, not expected behavior. | DEC-V101-NO-SPECIAL-CHAT-20261006",User directive
+החלטה,אין שאלות תפעוליות למיכאל,סגור,P1,06.10.2026,מערכת,"Until local V101 runtime is fully deployed, all active chats still converge through V101 מצב אחוד + workbook refresh. | DEC-V101-NO-ROUTING-BURDEN-20261006",מאושר ע״י מיכאל
+החלטה,חקר,סגור,P1,05.10.2026,מערכת,Research MASTER | DEC-RESEARCH-001,מאושר
+החלטה,כלל שורש — בימוי/תכנון לפני ביצוע בכל פרויקט,סגור,P1,06.10.2026,מערכת,מקור: הוראת מיכאל 06.10.2026 + לקח מטריילר Studio Shmidt. חל על Studio/Ramzor/PlayRoom/Wix/HILA וכל פרויקט עתידי. | DEC-DIRECTION-FIRST-001,מאושר ע״י מיכאל
+החלטה,מילות קוד ניתנות להחלפה,סגור,P1,06.10.2026,מערכת,"מקור: צ׳אט דני-דין 22, 06.10.2026 — ""אפשרות לשנות כול מילת קוד למילה אחרת ע״י קוד"". | DEC-DANIDIN22-CODEWORDS-20261006",מאושר מפורשות ע״י מיכאל
+החלטה,מעבר לצ׳אט חדש עקב עומס,סגור,P1,06.10.2026,מערכת,New handoff ID 1CzBCCaEghIK3esZZdyzvF6C9ee2m4c71IIcPyBy8Az0; BOOTSTRAP/CURRENT SYNC updated | DEC-CHAT-MIGRATION-20261006,מאושר ע״י מיכאל
+החלטה,מצב חופשה — המערכת ממשיכה בלי מיכאל,סגור,P1,06.10.2026,מערכת,"מקור: צ׳אט דני-דין 22, 06.10.2026 — ""אם אצא לשבוע חופש, כלל המערכת עובדת"". | DEC-V101-VACATION-MODE-20261006",מאושר מפורשות ע״י מיכאל
+החלטה,מקל העברה לפני עצירה/מעבר,סגור,P1,06.10.2026,מערכת,"מקור: צ׳אט דני-דין 22, 06.10.2026 — ""לתת לי הכול בקובץ אחר להעברה"". | DEC-V101-CONTINUITY-BATON-20261006",מאושר מפורשות ע״י מיכאל
+החלטה,ניהול מקצועי + מועצת מנהלים + יצירתיות יזומה,סגור,P1,06.10.2026,מערכת,"User live directive 06.10.2026. This expands management responsibility, not permissions across Human Gates. | DEC-V101-CREATIVE-MGMT-20261006",מאושר ע״י מיכאל
+החלטה,ניהול עומס ותור עבודה קבוע,סגור,P1,06.10.2026,מערכת,V101 הנהלה ותור עבודה | DEC-V101-PORTFOLIO-GOVERNANCE-20261006,User directive
+החלטה,עצמאות וגשרי חיבור,סגור,P1,06.10.2026,מערכת,"מקור: צ׳אט דני-דין 22, 06.10.2026 — ""הכי חשוב זה היכולת של המנוע חיבור גשרים"". | DEC-V101-SOVEREIGN-BRIDGES-20261006",מאושר מפורשות ע״י מיכאל
+החלטה,שליחה חיצונית,סגור,P1,05.10.2026,מערכת,כלל ליבה | DEC-COMMS-001,מאושר
+החלטה,שפה פשוטה וקצרה בכל V101,סגור,P1,06.10.2026,מערכת,"חל על כל צ׳אט, מודל, זרוע, אוטומציה, כלי ודוח אנושי. | DEC-V101-PLAIN-LANGUAGE-20261006",User directive
+החלטה,שקט מצד מיכאל = המשך עבודה,סגור,P1,06.10.2026,מערכת,"מקור: צ׳אט דני-דין 22, 06.10.2026 — ""גם ללא מילת קוד ממני"". | DEC-V101-SILENCE-CONTINUE-20261006",מאושר מפורשות ע״י מיכאל

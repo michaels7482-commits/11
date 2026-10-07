@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "fresh_zip_setup": "LOCAL_SETUP_PASS",
+  "starts": 2,
+  "scope": "Actual extracted release, fresh Linux venv, live HTTP and process restart; Windows installer not run",
+  "persisted_imports_after_real_restart": true,
+  "verified_proposals": 995,
+  "verified_workbook_rows": 32
+}

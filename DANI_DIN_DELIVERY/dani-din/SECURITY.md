@@ -1,0 +1,21 @@
+# Security policy — V101
+
+The owner controls a single-user loopback application. Default paid-inference budget is zero and ZERO_SPEND is on. The application never purchases credits, starts trials, upgrades subscriptions or submits payment. This policy is enforced by routing and budget checks, rather than a claim that all third-party services are free.
+
+Authorization has two independent requirements: a permission rule allowing the principal/capability/resource, and an unexpired, non-revoked signed capability lease covering that invocation. Explicit deny rules take precedence. Detective delegation cannot widen a parent's authority. Sensitive and changing actions require owner gates; model, detective and MCP callers cannot approve themselves. Gate approval resumes only the recorded supported workflow, and does not implement unsupported account/payment operations.
+
+The API binds `127.0.0.1`, validates Host/Origin and uses expiring sessions and CSRF checks on mutable endpoints. Desktop launch uses a short-lived single-use nonce with only its SHA-256 and expiry stored locally. The fragment is removed before bootstrap; the long-lived key is not printed by desktop/start/extraction launchers. Manual token access remains an advanced owner CLI capability. Local HTTP is not transport encryption: do not port-forward or publish this service without designing another authentication/deployment boundary.
+
+Research HTTPS blocks private, loopback, link-local and reserved targets, rechecks redirects, pins checked peer addresses for TLS and bounds response size/time. Local model/HTTP adapters use a separate loopback policy. Cloud endpoints require explicit allowed public hostnames and credentials; proxy use is not silently inherited by research/model traffic. Provider response bodies and secrets must not appear in errors or audit payloads.
+
+Native filesystem tools reject traversal and symlink escape. Native process adapters constrain available Git/test commands and require exact previews; legacy owner commander execution also requires explicit approval. `shell=False` prevents implicit shell interpolation. An approved shell/interpreter still runs with the owner's privileges. Executable hashes do not seal arbitrary script/config arguments, and subprocess descendants are not a complete sandbox. Never grant these tools authority over a workspace containing untrusted executable hooks without review.
+
+The secret abstraction uses environment precedence, Windows current-user DPAPI where available, and an honestly identified owner-only local file fallback elsewhere. Non-Windows fallback is not encrypted and is not an OS keychain. DPAPI protects the secret file, not the SQLite database, every access-token file or snapshots. Redaction masks known values and common credential patterns; it cannot reliably recognize every secret in arbitrary prose. Avoid logging raw prompts, HTTP bodies and private files.
+
+Audit chaining, evidence hashes, snapshot manifests and release checksums detect tampering relative to trusted copies. They are unsigned hashes and are not digital signatures, proof of authorship, filing priority or defense against a compromised administrator replacing all state. Database/evidence integrity failures block unsafe work; preserve forensic evidence rather than editing hashes to manufacture a PASS.
+
+Dependencies are pinned. [TESTING.md](TESTING.md) explains the inventory, SBOM and explicit online advisory check. A complete "no known advisories" result covers the consulted published database at its timestamp; it does not prove software security or cover every model artifact. Optional cloud families and model weights need separate live validation when configured.
+
+Security review should remain defensive and authorized. Use the isolated Training Room for fault injection; "self-healing workers" never propagate, hide persistence, steal credentials or evade access control. The application never controls the user's pinned personal Chrome tabs.
+
+For a defect, record the affected version, minimal local reproduction and relevant redacted evidence. Do not post keys, private data directories or an unredacted snapshot. Until repaired, disable the affected capability/provider or stop the runtime; preserve a verified backup for recovery.
