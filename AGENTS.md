@@ -46,3 +46,16 @@ This project must remain operable without asking Michael for payment credentials
 
 ## Safety boundary
 The final SOS product still requires real-device Android testing with SIM/carrier behavior before public release. CI or emulator evidence never substitutes for that physical acceptance boundary.
+
+
+## DANI-DIN V101 CENTRAL + POST-INSTALL UPGRADE — 2026-10-07 — NEWEST USER DIRECTIVE
+
+This section is additive and applies whenever work touches `DANI_DIN_DELIVERY`, V101 deployment, runtime, MCP, agents, model routing, cross-device continuity or post-install upgrades.
+
+1. Read root `DANI_DIN_V101_POST_INSTALL_SOVEREIGN_UPGRADE_HE.md` before changing or extending V101.
+2. Canonical source release is V101 `101.0.7` from PR #32 / source commit `3dcf101610c8516eed556f0409baa98e45e2b39e`, package SHA-256 `320910be1d90caf8fbfa27ae11dc9df54ff9de2e4d62e65054824231441064db`.
+3. 101.0.7 becomes central on a device only after exact device-side VERIFIED_PASS/readback. Preserve the prior DaniDin22/V101 state as rollback until both Laptop and Desktop independently pass.
+4. After dual-device VERIFIED_PASS, immediately continue the post-install sovereign-upgrade directive. Preserve the ambitious autonomy vision; implement powerful capabilities behind leases, isolation, receipts, rollback and security tests instead of deleting them.
+5. ZERO_SPEND remains locked. Never enable paid cloud inference, trials, credits or payment paths automatically.
+6. Do not treat merge/queue/heartbeat/protocol support as an installed/live integration. Windows, MCP, models and device sync require target-side evidence.
+7. Do not patch the current known-good release in place for the next capability wave. Use a dedicated branch/worktree, feature flags, migration backups, canary promotion and same-artifact dual-device verification.
