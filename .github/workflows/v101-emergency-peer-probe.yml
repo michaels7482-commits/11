@@ -1,0 +1,37 @@
+name: V101 Emergency Peer Probe
+
+on:
+  push:
+    branches:
+      - ops/v101-emergency-peer-probe-20261007
+
+permissions:
+  contents: read
+
+jobs:
+  peer-probe:
+    name: Probe desktop to laptop recovery path
+    runs-on: [self-hosted, Windows, X64, sos-zero-cost]
+    timeout-minutes: 10
+    steps:
+      - name: Probe local peer connectivity only
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Continue'
+          $target='מיכאל_שמידט'
+          Write-Host "RUNNER=$env:RUNNER_NAME"
+          Write-Host "MACHINE=$env:COMPUTERNAME"
+          $ping = Test-Connection -ComputerName $target -Count 1 -Quiet -ErrorAction SilentlyContinue
+          $smb = Test-NetConnection -ComputerName $target -Port 445 -WarningAction SilentlyContinue
+          $ssh = Test-NetConnection -ComputerName $target -Port 22 -WarningAction SilentlyContinue
+          $result = [ordered]@{
+            runner=$env:RUNNER_NAME
+            machine=$env:COMPUTERNAME
+            target=$target
+            ping=[bool]$ping
+            smb445=[bool]$smb.TcpTestSucceeded
+            ssh22=[bool]$ssh.TcpTestSucceeded
+            at=(Get-Date -Format o)
+            mutation=$false
+          }
+          $result | ConvertTo-Json -Compress
