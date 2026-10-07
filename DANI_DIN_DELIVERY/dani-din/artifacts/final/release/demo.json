@@ -1,0 +1,89 @@
+{
+  "mission": {
+    "id": "2b8091f47695445cb64baebfaa40166d",
+    "title": "Local open source release",
+    "outcome": "Find free local agents and evidence",
+    "status": "DONE",
+    "priority": 50,
+    "next_action": null,
+    "next_check_at": null,
+    "source_ids_json": "[\"7ea10bb0ad68474aaeb23d4f569543fd\"]",
+    "created_at": 1791342921.629959,
+    "updated_at": 1791342921.952781
+  },
+  "jobs": [
+    {
+      "id": "fa7049f540484712abdc6a4cd77a4acf",
+      "mission_id": "2b8091f47695445cb64baebfaa40166d",
+      "source_id": "7ea10bb0ad68474aaeb23d4f569543fd",
+      "scout": "curator",
+      "status": "DONE",
+      "attempts": 1,
+      "max_attempts": 3,
+      "available_at": 1791342921.629959,
+      "locked_until": null,
+      "lease_id": "7bec7b730b3b4116bb70aaafc5cbbe31",
+      "last_error": null,
+      "created_at": 1791342921.629959,
+      "finished_at": 1791342921.8044815
+    },
+    {
+      "id": "c89a1743b18741a4939b933dc3958cdd",
+      "mission_id": "2b8091f47695445cb64baebfaa40166d",
+      "source_id": "7ea10bb0ad68474aaeb23d4f569543fd",
+      "scout": "opportunity",
+      "status": "DONE",
+      "attempts": 1,
+      "max_attempts": 3,
+      "available_at": 1791342921.629959,
+      "locked_until": null,
+      "lease_id": "a472e46d4eb349bd82515fcd36265e87",
+      "last_error": null,
+      "created_at": 1791342921.629959,
+      "finished_at": 1791342921.735775
+    },
+    {
+      "id": "fc113c48e84c426abb19e437ae1d4c08",
+      "mission_id": "2b8091f47695445cb64baebfaa40166d",
+      "source_id": "7ea10bb0ad68474aaeb23d4f569543fd",
+      "scout": "research",
+      "status": "DONE",
+      "attempts": 1,
+      "max_attempts": 3,
+      "available_at": 1791342921.629959,
+      "locked_until": null,
+      "lease_id": "65de13916e014f99849e75603d1dc84f",
+      "last_error": null,
+      "created_at": 1791342921.629959,
+      "finished_at": 1791342921.8717248
+    }
+  ],
+  "findings": [
+    {
+      "id": "638dee3553a5470ba9cb5ddb1251fdfc",
+      "source_id": "7ea10bb0ad68474aaeb23d4f569543fd",
+      "mission_id": "2b8091f47695445cb64baebfaa40166d",
+      "scout": "opportunity",
+      "title": "fixture://local-demo.txt",
+      "summary": "Dani Din local open source release\nA free local system: agents, evidence, memory, recovery and human control.\nמערכת מקומית עם זיכרון, משימות ושליטה אנושית.\n",
+      "raw_hash": "272109ce2000951f583025dac38e9d829ab8c67a743a010078261b6a8cdfeb80",
+      "observed_at": 1791342921.7193096,
+      "evidence_id": "bb55d633342a475d89665c3d7f8ad91e",
+      "score": 93.33,
+      "reasons_json": "{\"claims_independently_verified\":false,\"matched_terms\":[\"agents\",\"and\",\"evidence\",\"free\",\"local\",\"open\",\"release\",\"source\"],\"method\":\"deterministic lexical relevance + provenance + reversibility\",\"next_action\":\"Review the original evidence locally\",\"novel\":true,\"opportunity_terms\":[\"open source\",\"release\"],\"relevance\":0.8888888888888888,\"role\":\"opportunity\",\"source_observed\":true,\"urgency\":\"UNKNOWN: no deadline inferred\",\"weights\":{\"novelty\":0.2,\"provenance\":0.1,\"relevance\":0.6,\"reversibility\":0.1}}"
+    }
+  ],
+  "verification": {
+    "events": {
+      "ok": true,
+      "count": 38,
+      "errors": [],
+      "head": "c55dfc52d8fd27ea63a3845cf213dae152bbce4848c93a626a5d251ce2d71788"
+    },
+    "evidence": {
+      "ok": true,
+      "count": 1,
+      "errors": []
+    }
+  }
+}

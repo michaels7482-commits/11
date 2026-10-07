@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "stages": [
+    "Real server starts and rejects unauthenticated requests",
+    "Owner login, CSRF session, and real background worker",
+    "Live HTTP mission completes with three scouts and real evidence",
+    "Exact owner-approved file write and Python command execute over live HTTP",
+    "All resulting evidence and event hashes verify"
+  ],
+  "scope": "Real loopback HTTP server and real local command; no model or browser mocks"
+}

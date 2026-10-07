@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "dani-din-local": {
+      "command": "/absolute/path/to/dani-din/.venv/bin/python",
+      "args": ["/absolute/path/to/dani-din/scripts/mcp_server.py"],
+      "env": {
+        "DANI_DATA_DIR": "/absolute/path/to/private/DaniDinData",
+        "DANI_WORKSPACE_DIR": "/absolute/path/to/private/DaniDinWorkspace"
+      }
+    }
+  }
+}

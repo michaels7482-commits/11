@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "mission_id": "14203ea67dd74e4a9c4962ad4a91d27a",
+  "receipt_id": "226c92c3a8b34b95a633e293b80db010",
+  "truth_claim_id": "0d53a2d142e94c3aba12a6069b1f336a",
+  "executed_jobs": 3,
+  "detectives": 4,
+  "signal_assessments": 3,
+  "verified_checks": 12,
+  "fulfilled_commitment": "22ace44503404551a6053016943a6d08",
+  "paid_inference_calls": 0,
+  "scope": "Actual deterministic local scouts, fixture provenance, receipts and checks. No installed model, live scientific finding or commercial connection is asserted.",
+  "evidence": [
+    {
+      "id": "205b3c4dee12418ca9c6536f87d5b5d8",
+      "kind": "SOURCE_DOCUMENT",
+      "path": "205b3c4dee12418ca9c6536f87d5b5d8.txt",
+      "sha256": "5fe1fa6205d3acbee89684b7c84af57ccfea8986aa8ba0d8e45fd9300c492a98"
+    },
+    {
+      "id": "b64b70b5004f41c9bdac90a846c87983",
+      "kind": "COMMITMENT_EXECUTION",
+      "path": "b64b70b5004f41c9bdac90a846c87983.json",
+      "sha256": "bcc388061de8b1672298f24eebf640a2da7dc01042ef97ba054f8903747d082b"
+    }
+  ],
+  "audit": {
+    "ok": true,
+    "count": 44,
+    "errors": [],
+    "head": "d13b3faf4dc76ebbd28b3032b3de626037f666900f4a62af6b25bdc501c3bb1b"
+  }
+}

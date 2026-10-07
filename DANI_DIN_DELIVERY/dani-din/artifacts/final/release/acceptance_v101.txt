@@ -1,0 +1,44 @@
+{"status": "PASS", "executed": 30, "passed": 30, "report": "/workspace/v101-engine/artifacts/acceptance_v101.json"}
+test_01_fresh_install (test_v101_acceptance.V101Acceptance.test_01_fresh_install) ... ok
+test_02_restart_recovery (test_v101_acceptance.V101Acceptance.test_02_restart_recovery) ... ok
+test_03_stale_job_recovery (test_v101_acceptance.V101Acceptance.test_03_stale_job_recovery) ... Executing <Task finished name='Task-15' coro=<V101Acceptance.test_03_stale_job_recovery() done, defined at /workspace/v101-engine/tests/test_v101_acceptance.py:63> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.331 seconds
+ok
+test_04_scheduler_persistence (test_v101_acceptance.V101Acceptance.test_04_scheduler_persistence) ... ok
+test_05_invalid_state_transition (test_v101_acceptance.V101Acceptance.test_05_invalid_state_transition) ... ok
+test_06_expired_lease (test_v101_acceptance.V101Acceptance.test_06_expired_lease) ... ok
+test_07_missing_permission (test_v101_acceptance.V101Acceptance.test_07_missing_permission) ... ok
+test_08_zero_spend_blocks_paid (test_v101_acceptance.V101Acceptance.test_08_zero_spend_blocks_paid) ... ok
+test_09_budget_ceiling_blocks (test_v101_acceptance.V101Acceptance.test_09_budget_ceiling_blocks) ... ok
+test_10_provider_failover (test_v101_acceptance.V101Acceptance.test_10_provider_failover) ... Executing <Task finished name='Task-57' coro=<V101Acceptance.test_10_provider_failover() done, defined at /workspace/v101-engine/tests/test_v101_acceptance.py:112> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.104 seconds
+ok
+test_11_local_model_unavailable (test_v101_acceptance.V101Acceptance.test_11_local_model_unavailable) ... ok
+test_12_council_partial_provider_failure (test_v101_acceptance.V101Acceptance.test_12_council_partial_provider_failure) ... ok
+test_13_event_ordering (test_v101_acceptance.V101Acceptance.test_13_event_ordering) ... ok
+test_14_audit_verify (test_v101_acceptance.V101Acceptance.test_14_audit_verify) ... ok
+test_15_audit_tamper_detected (test_v101_acceptance.V101Acceptance.test_15_audit_tamper_detected) ... ok
+test_16_snapshot_restore (test_v101_acceptance.V101Acceptance.test_16_snapshot_restore) ... Executing <Task finished name='Task-93' coro=<V101Acceptance.test_16_snapshot_restore() done, defined at /workspace/v101-engine/tests/test_v101_acceptance.py:158> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.401 seconds
+ok
+test_17_migration_backup (test_v101_acceptance.V101Acceptance.test_17_migration_backup) ... ok
+test_18_ssrf_private_target (test_v101_acceptance.V101Acceptance.test_18_ssrf_private_target) ... ok
+test_19_redirect_policy (test_v101_acceptance.V101Acceptance.test_19_redirect_policy) ... ok
+test_20_browser_unavailable_core_boot (test_v101_acceptance.V101Acceptance.test_20_browser_unavailable_core_boot) ... Executing <Task finished name='Task-117' coro=<V101Acceptance.test_20_browser_unavailable_core_boot() done, defined at /workspace/v101-engine/tests/test_v101_acceptance.py:192> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.335 seconds
+ok
+test_21_desktop_commander_absent_core_boot (test_v101_acceptance.V101Acceptance.test_21_desktop_commander_absent_core_boot) ... ok
+test_22_human_gate_block_resume (test_v101_acceptance.V101Acceptance.test_22_human_gate_block_resume) ... Executing <Task finished name='Task-131' coro=<V101Acceptance.test_22_human_gate_block_resume() done, defined at /workspace/v101-engine/tests/test_v101_acceptance.py:209> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.341 seconds
+ok
+test_23_idempotent_retry (test_v101_acceptance.V101Acceptance.test_23_idempotent_retry) ... Executing <Task finished name='Task-137' coro=<V101Acceptance.test_23_idempotent_retry() done, defined at /workspace/v101-engine/tests/test_v101_acceptance.py:218> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.340 seconds
+ok
+test_24_overdue_commitment (test_v101_acceptance.V101Acceptance.test_24_overdue_commitment) ... ok
+test_25_knowledge_provenance (test_v101_acceptance.V101Acceptance.test_25_knowledge_provenance) ... ok
+test_26_secret_redaction (test_v101_acceptance.V101Acceptance.test_26_secret_redaction) ... ok
+test_27_concurrent_audit_writes (test_v101_acceptance.V101Acceptance.test_27_concurrent_audit_writes) ... ok
+test_28_api_mutation_security (test_v101_acceptance.V101Acceptance.test_28_api_mutation_security) ... Executing <Task finished name='Task-167' coro=<V101Acceptance.test_28_api_mutation_security() done, defined at /workspace/v101-engine/tests/test_v101_acceptance.py:253> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.256 seconds
+ok
+test_29_graceful_shutdown (test_v101_acceptance.V101Acceptance.test_29_graceful_shutdown) ... ok
+test_30_end_to_end_receipt_verified_truth (test_v101_acceptance.V101Acceptance.test_30_end_to_end_receipt_verified_truth) ... Executing <Task finished name='Task-180' coro=<V101Acceptance.test_30_end_to_end_receipt_verified_truth() done, defined at /workspace/v101-engine/tests/test_v101_acceptance.py:271> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.382 seconds
+ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 4.625s
+
+OK

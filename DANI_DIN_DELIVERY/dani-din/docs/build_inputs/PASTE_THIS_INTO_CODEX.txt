@@ -1,0 +1,7 @@
+Open CODEX_MASTER_BUILD_DIRECTIVE_V101.md and the supplied V100 baseline
+and read both completely. Treat the directive as the engineering
+contract. Audit V100, write the migration plan in-repo, then implement
+V101 end-to-end. Run tests continuously and repair failures. Do not
+claim DONE without executable evidence. Continue autonomously through
+all safe phases; surface only a true Human Gate. ZERO_SPEND is the
+default and Desktop Commander must never be a required dependency.

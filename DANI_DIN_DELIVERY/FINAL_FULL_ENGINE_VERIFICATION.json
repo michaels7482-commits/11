@@ -1,0 +1,14 @@
+{
+  "package": "/workspace/deliverables/DANI_DIN_FINAL_FULL_ENGINE.zip",
+  "bytes": 96331517,
+  "sha256": "320910be1d90caf8fbfa27ae11dc9df54ff9de2e4d62e65054824231441064db",
+  "engine_version": "101.0.7",
+  "all_verified_engine_files_preserved": true,
+  "verified_runtime_file_count": 58,
+  "connection_sources_preserved": true,
+  "offline_wheels_preserved": true,
+  "archive_integrity": "PASS",
+  "download_delivery": "BLOCKED_BY_UI_ARTIFACT_FAILURE",
+  "windows_execution": "NOT_VERIFIED",
+  "cloud_chatgpt_connection": "NOT_CONFIGURED"
+}

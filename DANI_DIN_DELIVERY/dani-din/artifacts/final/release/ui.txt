@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "scope": "Real isolated Chromium, real loopback API and JavaScript; no live models or external sources",
+  "sandbox_disabled_for_ui_test": false,
+  "checks": [
+    "One-use launcher login, removed nonce, RTL and 16 navigation rooms",
+    "All primary rooms navigate without JavaScript runtime errors",
+    "Twelve departments, five durable loops, local speech task intake and single public manager",
+    "Streaming chat handles unavailable models through the real API",
+    "Mobile viewport has no horizontal overflow"
+  ],
+  "artifacts": {
+    "home-desktop.png": "e013ea2d06354d508d232375b0e7771f1267f4b018a13f8dbc14419cf3816a4d",
+    "home-mobile.png": "22f087c5a5da1fb2888a47ed16f1944136a286a2a29dd1e9d442a3502f097b13"
+  }
+}

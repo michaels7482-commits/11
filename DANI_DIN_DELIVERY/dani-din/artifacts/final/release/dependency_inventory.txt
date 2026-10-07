@@ -1,0 +1,8 @@
+{
+  "report": "/workspace/v101-final-evidence/dependency_inventory.json",
+  "lock_verification": {
+    "status": "PASS",
+    "mismatches": []
+  },
+  "vulnerability_audit": "NOT_RUN"
+}

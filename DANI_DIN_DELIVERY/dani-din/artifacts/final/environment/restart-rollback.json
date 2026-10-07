@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "persisted_queue_completes_after_reconstruction": true,
+  "rollback_restores_queued_state": true,
+  "five_loops_preserved": true,
+  "events_intact": true,
+  "scope": "Disposable actual local snapshot and restore; no physical Windows certification"
+}

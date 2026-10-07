@@ -1,0 +1,30 @@
+{
+  "status": "PASS_LOCAL_SCOPE",
+  "engine_tests": 426,
+  "engine_skipped": 0,
+  "connection_tests": 5,
+  "acceptance_scenarios": 30,
+  "connection_real_http_subprocess": true,
+  "connection_real_stdio_subprocess": true,
+  "windows_installer": "NOT_RUN",
+  "chatgpt_cloud_connector": "NOT_CONFIGURED",
+  "https_tunnel": "NOT_CONFIGURED",
+  "core_engine_matches_verified_source": true,
+  "new_connection_source_sha256": {
+    "gateway.py": "a7a4b3680072c7d81964a0452ec7487b650581cc04d8ccfb7d82e2e3284953bf",
+    "START_EVERYTHING.cmd": "ea233d4c45cba8c49244d3cb30508ca648d15f3a285b8f7674bc99cbe4657db9",
+    "test_connection.py": "47d4b7aa12f7216c3b25be6986330e7a691689c8ebabe0157e73201bb6a99e81",
+    "INSTALL_AND_CONNECT.ps1": "00b93f19e1079db8eb5fff19dc5d522566c3b9be49af064ab3765076846dbda4",
+    "connect.py": "44559172969c0dfe87fe016a501c8fd4bb5ab8b4c100a9ec7d7cfd580a455ecb"
+  },
+  "runtime_binaries_not_bundled": [
+    "Python interpreter",
+    "Chromium",
+    "AI model weights"
+  ],
+  "offline_dependency_targets": [
+    "Windows x64 CPython 3.12",
+    "Linux x64 CPython 3.12"
+  ],
+  "package_scope": "One archive containing engine, local connectors, installers, instructions, pinned wheels, original references and actual validation. Remote target activation still requires authorized local execution and externally configured HTTPS/authentication."
+}

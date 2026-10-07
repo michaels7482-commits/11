@@ -1,0 +1,266 @@
+{
+  "id": "3b683e009fa04b08a921530bdb42ff0c",
+  "started_at": 1791342922.1078663,
+  "finished_at": 1791342923.4666286,
+  "drills": [
+    {
+      "name": "expired_lease",
+      "status": "PASSED",
+      "expected": "An issued valid lease is rejected after actual expiry.",
+      "observed": {
+        "lease_id": "a60d3ae027184cbc9b7e844b63e61c6a",
+        "initially_valid": true,
+        "expires_at": 1791342922.3152912,
+        "checked_at": 1791342922.3265426,
+        "rejected": true,
+        "reason": "Lease missing, revoked, expired or wrong subject"
+      },
+      "duration_seconds": 0.217544,
+      "isolation": "Temporary data directory removed after this drill; owner data was not injected.",
+      "evidence": {
+        "id": "e4ab2c7803714868893c1263d89a614b",
+        "sha256": "8e910e5112aa08a33b2178cca19c2dc8ef72abfccdc33141dcbfe4edbe1dd041",
+        "path": "e4ab2c7803714868893c1263d89a614b.json"
+      }
+    },
+    {
+      "name": "revoked_lease",
+      "status": "PASSED",
+      "expected": "A valid lease is rejected immediately after revocation.",
+      "observed": {
+        "lease_id": "3f6e48dcbf4041f5a1668eb805c191c0",
+        "initially_valid": true,
+        "revoked_at": 1791342922.3365922,
+        "rejected": true,
+        "reason": "Lease missing, revoked, expired or wrong subject"
+      },
+      "duration_seconds": 0.011212,
+      "isolation": "Temporary data directory removed after this drill; owner data was not injected.",
+      "evidence": {
+        "id": "1a11d349077c493aa2da342d4b92f164",
+        "sha256": "1299af1cd6b855c2446577ed1815f6b2a66604654fe78a27d2f0336894c7d5b3",
+        "path": "1a11d349077c493aa2da342d4b92f164.json"
+      }
+    },
+    {
+      "name": "evidence_corruption",
+      "status": "PASSED",
+      "expected": "Changing recorded evidence is detected by its stored SHA-256.",
+      "observed": {
+        "before": {
+          "ok": true,
+          "count": 1,
+          "errors": []
+        },
+        "after": {
+          "ok": false,
+          "count": 1,
+          "errors": [
+            "08c80e7e380f40ceaec996d55dda8526"
+          ]
+        },
+        "evidence_id": "08c80e7e380f40ceaec996d55dda8526",
+        "original_sha256": "b2167820e929d43400cc793b482616f5db5fdb5818543ce86862f094cdea4f70",
+        "corrupt_sha256": "911e854f152108f01b18aac37dfd7c6bcae931ed62c005aa94b6b0aeb0878c26"
+      },
+      "duration_seconds": 0.007836,
+      "isolation": "Temporary data directory removed after this drill; owner data was not injected.",
+      "evidence": {
+        "id": "df4dfc5436db40a8ad516a50a28ad70c",
+        "sha256": "688e02e1f3210c6d947708fa3382f9c6d342bef91d26576192ff164ab1e36f8d",
+        "path": "df4dfc5436db40a8ad516a50a28ad70c.json"
+      }
+    },
+    {
+      "name": "snapshot_corruption_and_restore",
+      "status": "PASSED",
+      "expected": "Reject a corrupted snapshot without changes; restore a valid one with safety backup.",
+      "observed": {
+        "valid_snapshot": "snapshot-1791342922-1b874239b82d.zip",
+        "valid_verification": {
+          "ok": true,
+          "name": "snapshot-1791342922-1b874239b82d.zip",
+          "files": 2,
+          "encrypted": false
+        },
+        "corrupt_snapshot": "snapshot-1791342922-e76a695d4082.zip",
+        "corrupt_artifact": "dani.db",
+        "original_sha256": "8d96089226cff1fd33c148a6faf0caa73d82d75c4c10097ae1c109f64a84fd79",
+        "corrupt_sha256": "c3123f2d831bd695bd8715e300bf35697e2d061bb88f368aee9536173684abbd",
+        "corrupt_verification": {
+          "ok": false,
+          "name": "snapshot-1791342922-e76a695d4082.zip",
+          "error": "Snapshot hash mismatch"
+        },
+        "corrupt_restore_rejected": true,
+        "rejection_reason": "Snapshot hash mismatch",
+        "live_state_unchanged_after_rejection": true,
+        "evidence_after_rejection": {
+          "ok": true,
+          "count": 1,
+          "errors": []
+        },
+        "valid_restore": {
+          "ok": true,
+          "name": "snapshot-1791342922-1b874239b82d.zip",
+          "safety_snapshot": "snapshot-1791342922-47c30736b1f5.zip",
+          "verification": {
+            "events": {
+              "ok": true,
+              "count": 3,
+              "errors": [],
+              "head": "a724d078870d0d32533075e76c84e3e8752b63b073b4d11828c5584ef1c4a650"
+            },
+            "evidence": {
+              "ok": true,
+              "count": 1,
+              "errors": []
+            }
+          },
+          "recovered": false
+        },
+        "restored_content": "snapshot-original",
+        "safety_snapshot_created": true,
+        "restored_evidence_check": {
+          "ok": true,
+          "count": 1,
+          "errors": []
+        },
+        "restored_events_check": {
+          "ok": true,
+          "count": 3,
+          "errors": [],
+          "head": "a724d078870d0d32533075e76c84e3e8752b63b073b4d11828c5584ef1c4a650"
+        },
+        "original_evidence_id": "3813b198431b42c48d3e168b3d412173",
+        "original_evidence_sha256": "78ef297df284b850d8fd3ad73305e210d997e7cd2cacebe1f01369d256b6e6b4"
+      },
+      "duration_seconds": 0.122571,
+      "isolation": "Temporary data directory removed after this drill; owner data was not injected.",
+      "evidence": {
+        "id": "2bc071994da34c66a4cb30739da78b2f",
+        "sha256": "7b6d03453c0512da05ed34d886b65774fc1f9e38cde369ef1ae730a5f3b214c0",
+        "path": "2bc071994da34c66a4cb30739da78b2f.json"
+      }
+    },
+    {
+      "name": "duplicate_sources_and_findings",
+      "status": "PASSED",
+      "expected": "Repeated sources and identical content retain one source and one finding across missions.",
+      "observed": {
+        "source_ids": [
+          "9ac917a8a35042eda3ac56bac79ca454",
+          "9ac917a8a35042eda3ac56bac79ca454"
+        ],
+        "source_count": 1,
+        "first_finding_count": 1,
+        "second_finding_count": 1,
+        "mission_states": [
+          "DONE",
+          "DONE"
+        ],
+        "worker_rounds": [
+          4,
+          4
+        ],
+        "fixture_sha256": "c03fe8b5ff7b81144c86e0463b71f754a8ce341b1178ce1fd33c2f94a5c5d91f",
+        "matching_findings": [
+          {
+            "id": "dfe1fa926cf94bba992af25958d1f01a",
+            "raw_hash": "c03fe8b5ff7b81144c86e0463b71f754a8ce341b1178ce1fd33c2f94a5c5d91f",
+            "evidence_id": "273460cac07e488e8c6953d0b1eb6675"
+          }
+        ],
+        "mission_links": [
+          {
+            "mission_id": "28bd9cf91cc8457d81f7bbb40868f394",
+            "finding_id": "dfe1fa926cf94bba992af25958d1f01a"
+          },
+          {
+            "mission_id": "b0e9757f74d04ba498c1c9cff557d03f",
+            "finding_id": "dfe1fa926cf94bba992af25958d1f01a"
+          }
+        ],
+        "evidence_check": {
+          "ok": true,
+          "count": 1,
+          "errors": []
+        }
+      },
+      "duration_seconds": 0.688892,
+      "isolation": "Temporary data directory removed after this drill; owner data was not injected.",
+      "evidence": {
+        "id": "ce53e28a54404a9e8ad5c14f4d188d56",
+        "sha256": "bbab121125b257cffe7bb531d7922abeecd82fe0db8a2a4e1712f64631f3e97c",
+        "path": "ce53e28a54404a9e8ad5c14f4d188d56.json"
+      }
+    },
+    {
+      "name": "missing_fixture_bounded_recovery",
+      "status": "PASSED",
+      "expected": "A genuinely absent fixture ends in FAILED within the configured retry limit, then worker idles.",
+      "observed": {
+        "fixture_exists": false,
+        "mission_state": "FAILED",
+        "configured_max_attempts": 2,
+        "jobs": [
+          {
+            "id": "384dc31b777a4cfdbe35d69db32a677d",
+            "scout": "curator",
+            "state": "FAILED",
+            "attempts": 1,
+            "last_error": "PolicyError: Fixture cannot be read"
+          },
+          {
+            "id": "3634f29eef0a4c80a670db604993bc08",
+            "scout": "opportunity",
+            "state": "FAILED",
+            "attempts": 1,
+            "last_error": "PolicyError: Fixture cannot be read"
+          },
+          {
+            "id": "38b6bac969a343649e957a6cde64fbfd",
+            "scout": "research",
+            "state": "FAILED",
+            "attempts": 1,
+            "last_error": "PolicyError: Fixture cannot be read"
+          }
+        ],
+        "finding_count": 0,
+        "worker_rounds": 4,
+        "worker_idle": true,
+        "events_check": {
+          "ok": true,
+          "count": 37,
+          "errors": [],
+          "head": "245e2f913256a574c0d799ec2e3ef345ca452cfb76fc4242de3fcc553112c1aa"
+        }
+      },
+      "duration_seconds": 0.29981,
+      "isolation": "Temporary data directory removed after this drill; owner data was not injected.",
+      "evidence": {
+        "id": "c676b74ea63f44ee8cb488ae4b28bbce",
+        "sha256": "ec367cc8fa5c71e056b6c0b23afaf5f2e4eb6204a894030156e5d61265e622e6",
+        "path": "c676b74ea63f44ee8cb488ae4b28bbce.json"
+      }
+    }
+  ],
+  "counts": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "status": "PASSED",
+  "not_covered": [
+    "Live DNS, TLS and remote HTTP failure conditions",
+    "Chromium screenshots, interaction and browser crashes",
+    "Local model inference, model quality and model weight training",
+    "Power loss, disk exhaustion, hardware failure and operating-system recovery"
+  ],
+  "scope": "Application failure drills only; no model weight training or universal verification.",
+  "evidence": {
+    "id": "b40bf67344f44fee85c6e01f423b5e27",
+    "sha256": "60aa372cea0deaf8fe725378456cf7487a661e14a90d5691ba5888b8f3385c45",
+    "path": "b40bf67344f44fee85c6e01f423b5e27.json"
+  }
+}

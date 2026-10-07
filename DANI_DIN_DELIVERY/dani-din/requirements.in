@@ -1,0 +1,7 @@
+# Candidate input reconstructed from pyproject; not the missing historical original.
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+httpx>=0.27,<1
+pydantic>=2.9,<3
+playwright>=1.48,<2
+tzdata==2026.5

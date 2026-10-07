@@ -1,0 +1,60 @@
+name: Local runtime checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  runtime:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install exact runtime dependency closure
+        run: python -m pip install --disable-pip-version-check --no-deps -r requirements.lock
+      - name: Unit tests, dependency consistency and isolated integrity
+        run: python scripts/verify_release.py
+      - name: Isolated CLI mission and failure laboratory
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+
+          destination = Path("artifacts")
+          destination.mkdir(exist_ok=True)
+          with tempfile.TemporaryDirectory(prefix="danidin-ci-") as temporary:
+              environment = os.environ.copy()
+              environment["DANI_DATA_DIR"] = temporary
+              environment["DANI_WORKSPACE_DIR"] = str(Path(temporary) / "workspace")
+              with (destination / "ci_smoke.txt").open("w", encoding="utf-8") as transcript:
+                  for command in ("init", "demo", "lab", "verify"):
+                      result = subprocess.run([sys.executable, "-m", "danidin", command],
+                                              env=environment, capture_output=True, text=True,
+                                              encoding="utf-8", errors="replace", timeout=180)
+                      transcript.write(f"COMMAND: {command}\nEXIT: {result.returncode}\n")
+                      transcript.write(result.stdout + result.stderr + "\n")
+                      transcript.flush()
+                      print(result.stdout + result.stderr)
+                      if result.returncode:
+                          raise SystemExit(result.returncode)
+      - name: Save actual results, including optional capability skips
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-${{ matrix.os }}-python312
+          path: artifacts/
+          retention-days: 7
+

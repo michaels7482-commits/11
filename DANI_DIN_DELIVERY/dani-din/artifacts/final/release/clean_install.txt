@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "stages": [
+    {
+      "name": "fresh_environment_install",
+      "exit_code": 0,
+      "seconds": 3.704
+    },
+    {
+      "name": "fresh_python_dependency_check",
+      "exit_code": 0,
+      "seconds": 0.187
+    },
+    {
+      "name": "fresh_offline_mission",
+      "exit_code": 0,
+      "seconds": 0.583
+    },
+    {
+      "name": "fresh_integrity",
+      "exit_code": 0,
+      "seconds": 0.208
+    }
+  ],
+  "network_downloads": false,
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "platform": "linux",
+  "scope": "Actual brand-new venv and independent source copy; wheels target this OS/Python, not Windows certification"
+}

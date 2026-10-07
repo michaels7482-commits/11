@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dani-din"
+version = "101.0.7"
+description = "Dani Din: local sovereign agent runtime with governance, model exchange and evidence"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.30,<1",
+  "httpx>=0.27,<1",
+  "pydantic>=2.9,<3",
+  "playwright>=1.48,<2",
+  "tzdata==2026.5",
+]
+
+[project.scripts]
+danidin = "danidin.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["danidin*"]
+
+[tool.setuptools.package-data]
+danidin = ["*.html", "*.js", "*.css", "static/*", "templates/*"]
