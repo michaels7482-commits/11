@@ -1,18 +1,15 @@
 package app.lomehakim.pilot;
 
-import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.appwidget.AppWidgetManager;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.widget.Toast;
 
 import java.util.List;
 
 public class OneTapSetupActivity extends Activity {
-    private static final int REQUEST_SEND_SMS = 7002;
     private static final String STATE_WIDGET_ID = "state_widget_id";
     private static final String STATE_PENDING_NAME = "state_pending_name";
 
@@ -84,8 +81,10 @@ public class OneTapSetupActivity extends Activity {
     private void showConsent(AppConfig.SupportContact contact) {
         new AlertDialog.Builder(this)
                 .setTitle("SOS בלחיצה אחת")
-                .setMessage("לחיצה אחת על כפתור ה־SOS תנסה לשלוח מיד הודעה מוכנה רק ל־" + contact.name + ". לשם כך Android יבקש הרשאת SMS. בחלק מגרסאות Android חלון המערכת עשוי לנסח את ההרשאה בצורה רחבה, אבל האפליקציה עצמה מבקשת רק SEND_SMS ואין לה הרשאת READ_SMS או RECEIVE_SMS. היא גם לא קוראת אנשי קשר, לא שולחת לגוף רשמי ולא מוסיפה אף אדם שלא בחרת. אם ההרשאה חסרה או השליחה לא זמינה, האפליקציה עוברת למסלול חלופי ולא בוחרת יעד אחר.")
-                .setPositiveButton("הפעל SOS בלחיצה אחת", (d, w) -> configureTarget(contact))
+                .setMessage("לחיצה על כפתור ה־SOS תפתח הודעת SMS מוכנה אל " + contact.name
+                        + ". ההודעה אינה נשלחת אוטומטית. כדי לשלוח יש לאשר שליחה באפליקציית ההודעות. "
+                        + "אין צורך בהרשאת SMS מיוחדת, והאפליקציה אינה משנה את הנמען שבחרת.")
+                .setPositiveButton("שמור יעד SOS", (d, w) -> configureTarget(contact))
                 .setNegativeButton("לא עכשיו", (d, w) -> finish())
                 .setOnCancelListener(d -> finish())
                 .show();
@@ -99,26 +98,7 @@ public class OneTapSetupActivity extends Activity {
         }
 
         pendingContactName = contact.name;
-        if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-            finishConfigured("SOS בלחיצה אחת פעיל ל־" + contact.name);
-            return;
-        }
-
-        requestPermissions(new String[]{Manifest.permission.SEND_SMS}, REQUEST_SEND_SMS);
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode != REQUEST_SEND_SMS) return;
-
-        boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-        String targetName = pendingContactName.isEmpty() ? "האדם שבחרת" : pendingContactName;
-        if (granted) {
-            finishConfigured("SOS בלחיצה אחת פעיל ל־" + targetName);
-        } else {
-            finishConfigured("היעד נשמר. בלי הרשאת SMS, לחיצה על SOS תפתח הודעה מוכנה במקום שליחה ישירה.");
-        }
+        finishConfigured("יעד SOS נשמר. בלחיצה על SOS תיפתח הודעה מוכנה; צריך ללחוץ שלח כדי לשלוח אותה.");
     }
 
     private void finishConfigured(String message) {
