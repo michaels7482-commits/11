@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+from contextlib import closing
 import json
 import sqlite3
 import tempfile
@@ -58,14 +59,14 @@ class SnapshotToolTests(unittest.TestCase):
             connection.close()
 
         saved = Path(created["snapshot"])
-        verified = snapshot.verify(saved, AUTH_KEY)
-        restored = snapshot.restore_drill(saved, self.root / "restore", AUTH_KEY)
+        verified = snapshot.verify(saved, AUTH_KEY, expected_identity=IDENTITY)
+        restored = snapshot.restore_drill(saved, self.root / "restore", AUTH_KEY, expected_identity=IDENTITY)
 
         self.assertEqual(created["status"], "SNAPSHOT_CREATED_AND_VERIFIED")
         self.assertEqual(verified["file_count"], 2)
         self.assertEqual(restored["status"], "ISOLATED_RESTORE_DRILL_PASS")
         self.assertFalse(restored["live_db_overwritten"])
-        with sqlite3.connect(Path(restored["restored_to"]) / "dani.db") as check:
+        with closing(sqlite3.connect(Path(restored["restored_to"]) / "dani.db")) as check:
             self.assertEqual(check.execute("SELECT value FROM parent").fetchall(), [
                 ("preserved from WAL",)
             ])
@@ -94,7 +95,7 @@ class SnapshotToolTests(unittest.TestCase):
 
         (saved / "dani.db").write_bytes(b"tampered")
         with self.assertRaisesRegex(snapshot.SnapshotError, "BACKUP_SIZE_MISMATCH|BACKUP_SHA256_MISMATCH"):
-            snapshot.verify(saved, AUTH_KEY)
+            snapshot.verify(saved, AUTH_KEY, expected_identity=IDENTITY)
 
         saved = Path(snapshot.create(source, self.root / "snapshots",
                                      auth_key=AUTH_KEY, **IDENTITY)["snapshot"])
@@ -102,7 +103,7 @@ class SnapshotToolTests(unittest.TestCase):
         manifest["status"] = "INCOMPLETE"
         (saved / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         with self.assertRaisesRegex(snapshot.SnapshotError, "SNAPSHOT_NOT_COMPLETE"):
-            snapshot.verify(saved, AUTH_KEY)
+            snapshot.verify(saved, AUTH_KEY, expected_identity=IDENTITY)
 
         saved = Path(snapshot.create(source, self.root / "snapshots",
                                      auth_key=AUTH_KEY, **IDENTITY)["snapshot"])
@@ -112,13 +113,13 @@ class SnapshotToolTests(unittest.TestCase):
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
         with self.assertRaisesRegex(snapshot.SnapshotError,
                                     "MANIFEST_SIGNATURE_MISMATCH"):
-            snapshot.verify(saved, AUTH_KEY)
+            snapshot.verify(saved, AUTH_KEY, expected_identity=IDENTITY)
 
         saved = Path(snapshot.create(source, self.root / "snapshots",
                                      auth_key=AUTH_KEY, **IDENTITY)["snapshot"])
         with self.assertRaisesRegex(snapshot.SnapshotError,
                                     "RECOVERY_IDENTITY_MISMATCH"):
-            snapshot.verify(saved, b"a-different-recovery-key-with-32-byte-minimum")
+            snapshot.verify(saved, b"a-different-recovery-key-with-32-byte-minimum", expected_identity=IDENTITY)
 
     def test_traversal_and_invalid_identity_fail_closed(self):
         source = self.root / "dani.db"
@@ -130,7 +131,7 @@ class SnapshotToolTests(unittest.TestCase):
         manifest["files"][0]["relative_path"] = "../dani.db"
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
         with self.assertRaisesRegex(snapshot.SnapshotError, "MANIFEST_SIGNATURE_MISMATCH"):
-            snapshot.verify(saved, AUTH_KEY)
+            snapshot.verify(saved, AUTH_KEY, expected_identity=IDENTITY)
 
         with self.assertRaisesRegex(snapshot.SnapshotError, "OWNER_SID_INVALID"):
             snapshot.create(
@@ -147,8 +148,49 @@ class SnapshotToolTests(unittest.TestCase):
         incomplete.mkdir()
         (incomplete / "dani.db").write_bytes(b"partial")
         with self.assertRaisesRegex(snapshot.SnapshotError, "MANIFEST_MISSING_OR_OVERSIZED"):
-            snapshot.verify(incomplete, AUTH_KEY)
+            snapshot.verify(incomplete, AUTH_KEY, expected_identity=IDENTITY)
 
+
+    def test_expected_target_identity_fails_closed_even_with_valid_hmac(self):
+        source = self.root / "dani.db"
+        make_database(source).close()
+        saved = Path(snapshot.create(source, self.root / "snapshots",
+                                     auth_key=AUTH_KEY, **IDENTITY)["snapshot"])
+        for index, changes in enumerate((
+            {"device_id": "OTHER-DEVICE"},
+            {"owner_sid": "S-1-5-21-1000-2000-3000-1002"},
+            {"source_git_sha": "f" * 40},
+        )):
+            wrong = {**IDENTITY, **changes}
+            destination = self.root / ("wrong_device_" + str(index))
+            with self.assertRaisesRegex(snapshot.SnapshotError,
+                                        "SNAPSHOT_TARGET_IDENTITY_MISMATCH"):
+                snapshot.verify(saved, AUTH_KEY, expected_identity=wrong)
+            with self.assertRaisesRegex(snapshot.SnapshotError,
+                                        "SNAPSHOT_TARGET_IDENTITY_MISMATCH"):
+                snapshot.restore_drill(saved, destination, AUTH_KEY,
+                                       expected_identity=wrong)
+            self.assertFalse(destination.exists())
+
+    def test_missing_identity_or_re_signed_other_device_fails_closed(self):
+        source = self.root / "dani.db"
+        make_database(source).close()
+        saved = Path(snapshot.create(source, self.root / "snapshots",
+                                     auth_key=AUTH_KEY, **IDENTITY)["snapshot"])
+        with self.assertRaises(TypeError):
+            snapshot.verify(saved, AUTH_KEY)
+        with self.assertRaisesRegex(snapshot.SnapshotError,
+                                    "EXPECTED_TARGET_IDENTITY_REQUIRED"):
+            snapshot.verify(saved, AUTH_KEY, expected_identity={})
+        manifest_path = saved / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest.pop("auth")
+        manifest["provenance"]["device_id"] = "SECOND-DEVICE"
+        snapshot.sign_manifest(manifest, AUTH_KEY)
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(snapshot.SnapshotError,
+                                    "SNAPSHOT_TARGET_IDENTITY_MISMATCH"):
+            snapshot.verify(saved, AUTH_KEY, expected_identity=IDENTITY)
 
 if __name__ == "__main__":
     unittest.main()
