@@ -1,13 +1,18 @@
-param([switch]$NoLaunch, [switch]$Offline)
+param([switch]$NoLaunch, [switch]$Offline, [switch]$AuditOnly)
 $ErrorActionPreference='Stop'
 $Root=$PSScriptRoot
+# SAFE MODE: report only. No data directory creation, installations or startup changes.
+if ($AuditOnly) {
+  & powershell.exe -NoLogo -NoProfile -File (Join-Path $Root 'scripts\WindowsReadOnlyAudit.ps1')
+  exit $LASTEXITCODE
+}
 $Data=Join-Path $env:LOCALAPPDATA 'DaniDinV101\data'
 New-Item -ItemType Directory -Force -Path $Data | Out-Null
 $Log=Join-Path $Data 'installation.log'
 # Only one installer may modify this user's shared database/receipts at a time.
 $MutexName='Local\DaniDinV101-Setup-'+[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $SetupMutex=[Threading.Mutex]::new($false,$MutexName)
-if (-not $SetupMutex.WaitOne(0)) { throw 'SETUP_ALREADY_RUNNING: wait for the existing setup to finish.' }
+if (-not $SetupMutex.WaitOne(0)) { $SetupMutex.Dispose(); throw 'SETUP_ALREADY_RUNNING: wait for the existing setup to finish.' }
 function Find-Python {
   $launcher=Get-Command py.exe -ErrorAction SilentlyContinue
   if ($launcher) {
@@ -26,8 +31,10 @@ function Find-Python {
   return $null
 }
 $exitCode=1
-Start-Transcript -Path $Log -Append | Out-Null
+$TranscriptStarted=$false
 try {
+  Start-Transcript -Path $Log -Append | Out-Null
+  $TranscriptStarted=$true
   $Python=Find-Python
   if (-not $Python) {
     if ($Offline) { throw 'Python 3.12+ is absent. Offline mode cannot download Python.' }
@@ -101,12 +108,12 @@ try {
   Write-Host ('INSTALL FAILED: '+$_.Exception.Message)
   Write-Host ('Diagnostic log: '+$Log)
 } finally {
-  Stop-Transcript | Out-Null
+  if ($TranscriptStarted) { Stop-Transcript | Out-Null }
   $SetupMutex.ReleaseMutex()
   $SetupMutex.Dispose()
 }
 if ($exitCode -eq 0 -and -not $NoLaunch) {
-  & (Join-Path $Root '.venv\Scripts\python.exe') (Join-Path $Root 'scripts\desktop_launcher.py')
+  & (Join-Path $Root '.venv\Scripts\python.exe') (Join-Path $Root 'scripts\desktop_launcher.py') --no-browser
   $exitCode=$LASTEXITCODE
 }
 exit $exitCode
