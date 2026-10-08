@@ -4,6 +4,10 @@ $Root=$PSScriptRoot
 $Data=Join-Path $env:LOCALAPPDATA 'DaniDinV101\data'
 New-Item -ItemType Directory -Force -Path $Data | Out-Null
 $Log=Join-Path $Data 'installation.log'
+# Only one installer may modify this user's shared database/receipts at a time.
+$MutexName='Local\DaniDinV101-Setup-'+[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$SetupMutex=[Threading.Mutex]::new($false,$MutexName)
+if (-not $SetupMutex.WaitOne(0)) { throw 'SETUP_ALREADY_RUNNING: wait for the existing setup to finish.' }
 function Find-Python {
   $launcher=Get-Command py.exe -ErrorAction SilentlyContinue
   if ($launcher) {
@@ -55,30 +59,52 @@ try {
   # One OS startup task runs the existing five scheduler loops; no duplicate tasks per loop.
   $TaskName='DaniDinV101-'+$env:USERNAME
   $TaskXml=Join-Path $Root 'config\services\startup.xml'
-  $TaskStatus='NOT_REGISTERED'
-  try {
-    & (Join-Path $Root '.venv\Scripts\python.exe') (Join-Path $Root 'scripts\generate_service.py') --format windows-task --output $TaskXml --data-dir $Data
-    if ($LASTEXITCODE -ne 0) { throw 'Startup definition generation failed' }
-    & schtasks.exe /Query /TN $TaskName *> $null
-    if ($LASTEXITCODE -eq 0) { $TaskStatus='EXISTING_NOT_REPLACED' }
-    else {
-      & schtasks.exe /Create /TN $TaskName /XML $TaskXml
-      if ($LASTEXITCODE -ne 0) { throw 'Startup task registration failed' }
-      & schtasks.exe /Query /TN $TaskName *> $null
-      if ($LASTEXITCODE -ne 0) { throw 'Startup task readback failed' }
-      $TaskStatus='REGISTERED_NOT_YET_EXECUTED'
-    }
-  } catch { Write-Host ('Startup task pending: '+$_.Exception.Message) }
+  $RuntimePython=Join-Path $Root '.venv\Scripts\python.exe'
+  & $RuntimePython (Join-Path $Root 'scripts\generate_service.py') --format windows-task --output $TaskXml --data-dir $Data
+  if ($LASTEXITCODE -ne 0) { throw 'Startup definition generation failed' }
+  [xml]$Definition=Get-Content -LiteralPath $TaskXml -Raw
+  $NS=[Xml.XmlNamespaceManager]::new($Definition.NameTable)
+  $NS.AddNamespace('t','http://schemas.microsoft.com/windows/2004/02/mit/task')
+  $CommandNode=$Definition.SelectSingleNode('//t:Actions/t:Exec/t:Command',$NS)
+  $ArgumentsNode=$Definition.SelectSingleNode('//t:Actions/t:Exec/t:Arguments',$NS)
+  $WorkdirNode=$Definition.SelectSingleNode('//t:Actions/t:Exec/t:WorkingDirectory',$NS)
+  if (-not $CommandNode -or -not $ArgumentsNode -or -not $WorkdirNode) { throw 'INVALID_GENERATED_STARTUP_XML' }
+  if ($CommandNode.InnerText -ine $RuntimePython -or $WorkdirNode.InnerText -ine $Root) { throw 'STARTUP_XML_TARGET_MISMATCH' }
+  . (Join-Path $Root 'scripts\WindowsTaskCutover.ps1')
+  $CreateRuntimeTask = {
+    & schtasks.exe /Create /F /TN $TaskName /XML $TaskXml | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw ('TASK_CREATE_FAILED: '+$LASTEXITCODE) }
+  }.GetNewClosure()
+  $TaskParams=@{
+    TaskName=$TaskName; BackupDirectory=(Join-Path $Data 'task-backups');
+    ExpectedExecutable=$RuntimePython; ExpectedArguments=$ArgumentsNode.InnerText;
+    ExpectedWorkingDirectory=$Root; RegisterCandidate=$CreateRuntimeTask
+  }
+  $RuntimeTask=Install-VerifiedDaniTask @TaskParams
+  $TaskStatus=$RuntimeTask.status
+  # A registered task is NOT a live runtime or a post-login VERIFIED_PASS.
   $receipt | Add-Member -NotePropertyName autostart -NotePropertyValue $TaskStatus -Force
+  $receipt | Add-Member -NotePropertyName task_backup -NotePropertyValue $RuntimeTask.backup -Force
   $receipt | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath (Join-Path $Data 'SETUP_RECEIPT.json') -Encoding UTF8
+  $Staged=[ordered]@{
+    status='LOCAL_SETUP_PASS'; version='101.0.7'; app_dir=$Root; runtime_python=$RuntimePython;
+    task_name=$TaskName; task_status=$TaskStatus; task_backup=$RuntimeTask.backup;
+    device_sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value;
+    generated_utc=[DateTime]::UtcNow.ToString('o')
+  }
+  $Staged | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $Data 'WINDOWS_STAGED_INSTALL.json') -Encoding UTF8
   Write-Host ('Startup: '+$TaskStatus)
-  Write-Host 'Dani-Din is installed locally. Desktop/laptop hardware matching is not required.'
+  Write-Host 'Local setup and scheduled-task action readback completed; runtime and device deployment still require verification.'
   Write-Host ('Receipt: '+(Join-Path $Data 'SETUP_RECEIPT.json'))
   $exitCode=0
 } catch {
   Write-Host ('INSTALL FAILED: '+$_.Exception.Message)
   Write-Host ('Diagnostic log: '+$Log)
-} finally { Stop-Transcript | Out-Null }
+} finally {
+  Stop-Transcript | Out-Null
+  $SetupMutex.ReleaseMutex()
+  $SetupMutex.Dispose()
+}
 if ($exitCode -eq 0 -and -not $NoLaunch) {
   & (Join-Path $Root '.venv\Scripts\python.exe') (Join-Path $Root 'scripts\desktop_launcher.py')
   $exitCode=$LASTEXITCODE
