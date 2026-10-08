@@ -9,20 +9,81 @@ Snapshots on the same disk do NOT count as independent disaster recovery.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import hashlib
+import hmac
 import json
 import os
-from pathlib import Path
+import re
 import secrets
 import shutil
 import sqlite3
 import sys
 import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
 
 
 class SnapshotError(RuntimeError):
     pass
+
+
+GIT_SHA = re.compile(r"[0-9a-fA-F]{40}(?:[0-9a-fA-F]{24})?")
+OWNER_SID = re.compile(r"S-1-(?:[0-9]+-)+[0-9]+", re.IGNORECASE)
+
+
+def canonical_json(value: dict) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":"))
+
+
+def read_auth_key(path: Path) -> bytes:
+    reject_links(path)
+    if not path.is_file() or path.stat().st_size > 4096:
+        raise SnapshotError("RECOVERY_KEY_MISSING_OR_OVERSIZED")
+    key = path.read_bytes().strip()
+    if len(key) < 32:
+        raise SnapshotError("RECOVERY_KEY_INVALID")
+    return key
+
+
+def sign_manifest(manifest: dict, auth_key: bytes) -> None:
+    manifest["auth"] = {
+        "version": 1,
+        "algorithm": "HMAC-SHA256",
+        "key_id": hashlib.sha256(auth_key).hexdigest()[:24],
+        "signature": hmac.new(auth_key, canonical_json(manifest).encode("utf-8"),
+                              hashlib.sha256).hexdigest(),
+    }
+
+
+def verify_manifest_auth(manifest: dict, auth_key: bytes) -> None:
+    auth = manifest.get("auth")
+    if (not isinstance(auth, dict) or auth.get("version") != 1
+            or auth.get("algorithm") != "HMAC-SHA256"):
+        raise SnapshotError("MANIFEST_AUTH_INVALID")
+    key_id = hashlib.sha256(auth_key).hexdigest()[:24]
+    if not isinstance(auth.get("key_id"), str) or not hmac.compare_digest(
+            auth["key_id"], key_id):
+        raise SnapshotError("RECOVERY_IDENTITY_MISMATCH")
+    signature = auth.get("signature")
+    body = {key: value for key, value in manifest.items() if key != "auth"}
+    expected = hmac.new(auth_key, canonical_json(body).encode("utf-8"),
+                        hashlib.sha256).hexdigest()
+    if not isinstance(signature, str) or not hmac.compare_digest(signature, expected):
+        raise SnapshotError("MANIFEST_SIGNATURE_MISMATCH")
+
+
+def validate_identity(device_id: str, owner_sid: str, source_git_sha: str) -> dict:
+    device = device_id.strip()
+    sid = owner_sid.strip()
+    git_sha = source_git_sha.strip().lower()
+    if not device or len(device) > 255 or any(ord(char) < 32 for char in device):
+        raise SnapshotError("DEVICE_ID_INVALID")
+    if not OWNER_SID.fullmatch(sid):
+        raise SnapshotError("OWNER_SID_INVALID")
+    if not GIT_SHA.fullmatch(git_sha):
+        raise SnapshotError("SOURCE_GIT_SHA_INVALID")
+    return {"device_id": device, "owner_sid": sid, "source_git_sha": git_sha}
 
 
 def reject_links(path: Path) -> None:
@@ -69,7 +130,7 @@ def safe_relative(root: Path, relative: str) -> Path:
     return dst
 
 
-def verify(snapshot: Path) -> dict:
+def verify(snapshot: Path, auth_key: bytes) -> dict:
     reject_links(snapshot)
     if not snapshot.is_dir():
         raise SnapshotError("SNAPSHOT_MISSING")
@@ -81,30 +142,56 @@ def verify(snapshot: Path) -> dict:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError) as e:
         raise SnapshotError("MANIFEST_INVALID") from e
-    if (manifest.get("schema") != "V101_SNAPSHOT_V1"
+    if not isinstance(manifest, dict):
+        raise SnapshotError("MANIFEST_INVALID")
+    if (manifest.get("schema") != "V101_SNAPSHOT_V2"
             or manifest.get("status") != "COMPLETE"):
         raise SnapshotError("SNAPSHOT_NOT_COMPLETE")
+    verify_manifest_auth(manifest, auth_key)
+    provenance = manifest.get("provenance")
+    if not isinstance(provenance, dict):
+        raise SnapshotError("PROVENANCE_MISSING")
+    validated = validate_identity(
+        str(provenance.get("device_id", "")),
+        str(provenance.get("owner_sid", "")),
+        str(provenance.get("source_git_sha", "")),
+    )
+    if validated != provenance:
+        raise SnapshotError("PROVENANCE_NOT_CANONICAL")
     files = manifest.get("files")
-    if not isinstance(files, list) or len(files) != 1:
+    if (not isinstance(files, list) or len(files) != 2
+            or not all(isinstance(item, dict) for item in files)):
         raise SnapshotError("UNEXPECTED_FILE_LIST")
-    item = files[0]
-    if item.get("relative_path") != "dani.db":
-        raise SnapshotError("UNEXPECTED_SQLITE_PATH")
-    target = safe_relative(snapshot, item["relative_path"])
-    if not target.is_file():
-        raise SnapshotError("BACKUP_FILE_MISSING")
-    if not isinstance(item.get("bytes"), int) or item["bytes"] != target.stat().st_size:
-        raise SnapshotError("BACKUP_SIZE_MISMATCH")
-    expected = str(item.get("sha256", ""))
-    if len(expected) != 64 or sha256(target) != expected:
-        raise SnapshotError("BACKUP_SHA256_MISMATCH")
+    allowed = {"dani.db", "README_RESTORE_HE.txt"}
+    relative_paths = [item.get("relative_path") for item in files]
+    if (not all(isinstance(path, str) for path in relative_paths)
+            or len(set(relative_paths)) != len(relative_paths)
+            or set(relative_paths) != allowed):
+        raise SnapshotError("UNEXPECTED_FILE_LIST")
+    verified = {}
+    for item in files:
+        relative = item.get("relative_path")
+        if not isinstance(relative, str):
+            raise SnapshotError("UNSAFE_MANIFEST_PATH")
+        target = safe_relative(snapshot, relative)
+        if not target.is_file():
+            raise SnapshotError("BACKUP_FILE_MISSING")
+        if not isinstance(item.get("bytes"), int) or item["bytes"] != target.stat().st_size:
+            raise SnapshotError("BACKUP_SIZE_MISMATCH")
+        expected = str(item.get("sha256", ""))
+        if len(expected) != 64 or sha256(target) != expected:
+            raise SnapshotError("BACKUP_SHA256_MISMATCH")
+        verified[relative] = expected
+    target = snapshot / "dani.db"
     check_database(target)
-    return {"status": "SNAPSHOT_VERIFIED", "file_count": 1,
-            "bytes": item["bytes"], "sha256": expected,
+    return {"status": "SNAPSHOT_VERIFIED", "file_count": len(files),
+            "bytes": target.stat().st_size, "sha256": verified["dani.db"],
             "restore_drill": "NOT_RUN", "snapshot": str(snapshot)}
 
 
-def create(source_db: Path, output_root: Path) -> dict:
+def create(source_db: Path, output_root: Path, *, device_id: str,
+           owner_sid: str, source_git_sha: str, auth_key: bytes) -> dict:
+    provenance = validate_identity(device_id, owner_sid, source_git_sha)
     reject_links(source_db)
     reject_links(output_root)
     if not source_db.is_file():
@@ -130,34 +217,48 @@ def create(source_db: Path, output_root: Path) -> dict:
         finally:
             dest.close()
         check_database(target)
-        data = target.stat().st_size
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        restore_readme = staging / "README_RESTORE_HE.txt"
+        restore_readme.write_text(
+            "גיבוי V101 מאומת. אין להחליף מסד פעיל ישירות. "
+            "יש להריץ restore-drill לתיקייה מבודדת ולאמת את המניפסט תחילה.\n",
+            encoding="utf-8",
+        )
+        with target.open("rb+") as fp:
+            os.fsync(fp.fileno())
+        with restore_readme.open("rb+") as fp:
+            os.fsync(fp.fileno())
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
         final = output_root / ("V101_" + stamp + "_" + secrets.token_hex(8))
         if final.exists():
             raise SnapshotError("SNAPSHOT_DEST_ALREADY_EXISTS")
         manifest = {
-            "schema": "V101_SNAPSHOT_V1", "status": "COMPLETE",
-            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "schema": "V101_SNAPSHOT_V2", "status": "COMPLETE",
+            "created_utc": datetime.now(UTC).isoformat(),
             "kind": "SQLITE_ONLINE_BACKUP", "source_recorded": str(source_db),
             "source_mode": "READ_ONLY", "restoration": "ISOLATED_TEST_REQUIRED",
             "independent_media_proven": False,
-            "files": [{"relative_path": "dani.db", "bytes": data,
-                       "sha256": sha256(target)}],
+            "provenance": provenance,
+            "files": [
+                {"relative_path": path.name, "bytes": path.stat().st_size,
+                 "sha256": sha256(path)}
+                for path in (target, restore_readme)
+            ],
         }
+        sign_manifest(manifest, auth_key)
         with (staging / "manifest.json").open("x", encoding="utf-8") as fp:
             json.dump(manifest, fp, ensure_ascii=False, indent=2)
             fp.flush()
             os.fsync(fp.fileno())
         staging.rename(final)
-        result = verify(final)
+        result = verify(final, auth_key)
         result["status"] = "SNAPSHOT_CREATED_AND_VERIFIED"
         return result
     finally:
         source.close()
 
 
-def restore_drill(snapshot: Path, output_root: Path) -> dict:
-    source = verify(snapshot)
+def restore_drill(snapshot: Path, output_root: Path, auth_key: bytes) -> dict:
+    source = verify(snapshot, auth_key)
     reject_links(output_root)
     output_root.mkdir(parents=True, exist_ok=True)
     reject_links(output_root)
@@ -178,19 +279,28 @@ def main() -> int:
     create_p = sub.add_parser("create")
     create_p.add_argument("--source-db", type=Path, required=True)
     create_p.add_argument("--output-root", type=Path, required=True)
+    create_p.add_argument("--device-id", required=True)
+    create_p.add_argument("--owner-sid", required=True)
+    create_p.add_argument("--source-git-sha", required=True)
+    create_p.add_argument("--auth-key-file", type=Path, required=True)
     verify_p = sub.add_parser("verify")
     verify_p.add_argument("--snapshot", type=Path, required=True)
+    verify_p.add_argument("--auth-key-file", type=Path, required=True)
     drill_p = sub.add_parser("restore-drill")
     drill_p.add_argument("--snapshot", type=Path, required=True)
     drill_p.add_argument("--output-root", type=Path, required=True)
+    drill_p.add_argument("--auth-key-file", type=Path, required=True)
     a = ap.parse_args()
     try:
+        auth_key = read_auth_key(a.auth_key_file)
         if a.action == "create":
-            result = create(a.source_db, a.output_root)
+            result = create(a.source_db, a.output_root, device_id=a.device_id,
+                            owner_sid=a.owner_sid,
+                            source_git_sha=a.source_git_sha, auth_key=auth_key)
         elif a.action == "verify":
-            result = verify(a.snapshot)
+            result = verify(a.snapshot, auth_key)
         else:
-            result = restore_drill(a.snapshot, a.output_root)
+            result = restore_drill(a.snapshot, a.output_root, auth_key)
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except (SnapshotError, sqlite3.Error, OSError, ValueError) as e:
