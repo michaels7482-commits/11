@@ -43,21 +43,13 @@ public class QuickHelpActivity extends Activity {
         config = AppConfig.load(this);
         handler = new Handler(Looper.getMainLooper());
 
-        // One-press SOS is allowed only for the exact private RED contact selected while calm.
-        // If SEND_SMS was not granted, there is no SIM/default SMS subscription, or sending
-        // fails, we degrade to a prepared composer/private alternatives. We never infer a new
-        // recipient and never route a private SOS to an official service.
+        // The community pilot never sends privileged/direct SMS, even on upgraded devices
+        // where an older build had SEND_SMS permission. Keep the exact user-selected RED
+        // target and open the system SMS composer for an explicit human send action.
         AppConfig.SupportContact oneTap = explicitOneTapContact();
-        if (oneTap != null) {
-            if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-                if (attemptDirectSms(oneTap)) return;
-            } else {
-                Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED");
-            }
-            if (openPreparedSms(oneTap)) {
-                finish();
-                return;
-            }
+        if (oneTap != null && openPreparedSms(oneTap)) {
+            finish();
+            return;
         }
         showQuickHelp();
     }
@@ -69,6 +61,12 @@ public class QuickHelpActivity extends Activity {
     }
 
     private boolean attemptDirectSms(AppConfig.SupportContact contact) {
+        // Defense in depth: AppConfig.load/save always force this legacy toggle false.
+        // Never dispatch based on a stale Android permission alone.
+        if (!config.oneTapSmsEnabled) {
+            Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=POLICY_DISABLED");
+            return false;
+        }
         if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY_MESSAGING)) {
             Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=NO_TELEPHONY_MESSAGING");
             return false;
