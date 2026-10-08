@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
     private static final int REQUEST_PICK_CONTACT = 7001;
     private static final int MAX_CONTACTS = 8;
 
-    private static final String PRODUCT_NAME = "לא מחכים לקצה";
+    private static final String PRODUCT_NAME = "רמזור בולנס";
     private static final String PRODUCT_SUBTITLE = "הרמזור שלך לאנשים שאתה בוחר וסומך עליהם.";
     private static final String HOME_PROMPT = "מה הכי קרוב למה שאתה מרגיש עכשיו?";
     private static final String HOME_HINT = "לוחצים על צבע ובוחרים אדם שהגדרת מראש לאותה רמה. אף גוף רשמי לא מקבל את הלחיצה.";
@@ -178,11 +178,12 @@ public class MainActivity extends Activity {
         housing.setBackground(roundRect(housingColor, Color.rgb(20, 20, 20), 1, 38));
         housing.setElevation(dp(5));
 
-        housing.addView(trafficCircle(Level.GREEN, "מתחיל\nלעלות"));
+        // Canonical physical traffic-light order: RED top, YELLOW middle, GREEN bottom.
+        housing.addView(trafficCircle(Level.RED, "צריך עזרה\nעכשיו"));
         addHousingSpace(housing, 14);
         housing.addView(trafficCircle(Level.YELLOW, "קשה לי\nעכשיו"));
         addHousingSpace(housing, 14);
-        housing.addView(trafficCircle(Level.RED, "צריך עזרה\nעכשיו"));
+        housing.addView(trafficCircle(Level.GREEN, "מתחיל\nלעלות"));
         return housing;
     }
 
