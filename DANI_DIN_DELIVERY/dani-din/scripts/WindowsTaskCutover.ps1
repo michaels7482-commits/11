@@ -28,8 +28,17 @@ function Install-VerifiedDaniTask {
     throw 'TASK_TARGET_OUTSIDE_OWNED_VERSION_ROOT'
   }
   function Get-DaniTaskSnapshot([string]$Name) {
-    $task = Get-ScheduledTask -TaskName $Name -ErrorAction SilentlyContinue
-    if (-not $task) { return $null }
+    $matches = @(Get-ScheduledTask -TaskName $Name -ErrorAction SilentlyContinue)
+    if (-not $matches.Count) { return $null }
+    if ($matches.Count -ne 1 -or $matches[0].TaskPath -cne '\') {
+      throw 'TASK_PATH_OR_DUPLICATE_SCOPE_REJECTED'
+    }
+    $task = $matches[0]
+    $owner = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $allowedOwners = @($owner.Name, $owner.User.Value, $env:USERNAME, ('.\' + $env:USERNAME))
+    if ($task.Principal.UserId -and $task.Principal.UserId -notin $allowedOwners) {
+      throw 'TASK_PRINCIPAL_OWNER_MISMATCH'
+    }
     $action = @($task.Actions)
     if ($action.Count -ne 1) { throw 'TASK_ACTION_COUNT_NOT_ONE' }
     return [pscustomobject]@{
