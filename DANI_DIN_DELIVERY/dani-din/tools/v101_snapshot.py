@@ -130,7 +130,17 @@ def safe_relative(root: Path, relative: str) -> Path:
     return dst
 
 
-def verify(snapshot: Path, auth_key: bytes) -> dict:
+def _check_expected_identity(expected_identity: dict) -> dict:
+    """Require caller-supplied target identity; never infer it from the manifest."""
+    keys = {"device_id", "owner_sid", "source_git_sha"}
+    if (not isinstance(expected_identity, dict)
+            or set(expected_identity) != keys
+            or not all(isinstance(expected_identity[k], str) for k in keys)):
+        raise SnapshotError("EXPECTED_TARGET_IDENTITY_REQUIRED")
+    return validate_identity(**expected_identity)
+
+
+def verify(snapshot: Path, auth_key: bytes, *, expected_identity: dict) -> dict:
     reject_links(snapshot)
     if not snapshot.is_dir():
         raise SnapshotError("SNAPSHOT_MISSING")
@@ -158,6 +168,8 @@ def verify(snapshot: Path, auth_key: bytes) -> dict:
     )
     if validated != provenance:
         raise SnapshotError("PROVENANCE_NOT_CANONICAL")
+    if validated != _check_expected_identity(expected_identity):
+        raise SnapshotError("SNAPSHOT_TARGET_IDENTITY_MISMATCH")
     files = manifest.get("files")
     if (not isinstance(files, list) or len(files) != 2
             or not all(isinstance(item, dict) for item in files)):
@@ -250,15 +262,16 @@ def create(source_db: Path, output_root: Path, *, device_id: str,
             fp.flush()
             os.fsync(fp.fileno())
         staging.rename(final)
-        result = verify(final, auth_key)
+        result = verify(final, auth_key, expected_identity=provenance)
         result["status"] = "SNAPSHOT_CREATED_AND_VERIFIED"
         return result
     finally:
         source.close()
 
 
-def restore_drill(snapshot: Path, output_root: Path, auth_key: bytes) -> dict:
-    source = verify(snapshot, auth_key)
+def restore_drill(snapshot: Path, output_root: Path, auth_key: bytes,
+                  *, expected_identity: dict) -> dict:
+    source = verify(snapshot, auth_key, expected_identity=expected_identity)
     reject_links(output_root)
     output_root.mkdir(parents=True, exist_ok=True)
     reject_links(output_root)
@@ -286,6 +299,10 @@ def main() -> int:
     verify_p = sub.add_parser("verify")
     verify_p.add_argument("--snapshot", type=Path, required=True)
     verify_p.add_argument("--auth-key-file", type=Path, required=True)
+    for parser in (verify_p, drill_p):
+        parser.add_argument("--device-id", required=True)
+        parser.add_argument("--owner-sid", required=True)
+        parser.add_argument("--source-git-sha", required=True)
     drill_p = sub.add_parser("restore-drill")
     drill_p.add_argument("--snapshot", type=Path, required=True)
     drill_p.add_argument("--output-root", type=Path, required=True)
@@ -298,9 +315,15 @@ def main() -> int:
                             owner_sid=a.owner_sid,
                             source_git_sha=a.source_git_sha, auth_key=auth_key)
         elif a.action == "verify":
-            result = verify(a.snapshot, auth_key)
+            result = verify(a.snapshot, auth_key, expected_identity={
+                "device_id": a.device_id, "owner_sid": a.owner_sid,
+                "source_git_sha": a.source_git_sha})
         else:
-            result = restore_drill(a.snapshot, a.output_root, auth_key)
+            result = restore_drill(a.snapshot, a.output_root, auth_key,
+                                   expected_identity={
+                                       "device_id": a.device_id,
+                                       "owner_sid": a.owner_sid,
+                                       "source_git_sha": a.source_git_sha})
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except (SnapshotError, sqlite3.Error, OSError, ValueError) as e:
