@@ -39,8 +39,10 @@ jobs:
           grep -q "applicationId 'app.lomehakim.sos'" app/build.gradle
           grep -q "versionName '1.0.0'" app/build.gradle
           grep -q 'android:targetPackage="app.lomehakim.sos"' app/src/main/res/xml/shortcuts.xml
+          grep -q 'רמזור בולנס' app/src/main/java/app/lomehakim/pilot/MainActivity.java
           grep -q 'לחיצה אחת כשאין מילים' app/src/main/java/app/lomehakim/pilot/MainActivity.java
           ! grep -q 'פיילוט קהילתי' app/src/main/java/app/lomehakim/pilot/MainActivity.java
+          python3 -c "p=open('app/src/main/java/app/lomehakim/pilot/MainActivity.java',encoding='utf-8').read(); r=p.index('trafficCircle(Level.RED'); y=p.index('trafficCircle(Level.YELLOW'); g=p.index('trafficCircle(Level.GREEN'); assert r < y < g, 'traffic-light order must be RED→YELLOW→GREEN'"
 
       - name: 77-point release gate
         run: python3 tools/release_gate_77.py
@@ -178,7 +180,7 @@ jobs:
           pid=$!
           trap 'kill $pid || true' EXIT
           sleep 2
-          curl --fail --silent http://127.0.0.1:8765/ | grep -q 'לא מחכים לקצה'
+          curl --fail --silent http://127.0.0.1:8765/ | grep -q 'רמזור בולנס'
           curl --fail --silent http://127.0.0.1:8765/ | grep -q 'הרמזור פונה רק לאנשים שלך'
           curl --fail --silent http://127.0.0.1:8765/manifest.webmanifest | grep -q 'standalone'
           curl --fail --silent http://127.0.0.1:8765/sw.js | grep -q 'lo-mehakim-v2'
