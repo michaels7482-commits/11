@@ -1,0 +1,6 @@
+timestamp_utc=2026-09-13T04:24:56Z
+source_branch=candidate/sos-integrated-2026-09-12
+source_sha=d1a4bd4297b8fcb3aaf8ea5a60cbd59f6e29ab18
+reproducibility_requested=0
+exit_code=1
+result=FAIL
