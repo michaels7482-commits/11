@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         scroll.addView(root, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        TextView eyebrow = text("פיילוט קהילתי • הרמזור פונה רק לאנשים שלך", 12, subTextColor, Typeface.BOLD);
+        TextView eyebrow = text("לחיצה אחת כשאין מילים • הרמזור פונה רק לאנשים שלך", 12, subTextColor, Typeface.BOLD);
         eyebrow.setGravity(Gravity.CENTER);
         root.addView(eyebrow);
 
@@ -738,7 +738,7 @@ public class MainActivity extends Activity {
     private EditText multiline(String hint, String value) {
         EditText e = input(hint, value, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         e.setMinLines(3);
-        e.setGravity(Gravity.TOP | Gravity.RIGHT);
+        e.setGravity(Gravity.TOP | Gravity.END);
         return e;
     }
 

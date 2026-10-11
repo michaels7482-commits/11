@@ -1,0 +1,15 @@
+app.lomehakim.sos:xml/shortcuts = 0x7f080003
+app.lomehakim.sos:xml/quick_help_widget_info = 0x7f080002
+app.lomehakim.sos:string/widget_sos_label = 0x7f060004
+app.lomehakim.sos:string/widget_sos_description = 0x7f060003
+app.lomehakim.sos:xml/backup_rules_legacy = 0x7f080001
+app.lomehakim.sos:style/AppTheme = 0x7f070000
+app.lomehakim.sos:string/shortcut_red_long = 0x7f060002
+app.lomehakim.sos:xml/backup_rules = 0x7f080000
+app.lomehakim.sos:string/shortcut_red = 0x7f060001
+app.lomehakim.sos:id/widget_help_button = 0x7f030000
+app.lomehakim.sos:layout/widget_quick_help = 0x7f040000
+app.lomehakim.sos:mipmap/ic_launcher = 0x7f050000
+app.lomehakim.sos:string/app_name = 0x7f060000
+app.lomehakim.sos:drawable/ic_launcher_foreground = 0x7f020000
+app.lomehakim.sos:color/ic_launcher_background = 0x7f010000

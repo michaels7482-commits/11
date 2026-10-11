@@ -482,3 +482,12 @@ BUILD SUCCESSFUL in 29s
 
 ===== PASS =====
 All Codespaces build, static QA, lint and PWA gates passed.
+[ci/sos-codespaces-free-build 76d523d] ci: Codespaces SOS build evidence 9f609f3ac771
+ 5 files changed, 491 insertions(+)
+ create mode 100644 dist/codespace/LO_MEHAKIM_SOS_TEST_9f609f3ac771.apk
+ create mode 100644 dist/codespace/LO_MEHAKIM_SOS_TEST_9f609f3ac771.apk.b64
+ create mode 100644 dist/codespace/SHA256.txt
+ create mode 100644 dist/codespace/build.log
+ create mode 100644 dist/codespace/status.txt
+To https://github.com/michaels7482-commits/11
+   9f609f3..76d523d  HEAD -> ci/sos-codespaces-free-build

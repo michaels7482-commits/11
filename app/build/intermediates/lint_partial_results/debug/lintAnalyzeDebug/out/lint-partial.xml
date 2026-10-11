@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 8.11.1" type="partial_results">
+    <map id="UnsafeImplicitIntentLaunch">
+            <map id="actionsSent">
+                    <map id="android.intent.action.DIAL (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/lomehakim/pilot/MainActivity.java"
+                            line="683"
+                            column="29"
+                            startOffset="31237"
+                            endLine="683"
+                            endColumn="98"
+                            endOffset="31306"/>
+                        <location id="1"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/lomehakim/pilot/QuickHelpActivity.java"
+                            line="336"
+                            column="29"
+                            startOffset="14950"
+                            endLine="336"
+                            endColumn="98"
+                            endOffset="15019"/>
+                    </map>
+                    <map id="android.intent.action.SENDTO (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/lomehakim/pilot/MainActivity.java"
+                            line="675"
+                            column="20"
+                            startOffset="30866"
+                            endLine="675"
+                            endColumn="52"
+                            endOffset="30898"/>
+                        <location id="1"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/lomehakim/pilot/QuickHelpActivity.java"
+                            line="225"
+                            column="20"
+                            startOffset="9767"
+                            endLine="225"
+                            endColumn="52"
+                            endOffset="9799"/>
+                    </map>
+                    <map id="android.intent.action.VIEW (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/lomehakim/pilot/MainActivity.java"
+                            line="670"
+                            column="29"
+                            startOffset="30607"
+                            endLine="670"
+                            endColumn="64"
+                            endOffset="30642"/>
+                        <location id="1"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/app/lomehakim/pilot/QuickHelpActivity.java"
+                            line="331"
+                            column="29"
+                            startOffset="14705"
+                            endLine="331"
+                            endColumn="64"
+                            endOffset="14740"/>
+                    </map>
+            </map>
+    </map>
+    <map id="UnsafeIntentLaunch">
+            <map id="unprotected">
+                <entry
+                    name="app.lomehakim.pilot.MainActivity"
+                    boolean="true"/>
+                <entry
+                    name="app.lomehakim.pilot.OneTapSetupActivity"
+                    boolean="true"/>
+                <entry
+                    name="app.lomehakim.pilot.QuickHelpActivity"
+                    boolean="true"/>
+            </map>
+    </map>
+    <map id="UnusedResources">
+        <entry
+            name="model"
+            string="color[ic_launcher_background(U)],drawable[ic_launcher_foreground(U)],id[widget_help_button(U)],layout[widget_quick_help(U)],mipmap[ic_launcher(U)],string[app_name(U),widget_sos_description(U),widget_sos_label(U),shortcut_red(U),shortcut_red_long(U)],style[AppTheme(U)],xml[backup_rules(U),backup_rules_legacy(U),shortcuts(U),quick_help_widget_info(U)];3^6^7,4^0^1,d^4^9^8,e^3;;;"/>
+    </map>
+
+</incidents>

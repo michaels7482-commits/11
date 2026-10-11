@@ -1,0 +1,103 @@
+{
+    "logs": [
+        {
+            "outputFile": "app.lomehakim.pilot.app-debug-4:/values-v27_values-v27.arsc.flat",
+            "map": [
+                {
+                    "source": "/workspaces/11/app/src/main/res/values-v27/styles.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "9",
+                        "endColumns": "12",
+                        "endOffsets": "505"
+                    }
+                }
+            ]
+        },
+        {
+            "outputFile": "app.lomehakim.pilot.app-debug-4:/values-night-v8_values-night-v8.arsc.flat",
+            "map": [
+                {
+                    "source": "/workspaces/11/app/src/main/res/values-night/styles.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "8",
+                        "endColumns": "12",
+                        "endOffsets": "434"
+                    }
+                }
+            ]
+        },
+        {
+            "outputFile": "app.lomehakim.pilot.app-debug-4:/values-night-v27_values-night-v27.arsc.flat",
+            "map": [
+                {
+                    "source": "/workspaces/11/app/src/main/res/values-night-v27/styles.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "9",
+                        "endColumns": "12",
+                        "endOffsets": "501"
+                    }
+                }
+            ]
+        },
+        {
+            "outputFile": "app.lomehakim.pilot.app-debug-4:/values_values.arsc.flat",
+            "map": [
+                {
+                    "source": "/workspaces/11/app/src/main/res/values/colors.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "56",
+                        "endOffsets": "107"
+                    }
+                },
+                {
+                    "source": "/workspaces/11/app/src/main/res/values/styles.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "10",
+                        "endColumns": "12",
+                        "endOffsets": "614"
+                    },
+                    "to": {
+                        "startLines": "8",
+                        "startColumns": "4",
+                        "startOffsets": "503",
+                        "endLines": "15",
+                        "endColumns": "12",
+                        "endOffsets": "896"
+                    }
+                },
+                {
+                    "source": "/workspaces/11/app/src/main/res/values/strings.xml",
+                    "from": {
+                        "startLines": "2,3,4,6,5",
+                        "startColumns": "4,4,4,4,4",
+                        "startOffsets": "55,106,158,299,239",
+                        "endColumns": "50,51,80,146,59",
+                        "endOffsets": "101,153,234,441,294"
+                    },
+                    "to": {
+                        "startLines": "3,4,5,6,7",
+                        "startColumns": "4,4,4,4,4",
+                        "startOffsets": "112,163,215,296,443",
+                        "endColumns": "50,51,80,146,59",
+                        "endOffsets": "158,210,291,438,498"
+                    }
+                }
+            ]
+        }
+    ]
+}

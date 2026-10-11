@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="red_support"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_red"
+        android:shortcutLongLabel="@string/shortcut_red_long">
+        <intent
+            android:action="app.lomehakim.pilot.RED"
+            android:targetPackage="app.lomehakim.sos"
+            android:targetClass="app.lomehakim.pilot.MainActivity" />
+    </shortcut>
+</shortcuts>

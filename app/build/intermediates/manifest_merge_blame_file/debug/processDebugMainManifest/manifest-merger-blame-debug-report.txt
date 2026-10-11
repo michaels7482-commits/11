@@ -1,0 +1,146 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="app.lomehakim.sos"
+4    android:versionCode="10000"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="36" />
+10    <!--
+11     One narrowly scoped dangerous permission is used only for the user-enabled
+12         one-press SOS to one exact private RED contact. The app never reads SMS,
+13         contacts, location or calls, and all manual flows remain permissionless.
+14    -->
+15    <uses-permission android:name="android.permission.SEND_SMS" />
+15-->/workspaces/11/app/src/main/AndroidManifest.xml:7:5-67
+15-->/workspaces/11/app/src/main/AndroidManifest.xml:7:22-64
+16    <!--
+17 Keep installation possible on devices without cellular hardware; runtime code
+18         detects telephony messaging before direct SMS and fails safely to alternatives.
+19    -->
+20    <uses-feature
+20-->/workspaces/11/app/src/main/AndroidManifest.xml:10:5-88
+21        android:name="android.hardware.telephony"
+21-->/workspaces/11/app/src/main/AndroidManifest.xml:10:19-60
+22        android:required="false" />
+22-->/workspaces/11/app/src/main/AndroidManifest.xml:10:61-85
+23
+24    <application
+24-->/workspaces/11/app/src/main/AndroidManifest.xml:12:5-67:19
+25        android:name="app.lomehakim.pilot.SafeAreaApplication"
+25-->/workspaces/11/app/src/main/AndroidManifest.xml:13:9-63
+26        android:allowBackup="false"
+26-->/workspaces/11/app/src/main/AndroidManifest.xml:14:9-36
+27        android:dataExtractionRules="@xml/backup_rules"
+27-->/workspaces/11/app/src/main/AndroidManifest.xml:16:9-56
+28        android:debuggable="true"
+29        android:extractNativeLibs="false"
+30        android:fullBackupContent="@xml/backup_rules_legacy"
+30-->/workspaces/11/app/src/main/AndroidManifest.xml:15:9-61
+31        android:icon="@mipmap/ic_launcher"
+31-->/workspaces/11/app/src/main/AndroidManifest.xml:17:9-43
+32        android:label="@string/app_name"
+32-->/workspaces/11/app/src/main/AndroidManifest.xml:18:9-41
+33        android:supportsRtl="true"
+33-->/workspaces/11/app/src/main/AndroidManifest.xml:19:9-35
+34        android:theme="@style/AppTheme"
+34-->/workspaces/11/app/src/main/AndroidManifest.xml:20:9-40
+35        android:usesCleartextTraffic="false" >
+35-->/workspaces/11/app/src/main/AndroidManifest.xml:21:9-45
+36
+37        <!--
+38             Debug-only export so emulator smoke tests can launch the urgent entry point directly.
+39             Production/main manifest keeps QuickHelpActivity non-exported.
+40        -->
+41        <activity
+41-->/workspaces/11/app/src/main/AndroidManifest.xml:32:9-37:144
+42            android:name="app.lomehakim.pilot.QuickHelpActivity"
+42-->/workspaces/11/app/src/main/AndroidManifest.xml:33:13-65
+43            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|fontScale|density|locale|layoutDirection"
+43-->/workspaces/11/app/src/main/AndroidManifest.xml:37:13-141
+44            android:excludeFromRecents="true"
+44-->/workspaces/11/app/src/main/AndroidManifest.xml:35:13-46
+45            android:exported="true"
+45-->/workspaces/11/app/src/main/AndroidManifest.xml:34:13-37
+46            android:launchMode="singleTask" />
+46-->/workspaces/11/app/src/main/AndroidManifest.xml:36:13-44
+47        <activity
+47-->/workspaces/11/app/src/main/AndroidManifest.xml:23:9-30:20
+48            android:name="app.lomehakim.pilot.OneTapSetupActivity"
+48-->/workspaces/11/app/src/main/AndroidManifest.xml:24:13-67
+49            android:excludeFromRecents="true"
+49-->/workspaces/11/app/src/main/AndroidManifest.xml:26:13-46
+50            android:exported="true" >
+50-->/workspaces/11/app/src/main/AndroidManifest.xml:25:13-36
+51            <intent-filter>
+51-->/workspaces/11/app/src/main/AndroidManifest.xml:27:13-29:29
+52                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+52-->/workspaces/11/app/src/main/AndroidManifest.xml:28:17-87
+52-->/workspaces/11/app/src/main/AndroidManifest.xml:28:25-84
+53            </intent-filter>
+54        </activity>
+55        <activity
+55-->/workspaces/11/app/src/main/AndroidManifest.xml:39:9-55:20
+56            android:name="app.lomehakim.pilot.MainActivity"
+56-->/workspaces/11/app/src/main/AndroidManifest.xml:40:13-60
+57            android:exported="true" >
+57-->/workspaces/11/app/src/main/AndroidManifest.xml:41:13-36
+58            <intent-filter>
+58-->/workspaces/11/app/src/main/AndroidManifest.xml:42:13-45:29
+59                <action android:name="android.intent.action.MAIN" />
+59-->/workspaces/11/app/src/main/AndroidManifest.xml:43:17-69
+59-->/workspaces/11/app/src/main/AndroidManifest.xml:43:25-66
+60
+61                <category android:name="android.intent.category.LAUNCHER" />
+61-->/workspaces/11/app/src/main/AndroidManifest.xml:44:17-77
+61-->/workspaces/11/app/src/main/AndroidManifest.xml:44:27-74
+62            </intent-filter>
+63            <intent-filter>
+63-->/workspaces/11/app/src/main/AndroidManifest.xml:46:13-51:29
+64                <action android:name="app.lomehakim.pilot.GREEN" />
+64-->/workspaces/11/app/src/main/AndroidManifest.xml:47:17-68
+64-->/workspaces/11/app/src/main/AndroidManifest.xml:47:25-65
+65                <action android:name="app.lomehakim.pilot.YELLOW" />
+65-->/workspaces/11/app/src/main/AndroidManifest.xml:48:17-69
+65-->/workspaces/11/app/src/main/AndroidManifest.xml:48:25-66
+66                <action android:name="app.lomehakim.pilot.RED" />
+66-->/workspaces/11/app/src/main/AndroidManifest.xml:49:17-66
+66-->/workspaces/11/app/src/main/AndroidManifest.xml:49:25-63
+67
+68                <category android:name="android.intent.category.DEFAULT" />
+68-->/workspaces/11/app/src/main/AndroidManifest.xml:50:17-76
+68-->/workspaces/11/app/src/main/AndroidManifest.xml:50:27-73
+69            </intent-filter>
+70
+71            <meta-data
+71-->/workspaces/11/app/src/main/AndroidManifest.xml:52:13-54:53
+72                android:name="android.app.shortcuts"
+72-->/workspaces/11/app/src/main/AndroidManifest.xml:53:17-53
+73                android:resource="@xml/shortcuts" />
+73-->/workspaces/11/app/src/main/AndroidManifest.xml:54:17-50
+74        </activity>
+75
+76        <receiver
+76-->/workspaces/11/app/src/main/AndroidManifest.xml:57:9-66:20
+77            android:name="app.lomehakim.pilot.QuickHelpWidgetProvider"
+77-->/workspaces/11/app/src/main/AndroidManifest.xml:58:13-71
+78            android:exported="false" >
+78-->/workspaces/11/app/src/main/AndroidManifest.xml:59:13-37
+79            <intent-filter>
+79-->/workspaces/11/app/src/main/AndroidManifest.xml:60:13-62:29
+80                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+80-->/workspaces/11/app/src/main/AndroidManifest.xml:61:17-84
+80-->/workspaces/11/app/src/main/AndroidManifest.xml:61:25-81
+81            </intent-filter>
+82
+83            <meta-data
+83-->/workspaces/11/app/src/main/AndroidManifest.xml:63:13-65:66
+84                android:name="android.appwidget.provider"
+84-->/workspaces/11/app/src/main/AndroidManifest.xml:64:17-58
+85                android:resource="@xml/quick_help_widget_info" />
+85-->/workspaces/11/app/src/main/AndroidManifest.xml:65:17-63
+86        </receiver>
+87    </application>
+88
+89</manifest>

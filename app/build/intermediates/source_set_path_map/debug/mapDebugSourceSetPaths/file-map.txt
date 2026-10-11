@@ -1,0 +1,7 @@
+app.lomehakim.pilot.app-pngs-0 /workspaces/11/app/build/generated/res/pngs/debug
+app.lomehakim.pilot.app-resValues-1 /workspaces/11/app/build/generated/res/resValues/debug
+app.lomehakim.pilot.app-packageDebugResources-2 /workspaces/11/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+app.lomehakim.pilot.app-packageDebugResources-3 /workspaces/11/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+app.lomehakim.pilot.app-debug-4 /workspaces/11/app/build/intermediates/merged_res/debug/mergeDebugResources
+app.lomehakim.pilot.app-debug-5 /workspaces/11/app/src/debug/res
+app.lomehakim.pilot.app-main-6 /workspaces/11/app/src/main/res

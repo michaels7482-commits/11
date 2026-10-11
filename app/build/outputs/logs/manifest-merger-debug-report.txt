@@ -1,0 +1,161 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:2:1-69:12
+MERGED from /workspaces/11/app/src/main/AndroidManifest.xml:2:1-69:12
+INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml:2:1-12:12
+INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml:2:1-12:12
+INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml:2:1-12:12
+	package
+		INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml
+	android:versionName
+		INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml
+	xmlns:tools
+		ADDED from /workspaces/11/app/src/debug/AndroidManifest.xml:3:5-51
+	android:versionCode
+		INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml
+	xmlns:android
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:2:11-69
+uses-permission#android.permission.SEND_SMS
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:7:5-67
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:7:22-64
+uses-feature#android.hardware.telephony
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:10:5-88
+	android:required
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:10:61-85
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:10:19-60
+application
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:12:5-67:19
+MERGED from /workspaces/11/app/src/main/AndroidManifest.xml:12:5-67:19
+MERGED from /workspaces/11/app/src/main/AndroidManifest.xml:12:5-67:19
+INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml:4:5-11:19
+	android:extractNativeLibs
+		INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml
+	android:supportsRtl
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:19:9-35
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:19:9-35
+	android:label
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:18:9-41
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:18:9-41
+	android:fullBackupContent
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:15:9-61
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:15:9-61
+	android:icon
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:17:9-43
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:17:9-43
+	android:allowBackup
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:14:9-36
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:14:9-36
+	android:theme
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:20:9-40
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:20:9-40
+	android:dataExtractionRules
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:16:9-56
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:16:9-56
+	android:usesCleartextTraffic
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:21:9-45
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:21:9-45
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:13:9-63
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:13:9-63
+activity#app.lomehakim.pilot.OneTapSetupActivity
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:23:9-30:20
+	android:excludeFromRecents
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:26:13-46
+	android:exported
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:25:13-36
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:24:13-67
+intent-filter#action:name:android.appwidget.action.APPWIDGET_CONFIGURE
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:27:13-29:29
+action#android.appwidget.action.APPWIDGET_CONFIGURE
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:28:17-87
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:28:25-84
+activity#app.lomehakim.pilot.QuickHelpActivity
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:32:9-37:144
+MERGED from /workspaces/11/app/src/main/AndroidManifest.xml:32:9-37:144
+MERGED from /workspaces/11/app/src/main/AndroidManifest.xml:32:9-37:144
+	android:excludeFromRecents
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:35:13-46
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:35:13-46
+	android:launchMode
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:36:13-44
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:36:13-44
+	android:exported
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:34:13-37
+		REJECTED from /workspaces/11/app/src/main/AndroidManifest.xml:34:13-37
+	android:configChanges
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:37:13-141
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:37:13-141
+	tools:replace
+		ADDED from /workspaces/11/app/src/debug/AndroidManifest.xml:10:13-45
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:33:13-65
+activity#app.lomehakim.pilot.MainActivity
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:39:9-55:20
+	android:exported
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:41:13-36
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:40:13-60
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:42:13-45:29
+action#android.intent.action.MAIN
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:43:17-69
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:43:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:44:17-77
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:44:27-74
+intent-filter#action:name:app.lomehakim.pilot.GREEN+action:name:app.lomehakim.pilot.RED+action:name:app.lomehakim.pilot.YELLOW+category:name:android.intent.category.DEFAULT
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:46:13-51:29
+action#app.lomehakim.pilot.GREEN
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:47:17-68
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:47:25-65
+action#app.lomehakim.pilot.YELLOW
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:48:17-69
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:48:25-66
+action#app.lomehakim.pilot.RED
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:49:17-66
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:49:25-63
+category#android.intent.category.DEFAULT
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:50:17-76
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:50:27-73
+meta-data#android.app.shortcuts
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:52:13-54:53
+	android:resource
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:54:17-50
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:53:17-53
+receiver#app.lomehakim.pilot.QuickHelpWidgetProvider
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:57:9-66:20
+	android:exported
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:59:13-37
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:58:13-71
+intent-filter#action:name:android.appwidget.action.APPWIDGET_UPDATE
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:60:13-62:29
+action#android.appwidget.action.APPWIDGET_UPDATE
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:61:17-84
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:61:25-81
+meta-data#android.appwidget.provider
+ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:63:13-65:66
+	android:resource
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:65:17-63
+	android:name
+		ADDED from /workspaces/11/app/src/main/AndroidManifest.xml:64:17-58
+uses-sdk
+INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml
+INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /workspaces/11/app/src/debug/AndroidManifest.xml

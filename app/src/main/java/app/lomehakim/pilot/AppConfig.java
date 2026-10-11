@@ -258,9 +258,9 @@ final class AppConfig {
     }
 
     private void addOfficialDefaults() {
-        services.add(new OfficialService("natal", "נט״ל", "*3362", "", "קו סיוע לטראומה על רקע מלחמה וטרור — 24/7", true));
-        services.add(new OfficialService("one_soul", "נפש אחת — אגף השיקום", "*8944", "", "קו תמיכה 24/7 של אגף השיקום", true));
-        services.add(new OfficialService("eran", "ער״ן", "1201", "", "עזרה ראשונה נפשית — 24/7", true));
+        services.add(new OfficialService("natal", "נט״ל", "*3362", "", "קו סיוע לטראומה על רקע מלחמה וטרור — יש לאמת מול המקור הרשמי לפני כל שחרור", true));
+        services.add(new OfficialService("one_soul", "נפש אחת — אגף השיקום", "*8944", "", "קו תמיכה של אגף השיקום — יש לאמת מול המקור הרשמי לפני כל שחרור", true));
+        services.add(new OfficialService("eran", "ער״ן", "1201", "", "עזרה ראשונה נפשית — יש לאמת מול המקור הרשמי לפני כל שחרור", true));
         services.add(new OfficialService("halumbulance", "הלומבולנס", "02-6466466", "97226466466", "קו עמיתים ותמיכה קהילתי — יש לאמת מול הארגון לפני הפצה רחבה", true));
     }
 

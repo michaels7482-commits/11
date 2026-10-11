@@ -1,9 +1,4 @@
-const OFFICIAL = [
-  {id:'natal',name:'נט״ל',phone:'*3362',note:'קו סיוע לטראומה על רקע מלחמה וטרור — 24/7'},
-  {id:'one_soul',name:'נפש אחת — אגף השיקום',phone:'*8944',note:'קו תמיכה 24/7 של אגף השיקום'},
-  {id:'eran',name:'ער״ן',phone:'1201',note:'עזרה ראשונה נפשית — 24/7'},
-  {id:'halumbulance',name:'הלומבולנס',phone:'02-6466466',whatsapp:'97226466466',note:'קו עמיתים ותמיכה קהילתי — יש לאמת מול הארגון לפני הפצה רחבה'}
-];
+const OFFICIAL = [{"id":"natal","name":"נט״ל","phone":"*3362","whatsapp":"","note":"קו סיוע לטראומה על רקע מלחמה וטרור — יש לאמת מול המקור הרשמי לפני כל שחרור"},{"id":"one_soul","name":"נפש אחת — אגף השיקום","phone":"*8944","whatsapp":"","note":"קו תמיכה של אגף השיקום — יש לאמת מול המקור הרשמי לפני כל שחרור"},{"id":"eran","name":"ער״ן","phone":"1201","whatsapp":"","note":"עזרה ראשונה נפשית — יש לאמת מול המקור הרשמי לפני כל שחרור"},{"id":"halumbulance","name":"הלומבולנס","phone":"02-6466466","whatsapp":"97226466466","note":"קו עמיתים ותמיכה קהילתי — יש לאמת מול הארגון לפני הפצה רחבה"}];
 
 const DEFAULTS = {
   version:3,
@@ -11,9 +6,9 @@ const DEFAULTS = {
   officialEnabled:{natal:true,one_soul:true,eran:true,halumbulance:true},
   redFirstContactId:'',
   messages:{
-    green:'משהו מתחיל לעלות. אני רוצה קשר. לא צריך לפתור או לתחקר — רק להיות איתי. אם אפשר, צור/י איתי קשר.',
-    yellow:'קשה לי עכשיו. אני צריך/ה קשר בהקדם. ייתכן שיהיה לי קשה להסביר או לדבר. בבקשה צור/י איתי קשר כשאת/ה רואה את ההודעה.',
-    red:'צריך עזרה עכשיו. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר או להסביר. בבקשה צור/י איתי קשר עכשיו.'
+    green:"משהו מתחיל לעלות. אני רוצה קשר. לא צריך לפתור או לתחקר — רק להיות איתי. אם אפשר, צור/י איתי קשר.",
+    yellow:"קשה לי עכשיו. אני צריך/ה קשר בהקדם. ייתכן שיהיה לי קשה להסביר או לדבר. בבקשה צור/י איתי קשר כשאת/ה רואה את ההודעה.",
+    red:"צריך עזרה עכשיו. אני צריך/ה שמישהו יהיה איתי עכשיו. ייתכן שיהיה לי קשה לדבר או להסביר. בבקשה צור/י איתי קשר עכשיו."
   }
 };
 
@@ -124,11 +119,11 @@ function updateButtonLabels(){
   document.getElementById('redFirstBtn').textContent=`🔴 מי האדם הראשון באדום${c?` — ${c.name}`:''}`;
 }
 
-function coordinationMessage(){return 'אני מגדיר/ה אותך במעגל התמיכה שלי באפליקציה „לא מחכים לקצה”. אם תקבל/י ממני הודעה עם 🟢, 🟡 או 🔴, הדבר העיקרי שאני מבקש/ת הוא ליצור איתי קשר ולהיות איתי לפי מה שסיכמנו מראש. לא חייבים לפתור או לחקור — קודם להיות בקשר.';}
+function coordinationMessage(){return "אני מגדיר/ה אותך במעגל התמיכה שלי באפליקציה ‘לא מחכים לקצה’. אם תקבל/י ממני הודעה עם 🟢, 🟡 או 🔴, הדבר העיקרי שאני מבקש/ת הוא ליצור איתי קשר ולהיות איתי לפי מה שסיכמנו מראש. לא חייבים לפתור או לחקור — קודם להיות בקשר.";}
 function wa(phone,msg){const p=normalizeWA(phone); if(!p)return; location.href=`https://wa.me/${p}?text=${encodeURIComponent(msg)}`;}
 function sms(phone,msg){location.href=`sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(msg)}`;}
 function call(phone){location.href=`tel:${encodeURIComponent(phone)}`;}
-function levelMeta(level){return {green:{symbol:'🟢',title:'משהו מתחיל לעלות'},yellow:{symbol:'🟡',title:'קשה לי עכשיו'},red:{symbol:'🔴',title:'צריך עזרה עכשיו'}}[level];}
+function levelMeta(level){return {green:{symbol:'🟢',title:"משהו מתחיל לעלות"},yellow:{symbol:'🟡',title:"קשה לי עכשיו"},red:{symbol:'🔴',title:"צריך עזרה עכשיו"}}[level];}
 
 function handleLevel(level){
   const list=eligible(level);

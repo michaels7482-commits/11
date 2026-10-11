@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#0E416C</color>
+    <string name="app_name">לא מחכים לקצה</string>
+    <string name="shortcut_red">עזרה עכשיו</string>
+    <string name="shortcut_red_long">צריך עזרה עכשיו — פתיחת מסלול מהיר</string>
+    <string name="widget_sos_description">SOS. לחיצה אחת מתחילה פנייה לאדם הפרטי שבחרת מראש; אם שליחה ישירה אינה זמינה, נפתחת חלופה בטוחה</string>
+    <string name="widget_sos_label">SOS\nלחיצה אחת</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#F5F9FA</item>
+        <item name="android:navigationBarColor">#EFF7F9</item>
+        <item name="android:colorAccent">#0E416C</item>
+    </style>
+</resources>
