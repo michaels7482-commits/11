@@ -86,13 +86,27 @@ class TaskIntakeTests(unittest.TestCase):
         dissatisfied = self.ingest('לא מרוצה, צריך בדיקה טובה יותר', event_id='sad')['proposal']
         self.assertIn('TEXT_DISSATISFACTION', dissatisfied['labels'])
         self.assertNotIn('TEXT_SATISFACTION', dissatisfied['labels'])
-        self.assertEqual(dissatisfied['priority'], 60)
+        # Owner feedback is recorded, but does not silently change task order.
+        self.assertEqual(dissatisfied['priority'], 50)
         thanks = self.ingest('תודה, מרוצה', event_id='thanks')['proposal']
         self.assertIn('TEXT_SATISFACTION', thanks['labels'])
         self.assertFalse(thanks['explicit_instruction'])
         self.assertEqual(thanks['status'], 'PROPOSED')
         with self.assertRaises(PolicyError):
             self.intake.dispatch(thanks['id'], [self.source['id']], owner_authenticated=True)
+
+    def test_two_masters_share_proposal_without_sentiment_escalation(self):
+        """Two master inputs are two provenance events, not two tasks or a priority override."""
+        text = 'לא מרוצה, צריך בדיקה טובה יותר'
+        main = self.intake.ingest(text, 'master-primary', 'message-a', chat_id='main-master')
+        secondary = self.intake.ingest(text, 'master-secondary', 'message-b', chat_id='research-master')
+        self.assertEqual(main['proposal']['id'], secondary['proposal']['id'])
+        self.assertEqual(secondary['proposal']['priority'], 50)
+        self.assertIn('TEXT_DISSATISFACTION', secondary['proposal']['labels'])
+        self.assertEqual(self.intake.snapshot()['source_event_count'], 2)
+        self.assertEqual(self.intake.snapshot()['proposal_count'], 1)
+        self.assertEqual(self.engine.store.one('SELECT count(*) n FROM missions')['n'], 0)
+        self.assertTrue(self.engine.store.verify_events()['ok'])
 
     def test_quotes_and_source_documents_never_authorize_dispatch(self):
         for number, (text, kind) in enumerate([('"תעשה בדיקה"', 'chat'),
