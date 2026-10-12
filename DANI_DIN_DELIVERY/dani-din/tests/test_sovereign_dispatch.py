@@ -26,7 +26,8 @@ def good():
 
 def gate(a, o, l, **options):
     config = dict(now=NOW, owner_stopped=False, permitted_capabilities=frozenset({'source.read'}),
-                  expected_lease_holder='agent-laptop', last_fencing_token=8, desktop_id=DESKTOP)
+                  expected_lease_holder='agent-laptop', last_fencing_token=8, desktop_id=DESKTOP,
+                  durable_receipt_verified=True)
     config.update(options)
     return decide(a, o, SECRET, l, **config)
 
@@ -84,6 +85,12 @@ class IndependentGateTests(unittest.TestCase):
         self.assertEqual(gate(d, do, l), Decision.ACTION_BLOCKED)
         self.assertEqual(gate(replace(d, allow_desktop=True, gui=True), do, l), Decision.ACTION_BLOCKED)
         self.assertEqual(gate(replace(d, allow_desktop=True, gui=True), do, l, protected_gui_window=True), Decision.READY)
+
+    def test_receipt_format_is_not_durable_commit_proof(self):
+        a, o, l = good()
+        self.assertEqual(gate(a, o, l, durable_receipt_verified=False), Decision.NOT_DURABLE)
+        self.assertEqual(gate(a, o, l, durable_receipt_verified='true'), Decision.NOT_DURABLE)
+        self.assertEqual(gate(a, o, l, durable_receipt_verified=True), Decision.READY)
 
     def test_2048_generated_safety_combinations(self):
         """All 2^11 combinations checked for explicit allow-if-and-only-if gates."""
