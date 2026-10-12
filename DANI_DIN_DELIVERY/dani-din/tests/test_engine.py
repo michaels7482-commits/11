@@ -1,5 +1,6 @@
 """Core work is verified through durable mission outcomes, not UI counters."""
 
+import asyncio
 import inspect
 import json
 import tempfile
@@ -254,20 +255,20 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
 
         with patch.object(self.engine, "run_once", side_effect=slow_iteration):
             self.engine.start()
-            self.assertTrue(await __import__("asyncio").to_thread(started.wait, 2))
+            self.assertTrue(await asyncio.to_thread(started.wait, 2))
             task = self.engine._task
             task.cancel()
             try:
-                await __import__("asyncio").sleep(0.04)
+                await asyncio.sleep(0.04)
                 self.assertFalse(task.done(), "Cancellation returned while executor was still writing")
                 self.assertIsNotNone(self.engine._runtime_lock.file)
                 self.assertTrue(self.engine.continuity.marker.exists())
                 self.assertFalse(completed.is_set())
             finally:
                 release.set()
-                self.assertTrue(await __import__("asyncio").to_thread(completed.wait, 2))
-                with self.assertRaises(__import__("asyncio").CancelledError):
-                    await __import__("asyncio").wait_for(task, 2)
+                self.assertTrue(await asyncio.to_thread(completed.wait, 2))
+                with self.assertRaises(asyncio.CancelledError):
+                    await asyncio.wait_for(task, 2)
                 self.engine._task = None
 
         self.assertIsNone(self.engine._runtime_lock.file)
@@ -275,7 +276,6 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_second_cancel_does_not_release_active_writer(self):
         import threading
-        import asyncio
 
         started, release, completed = threading.Event(), threading.Event(), threading.Event()
 
