@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS intake_inbox_state(
  name TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
-_INSTRUCTION = re.compile(r"(?<!\w)(תעשה|עשה|צריך|צריכה|תוסיף|הוסף|תמשיך|המשך|תקן|בנה|תבצע|בצע|נדרש|יש לבצע|please|add|continue|need|implement|fix|build|do)(?!\w)", re.I)
+_INSTRUCTION = re.compile(r"(?<!\w)(תעשה|עשה|צריך|צריכה|תוסיף|הוסף|תמשיך|המשך|תמשיכו|תעבוד|תעבדו|תפעל|תפעלו|תיזום|תיזמו|תקן|תתקן|תתקנו|תקנו|בנה|תבנה|תבנו|תבצע|תבצעו|בצעו|בצע|תטפל|תטפלו|טפלו|תעביר|תעבירו|תתחבר|תתחברו|תבדוק|תבדקו|בדקו|תשנה|תשנו|שנו|תיצור|תיצרו|צרו|צור|תכין|תכינו|הכינו|תפתח|תפתחו|פתחו|תשמור|תשמרו|שמרו|תתחיל|תתחילו|נדרש|יש לבצע|please|add|continue|need|implement|fix|build|do)(?!\w)", re.I)
 _NEGATIVE = re.compile(r"לא\s+מרוצה|מאוכזב|אכזבה|כועס|מתוסכל|not\s+satisfied|disappointed|frustrated|angry", re.I)
 _POSITIVE = re.compile(r"תודה|מרוצה|thank\s+you|thanks|satisfied|happy", re.I)
 _PRIVATE = re.compile(r"רפואי|רפואית|בירוקרטיה.*זכויות|חומר\s+רגיש|משפחה|ילד|קטינ|medical|health\s+record|private\s+family|minor\s+child", re.I)
