@@ -1,0 +1,68 @@
+{
+  "report_type": "DANI-DIN-V101-CANDIDATE-ISOLATED-UNIT-CHECK",
+  "measured_at_utc": "2026-10-12T17:19:18.072039+00:00",
+  "source_repository": "michaels7482-commits/11",
+  "candidate_branch": "candidate/v101-sovereign-onebuild-20261012",
+  "environment": {
+    "os": "Linux-6.18.44-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "windows": false
+  },
+  "tests": {
+    "process_returncode": 0,
+    "tests_methods": 17,
+    "generated_gate_cases": 2048,
+    "generated_netz_cases": 1024,
+    "generated_cases_total": 3072,
+    "unit_tests_result": "PASS",
+    "result_tail": [
+      "----------------------------------------------------------------------",
+      "Ran 17 tests in 0.028s",
+      "",
+      "OK"
+    ]
+  },
+  "source_files": [
+    {
+      "path": "danidin/sovereign_dispatch.py",
+      "size_bytes": 7348,
+      "sha256": "5b713ed177cf1fa51d548da85fbbe50e58199d909009276fa257c3094eb8bcbc"
+    },
+    {
+      "path": "tests/test_sovereign_dispatch.py",
+      "size_bytes": 5673,
+      "sha256": "ddc768e84898160758245c06f82e4c69ee62e4518634f7138a006516a1aaea18"
+    },
+    {
+      "path": "danidin/netz_live_policy.py",
+      "size_bytes": 4752,
+      "sha256": "5d40369b566d9a789ceb8f207c8a8b289e12f0425153dc5cd515e88a2d28696c"
+    },
+    {
+      "path": "tests/test_netz_live_policy.py",
+      "size_bytes": 4765,
+      "sha256": "900b854a8a85b390094b380d8d3e47947dc2200643e14e834a21f25c54796e82"
+    },
+    {
+      "path": "docs/ONEBUILD_AUTONOMY_HE.md",
+      "size_bytes": 24668,
+      "sha256": "57595b512d395313a3b291571bafb77d3d0bea706323b58b51b09c8fa182eaeb"
+    }
+  ],
+  "not_verified": [
+    "Windows installation",
+    "Windows Task Scheduler E2E",
+    "Native Netz live JS browser",
+    "device pairing",
+    "S22 off-site",
+    "service recovery after reboot",
+    "30 days stability",
+    "ChatGPT cross-chat push",
+    "50 active workers",
+    "private/paid actions"
+  ],
+  "runtime_installed": false,
+  "live_engine_changed": false,
+  "ready_for_production": false,
+  "notes": "3072 generated combinations are pure-function tests, NOT 3072 browser runs or user jobs. GitHub source is staged in a candidate branch only."
+}
