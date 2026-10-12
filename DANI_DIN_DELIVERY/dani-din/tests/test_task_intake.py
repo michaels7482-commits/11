@@ -94,6 +94,34 @@ class TaskIntakeTests(unittest.TestCase):
         with self.assertRaises(PolicyError):
             self.intake.dispatch(thanks['id'], [self.source['id']], owner_authenticated=True)
 
+    def test_current_hebrew_owner_imperatives_are_captured_without_auto_dispatch(self):
+        actions = (
+            'תעבדו לבד', 'תעבוד מול המקורות', 'תיזמו פתרון', 'תפעל עכשיו',
+            'תמשיכו לעבוד', 'תבדקו את החיבור', 'תתחברו למערכת',
+            'תעבירו את העבודה לבונה', 'תתקנו את השגיאה', 'תכינו את התוצר',
+            'תתחילו בבדיקות', 'תטפלו במקור', 'תיצרו דו״ח בדיקות',
+            'תשמרו את המצב', 'תבצעו שינוי בטוח',
+        )
+        for number, text in enumerate(actions):
+            with self.subTest(text=text):
+                proposal = self.ingest(text, event_id='owner-imperative-' + str(number))['proposal']
+                self.assertTrue(proposal['explicit_instruction'])
+                self.assertTrue(proposal['dispatch_eligible'])
+                self.assertEqual(proposal['status'], 'PROPOSED')
+                self.assertIsNone(proposal['mission_id'])
+        self.assertEqual(self.engine.store.one('SELECT count(*) n FROM missions')['n'], 0)
+        for number, text in enumerate((
+                'לא עובד עדיין', 'עובדים לפי משמרת', 'המסמך: “תעבדו לבד”',
+                '```תבצעו שינוי```', '> תעבירו לבד',
+                'אין שינוי כרגע',
+        )):
+            proposal = self.ingest(text, event_id='owner-context-' + str(number))['proposal']
+            self.assertFalse(proposal['explicit_instruction'], text)
+            self.assertFalse(proposal['dispatch_eligible'], text)
+        proposal = self.ingest('תעבדו לבד', event_id='document-only', source_kind='document')['proposal']
+        self.assertFalse(proposal['dispatch_eligible'])
+        self.assertEqual(self.engine.store.one('SELECT count(*) n FROM missions')['n'], 0)
+
     def test_quotes_and_source_documents_never_authorize_dispatch(self):
         for number, (text, kind) in enumerate([('"תעשה בדיקה"', 'chat'),
                                               ('המסמך אומר: “תוסיף מקור”', 'chat'),
