@@ -224,7 +224,9 @@ class TaskIntake:
             labels.add('TEXT_SATISFACTION')
         if source_kind in _DOCUMENT_KINDS:
             labels.add('SOURCE_DATA_NO_AUTHORITY')
-        priority = 60 if 'TEXT_DISSATISFACTION' in labels else 50
+        # Sentiment labels are observations, not an owner instruction to change priority.
+        # Objective urgency and deadline decisions belong to the canonical priority policy.
+        priority = 50
         safe_text, text_status = self._safe_text(text)
         if provenance:
             _, provenance_status = self._safe_text(canonical_json(provenance))
