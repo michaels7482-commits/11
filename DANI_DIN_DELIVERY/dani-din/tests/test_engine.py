@@ -1,5 +1,6 @@
 """Core work is verified through durable mission outcomes, not UI counters."""
 
+import asyncio
 import inspect
 import json
 import tempfile
@@ -239,6 +240,72 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(job["status"] == "CANCELLED" for job in self.jobs(mission)))
         self.assertEqual(self.store.one("SELECT COUNT(*) AS n FROM findings")["n"], 0)
         self.assertFalse(await self.run_once())
+
+    async def test_external_cancel_waits_for_executor_before_releasing_lock(self):
+        import threading
+
+        started, release, completed = threading.Event(), threading.Event(), threading.Event()
+
+        def slow_iteration():
+            started.set()
+            if not release.wait(timeout=5):
+                raise TimeoutError("Test executor did not receive release signal")
+            completed.set()
+            return False
+
+        with patch.object(self.engine, "run_once", side_effect=slow_iteration):
+            self.engine.start()
+            self.assertTrue(await asyncio.to_thread(started.wait, 2))
+            task = self.engine._task
+            task.cancel()
+            try:
+                await asyncio.sleep(0.04)
+                self.assertFalse(task.done(), "Cancellation returned while executor was still writing")
+                self.assertIsNotNone(self.engine._runtime_lock.file)
+                self.assertTrue(self.engine.continuity.marker.exists())
+                self.assertFalse(completed.is_set())
+            finally:
+                release.set()
+                self.assertTrue(await asyncio.to_thread(completed.wait, 2))
+                with self.assertRaises(asyncio.CancelledError):
+                    await asyncio.wait_for(task, 2)
+                self.engine._task = None
+
+        self.assertIsNone(self.engine._runtime_lock.file)
+        self.assertFalse(self.engine.continuity.marker.exists())
+
+    async def test_second_cancel_does_not_release_active_writer(self):
+        import threading
+
+        started, release, completed = threading.Event(), threading.Event(), threading.Event()
+
+        def slow_iteration():
+            started.set()
+            if not release.wait(timeout=5):
+                raise TimeoutError("Test executor did not receive release signal")
+            completed.set()
+            return False
+
+        with patch.object(self.engine, "run_once", side_effect=slow_iteration):
+            self.engine.start()
+            self.assertTrue(await asyncio.to_thread(started.wait, 2))
+            task = self.engine._task
+            task.cancel()
+            await asyncio.sleep(0.02)
+            task.cancel()
+            try:
+                await asyncio.sleep(0.02)
+                self.assertFalse(task.done())
+                self.assertIsNotNone(self.engine._runtime_lock.file)
+                self.assertFalse(completed.is_set())
+            finally:
+                release.set()
+                self.assertTrue(await asyncio.to_thread(completed.wait, 2))
+                with self.assertRaises(asyncio.CancelledError):
+                    await asyncio.wait_for(task, 2)
+                self.engine._task = None
+
+        self.assertIsNone(self.engine._runtime_lock.file)
 
     async def test_only_one_background_worker_can_own_a_data_directory(self):
         other = Engine(Store(self.settings), self.settings)
