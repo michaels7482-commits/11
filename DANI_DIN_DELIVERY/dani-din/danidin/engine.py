@@ -564,9 +564,29 @@ class Engine:
         self._worker_error=None
         try:
             while not self._stop.is_set():
+                # Keep a strong reference to the executor work. Cancelling
+                # to_thread's awaiter does NOT cancel its underlying OS thread.
+                iteration=asyncio.create_task(asyncio.to_thread(self.run_once))
                 try:
-                    worked=await asyncio.to_thread(self.run_once)
+                    worked=await asyncio.shield(iteration)
                     self._worker_error=None
+                except asyncio.CancelledError:
+                    # Never release the single-writer lock or log a graceful
+                    # shutdown while a cancelled loop still has live DB work.
+                    # Repeated cancellation requests must not bypass this join.
+                    while not iteration.done():
+                        try:
+                            await asyncio.shield(iteration)
+                        except asyncio.CancelledError:
+                            continue
+                        except Exception:
+                            break
+                    if iteration.done() and not iteration.cancelled():
+                        error=iteration.exception()
+                        if error is not None:
+                            self._worker_error=f"{type(error).__name__}: cancelled worker iteration failed"
+                            log.error("Worker iteration failed while stopping (%s)",type(error).__name__)
+                    raise
                 except Exception as exc:
                     self._worker_error=f"{type(exc).__name__}: worker iteration failed; retries remain active"
                     log.error("Worker iteration failed (%s)",type(exc).__name__)
