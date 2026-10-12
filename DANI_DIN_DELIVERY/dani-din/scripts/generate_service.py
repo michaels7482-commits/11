@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import getpass
 import json
 import os
@@ -92,7 +92,12 @@ def windows_task(python: Path, config: Path, *, restart_check_minutes: int = 0) 
         # It does not wake a sleeping computer or run before user logon.
         check = node(triggers, "CalendarTrigger")
         node(check, "Enabled", "true")
-        node(check, "StartBoundary", datetime.now().astimezone().strftime("%Y-%m-%dT00:00:00"))
+        current = datetime.now().astimezone()
+        # A midnight boundary may be stale when task XML is generated late.
+        # Use the next whole interval so the first planned check is not in the past.
+        remaining = restart_check_minutes - (current.minute % restart_check_minutes)
+        first_due = current.replace(second=0, microsecond=0) + timedelta(minutes=remaining)
+        node(check, "StartBoundary", first_due.strftime("%Y-%m-%dT%H:%M:%S"))
         repeat = node(check, "Repetition")
         node(repeat, "Interval", f"PT{restart_check_minutes}M")
         node(repeat, "Duration", "P1D")
