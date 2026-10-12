@@ -126,6 +126,7 @@ def decide(
     last_fencing_token: int,
     desktop_id: str,
     protected_gui_window: bool = False,
+    durable_receipt_verified: bool = False,
 ) -> Decision:
     """Pure preflight only. Caller must claim exactly one lease atomically first.
 
@@ -146,7 +147,13 @@ def decide(
         return Decision.EXPIRED
     if not assignment.owner_granted or assignment.owner != "master":
         return Decision.UNAUTHORIZED
-    if not isinstance(assignment.durable_receipt, str) or not FINGERPRINT.fullmatch(assignment.durable_receipt):
+    # A 64-character hash-shaped string is not proof of a SQLite COMMIT.
+    # Only the trusted queue adapter, after checking the stored exact task and
+    # idempotency key, may pass durable_receipt_verified=True. Never expose
+    # this as a user-provided field or infer it from receipt syntax.
+    if (not isinstance(assignment.durable_receipt, str)
+            or not FINGERPRINT.fullmatch(assignment.durable_receipt)
+            or durable_receipt_verified is not True):
         return Decision.NOT_DURABLE
     if not isinstance(assignment.idempotency_key, str) or not ID.fullmatch(assignment.idempotency_key):
         return Decision.UNAUTHORIZED
