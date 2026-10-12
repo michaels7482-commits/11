@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+from datetime import datetime
 from pathlib import Path
 import unittest
 import xml.etree.ElementTree as ET
@@ -54,6 +55,17 @@ class WindowsRestartCheckTests(unittest.TestCase):
         action = root.find("t:Actions/t:Exec/t:Arguments", NS).text
         self.assertIn("service_runner.py", action)
         self.assertNotIn("desktop-commander", action.lower())
+
+    def test_first_restart_trigger_is_future_aligned(self):
+        """Creation at 16:07 should schedule a future check, not midnight in the past."""
+        root = xml_for(15)
+        start_text = root.find("t:Triggers/t:CalendarTrigger/t:StartBoundary", NS).text
+        start = datetime.fromisoformat(start_text)
+        delay = (start - datetime.now()).total_seconds()
+        self.assertGreater(delay, -2)
+        self.assertLessEqual(delay, 15 * 60 + 2)
+        self.assertEqual(start.second, 0)
+        self.assertEqual(start.minute % 15, 0)
 
     def test_allowed_30_minute_interval(self):
         root = xml_for(30)
