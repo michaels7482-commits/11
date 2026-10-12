@@ -86,16 +86,20 @@ class Store:
     def connect(self):
         with self.lock:
             conn = sqlite3.connect(self.settings.db_path, timeout=20)
-            conn.row_factory = sqlite3.Row
-            conn.execute("PRAGMA foreign_keys=ON")
-            conn.execute("PRAGMA journal_mode=WAL")
-            conn.execute("PRAGMA busy_timeout=20000")
             try:
-                yield conn
-                conn.commit()
-            except BaseException:
-                conn.rollback()
-                raise
+                # SQLite PRAGMAs can fail before the context yields (for example,
+                # a corrupt DB on Windows). Always close that handle so the
+                # forensic recovery path can rename/remove the broken file.
+                conn.row_factory = sqlite3.Row
+                conn.execute("PRAGMA foreign_keys=ON")
+                conn.execute("PRAGMA journal_mode=WAL")
+                conn.execute("PRAGMA busy_timeout=20000")
+                try:
+                    yield conn
+                    conn.commit()
+                except BaseException:
+                    conn.rollback()
+                    raise
             finally:
                 conn.close()
 
