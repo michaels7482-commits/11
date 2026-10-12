@@ -67,7 +67,9 @@ def launchagent(python: Path, env: dict[str, str], output: Path) -> bytes:
     }, fmt=plistlib.FMT_XML, sort_keys=False)
 
 
-def windows_task(python: Path, config: Path) -> bytes:
+def windows_task(python: Path, config: Path, *, restart_check_minutes: int = 0) -> bytes:
+    if restart_check_minutes not in (0, 15, 30):
+        raise ValueError("Unsupported Windows restart-check interval")
     namespace = "http://schemas.microsoft.com/windows/2004/02/mit/task"
     ET.register_namespace("", namespace)
     def node(parent, name, text=None, **attrs):
@@ -85,6 +87,18 @@ def windows_task(python: Path, config: Path) -> bytes:
     trigger = node(triggers, "LogonTrigger")
     node(trigger, "Enabled", "true")
     node(trigger, "UserId", owner)
+    if restart_check_minutes:
+        # Another trigger on this same task, never a second service/task.
+        # It does not wake a sleeping computer or run before user logon.
+        check = node(triggers, "CalendarTrigger")
+        node(check, "Enabled", "true")
+        node(check, "StartBoundary", datetime.now().astimezone().strftime("%Y-%m-%dT00:00:00"))
+        repeat = node(check, "Repetition")
+        node(repeat, "Interval", f"PT{restart_check_minutes}M")
+        node(repeat, "Duration", "P1D")
+        node(repeat, "StopAtDurationEnd", "false")
+        daily = node(check, "ScheduleByDay")
+        node(daily, "DaysInterval", "1")
     principals = node(task, "Principals")
     principal = node(principals, "Principal", id="Owner")
     node(principal, "UserId", owner)
@@ -113,11 +127,15 @@ def main() -> int:
     parser.add_argument("--data-dir", type=Path, default=Path(os.environ.get("DANI_DATA_DIR", ROOT / "data")))
     parser.add_argument("--workspace-dir", type=Path)
     parser.add_argument("--port", type=int, default=int(os.environ.get("DANI_PORT", "7475")))
+    parser.add_argument("--restart-check-minutes", type=int, choices=(0, 15, 30), default=0,
+                        help="Optional Windows task recovery check; off by default and never wakes the PC")
     args = parser.parse_args()
     if not args.format:
         parser.error("Choose --format for this operating system")
     if not 1024 <= args.port <= 65535:
         parser.error("Port must be between 1024 and 65535")
+    if args.restart_check_minutes and args.format != "windows-task":
+        parser.error("Restart-check is supported only by the optional Windows task")
     output = args.output.expanduser().resolve()
     if not output.is_relative_to(ROOT) or output == ROOT:
         parser.error("Output must be a file inside the project; service installation is a separate user action")
@@ -130,7 +148,7 @@ def main() -> int:
     sidecar = output.with_suffix(output.suffix + ".env.json")
     if args.format == "windows-task" and sidecar.exists():
         parser.error("The Windows environment sidecar already exists; choose another output name")
-    payload = systemd(python, env) if args.format == "systemd" else launchagent(python, env, output) if args.format == "launchagent" else windows_task(python, sidecar)
+    payload = systemd(python, env) if args.format == "systemd" else launchagent(python, env, output) if args.format == "launchagent" else windows_task(python, sidecar, restart_check_minutes=args.restart_check_minutes)
     output.parent.mkdir(parents=True, exist_ok=True)
     if args.format == "windows-task":
         with sidecar.open("x", encoding="utf-8") as stream:
@@ -145,7 +163,7 @@ def main() -> int:
     print(json.dumps({"generated_at": datetime.now(timezone.utc).isoformat(), "format": args.format, "output": str(output),
                       "python": str(python), "interpreter_exists": python.is_file(),
                       "environment_file": str(sidecar) if args.format == "windows-task" else None,
-                      "installed": False, "started": False,
+                      "installed": False, "started": False, "restart_check_minutes": args.restart_check_minutes,
                       "scope": "Definition for this machine's absolute project paths; review and install it yourself, after installing the project."}, indent=2))
     return 0
 
