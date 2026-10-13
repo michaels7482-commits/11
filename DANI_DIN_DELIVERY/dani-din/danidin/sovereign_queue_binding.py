@@ -256,6 +256,12 @@ class ExistingQueueBinder:
                     or row['fencing_token'] != claim.fencing_token or row['device_id'] != claim.device_id \
                     or row['queue_receipt'] != claim.receipt or row['lease_expires'] <= now:
                 raise ReconcileRequired('Fencing claim changed/expired')
+            # Cancellation or revocation after the original claim must deny
+            # completion; an old export receipt cannot resurrect authority.
+            dispatch_approval = c.execute('SELECT status FROM approvals WHERE id=?',
+                                          (row['approval_id'],)).fetchone()
+            if dispatch_approval is None or dispatch_approval['status'] != 'EXECUTING':
+                raise BindingRejected('Owner dispatch approval revoked or not executing')
             # An arbitrary file with the right extension is NOT execution proof.
             # Only the existing Engine.execute_export() can consume a specifically
             # approved report.export action and leave the matching preview.
@@ -277,6 +283,10 @@ class ExistingQueueBinder:
                           (str(path.relative_to(base)),digest,claim.mission_id,claim.fencing_token)).rowcount
             if n != 1:
                 raise ReconcileRequired('Claim completion conflict')
-            c.execute("UPDATE approvals SET status='EXECUTED' WHERE id=? AND status='EXECUTING'", (row['approval_id'],))
+            updated_approval = c.execute(
+                "UPDATE approvals SET status='EXECUTED' WHERE id=? AND status='EXECUTING'",
+                (row['approval_id'],)).rowcount
+            if updated_approval != 1:
+                raise ReconcileRequired('Owner dispatch approval completion conflict')
         return {'mission_id':claim.mission_id,'artifact_sha256':digest,'artifact_relative_path':str(path.relative_to(base)),
                 'fencing_token':claim.fencing_token,'verified_readback':True,'completion_scope':'ONE_ISOLATED_EXPORT'}
