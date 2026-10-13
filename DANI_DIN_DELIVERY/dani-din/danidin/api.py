@@ -272,6 +272,8 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
         return session
 
     owner = [Depends(authenticate)]
+    from .netz_owner_api import register_netz_fixture_routes
+    register_netz_fixture_routes(app, engine, owner)
 
     def record(table: str, record_id: str):
         # Table names are closed constants at every call site; IDs are parameters.
