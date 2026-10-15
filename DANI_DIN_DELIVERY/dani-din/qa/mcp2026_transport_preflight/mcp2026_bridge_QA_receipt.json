@@ -1,12 +1,23 @@
 {
-  "QA_unique_tests": 17,
-  "candidate_sha256": "f97beca4dea36d8f79de0a6f1231e0a5f62924ed166daf139471fb9b5547358e",
+  "checked_2026_spec_sections": [
+    "server/discover",
+    "tools/list",
+    "per_request_meta",
+    "resultType",
+    "tools/call"
+  ],
+  "deployment_approved": false,
   "errors": 0,
-  "failures": 0,
-  "no_live_gateway_changes": true,
-  "not_live_autonomy_proof": true,
+  "event": "MCP_2026_07_28_PROTOCOL_WIRE_NEGATIVE_QA",
+  "failed": 0,
+  "full_autonomy_e2e_verified": false,
+  "live_service_modified": false,
   "qa_pass": true,
-  "role": "ISOLATED_COMPAT_CANDIDATE_NOT_LIVE",
-  "run": 17,
-  "test_sha256": "8f90e776b41ed14a938e61e2daef3d7bd17b22ce0fa9c9c89b14b37e54cd3417"
+  "role": "ISOLATED_READ_ONLY_PROTOCOL_CANDIDATE",
+  "separate_live_server_started": false,
+  "skipped": 0,
+  "source_sha256": "4da2c3e3c07adb6cb971ce374359877bfe33f6d0cfac9e852fef4c0de92d81f4",
+  "test_executions": 30,
+  "test_sha256": "24b86e865a3a32e0068428c90fa162295b9046f77140ad9f2a6479666ad1d70b",
+  "unique_test_cases": 30
 }
