@@ -1,0 +1,75 @@
+{
+  "candidate_signed_payload_keys": [
+    "mission_id",
+    "job_id",
+    "result",
+    "evidence_sha256"
+  ],
+  "checks": {
+    "candidate_mac_lacks_owner_context_fields": true,
+    "candidate_native_mac_present": true,
+    "live_binder_absent": true,
+    "live_pinner_absent": true,
+    "live_receipt_verifier_unkeyed": true,
+    "live_record_result_unkeyed": true,
+    "live_recovery_unkeyed": true,
+    "live_truth_uses_legacy_verifier": true
+  },
+  "device": "MICHAEL-LAPTOP",
+  "event_id": "V101_HMAC_ISSUER_CONSUMER_COMPATIBILITY_20261015",
+  "file_sha256": {
+    "api": "c33057713723c718b7a7a01ba57c5742dc326076e591b83cef717924c1f186d7",
+    "candidate_binder": "21408f880fe77991c3f3c4c9eb2e5bcc83afe0858cde2b94f39209b2608580cd",
+    "candidate_dispatch": "198c551b1c21b930c9d1d450be0e703b21635261f80c10bd89e760eb250202fd",
+    "issuer": "3b8f5d20e111c5e40bc24126cd842b846de15400bfa6f07edd26f2b7e653aa67",
+    "recovery": "113b7fc2823f007f65ff1c3ff9646b58b4eebd215b05ffc4ac06e9f15bd08d96",
+    "truth": "68093746f8211275ee16feda8c9908efc07ccd457f74866315c2c7c0972c3c34"
+  },
+  "function_line_locations": {
+    "candidate_native_receipt_mac": 115,
+    "record_result": 464,
+    "recover": 371,
+    "truth_mission_checks": 103,
+    "verify_receipt": 508
+  },
+  "human_approval_fabricated": false,
+  "installed_release": "C:\\Users\\micha\\AppData\\Local\\DaniDinV101\\versions\\101.0.7-cd9240e50e574f5dba131789dc627baa",
+  "live_service_or_db_touched": false,
+  "next_required_engine_integration": [
+    "Single authorized writer resolves native signer SecretStore+scoped owner/lease/fencing, not parser/model",
+    "Adapt DetectiveFramework.record_result producer atomically to versioned keyed receipts",
+    "Adapt DetectiveFramework.verify_receipt and Engine.recover consumers before rollout",
+    "Keep TruthLedger checks consistent with receipt version and legacy data policy; no silent historical resign",
+    "Extend candidate MAC owner/device/fencing context, key versioning and durable replay protection",
+    "Independent exact-SHA Windows negative QA, snapshot+isolated restoration, reversible deploy, real owner E2E"
+  ],
+  "observed_utc": "2026-10-15T02:56:45.228090+00:00",
+  "production_compatibility_gate": "BLOCKED",
+  "qa_candidate_dir": "C:\\Users\\micha\\StudioShmidt\\research\\qa_keyed_receipt_20261015\\staging\\danidin",
+  "recipient_worker_ack": false,
+  "required_but_unsigned_owner_context_fields": [
+    "owner_approval_id",
+    "device_id",
+    "holder",
+    "fencing_token",
+    "idempotency_key",
+    "nonce"
+  ],
+  "scope": "READ_ONLY_LIVE_SOURCE_AND_ISOLATED_QA_CODE",
+  "source_unchanged": true,
+  "static_audit_success": true,
+  "unkeyed_sha256_call_lines": {
+    "record_result": [
+      474,
+      479
+    ],
+    "recover": [
+      377,
+      379
+    ],
+    "verify_receipt": [
+      520,
+      522
+    ]
+  }
+}
