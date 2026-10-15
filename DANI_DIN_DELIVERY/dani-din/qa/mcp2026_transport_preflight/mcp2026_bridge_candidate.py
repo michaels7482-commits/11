@@ -45,6 +45,9 @@ def route(headers: dict, payload: dict, *, authorized: bool, tools: list,
         return reject(None, -32600, "Invalid MCP request")
     if len(repr(payload)) > MAX_INPUT:
         return reject(None, -32600, "MCP request size limit exceeded")
+    folded = [str(key).lower() for key in headers]
+    if len(folded) != len(set(folded)):
+        return reject(payload.get("id"), -32600, "Ambiguous repeated protocol headers")
     h = {str(k).lower(): str(v) for k, v in headers.items()}
     ident = payload.get("id")
     if "mcp-session-id" in h:
