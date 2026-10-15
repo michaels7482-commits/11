@@ -28,6 +28,7 @@ public class QuickHelpActivity extends Activity {
     private static final String TAG = "LoMehakimSOS";
     private static final String ACTION_SMS_SENT_BASE = "app.lomehakim.sos.SMS_SENT";
     private static final long SEND_CONFIRM_TIMEOUT_MS = 15000L;
+    private static final long DUPLICATE_GUARD_MS = 10 * 60_000L;
 
     private AppConfig config;
     private BroadcastReceiver sentReceiver;
@@ -93,6 +94,14 @@ public class QuickHelpActivity extends Activity {
             return false;
         }
 
+        // Commit a non-personal attempt marker before asking Android to send. A recreated
+        // Activity or a second tap cannot start another direct SMS while the outcome may
+        // still be uncertain. Failure to persist the marker fails closed.
+        if (!reserveDirectAttempt()) {
+            Toast.makeText(this, "ייתכן ש־SOS כבר הופעל לאחרונה. לא נשלח שוב אוטומטית; בדוק/י את מצב ההודעה או התקשר/י.", Toast.LENGTH_LONG).show();
+            return false;
+        }
+
         // The per-attempt action is deliberately unguessable. On Android 13+ the dynamic
         // receiver is also explicitly NOT_EXPORTED. On API 26-32, the random action plus the
         // package-scoped immutable PendingIntent prevents a stable public broadcast target.
@@ -126,6 +135,14 @@ public class QuickHelpActivity extends Activity {
             stopWaitingForSms();
             return false;
         }
+    }
+
+    private boolean reserveDirectAttempt() {
+        android.content.SharedPreferences prefs = getSharedPreferences("sos_attempt_guard", MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        long previous = prefs.getLong("last_attempt_ms", 0L);
+        if (previous > 0L && (now < previous || now - previous < DUPLICATE_GUARD_MS)) return false;
+        return prefs.edit().putLong("last_attempt_ms", now).commit();
     }
 
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
