@@ -40,7 +40,7 @@ public class OneTapSetupActivity extends Activity {
         if (redContacts.isEmpty()) {
             new AlertDialog.Builder(this)
                     .setTitle("קודם מגדירים אדם ל־🔴")
-                    .setMessage("כדי ש־SOS בלחיצה אחת יידע למי לפנות, צריך קודם להגדיר אדם פרטי אחד לפחות לרמה האדומה. שום גוף רשמי לא נוסף אוטומטית.")
+                    .setMessage("כדי ש־SOS בווידג׳ט יידע למי לפנות, צריך קודם להגדיר אדם פרטי אחד לפחות לרמה האדומה. שום גוף רשמי לא נוסף אוטומטית.")
                     .setPositiveButton("פתח את האפליקציה", (d, w) -> {
                         startActivity(new Intent(this, MainActivity.class));
                         finish();
@@ -74,7 +74,7 @@ public class OneTapSetupActivity extends Activity {
         }
 
         new AlertDialog.Builder(this)
-                .setTitle("למי SOS בלחיצה אחת יפנה? בוחרים עכשיו בזמן רגוע")
+                .setTitle("למי SOS בווידג׳ט יפנה? בוחרים עכשיו בזמן רגוע")
                 .setItems(labels, (d, which) -> showConsent(contacts.get(which)))
                 .setNegativeButton("ביטול", (d, w) -> finish())
                 .setOnCancelListener(d -> finish())
@@ -83,9 +83,9 @@ public class OneTapSetupActivity extends Activity {
 
     private void showConsent(AppConfig.SupportContact contact) {
         new AlertDialog.Builder(this)
-                .setTitle("SOS בלחיצה אחת")
-                .setMessage("לחיצה אחת על כפתור ה־SOS תנסה לשלוח מיד הודעה מוכנה רק ל־" + contact.name + ". לשם כך Android יבקש הרשאת SMS. בחלק מגרסאות Android חלון המערכת עשוי לנסח את ההרשאה בצורה רחבה, אבל האפליקציה עצמה מבקשת רק SEND_SMS ואין לה הרשאת READ_SMS או RECEIVE_SMS. היא גם לא קוראת אנשי קשר, לא שולחת לגוף רשמי ולא מוסיפה אף אדם שלא בחרת. אם ההרשאה חסרה או השליחה לא זמינה, האפליקציה עוברת למסלול חלופי ולא בוחרת יעד אחר.")
-                .setPositiveButton("הפעל SOS בלחיצה אחת", (d, w) -> configureTarget(contact))
+                .setTitle("SOS בווידג׳ט")
+                .setMessage("כפתור ה־SOS יפתח מסך אישור לפני ניסיון לשלוח הודעה מוכנה רק ל־" + contact.name + ". לשם כך Android יבקש הרשאת SMS. בחלק מגרסאות Android חלון המערכת עשוי לנסח את ההרשאה בצורה רחבה, אבל האפליקציה עצמה מבקשת רק SEND_SMS ואין לה הרשאת READ_SMS או RECEIVE_SMS. היא גם לא קוראת אנשי קשר, לא שולחת לגוף רשמי ולא מוסיפה אף אדם שלא בחרת. אם ההרשאה חסרה או השליחה לא זמינה, האפליקציה מציגה חלופות בלי לשלוח שוב אוטומטית.")
+                .setPositiveButton("הגדר יעד SOS", (d, w) -> configureTarget(contact))
                 .setNegativeButton("לא עכשיו", (d, w) -> finish())
                 .setOnCancelListener(d -> finish())
                 .show();
@@ -100,7 +100,7 @@ public class OneTapSetupActivity extends Activity {
 
         pendingContactName = contact.name;
         if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-            finishConfigured("SOS בלחיצה אחת פעיל ל־" + contact.name);
+            finishConfigured("יעד SOS נשמר: " + contact.name + ". נדרש אישור לפני שליחה.");
             return;
         }
 
@@ -115,9 +115,9 @@ public class OneTapSetupActivity extends Activity {
         boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
         String targetName = pendingContactName.isEmpty() ? "האדם שבחרת" : pendingContactName;
         if (granted) {
-            finishConfigured("SOS בלחיצה אחת פעיל ל־" + targetName);
+            finishConfigured("יעד SOS נשמר: " + targetName + ". נדרש אישור לפני שליחה.");
         } else {
-            finishConfigured("היעד נשמר. בלי הרשאת SMS, לחיצה על SOS תפתח הודעה מוכנה במקום שליחה ישירה.");
+            finishConfigured("היעד נשמר. בלי הרשאת SMS, יוצגו חלופות. שום הודעה לא תישלח אוטומטית.");
         }
     }
 

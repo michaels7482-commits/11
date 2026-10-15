@@ -137,7 +137,8 @@ check(
     and "updateAppWidget" in widget_provider
     and 'android:launchMode="singleTask"' in quick_manifest
     and "OneTapSetupActivity" in widget_info
-    and "הפעל SOS בלחיצה אחת" in one_tap
+    and "הגדר יעד SOS" in one_tap
+    and "אישור ושליחת SMS" in quick
 )
 
 # Accessibility / design / low cognitive load
@@ -145,7 +146,8 @@ check("59 RTL enabled in manifest", 'android:supportsRtl="true"' in manifest)
 check("60 runtime layout set RTL", "View.LAYOUT_DIRECTION_RTL" in main)
 check("61 main title exposed as heading", "setAccessibilityHeading(true)" in main)
 check("62 traffic controls have content descriptions", "setContentDescription" in main)
-check("63 traffic targets are very large", "dp(136), dp(136)" in main)
+check("63 traffic targets are very large", "circleSize = accessibleMode() ? 164 : 136" in main
+      and "dp(circleSize), dp(circleSize)" in main)
 check("64 primary pills exceed 48dp", "setMinHeight(dp(58))" in main)
 check("65 dialogs/buttons meet >=48dp intent", "setMinHeight(dp(56))" in main and "setMinHeight(dp(52))" in main)
 check("66 yellow uses dark text for contrast", "level == Level.YELLOW ? Color.rgb(55, 45, 20) : Color.WHITE" in main)

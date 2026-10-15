@@ -74,12 +74,14 @@ public class MainActivity extends Activity {
         configureColors();
         buildScreen();
 
-        if (config.contacts.isEmpty()) root.postDelayed(this::showFirstSetup, 450);
+        if (!getPreferences(MODE_PRIVATE).contains("display_mode_accessible")) {
+            root.post(this::showDisplayModeChoice);
+        } else if (config.contacts.isEmpty()) {
+            root.postDelayed(this::showFirstSetup, 450);
+        }
 
         String action = getIntent() == null ? null : getIntent().getAction();
-        if (ACTION_GREEN.equals(action)) root.postDelayed(() -> handleLevel(Level.GREEN), 300);
-        else if (ACTION_YELLOW.equals(action)) root.postDelayed(() -> handleLevel(Level.YELLOW), 300);
-        else if (ACTION_RED.equals(action)) root.postDelayed(() -> handleLevel(Level.RED), 300);
+        if (getPreferences(MODE_PRIVATE).contains("display_mode_accessible")) openShortcutAction(action);
     }
 
     private void configureColors() {
@@ -92,6 +94,35 @@ public class MainActivity extends Activity {
         titleColor = dark ? Color.rgb(132, 198, 235) : Color.rgb(21, 82, 120);
         housingColor = dark ? Color.rgb(20, 24, 28) : Color.rgb(39, 45, 49);
         getWindow().setStatusBarColor(dark ? Color.rgb(9, 26, 38) : Color.rgb(21, 82, 120));
+    }
+
+    private boolean accessibleMode() {
+        return getPreferences(MODE_PRIVATE).getBoolean("display_mode_accessible", false);
+    }
+
+    private void showDisplayModeChoice() {
+        new AlertDialog.Builder(this)
+                .setTitle("בחרו מצב תצוגה")
+                .setMessage("אפשר לשנות את הבחירה בכל עת במסך הראשי.")
+                .setPositiveButton("♿ מצב נגיש · כפתורים וטקסט גדולים", (d, w) -> saveDisplayMode(true))
+                .setNegativeButton("מצב רגיל", (d, w) -> saveDisplayMode(false))
+                .setCancelable(false)
+                .show();
+    }
+
+    private void saveDisplayMode(boolean accessible) {
+        getPreferences(MODE_PRIVATE).edit().putBoolean("display_mode_accessible", accessible).apply();
+        buildScreen();
+        if (config.contacts.isEmpty()) root.postDelayed(this::showFirstSetup, 350);
+        openShortcutAction(getIntent() == null ? null : getIntent().getAction());
+    }
+
+    private void openShortcutAction(String action) {
+        if (ACTION_GREEN.equals(action)) root.postDelayed(() -> handleLevel(Level.GREEN), 300);
+        else if (ACTION_YELLOW.equals(action)) root.postDelayed(() -> handleLevel(Level.YELLOW), 300);
+        else if (ACTION_RED.equals(action)) root.postDelayed(() -> handleLevel(Level.RED), 300);
+        // A configuration change must not replay a shortcut action.
+        if (getIntent() != null) getIntent().setAction(Intent.ACTION_MAIN);
     }
 
     private void buildScreen() {
@@ -141,6 +172,11 @@ public class MainActivity extends Activity {
         Button people = pillButton("👥 האנשים שלי  ·  " + config.contacts.size() + "/" + MAX_CONTACTS, titleColor, Color.WHITE);
         people.setOnClickListener(v -> showPeopleManager());
         root.addView(people);
+
+        addSpace(10);
+        Button displayMode = outlinedPillButton("♿ מצב תצוגה: " + (accessibleMode() ? "נגיש" : "רגיל") + " · שינוי");
+        displayMode.setOnClickListener(v -> showDisplayModeChoice());
+        root.addView(displayMode);
 
         addSpace(10);
         Button messages = outlinedPillButton("✍ ההודעות המוכנות שלי");
@@ -193,7 +229,7 @@ public class MainActivity extends Activity {
 
         TextView circle = new TextView(this);
         circle.setText(shortLabel);
-        circle.setTextSize(18);
+        circle.setTextSize(accessibleMode() ? 22 : 18);
         circle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         circle.setGravity(Gravity.CENTER);
         circle.setPadding(dp(12), dp(12), dp(12), dp(12));
@@ -205,7 +241,8 @@ public class MainActivity extends Activity {
         circle.setContentDescription(level.title + ". " + detailFor(level) + ". " + countLabel(level));
         circle.setOnClickListener(v -> handleLevel(level));
 
-        LinearLayout.LayoutParams circleLp = new LinearLayout.LayoutParams(dp(136), dp(136));
+        int circleSize = accessibleMode() ? 164 : 136;
+        LinearLayout.LayoutParams circleLp = new LinearLayout.LayoutParams(dp(circleSize), dp(circleSize));
         circleLp.gravity = Gravity.CENTER;
         wrap.addView(circle, circleLp);
 
@@ -738,7 +775,7 @@ public class MainActivity extends Activity {
     private EditText multiline(String hint, String value) {
         EditText e = input(hint, value, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         e.setMinLines(3);
-        e.setGravity(Gravity.TOP | Gravity.RIGHT);
+        e.setGravity(Gravity.TOP | Gravity.START);
         return e;
     }
 

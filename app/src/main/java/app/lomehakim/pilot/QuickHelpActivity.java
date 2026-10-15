@@ -47,19 +47,26 @@ public class QuickHelpActivity extends Activity {
         // If SEND_SMS was not granted, there is no SIM/default SMS subscription, or sending
         // fails, we degrade to a prepared composer/private alternatives. We never infer a new
         // recipient and never route a private SOS to an official service.
+        // An external widget or shortcut can launch this Activity accidentally. Never
+        // dispatch an SMS, or open a preaddressed composer, just because it was launched.
+        // Requiring a fresh tap also prevents process recreation from replaying an alert.
         AppConfig.SupportContact oneTap = explicitOneTapContact();
-        if (oneTap != null) {
-            if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
-                if (attemptDirectSms(oneTap)) return;
-            } else {
-                Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE=PERMISSION_NOT_GRANTED");
-            }
-            if (openPreparedSms(oneTap)) {
-                finish();
-                return;
-            }
+        if (oneTap == null) {
+            showQuickHelp();
+            return;
         }
-        showQuickHelp();
+        new AlertDialog.Builder(this)
+                .setTitle("🔴 עזרה דחופה / חירום")
+                .setMessage("לשלוח SMS לאדם שהגדרת, " + oneTap.name + "? הפעולה עלולה לחייב בתשלום SMS. אפשר לבטל עכשיו. לאחר שליחה, ביטול לא ימחק את ההודעה.")
+                .setPositiveButton("אישור ושליחת SMS", (dialog, which) -> {
+                    if (checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+                            && attemptDirectSms(oneTap)) return;
+                    Log.i(TAG, "ONE_PRESS_DIRECT_UNAVAILABLE_OR_FAILED");
+                    showQuickHelp();
+                })
+                .setNegativeButton("ביטול", (dialog, which) -> finish())
+                .setOnCancelListener(dialog -> finish())
+                .show();
     }
 
     private AppConfig.SupportContact explicitOneTapContact() {
@@ -138,7 +145,7 @@ public class QuickHelpActivity extends Activity {
                     // distinguish a completed direct-send callback from a crash or silent exit.
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=OK");
                     String name = target == null ? "האדם שבחרת" : target.name;
-                    Toast.makeText(QuickHelpActivity.this, "הודעת ה־SOS יצאה מהמכשיר ל־" + name + ".", Toast.LENGTH_LONG).show();
+                    Toast.makeText(QuickHelpActivity.this, "הטלפון אישר שליחה ל־" + name + ". אין אישור מסירה או מענה מאדם.", Toast.LENGTH_LONG).show();
                     finish();
                 } else {
                     Log.i(TAG, "ONE_PRESS_SMS_RESULT=FAILED_CODE_" + result);
