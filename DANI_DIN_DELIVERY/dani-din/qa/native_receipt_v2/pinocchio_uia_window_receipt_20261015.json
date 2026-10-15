@@ -1,0 +1,15 @@
+﻿{
+    "timestamp":  "2026-10-15T13:39:22.6636308+03:00",
+    "device":  null,
+    "tested_window":  "PINOCCHIO_SELFTEST_ONLY",
+    "target_scope":  "OWN_PROCESS_ONLY",
+    "input_path":  "Windows UIAutomation InvokePattern",
+    "native_ui_action":  "INVOKE_RETURNED",
+    "actual_button_click_count":  1,
+    "exactly_one_activation":  true,
+    "physical_mouse_api_invoked":  false,
+    "cursor_observed_same":  false,
+    "personal_app_or_browser_targeted":  false,
+    "live_engine_or_database_changed":  false,
+    "qa_pass":  true
+}
