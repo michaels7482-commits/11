@@ -198,11 +198,35 @@ def verify_persisted_after_restart(conn, receipt, *, secret, expected_result,
         if not isinstance(trusted_artifact_sha,str) or not hmac.compare_digest(p["artifact_sha256"],trusted_artifact_sha):
             return False
         conn.row_factory = sqlite3.Row
-        row=conn.execute("SELECT signature,mission_id,approval_id,payload_json FROM native_receipts_v2_consumed WHERE job_id=?",(p["job_id"],)).fetchone()
+        # Durable proof is not completion: recovery must reject pre-commit,
+        # rolled-back or reopened work even if a valid receipt row survived.
+        # This query is read-only, within the EXISTING V101 database.
+        row=conn.execute("""
+            SELECT r.signature,r.mission_id,r.approval_id,r.payload_json,
+                   j.status AS job_status,j.mission_id AS job_mission_id,
+                   b.state AS binding_state,b.approval_id AS binding_approval_id,
+                   b.device_id AS binding_device_id,b.holder AS binding_holder,
+                   b.fencing_token AS binding_fence,b.idempotency_key AS binding_key,
+                   a.status AS approval_status
+              FROM native_receipts_v2_consumed r
+              JOIN jobs j ON j.id=r.job_id
+              JOIN sovereign_execution_bindings b ON b.mission_id=r.mission_id
+              JOIN approvals a ON a.id=r.approval_id
+             WHERE r.job_id=?
+        """,(p["job_id"],)).fetchone()
         return bool(row
             and hmac.compare_digest(row["signature"],sig)
             and row["mission_id"]==p["mission_id"]
             and row["approval_id"]==p["owner_approval_id"]
-            and row["payload_json"]==canonical(p).decode("utf-8"))
+            and row["payload_json"]==canonical(p).decode("utf-8")
+            and row["job_status"]=="DONE"
+            and row["job_mission_id"]==p["mission_id"]
+            and row["binding_state"]=="DONE"
+            and row["binding_approval_id"]==p["owner_approval_id"]
+            and row["binding_device_id"]==p["device_id"]
+            and row["binding_holder"]==p["holder"]
+            and row["binding_fence"]==p["fencing_token"]
+            and row["binding_key"]==p["idempotency_key"]
+            and row["approval_status"]=="EXECUTED")
     except (KeyError, TypeError, ValueError, sqlite3.Error):
         return False
