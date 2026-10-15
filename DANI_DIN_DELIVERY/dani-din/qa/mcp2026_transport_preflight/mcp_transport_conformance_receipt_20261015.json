@@ -1,0 +1,30 @@
+{
+  "checked_utc": "2026-10-15T08:32:09.365842+00:00",
+  "exposed_tools": [
+    "automation_status",
+    "health",
+    "list_departments",
+    "list_missions",
+    "manager_status",
+    "search_memory"
+  ],
+  "foreign_origin_denied": true,
+  "gateway_configuration_modified": false,
+  "legacy_2025_initialize_pass": true,
+  "legacy_session_cleanup_pass": true,
+  "live_authorized_nonfixture_job_verified": false,
+  "live_source_untouched": true,
+  "manager_status_pass": true,
+  "modern_migration_gate": "HOLD",
+  "mutation_denied_http_status": 403,
+  "mutation_gateway_denial_pass": true,
+  "new_2026_server_discover_http_status": 404,
+  "new_2026_stateless_supported": false,
+  "passed": true,
+  "read_only_list_pass": true,
+  "role": "INDEPENDENT_READ_ONLY_PROTOCOL_QA",
+  "secrets_exposed": false,
+  "target": "127.0.0.1:7476",
+  "tasks_or_workers_created": false,
+  "wrong_key_denied": true
+}
