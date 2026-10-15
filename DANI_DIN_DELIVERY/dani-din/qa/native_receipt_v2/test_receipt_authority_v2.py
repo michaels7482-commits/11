@@ -228,6 +228,76 @@ class NativeV2Tests(unittest.TestCase):
                     issue_after_native_action(self.conn,p,secret=self.key,result=self.result,
                                               artifact_sha256=ORIGINAL_SHA,now=1500,stop_reader=lambda:False)
 
+    def _verified_recovery(self, signed):
+        return verify_persisted_after_restart(
+            self.conn, signed, secret=self.key,
+            expected_result=self.result, trusted_artifact_sha=ORIGINAL_SHA)
+
+    def test_19_nonterminal_job_never_verified(self):
+        self.start()
+        signed=self.issue()
+        self.consume(signed)
+        self.conn.commit()
+        # A valid durable signed receipt is NOT proof of job DONE.
+        self.assertFalse(self._verified_recovery(signed))
+        self.conn.execute("UPDATE jobs SET status='DONE'")
+        self.assertFalse(self._verified_recovery(signed))
+        self.conn.execute("UPDATE sovereign_execution_bindings SET state='DONE'")
+        self.assertFalse(self._verified_recovery(signed))
+        self.conn.execute("UPDATE approvals SET status='EXECUTED'")
+        self.assertTrue(self._verified_recovery(signed))
+
+    def test_20_reopened_job_denied_after_prior_completion(self):
+        self.start()
+        signed=self.issue()
+        self.consume(signed)
+        self.conn.execute("UPDATE jobs SET status='DONE'")
+        self.conn.execute("UPDATE sovereign_execution_bindings SET state='DONE'")
+        self.conn.execute("UPDATE approvals SET status='EXECUTED'")
+        self.conn.commit()
+        self.assertTrue(self._verified_recovery(signed))
+        self.conn.execute("UPDATE jobs SET status='RUNNING'")
+        self.assertFalse(self._verified_recovery(signed))
+        self.conn.execute("UPDATE jobs SET status='DONE'")
+        self.assertTrue(self._verified_recovery(signed))
+        self.conn.execute("UPDATE sovereign_execution_bindings SET state='RUNNING'")
+        self.assertFalse(self._verified_recovery(signed))
+
+    def test_21_postcommit_claim_context_drift_denied(self):
+        self.start()
+        signed=self.issue()
+        self.consume(signed)
+        self.conn.execute("UPDATE jobs SET status='DONE'")
+        self.conn.execute("UPDATE sovereign_execution_bindings SET state='DONE'")
+        self.conn.execute("UPDATE approvals SET status='EXECUTED'")
+        self.conn.commit()
+        self.assertTrue(self._verified_recovery(signed))
+        mutations={"device_id":"protected-desktop","holder":"other-writer",
+                   "fencing_token":8,"idempotency_key":"intake:other"}
+        for column,bad in mutations.items():
+            before=self.conn.execute(
+                "SELECT "+column+" FROM sovereign_execution_bindings"
+            ).fetchone()[0]
+            self.conn.execute(
+                "UPDATE sovereign_execution_bindings SET "+column+"=?",(bad,))
+            with self.subTest(field=column):
+                self.assertFalse(self._verified_recovery(signed))
+            self.conn.execute(
+                "UPDATE sovereign_execution_bindings SET "+column+"=?",(before,))
+            self.assertTrue(self._verified_recovery(signed))
+
+    def test_22_postcommit_approval_revocation_denied(self):
+        self.start()
+        signed=self.issue()
+        self.consume(signed)
+        self.conn.execute("UPDATE jobs SET status='DONE'")
+        self.conn.execute("UPDATE sovereign_execution_bindings SET state='DONE'")
+        self.conn.execute("UPDATE approvals SET status='EXECUTED'")
+        self.conn.commit()
+        self.assertTrue(self._verified_recovery(signed))
+        self.conn.execute("UPDATE approvals SET status='REJECTED'")
+        self.assertFalse(self._verified_recovery(signed))
+
 def run():
     start_hash=sha256(Path(__file__).read_bytes())
     module_hash=sha256((HERE/"receipt_authority_v2.py").read_bytes())
