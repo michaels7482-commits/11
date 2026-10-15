@@ -144,6 +144,10 @@ class ModernMCPTests(unittest.TestCase):
         a=self.go(self.req("server/discover"),self.headers("server/discover"))
         self.assertEqual(a["result"]["capabilities"],{"tools":{"listChanged":False}})
         self.assertFalse(self.invoked)
+    def test_31_duplicate_header_case_is_rejected(self):
+        headers={**self.h,"mcp-protocol-version":VERSION}
+        self.assert_denied(self.go(h=headers))
+        self.assertFalse(self.invoked)
 
 if __name__=="__main__":
     suite=unittest.defaultTestLoader.loadTestsFromTestCase(ModernMCPTests)
