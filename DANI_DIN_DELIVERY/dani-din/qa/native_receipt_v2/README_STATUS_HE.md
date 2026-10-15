@@ -24,3 +24,14 @@ QA עצמאי יבדוק SHA מדויק, מבחני שלילה למפתח/חתי
 ## הוראות בעלים
 
 ZERO-SPEND. ללא נגיעה בנייח תחת STOP, כונן D:/שירים, Chrome אישי, תמונות מקור או מסמכים משפחתיים/רפואיים. אין מיזוג לענף התקנה, אין פרסום או חיוב, אין קידום אוטומטי של 999 הצעות. `SENT`, `READBACK`, `WORKER_ACK`, `IMPLEMENTED`, `VERIFIED` הם מצבים נפרדים. מקור המצב הראשי ב־Google Drive CURRENT SYNC ובמשימות Asana הקיימות.
+
+## תיקון FAIL-CLOSED להתאוששות — 15.10.2026
+
+בהוראת OWNER הוסף תיקון קוד ממוקד **בענף QA הקיים בלבד**:
+- `receipt_authority_v2.py` נבדק לאחר commit `3e034f584a41d9b6440418ac44870758427a9d63`: `verify_persisted_after_restart` אינו מסתפק ב-HMAC ובקבלת SQLite; מחייב גם job.status=DONE, binding.state=DONE, approval.status=EXECUTED והקשר mission/approval/device/holder/fence/idempotency בטבלת SQLite הקיימת. בדיקה היסטורית עם job=RUNNING אינה עוד יעד קבלה חיובי.
+- `test_receipt_authority_v2.py` קיבל ארבע בדיקות שלילה נוספות ב-commit `682e8302edc51b5a69b701af97d71927d28f6c58`: קבלה לפני COMMIT סופי; משימה שנפתחה מחדש; שינוי זהות/lease-fencing; ביטול אישור אחרי commit. מספר הבדיקות בקובץ כעת 22 (לא תוצאת ריצה).
+- בוצעה קריאת GitHub חוזרת אחרי שני העדכונים, blob SHA קוד `ee68f2feb699a5755572fa5289334125c4628d17`, blob SHA בדיקות `da86fbc78a76d41e2046038ae42501eb76da741d`.
+- ניסיונות כתיבה ל-Asana ויצירת סביבת QA במחשב נבלמו בבקרת כלי; לא נעקפו. לכן `TEST_RESULT=NOT_RUN`, `INDEPENDENT_QA_ACK=PENDING`, `LIVE_INTEGRATION=NO`, `E2E=OPEN`.
+- זהו תיקון אי־אישור שגוי ב-recovery; לא פותר בפני עצמו שילוב signer/SecretStore/TruthLedger, עדות COMMIT עצמאית או תיקון של כל דרישות משימת ENGINE-101. אין להשתמש ב-commit כהרשאת deploy.
+
+**נתיב להמשך:** כותב ENGINE-101 המורשה יאמת sourceRev+owner STOP+lease, יריץ על exact SHA את הבדיקות החדשות בסביבת Windows מבודדת עם readback/rollback, יקבל QA עצמאי ורק אז יבחן merge/התקנה הפיכה ומבחן E2E מורשה. נייח STOP, כונן D והשירים מוגנים. Zero-Spend.
