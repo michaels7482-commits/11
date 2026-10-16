@@ -1,0 +1,25 @@
+=== job_identity_6 | native_exit=0 ===
+QA_SOURCE_SHA256=968ff651defb3c8ece7b1984b2b608c6d52fb2a0df4aa1b0a6f70e7e8fbc004d
+
+test_00_legitimate_job_bound_event (__main__.EventJobIdentity.test_00_legitimate_job_bound_event) ... ok
+test_01_unrelated_job_event_must_block_issuance (__main__.EventJobIdentity.test_01_unrelated_job_event_must_block_issuance) ... ok
+test_02_wrong_mission_event_must_block_issuance (__main__.EventJobIdentity.test_02_wrong_mission_event_must_block_issuance) ... ok
+test_03_event_rebound_after_issue_must_block_consume (__main__.EventJobIdentity.test_03_event_rebound_after_issue_must_block_consume) ... ok
+test_04_event_without_job_identity_must_block_issuance (__main__.EventJobIdentity.test_04_event_without_job_identity_must_block_issuance) ... ok
+test_05_recovery_must_refuse_cross_job_event (__main__.EventJobIdentity.test_05_recovery_must_refuse_cross_job_event) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.640s
+
+OK
+
+=== regressions_45 | native_exit=0 ===
+QA_SOURCE_SHA256=968ff651defb3c8ece7b1984b2b608c6d52fb2a0df4aa1b0a6f70e7e8fbc004d
+EXPECTED_UNIQUE_TESTS=45
+.............................................
+----------------------------------------------------------------------
+Ran 45 tests in 4.453s
+
+OK
+REGRESSION_RESULT={"tests": 45, "failures": 0, "errors": 0, "skipped": 0, "passed": true, "scope": "TEMP_SQLITE_ONLY"}
+
