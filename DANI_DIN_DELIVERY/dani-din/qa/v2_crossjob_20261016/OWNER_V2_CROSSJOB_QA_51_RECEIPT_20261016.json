@@ -1,0 +1,39 @@
+{
+  "evidence_log_sha256": "0101b9a78f357b165fe1671dc17134b9f56e35f1ca2955cd2e1f6ddd6d275b93",
+  "files_sha256": {
+    "qa_v2_crossjob_build_candidate_20261016.py": "b829f118e2b02b6d23ff366a1096f0e59afbd0da44371e9b8f93b5c7a9206351",
+    "qa_v2_crossjob_collect_receipt_20261016.py": "2d174289954e7d6205fcd109f2572195c5e3083577f2d209bd6dc1c54a48ed13",
+    "qa_v2_crossjob_regression_runner_20261016.py": "e82cdbf4ac021f70cd754321056a231384e54939679fadb5cd5911394cd067f4",
+    "qa_v2_event_job_identity_negative_20261016.py": "5433d8996046a1a6f6efe7dfaca15a91dddc4959d1e40ba8b224566c28800224"
+  },
+  "live_changed": false,
+  "machine": "MICHAEL-LAPTOP",
+  "pending": [
+    "signed canonical issuer integration",
+    "real native event hash authenticity",
+    "verifier protocol allowlist",
+    "bounded verifier timeout and rollback",
+    "ENGINE sole writer lease/rollback",
+    "independent review",
+    "nonfixture E2E"
+  ],
+  "qa_45_regression_pass": true,
+  "qa_6_job_identity_pass": true,
+  "qa_patched_candidate_sha256": "968ff651defb3c8ece7b1984b2b608c6d52fb2a0df4aa1b0a6f70e7e8fbc004d",
+  "release_gate": "BLOCKED_LIVE_INTEGRATION_UNVERIFIED",
+  "scope": "TEMP_SQLITE_QA_CANDIDATE_ONLY",
+  "source_original_sha256": "a717e2906bf41b40ff3ee6cd4c2d7f3b1a5b8c960e62c2f51cc8fced3df70e85",
+  "status": "51_UNIQUE_TESTS_PASS_ISOLATED",
+  "test_suites": [
+    {
+      "name": "job_identity_6",
+      "native_exit": 0
+    },
+    {
+      "name": "regressions_45",
+      "native_exit": 0
+    }
+  ],
+  "timestamp_utc": "2026-10-16T04:56:58.940326+00:00",
+  "unique_tests": 51
+}
