@@ -59,3 +59,7 @@ This section is additive and applies whenever work touches `DANI_DIN_DELIVERY`, 
 5. ZERO_SPEND remains locked. Never enable paid cloud inference, trials, credits or payment paths automatically.
 6. Do not treat merge/queue/heartbeat/protocol support as an installed/live integration. Windows, MCP, models and device sync require target-side evidence.
 7. Do not patch the current known-good release in place for the next capability wave. Use a dedicated branch/worktree, feature flags, migration backups, canary promotion and same-artifact dual-device verification.
+
+
+## OWNER SELF-COMMAND ADDENDUM — 2026-10-18
+Michael Shmidt's latest additive execution/QA protocol for Studio Shmidt is mirrored at `docs/STUDIO_SHMIDT_SELF_COMMAND_PROTOCOL_20261018_HE.md`. Read it for any Studio/cross-project work, together with ROOT, CURRENT SYNC, and the exact project Source of Truth available via authorized access. Preserve all SOS release/priority/heavy-lane locks above, and the existing `docs/GLOBAL_WORK_GOVERNOR.md`; this addendum does not supersede either. Use the three-layer workflow SOURCE/SPEC → CODE/BEHAVIOR → VISUAL/QA/DELIVERY, with failure+rollback scenario, exact-SHA evidence, peer QA and readback. No autonomous deletion or external uploads of user media; no credits, spending, external messages or duplicate workers. The 122 document scenarios are a *proposed coverage matrix*, not completed tests. No claim of cross-app propagation without platform-specific readback.
