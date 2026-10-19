@@ -1,0 +1,102 @@
+name: HILA P0 Universal Outcome Gate
+on:
+  pull_request:
+    paths:
+      - "qa/outcome_gate.py"
+      - ".github/workflows/hila-universal-outcome-gate.yml"
+      - "release_receipts/**"
+  push:
+    paths:
+      - "qa/outcome_gate.py"
+      - ".github/workflows/hila-universal-outcome-gate.yml"
+      - "release_receipts/**"
+  workflow_dispatch:
+    inputs:
+      contract:
+        description: "Repo-relative path to evidence contract; required for actual release check"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  proof-first-negative-canaries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify syntax
+        run: python -m py_compile qa/outcome_gate.py
+      - name: Fail-closed positive and negative canaries
+        run: |
+          python - <<'PY'
+          import copy, hashlib, tempfile
+          from pathlib import Path
+          from qa.outcome_gate import evaluate, COMPLETE, BLOCKED, REVIEW
+          with tempfile.TemporaryDirectory() as d:
+              root=Path(d)
+              for name,data in {
+                  'preview.png':bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010802000000'),
+                  'source.txt':b'owner request baseline',
+                  'output.txt':b'actual synthetic deliverable',
+                  'readback.txt':b'PASS',
+                  'qc.txt':b'PASS',
+              }.items():
+                  (root/name).write_bytes(data)
+              def ref(name,kind='file'):
+                  return dict(path=name,sha256=hashlib.sha256((root/name).read_bytes()).hexdigest(),kind=kind)
+              evidence={'original_source':ref('source.txt'),
+                        'deliverable':ref('output.txt'),
+                        'visual_preview':ref('preview.png','visual'),
+                        'readback':ref('readback.txt'),
+                        'independent_qc':ref('qc.txt')}
+              original=dict(task_id='SANDBOX-GATE-CI-ONLY',
+                            original_user_request='show a demonstrable artifact and preview',
+                            source_reconciled=True,product_kind='visual',
+                            visual_proof_required=True,owner_approval_required=False,
+                            requires_physical_acceptance=False,
+                            independent_qc_result='PASS',
+                            readback_result='PASS',
+                            release_guard_installed=True,
+                            evidence=evidence,
+                            acceptance_criteria=[
+                              dict(id='A',description='Real deliverable',result='PASS',evidence_ids=['deliverable']),
+                              dict(id='B',description='Visual proof',result='PASS',evidence_ids=['visual_preview']),
+                              dict(id='C',description='Readback',result='PASS',evidence_ids=['readback','independent_qc']),
+                            ])
+              assert evaluate(original,root)['status']==COMPLETE
+              negative=copy.deepcopy(original)
+              negative['evidence'].pop('visual_preview')
+              assert evaluate(negative,root)['status']==BLOCKED
+              negative=copy.deepcopy(original)
+              negative['release_guard_installed']=False
+              assert evaluate(negative,root)['status']==BLOCKED
+              negative=copy.deepcopy(original)
+              negative['evidence']['original_source']['sha256']='0'*64
+              assert evaluate(negative,root)['status']==BLOCKED
+              negative=copy.deepcopy(original)
+              negative.update(owner_approval_required=True,owner_approval_status='DISPUTED')
+              assert evaluate(negative,root)['status']==REVIEW
+              negative=copy.deepcopy(original)
+              negative['independent_qc_result']='PENDING'
+              assert evaluate(negative,root)['status']==BLOCKED
+              print('PASS: synthetic complete and 5 fail-closed mutations')
+          PY
+      - name: Verify actual evidence contract when explicitly supplied
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          CONTRACT_PATH: ${{ inputs.contract }}
+        run: |
+          test -f "$CONTRACT_PATH" || { echo "BLOCK: contract missing"; exit 1; }
+          python qa/outcome_gate.py "$CONTRACT_PATH" --json-output "outcome_result.json"
+      - name: Release artifact evidence
+        if: github.event_name == 'workflow_dispatch' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: outcome-verification
+          path: outcome_result.json
+          if-no-files-found: ignore
