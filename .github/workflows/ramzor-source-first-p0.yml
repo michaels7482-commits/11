@@ -1,0 +1,43 @@
+name: Ramzor Source-First P0 QC
+
+on:
+  push:
+    paths:
+      - "qa/ramzor_source_first_gate.py"
+      - "qa/ramzor_source_contract.json"
+      - "qa/test_ramzor_source_first.py"
+      - ".github/workflows/ramzor-source-first-p0.yml"
+  pull_request:
+    paths:
+      - "qa/ramzor_source_first_gate.py"
+      - "qa/ramzor_source_contract.json"
+      - "qa/test_ramzor_source_first.py"
+      - ".github/workflows/ramzor-source-first-p0.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic-negative-canaries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify guard syntax
+        run: python -m py_compile qa/ramzor_source_first_gate.py qa/test_ramzor_source_first.py
+      - name: Run fail-closed regression suite
+        run: python -m unittest discover -s qa -p "test_ramzor_source_first.py" -v
+      - name: Release remains blocked before owner approval
+        run: |
+          python - <<'PY'
+          import json
+          with open("qa/ramzor_source_contract.json",encoding="utf-8") as f:
+              d=json.load(f)
+          assert d["current_photo_selection"]!="OWNER_APPROVED"
+          assert d["current_design_selection"]!="OWNER_APPROVED"
+          assert d["physical_android_verified"] is False
+          print("PASS: never label disputed source FINAL")
+          PY

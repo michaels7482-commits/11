@@ -1,0 +1,19 @@
+{
+  "product": "רמזור בולנס",
+  "language": "he-IL",
+  "rtl": true,
+  "layout": "portrait_9_16",
+  "traffic_light_order": [
+    "red",
+    "yellow",
+    "green"
+  ],
+  "siren": "integrated_red_blue_3d",
+  "visual_method": "compose_verified_source_pixels",
+  "source_anchor_sha256": "d613c875c3c26aa9518791a06bff4c9e382e98bf928dcd0c8d363320bc54a187",
+  "source_photo_sha256": "f27cf96faaea7f91f7ec176b051482c1de26874360758bd90ed9724f553e7bee",
+  "current_photo_selection": "DISPUTED",
+  "current_design_selection": "RECOVERED_UNAPPROVED",
+  "physical_android_verified": false,
+  "note": "Recover user's 16 Sep 3D design before generating anything; no silent alternative photo. Source presence != owner approval."
+}
